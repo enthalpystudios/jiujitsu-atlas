@@ -1334,6 +1334,104 @@
     };
   }
 
+  /* "Prove it": read a name you have not drilled by composing its meaning from
+     its parts. The chips are meanings, so the learner is decoding, not
+     recognising. */
+  function makeDecodeItem(pack, tech, rng, lang) {
+    const parts = tech.parts.slice(0, 4);
+    if (parts.length < 2) return null;
+    const correctChips = parts.map((part) => ({
+      senseId: part.senseId,
+      word: meaningText(part.meaning, lang) || part.word,
+      termId: part.termId
+    }));
+    const used = new Set(correctChips.map((chip) => chip.senseId));
+    const pool = pack.senses.filter((sense) => !used.has(sense.id) && meaningText(sense.meaning, lang));
+    const distractors = pickDistinct(
+      pool,
+      Math.min(2, Math.max(1, 4 - correctChips.length)),
+      (sense) => meaningText(sense.meaning, lang),
+      correctChips.map((chip) => chip.word),
+      rng
+    ).map((sense) => ({
+      senseId: sense.id,
+      word: meaningText(sense.meaning, lang),
+      termId: sense.termId
+    }));
+    return {
+      id: "tech:" + tech.id + ":decode",
+      kind: "decode_name",
+      level: 6,
+      nodeKey: "tech:" + tech.id,
+      strand: "read",
+      techId: tech.id,
+      termIds: parts.map((part) => part.termId),
+      senseIds: parts.map((part) => part.senseId),
+      prompt: { name: tech.name, translation: tech.translation },
+      chips: shuffle(correctChips.concat(distractors), rng),
+      answer: correctChips.map((chip) => chip.senseId),
+      estimate: 32,
+      feedback: { name: tech.name, translation: tech.translation, parts: parts, cue: tech.cue }
+    };
+  }
+
+  /* The honest measure of the promise: names whose every atom is known well. */
+  function readableNames(pack, store, threshold) {
+    const need = threshold || 2;
+    return pack.techniques.filter(
+      (tech) =>
+        tech.parts.length > 0 &&
+        tech.parts.every((part) => {
+          const mastery = store.termMastery[part.senseId];
+          return (
+            mastery &&
+            Math.max(mastery.recognize || 0, mastery.produce || 0, mastery.hear || 0) >= need
+          );
+        })
+    );
+  }
+
+  /* A short session that only asks you to read names you have not drilled —
+     the point of the whole thing. */
+  function buildProofQueue(pack, store, options) {
+    const opts = options || {};
+    const grade = opts.grade || "all";
+    const rng = opts.rng || Math.random;
+    const lang = opts.lang || "en";
+    const size = opts.size || 5;
+    const techPool = pack.techniques.filter(
+      (tech) =>
+        (grade === "all" || tech.gradeId === grade) && tech.media.length && tech.parts.length >= 2
+    );
+    const known = (senseId) => {
+      const mastery = store.termMastery[senseId];
+      return (
+        mastery && Math.max(mastery.recognize || 0, mastery.produce || 0, mastery.hear || 0) >= 2
+      );
+    };
+    const readable = techPool.filter((tech) => tech.parts.every((part) => known(part.senseId)));
+    const unseen = readable.filter((tech) => !store.items["tech:" + tech.id]);
+    const pool = unseen.length ? unseen : readable;
+    const chosen = shuffle(pool, rng).slice(0, size);
+    const items = [];
+    chosen.forEach((tech) => {
+      [makeDecodeItem(pack, tech, rng, lang), makeBuildItem(pack, tech, rng, lang), makeContrastItem(pack, tech, rng, lang)]
+        .filter(Boolean)
+        .forEach((item) => items.push(item));
+    });
+    return {
+      items: interleaveBy(items, subjectKey),
+      minutes: 0,
+      open: false,
+      estimate: 0,
+      today: todayISO(),
+      grade: grade,
+      phases: uniquePhases(items),
+      readable: readable.length,
+      total: pack.techniques.length
+    };
+  }
+
   function makeItem(pack, target, kind, rng, lang) {
     if (kind === "teach_term") return makeTeachTerm(pack, target);
     if (kind === "teach_tech") return makeTeachTech(pack, target);
@@ -1383,7 +1481,7 @@
       if (kind === "teach_rule" || kind === "build_name") return "combine";
       if (kind === "teach_tech" || kind === "name_frame" || kind === "frame_name") return "techniques";
       if (kind === "type_name" || kind === "type_term") return "produce";
-      if (kind === "parse_name" || kind === "predict_meaning" || kind === "contrast_name") {
+      if (kind === "parse_name" || kind === "predict_meaning" || kind === "contrast_name" || kind === "decode_name") {
         return "read";
       }
       if (
@@ -1817,6 +1915,9 @@
     normalizeCategories: normalizeCategories,
     buildQueue: buildQueue,
     sessionMix: sessionMix,
+    buildProofQueue: buildProofQueue,
+    readableNames: readableNames,
+    makeDecodeItem: makeDecodeItem,
     rngFromSeed: rngFromSeed,
     planSize: planSize,
     countDue: countDue,
@@ -1984,6 +2085,9 @@
       "</button>" +
       "</div>" +
       '<div class="learn-hero-links">' +
+      '<button type="button" class="learn-link learn-link-strong" data-learn-proof>' +
+      esc(t("learn.prove")) +
+      "</button>" +
       '<button type="button" class="learn-link" data-learn-shuffle>' +
       esc(t("learn.another")) +
       "</button>" +
@@ -2003,6 +2107,8 @@
     const parts = [];
     if (stats.atoms) parts.push(esc(t("learn.tallyWords", { n: stats.atoms })));
     if (stats.names) parts.push(esc(t("learn.tallyNames", { n: stats.names })));
+    const readable = readableNames(PACK, store, 2).length;
+    if (readable) parts.push(esc(t("learn.tallyReadable", { n: readable })));
     if (due) parts.push(esc(t("learn.tallyDue", { n: due })));
     if (!parts.length) return "";
     return '<p class="learn-tally">' + parts.join(" · ") + "</p>";
@@ -2126,6 +2232,41 @@
       estimate: 0
     };
     session.mix = sessionMix(store, items);
+    document.body.classList.add("is-learning");
+    const overlay = $("#learn-session");
+    if (overlay) overlay.hidden = false;
+    renderPhaseBar();
+    renderMix();
+    renderCurrent();
+  }
+
+  /* Read names you have never drilled — the point of the whole thing. */
+  function openProof() {
+    if (!PACK || !store) return;
+    const grade = app().getGrade ? app().getGrade() : "all";
+    const built = buildProofQueue(PACK, store, { grade: grade, lang: lang() });
+    if (!built.items.length) {
+      alert(t("learn.proofNone"));
+      return;
+    }
+    session = {
+      active: true,
+      minutes: 0,
+      open: false,
+      primer: false,
+      proof: true,
+      phases: built.phases || uniquePhases(built.items),
+      queue: built.items,
+      index: 0,
+      answered: false,
+      selected: null,
+      built: [],
+      correct: 0,
+      total: 0,
+      startedAt: Date.now(),
+      estimate: 0
+    };
+    session.mix = sessionMix(store, built.items);
     document.body.classList.add("is-learning");
     const overlay = $("#learn-session");
     if (overlay) overlay.hidden = false;
@@ -2629,6 +2770,20 @@
         esc(loc(item.prompt, "cue")) +
         "</p>" +
         "</div>";
+    } else if (item.kind === "decode_name") {
+      head =
+        '<div class="learn-prompt">' +
+        '<p class="learn-eyebrow">' +
+        esc(t("learn.decodeEyebrow")) +
+        "</p>" +
+        '<h2 class="learn-word">' +
+        esc(item.prompt.name) +
+        (store.settings.audio ? speakBtn(item.prompt.name) : "") +
+        "</h2>" +
+        '<p class="learn-context">' +
+        esc(t("learn.decodeHint")) +
+        "</p>" +
+        "</div>";
     } else if (item.kind === "build_name") {
       head =
         '<div class="learn-prompt">' +
@@ -2730,7 +2885,7 @@
         "</div>";
     }
     if (item.kind === "type_term" || item.kind === "type_name") return head;
-    if (item.kind === "build_name") return head + buildMarkup(item);
+    if (item.kind === "build_name" || item.kind === "decode_name") return head + buildMarkup(item);
     return head + choiceButtons(item);
   }
 
@@ -2758,7 +2913,7 @@
         )
       );
     }
-    if (item.kind === "build_name") {
+    if (item.kind === "build_name" || item.kind === "decode_name") {
       return (
         '<button type="button" class="primary" data-learn-check>' +
         esc(t("learn.check")) +
@@ -3068,6 +3223,11 @@
       "</h2>" +
       (words.length ? '<p class="learn-summary-list">' + esc(words.join(" · ")) + "</p>" : "") +
       (names.length ? '<p class="learn-summary-list">' + esc(names.join(" · ")) + "</p>" : "") +
+      (session.proof
+        ? "<p>" +
+          esc(t("learn.readable", { n: readableNames(PACK, store, 2).length, total: PACK.techniques.length })) +
+          "</p>"
+        : "") +
       "<p>" +
       esc(t("learn.summaryTomorrow", { n: due })) +
       "</p>" +
@@ -3355,6 +3515,10 @@
       }
       if (event.target.closest("[data-learn-primer]")) {
         openPrimer();
+        return;
+      }
+      if (event.target.closest("[data-learn-proof]")) {
+        openProof();
         return;
       }
       if (event.target.closest("[data-learn-shuffle]")) {

@@ -476,6 +476,35 @@ group("Backup and seeding", () => {
   ok("a known technique has mastery", fresh.mastery[tech.id].see === 2);
 });
 
+/* ---------------- proof: reading unseen names ---------------- */
+
+group("Proof (reading unseen names)", () => {
+  const store = Core.createStore(Core.PACK.id);
+  Core.PACK.senses.forEach((sense) => {
+    store.termMastery[sense.id] = { recognize: 3, produce: 3, hear: 3 };
+  });
+  const readable = Core.readableNames(Core.PACK, store, 2);
+  ok(
+    "knowing every word makes every name readable",
+    readable.length === Core.PACK.techniques.length,
+    readable.length + "/" + Core.PACK.techniques.length
+  );
+
+  const q = Core.buildProofQueue(Core.PACK, store, { grade: "all", rng: seeded(3), lang: "en" });
+  ok("a proof session has items", q.items.length > 0, String(q.items.length));
+  const kinds = [...new Set(q.items.map((i) => i.kind))];
+  ok(
+    "proof asks you to decode, build or contrast",
+    kinds.every((k) => ["decode_name", "build_name", "contrast_name"].indexOf(k) >= 0),
+    JSON.stringify(kinds)
+  );
+  ok("proof prefers names not yet drilled", q.items.every((i) => !store.items["tech:" + i.techId]));
+  ok("proof reports how many names are readable", q.readable > 0, String(q.readable));
+
+  const decode = q.items.find((i) => i.kind === "decode_name");
+  ok("a decode item builds the meaning from chips", decode && decode.chips.length >= decode.answer.length);
+});
+
 /* ---------------- report ---------------- */
 
 console.log("\n" + passed + " passed, " + failed + " failed");

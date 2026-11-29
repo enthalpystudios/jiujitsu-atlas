@@ -134,6 +134,12 @@
   gap: 4px 16px;
 }
 
+/* "Prove it" is the marquee action of the two, so it reads stronger. */
+.learn-link-strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .learn-tally {
   margin: 14px 2px 0;
   color: var(--faint);
