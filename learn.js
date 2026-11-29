@@ -703,6 +703,45 @@
     return fresh;
   }
 
+  /* ---------------- moving progress between devices ---------------- */
+
+  /* The per-item history is the bulkiest part and is not needed to continue,
+     so it is dropped before the store is turned into a code. */
+  function compactProgress(store) {
+    const copy = JSON.parse(JSON.stringify(store));
+    Object.keys(copy.items || {}).forEach((key) => {
+      if (copy.items[key]) delete copy.items[key].history;
+    });
+    return copy;
+  }
+
+  /* "I already know this" — seeds mastery and a near-future review, so the
+     learner is not taught a word they have known for years. */
+  function markTermKnown(store, pack, termId, today) {
+    const day = today || todayISO();
+    const senses = pack.senses.filter((sense) => sense.termId === termId);
+    senses.forEach((sense) => {
+      store.termMastery[sense.id] = { recognize: 2, produce: 2, hear: 2 };
+      store.items["term:" + sense.id] = Scheduler.newState({
+        stability: 5,
+        difficulty: 5,
+        due: addDays(day, 5)
+      });
+    });
+    return senses.length > 0;
+  }
+
+  function markTechniqueKnown(store, techId, today) {
+    const day = today || todayISO();
+    store.mastery[techId] = { read: 2, say: 2, see: 2, apply: 2 };
+    store.items["tech:" + techId] = Scheduler.newState({
+      stability: 5,
+      difficulty: 5,
+      due: addDays(day, 5)
+    });
+    return true;
+  }
+
   /* ---------------- items ---------------- */
 
   function meaningText(meaning, lang) {
@@ -1792,6 +1831,9 @@
     forgetSenses: forgetSenses,
     forgetTechnique: forgetTechnique,
     resetProgress: resetProgress,
+    compactProgress: compactProgress,
+    markTermKnown: markTermKnown,
+    markTechniqueKnown: markTechniqueKnown,
     isDue: isDue
   };
 
@@ -3124,6 +3166,103 @@
     if (audio) audio.checked = Boolean(store.settings.audio);
   }
 
+  /* ---- backup link and progress code ---- */
+
+  function bytesToBase64url(bytes) {
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  /* The payload is plain ASCII JSON (keys, dates, numbers), so a byte-per-char
+     conversion is exact and saves depending on TextEncoder. */
+  function payloadBytes(text) {
+    if (typeof TextEncoder === "function") return new TextEncoder().encode(text);
+    const bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i) & 0xff;
+    return bytes;
+  }
+
+  function payloadText(bytes) {
+    if (typeof TextDecoder === "function") return new TextDecoder().decode(bytes);
+    let out = "";
+    for (let i = 0; i < bytes.length; i += 1) out += String.fromCharCode(bytes[i]);
+    return out;
+  }
+
+  function base64urlToBytes(text) {
+    const padded = String(text).replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  /* "z" is gzip, "u" is plain; both are base64url, so the result is safe in a
+     URL. gzip is used when the browser provides CompressionStream. */
+  async function encodeProgress(text) {
+    if (typeof CompressionStream === "function" && typeof Response === "function") {
+      try {
+        const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+        const buffer = await new Response(stream).arrayBuffer();
+        return "z" + bytesToBase64url(new Uint8Array(buffer));
+      } catch (_) {
+        /* fall through to plain */
+      }
+    }
+    return "u" + bytesToBase64url(payloadBytes(text));
+  }
+
+  async function decodeProgress(code) {
+    const text = String(code || "");
+    const body = text.slice(1);
+    if (text.charAt(0) === "z" && typeof DecompressionStream === "function") {
+      const stream = new Blob([base64urlToBytes(body)])
+        .stream()
+        .pipeThrough(new DecompressionStream("gzip"));
+      const buffer = await new Response(stream).arrayBuffer();
+      return new TextDecoder().decode(buffer);
+    }
+    return payloadText(base64urlToBytes(text.charAt(0) === "u" ? body : text));
+  }
+
+  function codeFromInput(input) {
+    const text = String(input || "").trim();
+    if (!text) return "";
+    const match = text.match(/[?&#]p=([A-Za-z0-9\-_]+)/);
+    return match ? match[1] : text;
+  }
+
+  /* The folder the app is served from, so a backup link points at the app and
+     not at the current view. */
+  function pageBase() {
+    return location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+  }
+
+  function applyRestored(parsed) {
+    const next = deserialize(JSON.stringify(parsed));
+    next.settings = Object.assign(createStore().settings, next.settings || {});
+    next.stats = Object.assign(createStore().stats, next.stats || {});
+    next.items = next.items || {};
+    next.mastery = next.mastery || {};
+    next.termMastery = next.termMastery || {};
+    store = next;
+    saveStore(store);
+    applySettings();
+    renderDashboard();
+    syncSettingsUI();
+  }
+
+  async function backupLink() {
+    const code = await encodeProgress(JSON.stringify(compactProgress(store)));
+    return pageBase() + "?p=" + code;
+  }
+
+  async function restoreFromCode(code) {
+    const text = await decodeProgress(codeFromInput(code));
+    applyRestored(JSON.parse(text));
+  }
+
   function exportProgress() {
     const blob = new Blob([serialize(store)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -3268,7 +3407,28 @@
         if (forgetSenses(store, PACK, slug(termText))) {
           saveStore(store);
           renderDashboard();
+          if (app().renderGlossary) app().renderGlossary();
         }
+        return;
+      }
+      const knowTermBtn = event.target.closest("[data-learn-know-term]");
+      if (knowTermBtn) {
+        const termText = knowTermBtn.getAttribute("data-learn-know-term");
+        if (markTermKnown(store, PACK, slug(termText))) {
+          saveStore(store);
+          renderDashboard();
+          if (app().renderGlossary) app().renderGlossary();
+        }
+        return;
+      }
+      const knowTechBtn = event.target.closest("[data-learn-know-tech]");
+      if (knowTechBtn) {
+        const techId = knowTechBtn.getAttribute("data-learn-know-tech");
+        if (markTechniqueKnown(store, techId)) {
+          saveStore(store);
+          renderDashboard();
+        }
+        if (app().openModal) app().openModal(techId, { updateHash: false });
         return;
       }
       const forgetTechBtn = event.target.closest("[data-learn-forget-tech]");
@@ -3369,6 +3529,29 @@
         exportProgress();
         return;
       }
+      if (event.target.closest("#learn-backup")) {
+        backupLink().then((link) => {
+          const box = $("#learn-backup-text");
+          if (box) {
+            box.value = link;
+            box.hidden = false;
+            box.focus();
+            box.select();
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).catch(() => {});
+          }
+        });
+        return;
+      }
+      if (event.target.closest("#learn-restore")) {
+        const entered = window.prompt(t("learn.restorePrompt"), "");
+        if (!entered) return;
+        restoreFromCode(entered)
+          .then(() => alert(t("learn.restoreDone")))
+          .catch(() => alert(t("learn.restoreError")));
+        return;
+      }
       if (event.target.closest("#learn-import-btn")) {
         const input = $("#learn-import");
         if (input) input.click();
@@ -3395,11 +3578,35 @@
     document.addEventListener("keydown", onKey, true);
   }
 
+  /* A backup link carries the progress in "?p=". Offer to restore, then tidy
+     the URL so the code is not kept around in the address bar. */
+  function checkRestoreLink() {
+    let code = null;
+    try {
+      code = new URLSearchParams(location.search).get("p");
+    } catch (_) {
+      code = null;
+    }
+    if (!code) return;
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete("p");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (_) {
+      /* leave the URL alone if it cannot be rewritten */
+    }
+    if (!window.confirm(t("learn.restoreConfirm"))) return;
+    restoreFromCode(code)
+      .then(() => alert(t("learn.restoreDone")))
+      .catch(() => alert(t("learn.restoreError")));
+  }
+
   function initUI() {
     store = loadStore();
     applySettings();
     renderDashboard();
     bindEvents();
+    checkRestoreLink();
   }
 
   /* Called by app.js after a language or grade change. */
@@ -3439,6 +3646,12 @@
     },
     hasTech: function (techId) {
       return Boolean(store.items["tech:" + techId] || store.mastery[techId]);
+    },
+    backupLink: function () {
+      return backupLink();
+    },
+    restoreCode: function (code) {
+      return restoreFromCode(code);
     }
   };
 

@@ -1524,8 +1524,10 @@
             </section>
             ${sourceLine}
             ${
-              window.ATLAS_LEARN && window.ATLAS_LEARN.hasTech && window.ATLAS_LEARN.hasTech(tech.id)
-                ? `<button type="button" class="modal-forget" data-learn-forget-tech="${escapeHtml(tech.id)}">${escapeHtml(t("learn.forgetTech"))}</button>`
+              window.ATLAS_LEARN && window.ATLAS_LEARN.hasTech
+                ? window.ATLAS_LEARN.hasTech(tech.id)
+                  ? `<button type="button" class="modal-forget" data-learn-forget-tech="${escapeHtml(tech.id)}">${escapeHtml(t("learn.forgetTech"))}</button>`
+                  : `<button type="button" class="modal-forget" data-learn-know-tech="${escapeHtml(tech.id)}">${escapeHtml(t("learn.knowTech"))}</button>`
                 : ""
             }
           </div>
@@ -3062,8 +3064,10 @@
           ${confuse}
           ${uses}
           ${
-            window.ATLAS_LEARN && window.ATLAS_LEARN.hasTerm && window.ATLAS_LEARN.hasTerm(item.term)
-              ? `<button type="button" class="glossary-forget" data-learn-forget-term="${escapeHtml(item.term)}">${escapeHtml(t("learn.forget"))}</button>`
+            window.ATLAS_LEARN && window.ATLAS_LEARN.hasTerm
+              ? window.ATLAS_LEARN.hasTerm(item.term)
+                ? `<button type="button" class="glossary-forget" data-learn-forget-term="${escapeHtml(item.term)}">${escapeHtml(t("learn.forget"))}</button>`
+                : `<button type="button" class="glossary-forget" data-learn-know-term="${escapeHtml(item.term)}">${escapeHtml(t("learn.knowThis"))}</button>`
               : ""
           }
         </article>`;
@@ -3588,6 +3592,7 @@
     heroFrame: heroFrame,
     openModal: openModal,
     closeModal: closeModal,
+    renderGlossary: renderGlossary,
     setView: setView,
     isKnown: isKnown,
     setKnown: setKnown,

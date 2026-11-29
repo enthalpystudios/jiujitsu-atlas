@@ -451,6 +451,31 @@ group("Stable, scaled plans", () => {
   ok("a longer lesson introduces more words", twenty.length > five.length, five.length + " vs " + twenty.length);
 });
 
+/* ---------------- backup and seeding ---------------- */
+
+group("Backup and seeding", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const sense = Core.PACK.senses.find((s) => s.termId === "gari") || Core.PACK.senses[0];
+  store.items["term:" + sense.id] = Core.Scheduler.newState({ today: "2026-01-01" });
+  store.items["term:" + sense.id].history = [{ d: "2026-01-01", g: "good", s: 1.8 }];
+
+  const compact = Core.compactProgress(store);
+  ok("the compact form drops history", !compact.items["term:" + sense.id].history);
+  ok("the compact form keeps the schedule", Boolean(compact.items["term:" + sense.id].due));
+  ok("the compact form does not mutate the store", Boolean(store.items["term:" + sense.id].history));
+
+  const fresh = Core.createStore(Core.PACK.id);
+  ok("marking a word known seeds mastery", Core.markTermKnown(fresh, Core.PACK, "gari", "2026-01-01"));
+  ok("a known word has mastery", fresh.termMastery[sense.id].recognize === 2);
+  ok(
+    "a known word is scheduled ahead",
+    Core.daysBetween("2026-01-01", fresh.items["term:" + sense.id].due) >= 1
+  );
+  const tech = Core.PACK.techniques[0];
+  ok("marking a technique known works", Core.markTechniqueKnown(fresh, tech.id, "2026-01-01"));
+  ok("a known technique has mastery", fresh.mastery[tech.id].see === 2);
+});
+
 /* ---------------- report ---------------- */
 
 console.log("\n" + passed + " passed, " + failed + " failed");

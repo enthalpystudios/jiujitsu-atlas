@@ -970,6 +970,29 @@ body.is-learning .modal { z-index: 90; }
 
 .learn-data-actions .ghost { flex: 1 1 auto; }
 
+.learn-setting-note {
+  margin: 4px 0 8px;
+  color: var(--faint);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.learn-backup-text {
+  width: 100%;
+  min-height: 72px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
 /* Destructive actions are separated and quieter than everything else. */
 .learn-danger {
   min-height: 44px;

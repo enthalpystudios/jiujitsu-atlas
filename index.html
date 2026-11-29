@@ -497,6 +497,12 @@
           <span data-i18n="learn.audio">Pronunciar en voz alta</span>
         </label>
         <p class="learn-setting-label" data-i18n="learn.dataLabel">Mis datos</p>
+        <p class="learn-setting-note" data-i18n="learn.moveNote">Cambia de móvil o de navegador sin empezar de cero.</p>
+        <div class="learn-data-actions">
+          <button type="button" class="ghost" id="learn-backup" data-i18n="learn.backup">Copiar copia de seguridad</button>
+          <button type="button" class="ghost" id="learn-restore" data-i18n="learn.restore">Restaurar</button>
+        </div>
+        <textarea id="learn-backup-text" class="learn-backup-text" readonly hidden aria-label="copia de seguridad"></textarea>
         <div class="learn-data-actions">
           <button type="button" class="ghost" id="learn-export" data-i18n="learn.export">Exportar progreso</button>
           <button type="button" class="ghost" id="learn-import-btn" data-i18n="learn.import">Importar</button>
