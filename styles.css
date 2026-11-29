@@ -3202,11 +3202,12 @@ h2 {
 
 /* ---------- 18. Phone shell: scope chip, icon buttons, sheets ---------- */
 
-/* These are the phone counterparts of the inline belt rail and the
-   theme/language controls, so they only exist below the phone breakpoint. */
+/* The scope chip and the filter button are the phone counterparts of the
+   inline belt rail and the category chips, so they only exist below the phone
+   breakpoint. Settings stays on every size: the sheet holds the learning
+   preferences (text size, sound, export, reset), which have no other home. */
 #scope-btn,
-#filters-btn,
-#settings-btn { display: none; }
+#filters-btn { display: none; }
 
 /* The tab bar is text-only on desktop; the icons belong to the phone bar. */
 .tab-icon { display: none; }
@@ -3590,8 +3591,7 @@ h2 {
   .desktop-only { display: none !important; }
 
   #scope-btn { display: inline-flex; }
-  #filters-btn,
-  #settings-btn { display: grid; }
+  #filters-btn { display: grid; }
 
   .topbar-inner {
     flex-wrap: nowrap;
