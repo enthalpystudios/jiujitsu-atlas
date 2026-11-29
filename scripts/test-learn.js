@@ -505,6 +505,45 @@ group("Proof (reading unseen names)", () => {
   ok("a decode item builds the meaning from chips", decode && decode.chips.length >= decode.answer.length);
 });
 
+/* ---------------- say it out loud ---------------- */
+
+group("Say it out loud", () => {
+  const rng = seeded(41);
+  const sense = Core.PACK.senses.find((s) => s.termId === "gari") || Core.PACK.senses[0];
+  const say = Core.makeItem(Core.PACK, sense, "say_term", rng, "en");
+  ok("say_term asks you to produce the word", say && say.kind === "say_term" && say.answerText === sense.word);
+  ok("say_term has nothing to recognise", say && !say.choices);
+  const tech = Core.PACK.techniques.find((t) => t.parts.length >= 2 && t.media.length);
+  const sayName = Core.makeItem(Core.PACK, tech, "say_name", rng, "en");
+  ok("say_name asks you to produce the name", sayName && sayName.answerText === tech.name);
+});
+
+/* ---------------- belt checkpoint ---------------- */
+
+group("Belt checkpoint", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const grade = (Core.PACK.grades[0] || {}).id || "all";
+  const exam = Core.buildExamQueue(Core.PACK, store, { grade: grade, rng: seeded(7), lang: "en" });
+  ok("a checkpoint has items", exam.items.length > 0, String(exam.items.length));
+  ok("a checkpoint never teaches", exam.items.every((i) => i.kind.indexOf("teach") !== 0));
+  ok(
+    "a checkpoint sticks to its belt",
+    exam.items.every((i) => !i.techId || Core.PACK.techById[i.techId].gradeId === grade)
+  );
+  ok("a checkpoint has a pass mark", exam.passMark > 0 && exam.passMark <= 1, String(exam.passMark));
+  ok("a checkpoint is not open-ended", exam.open === false);
+});
+
+/* ---------------- short sessions still close ---------------- */
+
+group("Short sessions", () => {
+  const store = Core.createStore(Core.PACK.id);
+  [5, 10].forEach((minutes) => {
+    const q = Core.buildQueue(Core.PACK, store, { minutes: minutes, grade: "all", rng: seeded(2), today: "2026-01-01" });
+    ok("a " + minutes + "-minute session still ends by reading", q.items.some((i) => i.phase === "read"), JSON.stringify(q.phases));
+  });
+});
+
 /* ---------------- report ---------------- */
 
 console.log("\n" + passed + " passed, " + failed + " failed");

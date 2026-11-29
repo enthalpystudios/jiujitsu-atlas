@@ -1432,6 +1432,87 @@
     };
   }
 
+  /* Say it out loud: the last modality. The learner produces the sound, then
+     hears the model and self-assesses — the plan's rule is never to penalise
+     an accent, so there is no recognition here. */
+  function makeSayTerm(pack, sense, rng, lang) {
+    const term = sense.term || pack.termById[sense.termId];
+    if (!term || !sense.word) return null;
+    return {
+      id: "term:" + sense.id + ":say",
+      kind: "say_term",
+      level: 2,
+      nodeKey: "term:" + sense.id,
+      strand: "produce",
+      termId: sense.termId,
+      senseId: sense.id,
+      techId: sense.techniques[0] || null,
+      prompt: { meaning: sense.meaning, word: sense.word },
+      answerText: sense.word,
+      estimate: 22,
+      feedback: { term: sense.word, meaning: sense.meaning, definition: term.definition || null }
+    };
+  }
+
+  function makeSayName(pack, tech, rng, lang) {
+    if (tech.parts.length < 2) return null;
+    return {
+      id: "tech:" + tech.id + ":say",
+      kind: "say_name",
+      level: 4,
+      nodeKey: "tech:" + tech.id,
+      strand: "say",
+      techId: tech.id,
+      senseIds: tech.parts.map((part) => part.senseId),
+      prompt: { translation: tech.translation, name: tech.name },
+      answerText: tech.name,
+      estimate: 26,
+      feedback: { name: tech.name, translation: tech.translation, parts: tech.parts, cue: tech.cue }
+    };
+  }
+
+  /* A belt checkpoint: a fixed set of names and words from one belt, with no
+     teaching cards. It is a test, not a lesson. */
+  function buildExamQueue(pack, store, options) {
+    const opts = options || {};
+    const grade = opts.grade || "all";
+    const rng = opts.rng || Math.random;
+    const lang = opts.lang || "en";
+    const count = opts.count || 5;
+    const techPool = pack.techniques.filter(
+      (tech) =>
+        (grade === "all" || tech.gradeId === grade) && tech.media.length && tech.parts.length >= 2
+    );
+    const techIds = new Set(techPool.map((tech) => tech.id));
+    const sensePool = pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
+    const items = [];
+    shuffle(techPool, rng)
+      .slice(0, count)
+      .forEach((tech) => {
+        const frame = makeTechItem(pack, tech, "frame_name", rng, lang);
+        if (frame) items.push(frame);
+        const name = makeTechItem(pack, tech, "name_frame", rng, lang);
+        if (name) items.push(name);
+      });
+    shuffle(sensePool, rng)
+      .slice(0, count)
+      .forEach((sense) => {
+        items.push(makeTermItem(pack, sense, "term_meaning", rng, lang));
+        items.push(makeTermItem(pack, sense, "meaning_term", rng, lang));
+      });
+    const clean = items.filter(Boolean);
+    return {
+      items: interleaveBy(clean, subjectKey),
+      minutes: 0,
+      open: false,
+      estimate: 0,
+      today: todayISO(),
+      grade: grade,
+      phases: uniquePhases(clean),
+      passMark: 0.8
+    };
+  }
+
   function makeItem(pack, target, kind, rng, lang) {
     if (kind === "teach_term") return makeTeachTerm(pack, target);
     if (kind === "teach_tech") return makeTeachTech(pack, target);
@@ -1440,6 +1521,8 @@
     if (kind === "definition_term") return makeDefinitionItem(pack, target, rng, lang);
     if (kind === "type_term") return makeTypeTerm(pack, target, rng, lang);
     if (kind === "type_name") return makeTypeName(pack, target, rng, lang);
+    if (kind === "say_term") return makeSayTerm(pack, target, rng, lang);
+    if (kind === "say_name") return makeSayName(pack, target, rng, lang);
     if (kind === "name_category") return makeCategoryItem(pack, target, rng, lang);
     if (kind === "parse_name") return makeParseItem(pack, target, rng, lang);
     if (kind === "predict_meaning") return makePredictItem(pack, target, rng, lang);
@@ -1480,7 +1563,14 @@
       if (kind === "teach_orient" || kind === "name_category") return "orient";
       if (kind === "teach_rule" || kind === "build_name") return "combine";
       if (kind === "teach_tech" || kind === "name_frame" || kind === "frame_name") return "techniques";
-      if (kind === "type_name" || kind === "type_term") return "produce";
+      if (
+        kind === "type_name" ||
+        kind === "type_term" ||
+        kind === "say_name" ||
+        kind === "say_term"
+      ) {
+        return "produce";
+      }
       if (kind === "parse_name" || kind === "predict_meaning" || kind === "contrast_name" || kind === "decode_name") {
         return "read";
       }
@@ -1618,6 +1708,19 @@
       .slice(0, 1)
       .forEach((sense) => addTerm(sense, "type_term"));
 
+    /* Pronunciation, when sound is on: say it before you hear the model. */
+    if (store.settings.audio !== false) {
+      shuffle(
+        techPool.filter((tech) => store.items["tech:" + tech.id] && tech.parts.length >= 2),
+        rng
+      )
+        .slice(0, 1)
+        .forEach((tech) => addTech(tech, "say_name"));
+      shuffle(sensePool.filter((sense) => store.items["term:" + sense.id]), rng)
+        .slice(0, 2)
+        .forEach((sense) => addTerm(sense, "say_term"));
+    }
+
     /* Act 5 — Read. The payoff: split a name into its pieces, read a name you
        have never drilled, and tell a minimal pair apart. */
     phase = "read";
@@ -1661,10 +1764,14 @@
     }
 
     const budget = minutes ? minutes * 60 : Infinity;
+    /* New material yields to the acts that close a lesson: a short session
+       should still end by reading names, not stop mid-word. */
+    const droppable = { words: true, techniques: true };
     const trimmed = [];
     let spent = 0;
     for (const item of items) {
-      if (minutes && spent + item.estimate > budget && trimmed.length >= 6) break;
+      const over = minutes && spent + item.estimate > budget && trimmed.length >= 6;
+      if (over && droppable[item.phase]) continue;
       trimmed.push(item);
       spent += item.estimate;
     }
@@ -1916,6 +2023,7 @@
     buildQueue: buildQueue,
     sessionMix: sessionMix,
     buildProofQueue: buildProofQueue,
+    buildExamQueue: buildExamQueue,
     readableNames: readableNames,
     makeDecodeItem: makeDecodeItem,
     rngFromSeed: rngFromSeed,
@@ -2088,6 +2196,9 @@
       '<button type="button" class="learn-link learn-link-strong" data-learn-proof>' +
       esc(t("learn.prove")) +
       "</button>" +
+      '<button type="button" class="learn-link" data-learn-exam>' +
+      esc(t("learn.exam")) +
+      "</button>" +
       '<button type="button" class="learn-link" data-learn-shuffle>' +
       esc(t("learn.another")) +
       "</button>" +
@@ -2198,6 +2309,7 @@
       built: [],
       correct: 0,
       total: 0,
+      missed: [],
       startedAt: Date.now(),
       estimate: built.estimate
     };
@@ -2228,6 +2340,7 @@
       built: [],
       correct: 0,
       total: 0,
+      missed: [],
       startedAt: Date.now(),
       estimate: 0
     };
@@ -2263,6 +2376,45 @@
       built: [],
       correct: 0,
       total: 0,
+      missed: [],
+      startedAt: Date.now(),
+      estimate: 0
+    };
+    session.mix = sessionMix(store, built.items);
+    document.body.classList.add("is-learning");
+    const overlay = $("#learn-session");
+    if (overlay) overlay.hidden = false;
+    renderPhaseBar();
+    renderMix();
+    renderCurrent();
+  }
+
+  /* A belt checkpoint: the same content, but asked, not taught. */
+  function openExam() {
+    if (!PACK || !store) return;
+    const grade = app().getGrade ? app().getGrade() : "all";
+    const built = buildExamQueue(PACK, store, { grade: grade, lang: lang() });
+    if (!built.items.length) {
+      alert(t("learn.examNone"));
+      return;
+    }
+    session = {
+      active: true,
+      minutes: 0,
+      open: false,
+      primer: false,
+      proof: false,
+      exam: true,
+      passMark: built.passMark || 0.8,
+      phases: built.phases || uniquePhases(built.items),
+      queue: built.items,
+      index: 0,
+      answered: false,
+      selected: null,
+      built: [],
+      correct: 0,
+      total: 0,
+      missed: [],
       startedAt: Date.now(),
       estimate: 0
     };
@@ -2883,8 +3035,29 @@
         bank +
         "</div>" +
         "</div>";
+    } else if (item.kind === "say_term" || item.kind === "say_name") {
+      const isName = item.kind === "say_name";
+      head =
+        '<div class="learn-prompt">' +
+        '<p class="learn-eyebrow">' +
+        esc(t("learn.sayIt")) +
+        "</p>" +
+        '<h2 class="learn-word">' +
+        esc(isName ? loc(item.prompt, "translation") : loc(item.prompt, "meaning")) +
+        "</h2>" +
+        '<p class="learn-context">' +
+        esc(t("learn.sayHint")) +
+        "</p>" +
+        "</div>";
     }
-    if (item.kind === "type_term" || item.kind === "type_name") return head;
+    if (
+      item.kind === "type_term" ||
+      item.kind === "type_name" ||
+      item.kind === "say_term" ||
+      item.kind === "say_name"
+    ) {
+      return head;
+    }
     if (item.kind === "build_name" || item.kind === "decode_name") return head + buildMarkup(item);
     return head + choiceButtons(item);
   }
@@ -2910,6 +3083,23 @@
             esc(t("learn.wordBank")) +
             "</button>" +
             skip
+        )
+      );
+    }
+    if (item.kind === "say_term" || item.kind === "say_name") {
+      return (
+        '<button type="button" class="primary" data-learn-speak="' +
+        esc(item.answerText) +
+        '">' +
+        esc(t("learn.listenModel")) +
+        "</button>" +
+        sub(
+          '<button type="button" class="ghost" data-learn-self="good">' +
+            esc(t("learn.correct")) +
+            "</button>" +
+            '<button type="button" class="ghost" data-learn-self="again">' +
+            esc(t("learn.notYet")) +
+            "</button>"
         )
       );
     }
@@ -2998,7 +3188,9 @@
       item.kind === "frame_name" ||
       item.kind === "parse_name" ||
       item.kind === "predict_meaning" ||
-      item.kind === "type_name"
+      item.kind === "type_name" ||
+      item.kind === "say_name" ||
+      item.kind === "decode_name"
     ) {
       const tech = PACK.techById[item.techId];
       body =
@@ -3103,6 +3295,7 @@
     session.total += 1;
     const correct = Boolean(choice.correct);
     if (correct) session.correct += 1;
+    else recordMiss(item);
     gradeItem(item, correct ? "good" : "again");
     markChoices(item, index);
     renderFeedback(item, correct, choice);
@@ -3113,6 +3306,7 @@
     const item = session.queue[session.index];
     session.answered = true;
     session.total += 1;
+    recordMiss(item);
     gradeItem(item, "again");
     if (item.choices) {
       $$(".learn-choice", $("#learn-session")).forEach((button, index) => {
@@ -3165,8 +3359,34 @@
     session.answered = true;
     session.total += 1;
     if (correct) session.correct += 1;
+    else recordMiss(item);
     gradeItem(item, correct ? "good" : "again");
     renderFeedback(item, correct, null);
+  }
+
+  function itemLabel(item) {
+    if (item.techId && PACK.techById[item.techId]) return PACK.techById[item.techId].name;
+    if (item.feedback && item.feedback.term) return item.feedback.term;
+    return (item.prompt && item.prompt.word) || "—";
+  }
+
+  function recordMiss(item) {
+    if (!session.missed) session.missed = [];
+    const label = itemLabel(item);
+    if (session.missed.indexOf(label) < 0) session.missed.push(label);
+  }
+
+  /* Say-it-out-loud is self-assessed: the app never judges an accent. */
+  function selfGrade(correct) {
+    if (session.answered || !session.active) return;
+    const item = session.queue[session.index];
+    session.answered = true;
+    session.total += 1;
+    if (correct) session.correct += 1;
+    else recordMiss(item);
+    gradeItem(item, correct ? "good" : "again");
+    renderFeedback(item, correct, null);
+    if (store.settings.audio !== false) setTimeout(() => speak(item.answerText), 180);
   }
 
   function appendType(word) {
@@ -3205,6 +3425,47 @@
     const stage = $("#learn-stage");
     const actions = $("#learn-actions");
     if (!stage || !actions) return;
+
+    /* A checkpoint reports a score, not a list of what was learned. */
+    if (session.exam) {
+      const pct = session.total ? Math.round((session.correct / session.total) * 100) : 0;
+      const passed = session.total >= 6 && pct >= Math.round((session.passMark || 0.8) * 100);
+      stage.innerHTML =
+        '<div class="learn-summary">' +
+        '<p class="eyebrow">' +
+        esc(t("learn.examTitle")) +
+        "</p>" +
+        '<h2 class="learn-exam-score' +
+        (passed ? " is-pass" : "") +
+        '">' +
+        pct +
+        "%</h2>" +
+        "<p>" +
+        esc(
+          t(passed ? "learn.examPass" : "learn.examFail", {
+            correct: session.correct,
+            total: session.total
+          })
+        ) +
+        "</p>" +
+        (session.missed && session.missed.length
+          ? '<p class="learn-summary-list">' + esc(session.missed.slice(0, 8).join(" · ")) + "</p>"
+          : "") +
+        "</div>";
+      actions.innerHTML =
+        '<div class="learn-summary-actions">' +
+        '<button type="button" class="primary" data-learn-done>' +
+        esc(t("learn.backHome")) +
+        "</button>" +
+        '<button type="button" class="ghost" data-learn-exam-again>' +
+        esc(t("learn.repeat")) +
+        "</button>" +
+        "</div>";
+      const doneExam = $("[data-learn-done]", actions);
+      if (doneExam) doneExam.focus({ preventScroll: true });
+      return;
+    }
+
     const grade = app().getGrade ? app().getGrade() : "all";
     const due = countDue(PACK, store, grade, todayISO());
     const words = [];
@@ -3521,6 +3782,10 @@
         openProof();
         return;
       }
+      if (event.target.closest("[data-learn-exam]") || event.target.closest("[data-learn-exam-again]")) {
+        openExam();
+        return;
+      }
       if (event.target.closest("[data-learn-shuffle]")) {
         store.settings.lessonSeed = (store.settings.lessonSeed || 0) + 1;
         saveStore(store);
@@ -3641,6 +3906,11 @@
       const speaker = event.target.closest("[data-learn-speak]");
       if (speaker) {
         speak(speaker.getAttribute("data-learn-speak"));
+        return;
+      }
+      const self = event.target.closest("[data-learn-self]");
+      if (self) {
+        selfGrade(self.getAttribute("data-learn-self") === "good");
         return;
       }
       if (event.target.closest("#learn-exit")) {
