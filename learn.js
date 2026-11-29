@@ -1393,9 +1393,11 @@
     focusSenses.forEach((sense) => {
       addTerm(sense, "teach_term");
       addTerm(sense, "term_meaning");
-      addTerm(sense, "definition_term");
-      addTerm(sense, "meaning_term");
-      if (!sense.ambiguous) addTerm(sense, "audio_term");
+      /* One act of production on first sight — from the definition when there
+         is one, otherwise from the gloss. The other directions come back in
+         review, so first exposure stays lean and the session can cover more. */
+      const entry = sense.term || pack.termById[sense.termId];
+      addTerm(sense, entry && entry.definition ? "definition_term" : "meaning_term");
     });
     /* Spaced retrieval: pull a couple of due words back out of memory. */
     shuffle(dueSenses, rng)
@@ -1418,7 +1420,11 @@
     const matchedTechs = orderedNewTechs.filter((tech) =>
       tech.parts.every((part) => knownSenseIds.has(part.senseId))
     );
-    const focusTechs = (matchedTechs.length ? matchedTechs : orderedNewTechs).slice(0, focusTechCount);
+    /* Prefer names built from words already met, then top up to the quota, so a
+       session still reaches the technique count it promised. */
+    const focusTechs = matchedTechs
+      .concat(orderedNewTechs.filter((tech) => matchedTechs.indexOf(tech) < 0))
+      .slice(0, focusTechCount);
 
     /* Act 2 — Combine. Build a name out of the words that were just met, so
        the learner sees the words snap together into something real. */
@@ -1439,9 +1445,9 @@
     /* Act 3 — Techniques. Bind the names to their frames. */
     phase = "techniques";
     shuffle(dueTechs, rng).slice(0, 3).forEach((tech) => addTech(tech, "frame_name"));
+    shuffle(dueTechs, rng).slice(0, 2).forEach((tech) => addTech(tech, "name_frame"));
     focusTechs.forEach((tech) => {
       addTech(tech, "teach_tech");
-      addTech(tech, "name_frame");
       addTech(tech, "frame_name");
     });
     const contrastTechs = shuffle(mediaPool.filter((tech) => tech.contrastIds && tech.contrastIds.length), rng);
@@ -1569,11 +1575,11 @@
   /* How much new material a session of this length should bring. Longer
      lessons move faster; that is what choosing a length should mean. */
   function planSize(minutes) {
-    if (minutes === 0) return { words: 8, techs: 5 };
-    if (minutes <= 5) return { words: 2, techs: 1 };
-    if (minutes <= 10) return { words: 3, techs: 2 };
-    if (minutes <= 15) return { words: 4, techs: 3 };
-    return { words: 5, techs: 3 };
+    if (minutes === 0) return { words: 12, techs: 12 };
+    if (minutes <= 5) return { words: 1, techs: 1 };
+    if (minutes <= 10) return { words: 3, techs: 3 };
+    if (minutes <= 15) return { words: 5, techs: 5 };
+    return { words: 8, techs: 8 };
   }
 
   /* What the session is made of: which words and names are new, and which are
