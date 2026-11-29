@@ -127,6 +127,13 @@
 
 .learn-link:hover { color: var(--accent); }
 
+.learn-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
 .learn-tally {
   margin: 14px 2px 0;
   color: var(--faint);

@@ -424,6 +424,33 @@ group("Session mix", () => {
   ok("review counts the subjects", after.reviewWords >= mix.newWords, JSON.stringify(after));
 });
 
+/* ---------------- stable, scaled plans ---------------- */
+
+group("Stable, scaled plans", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const words = (opts) => {
+    const q = Core.buildQueue(
+      Core.PACK,
+      store,
+      Object.assign({ grade: "all", lang: "en", today: "2026-01-01" }, opts)
+    );
+    return q.items
+      .filter((i) => i.kind === "teach_term")
+      .map((i) => i.teach.word)
+      .join(" ");
+  };
+  const a = words({ minutes: 10, seed: "s1" });
+  const b = words({ minutes: 10, seed: "s1" });
+  ok("the same seed gives the same plan", a === b, a + " vs " + b);
+  const c = words({ minutes: 10, seed: "s2" });
+  ok("a different seed gives a different plan", a !== c, a + " vs " + c);
+
+  ok("plan size grows with the length", Core.planSize(5).words < Core.planSize(20).words, JSON.stringify(Core.planSize(20)));
+  const five = words({ minutes: 5, seed: "s1" }).split(" ").filter(Boolean);
+  const twenty = words({ minutes: 20, seed: "s1" }).split(" ").filter(Boolean);
+  ok("a longer lesson introduces more words", twenty.length > five.length, five.length + " vs " + twenty.length);
+});
+
 /* ---------------- report ---------------- */
 
 console.log("\n" + passed + " passed, " + failed + " failed");

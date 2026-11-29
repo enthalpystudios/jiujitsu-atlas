@@ -587,7 +587,8 @@
         textScale: 1,
         reduceMotion: false,
         hideScores: false,
-        audio: true
+        audio: true,
+        lessonSeed: 0
       },
       stats: { sessions: 0, minutes: 0, lastSession: null, streak: 0, lastDay: null },
       migrated: false
@@ -1315,7 +1316,7 @@
     const opts = options || {};
     const minutes = opts.minutes == null ? 10 : opts.minutes;
     const grade = opts.grade || "all";
-    const rng = opts.rng || Math.random;
+    const rng = opts.rng || (opts.seed != null ? rngFromSeed(opts.seed) : Math.random);
     const lang = opts.lang || "en";
     const today = opts.today || todayISO();
     const techPool = pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
@@ -1381,8 +1382,9 @@
     shuffle(dueSenses, rng).slice(0, 3).forEach((sense) => addTerm(sense, "term_meaning"));
     shuffle(dueSenses.filter((sense) => !sense.ambiguous), rng).slice(0, 1).forEach((sense) => addTerm(sense, "audio_term"));
 
-    const focusSenseCount = minutes === 0 ? 5 : 3;
-    const focusTechCount = minutes === 0 ? 3 : 2;
+    const size = planSize(minutes);
+    const focusSenseCount = size.words;
+    const focusTechCount = size.techs;
     const orderedNewSenses = shuffle(
       newSenses.filter((sense) => starterTerms.has(sense.termId)),
       rng
@@ -1539,6 +1541,39 @@
     const order = ["orient", "words", "combine", "techniques", "produce", "read"];
     const present = new Set(items.map((item) => item.phase));
     return order.filter((phase) => present.has(phase));
+  }
+
+  /* A small deterministic generator, so "today's lesson" is the same lesson all
+     day and only changes when the learner asks for another one. */
+  function hashSeed(text) {
+    let h = 2166136261;
+    const str = String(text);
+    for (let i = 0; i < str.length; i += 1) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function rngFromSeed(seed) {
+    let s = hashSeed(seed);
+    return function () {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* How much new material a session of this length should bring. Longer
+     lessons move faster; that is what choosing a length should mean. */
+  function planSize(minutes) {
+    if (minutes === 0) return { words: 8, techs: 5 };
+    if (minutes <= 5) return { words: 2, techs: 1 };
+    if (minutes <= 10) return { words: 3, techs: 2 };
+    if (minutes <= 15) return { words: 4, techs: 3 };
+    return { words: 5, techs: 3 };
   }
 
   /* What the session is made of: which words and names are new, and which are
@@ -1737,6 +1772,8 @@
     normalizeCategories: normalizeCategories,
     buildQueue: buildQueue,
     sessionMix: sessionMix,
+    rngFromSeed: rngFromSeed,
+    planSize: planSize,
     countDue: countDue,
     countNew: countNew,
     validate: validate,
@@ -1843,9 +1880,10 @@
     const minutes = store.settings.minutes;
     const open = minutes === 0;
 
-    /* Build the lesson now, so the plan the learner reads is the lesson they
-       will actually run. openSession() reuses it. */
-    planned = buildQueue(PACK, store, { minutes: minutes, grade: grade, lang: lang() });
+    /* One lesson per day and belt, so the plan is stable and only changes when
+       the learner asks for another one. openSession() reuses it. */
+    const seed = [PACK.id, grade, today, store.settings.lessonSeed || 0].join("|");
+    planned = buildQueue(PACK, store, { minutes: minutes, grade: grade, lang: lang(), seed: seed });
 
     const lengthButtons = [5, 10, 15, 20]
       .map(
@@ -1897,9 +1935,14 @@
       '</span><span class="learn-open-short" aria-hidden="true">∞</span>' +
       "</button>" +
       "</div>" +
+      '<div class="learn-hero-links">' +
+      '<button type="button" class="learn-link" data-learn-shuffle>' +
+      esc(t("learn.another")) +
+      "</button>" +
       '<button type="button" class="learn-link" data-learn-primer>' +
       esc(t("learn.howNames")) +
       "</button>" +
+      "</div>" +
       "</div>" +
       "</section>";
 
@@ -3167,6 +3210,12 @@
       }
       if (event.target.closest("[data-learn-primer]")) {
         openPrimer();
+        return;
+      }
+      if (event.target.closest("[data-learn-shuffle]")) {
+        store.settings.lessonSeed = (store.settings.lessonSeed || 0) + 1;
+        saveStore(store);
+        renderDashboard();
         return;
       }
       const choice = event.target.closest("[data-learn-choice]");
