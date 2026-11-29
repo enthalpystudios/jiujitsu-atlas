@@ -140,7 +140,8 @@
 *::after { box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
+  /* No global smooth scrolling: it animates view changes, focus and hash
+     routing, which reads as jank. Places that want it ask for it explicitly. */
   -webkit-text-size-adjust: 100%;
 }
 
@@ -149,6 +150,7 @@ html { touch-action: manipulation; }
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background:
     radial-gradient(1200px 620px at 12% -12%, var(--glow-1), transparent 62%),
     radial-gradient(900px 520px at 100% 0%, var(--glow-2), transparent 56%),
@@ -2553,6 +2555,55 @@ h2 {
   font-size: 0.8rem;
   line-height: 1.45;
 }
+
+.glossary-definition {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.glossary-confuse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+.glossary-confuse > span {
+  color: var(--faint);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.glossary-confuse-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.glossary-confuse-chip i {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.72rem;
+}
+
+.glossary-confuse-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 /* A term and the techniques that use it are two views of one thing. */
 .glossary-uses { margin-top: 11px; }

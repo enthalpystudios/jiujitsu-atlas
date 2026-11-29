@@ -1,0 +1,398 @@
+/* Learning-mode content for the Jiu-Jitsu Name Atlas.
+   Everything here is curated; everything derivable (name parts, senses,
+   minimal pairs, technique families) is computed in learn.js.
+   A second martial art only needs its own data.js + a file like this one. */
+window.ATLAS_LEARN_DATA = {
+  packId: "rfejyda-jiujitsu",
+  version: 1,
+
+  /* Families are the last meaningful atom of a name. The engine assigns a
+     technique to the family of its last part when that term is listed here;
+     otherwise it falls back to the category. */
+  families: [
+    { id: "gari", termId: "gari", name: "Gari", meaning: { en: "Reap", es: "Siega" } },
+    { id: "guruma", termId: "guruma", name: "Guruma", meaning: { en: "Wheel", es: "Rueda" } },
+    { id: "harai", termId: "harai", name: "Harai", meaning: { en: "Sweep", es: "Barrido" } },
+    { id: "barai", termId: "barai", name: "Barai", meaning: { en: "Sweep", es: "Barrido" } },
+    { id: "otoshi", termId: "otoshi", name: "Otoshi", meaning: { en: "Drop", es: "Caída" } },
+    { id: "gaeshi", termId: "gaeshi", name: "Gaeshi", meaning: { en: "Reversal", es: "Inversión" } },
+    { id: "gatame", termId: "gatame", name: "Gatame", meaning: { en: "Hold", es: "Control" } },
+    { id: "jime", termId: "jime", name: "Jime", meaning: { en: "Choke", es: "Estrangulación" } },
+    { id: "ukemi", termId: "ukemi", name: "Ukemi", meaning: { en: "Breakfall", es: "Caída segura" } },
+    { id: "uke", termId: "uke", name: "Uke", meaning: { en: "Receive / block", es: "Recibir / bloquear" } },
+    { id: "tsuki", termId: "tsuki", name: "Tsuki", meaning: { en: "Thrust", es: "Empuje" } },
+    { id: "geri", termId: "geri", name: "Geri", meaning: { en: "Kick", es: "Patada" } },
+    { id: "uchi", termId: "uchi", name: "Uchi", meaning: { en: "Strike / inside", es: "Golpe / interior" } },
+    { id: "dachi", termId: "dachi", name: "Dachi", meaning: { en: "Stance", es: "Posición" } },
+    { id: "kansetsu", termId: "kansetsu", name: "Kansetsu", meaning: { en: "Joint", es: "Articulación" } }
+  ],
+
+  /* The patterns the app can use as cloze frames. Examples must be real
+     techniques in data.js; the validator checks them. */
+  grammar: [
+    {
+      id: "size-direction-action",
+      pattern: "{size} + {direction} + {action}",
+      examples: ["O Soto Gari", "Ko Uchi Gari"],
+      explanation: {
+        en: "Read a name left to right: first how big, then which way, then what happens.",
+        es: "Lee el nombre de izquierda a derecha: primero el tamaño, luego la dirección y por último la acción."
+      }
+    },
+    {
+      id: "direction-foot-sweep",
+      pattern: "{direction} + {foot} + {sweep}",
+      examples: ["De Ashi Harai", "Okuri Ashi Harai"],
+      explanation: {
+        en: "The direction tells you how the foot is taken; harai/barai is the sweep.",
+        es: "La dirección dice cómo se toma el pie; harai/barai es el barrido."
+      }
+    },
+    {
+      id: "body-wheel",
+      pattern: "{body} + {wheel}",
+      examples: ["Koshi Guruma", "Hiza Guruma"],
+      explanation: {
+        en: "The body part is the wheel: hip wheel, knee wheel.",
+        es: "La parte del cuerpo es la rueda: rueda de cadera, rueda de rodilla."
+      }
+    },
+    {
+      id: "size-direction-drop",
+      pattern: "{size} + {direction} + {drop}",
+      examples: ["O Soto Otoshi", "Tai Otoshi"],
+      explanation: {
+        en: "The same shape as the reap, but the body drops instead of cutting.",
+        es: "La misma forma que la siega, pero el cuerpo cae en vez de segar."
+      }
+    },
+    {
+      id: "x-gatame",
+      pattern: "{x} + {hold}",
+      examples: ["Kesa Gatame", "Yoko Shiho Gatame"],
+      explanation: {
+        en: "Gatame closes the name: the technique is a hold, and x says which hold.",
+        es: "Gatame cierra el nombre: la técnica es un control, y x dice cuál."
+      }
+    },
+    {
+      id: "x-jime",
+      pattern: "{x} + {choke}",
+      examples: ["Kata Juji Jime", "Okuri Eri Jime"],
+      explanation: {
+        en: "Jime closes the name: a choke. The earlier words say how it is applied.",
+        es: "Jime cierra el nombre: una estrangulación. Las palabras anteriores dicen cómo se aplica."
+      }
+    },
+    {
+      id: "x-gaeshi",
+      pattern: "{x} + {reversal}",
+      examples: ["Kote Gaeshi", "Kuzure Kote Gaeshi"],
+      explanation: {
+        en: "Gaeshi means reversal or turn-over; kuzure marks a modified version.",
+        es: "Gaeshi significa inversión o giro; kuzure marca una versión modificada."
+      }
+    },
+    {
+      id: "x-dachi",
+      pattern: "{x} + {stance}",
+      examples: ["Zenkutsu Dachi", "Kokutsu Dachi"],
+      explanation: {
+        en: "Dachi is a stance; the first word describes the shape of the legs.",
+        es: "Dachi es una posición; la primera palabra describe la forma de las piernas."
+      }
+    },
+    {
+      id: "x-ukemi",
+      pattern: "{x} + {breakfall}",
+      examples: ["Mae Ukemi", "Ushiro Ukemi"],
+      explanation: {
+        en: "Ukemi is the safe fall; the direction tells you which way the body goes.",
+        es: "Ukemi es la caída segura; la dirección dice hacia dónde va el cuerpo."
+      }
+    }
+  ],
+
+  /* One line per core atom: a plain-language definition (never a gloss that
+     needs its own dictionary), the memory hook, and the words it is most
+     easily confused with — because a word is learned by contrast. */
+  termExtra: {
+    gari: {
+      mnemonic: { en: "A sickle reaping the leg away.", es: "Una hoz que siega la pierna." },
+      definition: {
+        en: "A reap: the leg is cut out from under your partner, the way a scythe cuts a stalk. The leg is not lifted away (that is a sweep) and it is not a straight drop.",
+        es: "Una siega: la pierna se corta por debajo del compañero, como una hoz corta un tallo. No se levanta (eso es un barrido) ni es una caída vertical."
+      },
+      confusedWith: ["harai", "otoshi", "guruma"]
+    },
+    harai: {
+      mnemonic: { en: "A sweep that clears the leg.", es: "Un barrido que despeja la pierna." },
+      definition: {
+        en: "A sweep: the foot is brushed sideways out from under your partner. You take the leg away rather than cutting it down.",
+        es: "Un barrido: el pie se lleva de lado por debajo del compañero. Le quitas la pierna en vez de cortarla hacia abajo."
+      },
+      confusedWith: ["gari", "otoshi"]
+    },
+    barai: {
+      mnemonic: { en: "The same sweep, voiced after a consonant.", es: "El mismo barrido, sonando tras consonante." },
+      definition: {
+        en: "The same word as harai (sweep). It is voiced as barai when it follows another sound, as in gedan barai.",
+        es: "La misma palabra que harai (barrido). Suena barai cuando va detrás de otro sonido, como en gedan barai."
+      },
+      confusedWith: ["harai", "gari"]
+    },
+    otoshi: {
+      mnemonic: { en: "A drop, not a reap.", es: "Una caída, no una siega." },
+      definition: {
+        en: "A drop: your partner goes straight down with little or no turning, like a weight let go.",
+        es: "Una caída: el compañero baja en vertical, con poco o ningún giro, como un peso que se suelta."
+      },
+      confusedWith: ["gari", "guruma"]
+    },
+    guruma: {
+      mnemonic: { en: "A wheel: the body turns over it.", es: "Una rueda: el cuerpo gira sobre ella." },
+      definition: {
+        en: "A wheel: the body rolls over your hip or knee like a wheel turning over.",
+        es: "Una rueda: el cuerpo rueda sobre tu cadera o tu rodilla, como una rueda que gira."
+      },
+      confusedWith: ["gari", "otoshi"]
+    },
+    gaeshi: {
+      mnemonic: { en: "Turn it over: a reversal.", es: "Darle la vuelta: una inversión." },
+      definition: {
+        en: "A reversal: the same attack is turned back the other way — often against the wrist.",
+        es: "Una inversión: el mismo ataque se le da la vuelta, a menudo contra la muñeca."
+      },
+      confusedWith: ["guruma"]
+    },
+    gatame: {
+      mnemonic: { en: "A hold that fixes the position.", es: "Un control que fija la posición." },
+      definition: {
+        en: "A hold or pin: the position is fixed and held, usually on the ground. It controls — it does not choke or bend a joint.",
+        es: "Un control o inmovilización: la posición se fija y se mantiene, normalmente en el suelo. Controla; no estrangula ni fuerza una articulación."
+      },
+      confusedWith: ["jime", "kansetsu"]
+    },
+    jime: {
+      mnemonic: { en: "A choke: the collar closes.", es: "Una estrangulación: el cuello se cierra." },
+      definition: {
+        en: "A choke: pressure on the neck, using the collar, the forearm or the legs.",
+        es: "Una estrangulación: presión en el cuello, con el cuello de la chaqueta, el antebrazo o las piernas."
+      },
+      confusedWith: ["gatame", "kansetsu"]
+    },
+    kansetsu: {
+      mnemonic: { en: "A joint of the body.", es: "Una articulación del cuerpo." },
+      definition: {
+        en: "A joint: this family bends or twists a joint (elbow, wrist) the wrong way.",
+        es: "Una articulación: esta familia dobla o gira una articulación (codo, muñeca) al revés."
+      },
+      confusedWith: ["gatame", "jime"]
+    },
+    ukemi: {
+      mnemonic: { en: "Receiving the ground safely.", es: "Recibir el suelo con seguridad." },
+      definition: {
+        en: "A breakfall: the safe way to receive the ground — you spread the landing over your body instead of fighting it.",
+        es: "Una caída segura: la forma segura de recibir el suelo; repartes el golpe por el cuerpo en vez de resistirlo."
+      }
+    },
+    ashi: {
+      mnemonic: { en: "Foot or leg — the base you take away.", es: "Pie o pierna: la base que quitas." },
+      definition: {
+        en: "The foot or leg: the base you take away in a sweep or a reap.",
+        es: "El pie o la pierna: la base que quitas en un barrido o una siega."
+      }
+    },
+    soto: {
+      mnemonic: { en: "Outside the body.", es: "Fuera del cuerpo." },
+      definition: {
+        en: "Outside: the action goes around the outside of your partner's body or leg.",
+        es: "Exterior: la acción va por el lado de fuera del cuerpo o la pierna."
+      },
+      confusedWith: ["uchi"]
+    },
+    uchi: {
+      mnemonic: { en: "Inside — or a strike, depending on the name.", es: "Dentro — o un golpe, según el nombre." },
+      definition: {
+        en: "Two different words share this sound: 内 inside, and 打ち a strike. The kanji tells you which; in a throwing name it is usually inside.",
+        es: "Dos palabras comparten este sonido: 内 (dentro) y 打ち (golpe). El kanji te dice cuál; en un nombre de proyección suele ser dentro."
+      },
+      confusedWith: ["soto"]
+    },
+    mae: {
+      mnemonic: { en: "Front.", es: "Delante." },
+      definition: { en: "Front: forwards, the direction you are facing.", es: "Delante: hacia delante, la dirección a la que miras." },
+      confusedWith: ["ushiro"]
+    },
+    ushiro: {
+      mnemonic: { en: "Behind.", es: "Detrás." },
+      definition: { en: "Behind: to the back.", es: "Detrás: hacia atrás." },
+      confusedWith: ["mae"]
+    },
+    yoko: {
+      mnemonic: { en: "Side.", es: "Lado." },
+      definition: { en: "Side: to the side, not the front or back.", es: "Lado: hacia el costado, ni delante ni detrás." }
+    },
+    ura: {
+      mnemonic: { en: "The back or hidden side.", es: "El reverso o lado oculto." },
+      definition: {
+        en: "The back or hidden side: the reverse of the usual grip or direction.",
+        es: "El reverso o lado oculto: lo contrario del agarre o la dirección habitual."
+      }
+    },
+    o: {
+      mnemonic: { en: "Major: the big version.", es: "Mayor: la versión grande." },
+      definition: { en: "Major or great: the big, full version. The opposite of ko.", es: "Grande o mayor: la versión grande y completa. Lo contrario de ko." },
+      confusedWith: ["ko"]
+    },
+    ko: {
+      mnemonic: { en: "Minor: the small version.", es: "Menor: la versión pequeña." },
+      definition: { en: "Minor or small: the small version. The opposite of o.", es: "Pequeño o menor: la versión pequeña. Lo contrario de o." },
+      confusedWith: ["o"]
+    },
+    kuzure: {
+      mnemonic: { en: "Modified: the shape is broken on purpose.", es: "Modificado: la forma se rompe a propósito." },
+      definition: {
+        en: "Modified: the same technique held differently — the shape is broken on purpose, not a mistake.",
+        es: "Modificado: la misma técnica con otro agarre; la forma se rompe a propósito, no es un error."
+      }
+    },
+    "goshi-koshi": {
+      mnemonic: { en: "The hip is the hinge.", es: "La cadera es la bisagra." },
+      definition: {
+        en: "The hip. Spoken koshi on its own, and goshi inside a compound (harai goshi, uki goshi).",
+        es: "La cadera. Se dice koshi solo, y goshi dentro de una palabra compuesta (harai goshi, uki goshi)."
+      },
+      confusedWith: ["tai"]
+    },
+    tai: {
+      mnemonic: { en: "The body itself.", es: "El cuerpo mismo." },
+      definition: {
+        en: "The body itself: the whole body is dropped or turned, not just a limb.",
+        es: "El cuerpo mismo: se deja caer o gira todo el cuerpo, no solo un miembro."
+      },
+      confusedWith: ["goshi-koshi"]
+    },
+    kesa: {
+      mnemonic: { en: "A scarf worn diagonally across the chest.", es: "Una bufanda cruzada en diagonal sobre el pecho." },
+      definition: {
+        en: "A scarf: the arm and head are held diagonally across the body, the way a scarf crosses a shoulder.",
+        es: "Una bufanda: el brazo y la cabeza se sujetan en diagonal, como una bufanda cruza un hombro."
+      },
+      confusedWith: ["shiho"]
+    },
+    shiho: {
+      mnemonic: { en: "Four directions: the body is pinned from four sides.", es: "Cuatro direcciones: el cuerpo se fija por cuatro lados." },
+      definition: {
+        en: "Four directions: the body is pinned from four sides, not just one like a scarf hold.",
+        es: "Cuatro direcciones: el cuerpo se fija por los cuatro lados, no por uno solo como la bufanda."
+      },
+      confusedWith: ["kesa"]
+    },
+    juji: {
+      mnemonic: { en: "A cross, like the character 十.", es: "Una cruz, como el carácter 十." },
+      definition: {
+        en: "A cross: two things — arms or sleeves — meet at right angles, like the character 十.",
+        es: "Una cruz: dos cosas (brazos o mangas) se cruzan en ángulo recto, como el carácter 十."
+      }
+    },
+    kata: {
+      mnemonic: { en: "One side, the shoulder, or a form — read the kanji.", es: "Un lado, el hombro o una forma: fíjate en el kanji." },
+      definition: {
+        en: "Three different words share this sound: 型 a form, 肩 the shoulder, and 片 single / one side.",
+        es: "Tres palabras comparten este sonido: 型 (forma), 肩 (hombro) y 片 (un lado)."
+      }
+    },
+    dachi: {
+      mnemonic: { en: "A stance: how you stand.", es: "Una posición: cómo estás de pie." },
+      definition: { en: "A stance: how you stand, the shape of the legs.", es: "Una posición: cómo estás de pie, la forma de las piernas." },
+      confusedWith: ["ukemi"]
+    },
+    tsuki: {
+      mnemonic: { en: "A thrust or punch.", es: "Un empuje o puñetazo." },
+      definition: { en: "A thrust or straight punch, driving forward.", es: "Un empuje o puñetazo recto, hacia delante." },
+      confusedWith: ["geri", "uchi"]
+    },
+    geri: {
+      mnemonic: { en: "A kick.", es: "Una patada." },
+      definition: { en: "A kick.", es: "Una patada." },
+      confusedWith: ["tsuki"]
+    },
+    ude: {
+      mnemonic: { en: "The arm.", es: "El brazo." },
+      definition: { en: "The forearm or arm.", es: "El antebrazo o el brazo." }
+    },
+    waza: {
+      mnemonic: { en: "A technique — it closes the name of a family.", es: "Una técnica: cierra el nombre de una familia." },
+      definition: {
+        en: "A technique, or a whole set of them. It ends the name of a family (nage waza, katame waza).",
+        es: "Una técnica, o todo un conjunto. Cierra el nombre de una familia (nage waza, katame waza)."
+      }
+    },
+    mawari: { mnemonic: { en: "Turning around.", es: "Girando." }, definition: { en: "Turning around.", es: "Girando." } },
+    mawashi: { mnemonic: { en: "Circular, like a roundhouse.", es: "Circular, como un giro." }, definition: { en: "Circular, like a roundhouse.", es: "Circular, como un giro." } }
+  },
+
+  /* Homonyms are the one place a bare word is not enough. The engine uses
+     these meanings when it builds a sense from a name part. */
+  senseMeanings: {
+    "uchi-inside": { en: "Inside", es: "Interior" },
+    "uchi-strike": { en: "Strike", es: "Golpe" },
+    "kata-form": { en: "Form", es: "Forma" },
+    "kata-shoulder": { en: "Shoulder", es: "Hombro" },
+    "kata-single": { en: "Single / one side", es: "Simple / un lado" },
+    "uke-receive": { en: "Receive / block", es: "Recibir / bloquear" }
+  },
+
+  /* The first session is deliberately narrow: the class words, the atoms that
+     unlock the most names, and ten 5th-kyu techniques. */
+  starter: {
+    termIds: [
+      "kihon", "atemi-waza", "uke-waza", "nage-waza", "katame-waza",
+      "osae-waza", "kansetsu-waza", "shime-waza",
+      "gatame", "gari", "geri", "tsuki", "uke", "ukemi", "ashi",
+      "goshi-koshi", "soto", "uchi", "o", "ko", "mae", "ushiro",
+      "yoko", "juji", "shiho", "kesa", "tai", "dachi", "jime",
+      "otoshi", "harai", "gaeshi", "guruma", "ude", "kuzure"
+    ],
+    techniqueIds: [
+      "kihon.ritsu-rei",
+      "kihon.mae-ukemi",
+      "kihon.ushiro-ukemi",
+      "kihon.zenkutsu-dachi",
+      "atemi.mae-tsuki",
+      "uke.gedan-barai",
+      "nage.o-soto-otoshi",
+      "nage.uki-goshi",
+      "osae.kesa-gatame",
+      "katame.kote-gaeshi"
+    ]
+  },
+
+  /* Which slot each atom fills in a name. Used to show a name as
+     "size + direction + action" instead of a flat list, which is the whole
+     teaching idea. Best-effort: unknown atoms fall back to "other". */
+  slots: {
+    o: "size", ko: "size", kuzure: "size", kata: "size",
+    soto: "direction", uchi: "direction", mae: "direction",
+    ushiro: "direction", yoko: "direction", ura: "direction",
+    de: "direction", okuri: "direction", mawari: "direction",
+    mawashi: "direction",
+    ashi: "body", te: "body", ude: "body", eri: "body", hiza: "body",
+    "goshi-koshi": "body", tai: "body", kote: "body", hadaka: "body",
+    kubi: "body", juji: "body", kesa: "body",
+    gari: "action", guruma: "action", harai: "action", barai: "action",
+    otoshi: "action", gaeshi: "action", gatame: "action", jime: "action",
+    tsuki: "action", geri: "action", uchi: "action", makikomi: "action",
+    garami: "action", gake: "action",
+    waza: "class", dachi: "class", ukemi: "class", kihon: "class"
+  },
+
+  /* The teaching order for a brand-new learner, before any question is
+     asked. Every id is checked by the validator. */
+  primer: {
+    ruleIds: ["size-direction-action"],
+    termIds: ["gari", "soto", "o"],
+    techniqueIds: ["nage.o-soto-gari"]
+  }
+};

@@ -6,11 +6,26 @@ Jiu-Jitsu kyu syllabus. It covers all five kyu belts (5th yellow → 1st brown):
 **124-term glossary**. The interface is bilingual (Spanish from Spain by
 default, English toggle); Japanese names stay Japanese.
 
+It is also a small **learning tutor**: it teaches the Japanese words as
+building blocks, then the techniques those blocks assemble, in short sessions
+you can stop at any time. The learning engine is generic — the Jiu-Jitsu
+content is one *pack*, and any martial art can supply its own.
+
 The whole app is static: no build step, no server, no dependencies. Open
 `index.html` in any modern browser and it works — including from `file://`.
 
 ## Views
 
+- **Aprender / Learn** — the default view. One button starts a lesson. A lesson
+  is a short spine — **Words** (the Japanese atoms, shown then practised),
+  **Combine** (building a name from them), **Techniques** (binding names to
+  frames), **Produce** (writing a name from memory) and **Read** (parsing names
+  you have not drilled). Each new piece is *shown* before it is ever asked. The
+  dashboard prints the plan — which words, whether you will build or write a
+  name, which techniques — before you press Start. Lengths are 5 / 10 / 15 / 20
+  minutes or **no limit**; you can leave at any time. It schedules reviews with a
+  small spaced-repetition model and remembers progress locally, which can be
+  exported and imported as JSON.
 - **Browse** — search, filter by category, sort by syllabus order, teaching
   order or source-video view count, and open a technique for a large stage with
   selectable phase thumbnails, key points, mistakes and the source video.
@@ -41,7 +56,7 @@ reduced and the controls move to where a thumb can reach them:
 - **One row of chrome.** The header is a single 60 px bar: the mark, a scope
   chip showing the active belt, and two icon buttons. On desktop the belt rail
   and the theme/language controls stay inline; on a phone they move into sheets.
-- **Bottom tab bar.** The four views live in the thumb zone, with 54 px targets
+- **Bottom tab bar.** The five views live in the thumb zone, with 54 px targets
   and safe-area padding, instead of a rail under the chin.
 - **Scope chip → belt sheet.** Tapping the chip opens a sheet of full-width belt
   rows with colour dots and counts. Picking one closes the sheet and rescopes
@@ -82,8 +97,12 @@ python3 -m http.server 8000
 
 ## Deep links and URL parameters
 
-- `#browse`, `#flashcards`, `#speed`, `#glossary`
-- `#card/katame.kote-gaeshi`
+Served over http(s) the view is a real path — `/learn`, `/browse`,
+`/flashcards`, `/speed`, `/glossary` — and an open technique card is
+`/browse#card/<id>`. `404.html` plus the service worker forward unknown paths
+back to the app, so reloads and shared links work on a static host. Opened
+straight from disk (`file://`) the same places are hashes: `#learn`, `#card/<id>`.
+
 - `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st`
 - `?theme=light|dark|auto`
 
@@ -105,10 +124,14 @@ The repository root is already the published site.
 ```
 index.html      markup and view shells
 styles.css      all styling (light/dark themes)
+learn.css       learning-mode additions
 app.js          rendering, routing, flashcards, speed round, audio
+learn.js        learning engine (pack, scheduler, items, session UI)
+learn-data.js   Jiu-Jitsu learning content: families, grammar, starter set
 i18n.js         English/Spanish interface strings
 data.js         all technique, category and glossary content
 cards/<id>/     technique frame images (01.jpg … 05.jpg)
+scripts/        Node-only checks: validate-learn.js, test-learn.js
 sw.js           service worker: offline shell, cached frames
 manifest.webmanifest   installable web app
 favicon.png     app icon, from the RFEJYDA Jiu-Jitsu patch (64 px)
@@ -118,6 +141,64 @@ icon-512.png    large icon (512 px)
 
 `data.js` is the single source of content. Each technique carries its Japanese
 name, translation, cue, key points, mistakes, source video and frame list.
+
+## Learning mode
+
+The learning engine in `learn.js` is deliberately separate from the Jiu-Jitsu
+content. It parses every name into **atoms** (the glossary terms), groups them
+into **families** and gives each technique a set of **minimal pairs** (names that
+differ by one atom). A pack supplies the terms, techniques, families, grammar
+patterns, mnemonics and starter set; the engine never hardcodes a word, a belt
+or a language.
+
+- **Session length is a budget, not a countdown.** The queue is assembled from
+  estimated seconds per item, trimmed to the budget, and always shows item
+  progress. You can stop whenever you want; "no limit" skips the budget entirely.
+- **It teaches before it tests.** A lesson has a visible spine —
+  **Words → Combine → Techniques** — shown at the top of the screen. The first
+  lesson opens with a question-free primer (the words, how they join, then a
+  whole name); "How names work" on the dashboard replays it any time. Every new
+  word or technique is *shown* with its meaning, memory hook and slot breakdown
+  before it is ever asked. A technique card opened from a lesson sits above it,
+  and Esc closes the card, not the lesson.
+- **Words are explained, not glossed.** Each atom carries a plain-language
+  definition — never a near-synonym the learner would have to look up — plus its
+  role in a name, a memory hook, and the words it is easily confused with
+  (`gari` reap vs `harai` sweep vs `otoshi` drop). The definition comes back as a
+  hint, in feedback, and as its own question — *read the explanation, produce the
+  word* — so the meaning is retrieved, not just shown. The Glossary view reads
+  from the same source, so the reference and the tutor always agree.
+- **It makes you produce, not just recognise.** Once a name has been practised,
+  a **Produce** act asks you to *write it from memory* — type the romaji, not
+  choose it. Answers are spelling-tolerant (case, spaces, hyphens and the odd
+  rendaku slip are forgiven), a **word bank** and **"I don't know"** are always
+  one tap away, and nothing is ever gated on typing. Production is the strongest
+  memory event there is, so it is saved for material that is already solid.
+- **Mastery is multi-stranded.** A technique is read / said / seen / applied, and
+  each strand grows on its own; words track recognise / produce / hear.
+- **Scheduling is FSRS-lite.** A small stability/difficulty model sets the next
+  review date. The current app's saved "known" list is migrated to "seen" on
+  first run.
+- **Accessibility toggles.** Text size, reduce motion, hide counters, and turn
+  the spoken pronunciation on or off — all in the main settings sheet. Focus is
+  always visible and every control is at least 44 px.
+
+Progress lives in `localStorage` under `jj_atlas_learn_v1` and can be exported
+and imported from the learning settings sheet.
+
+### Adding another martial art
+
+Drop in a new `data.js` (terms, techniques, categories) and a matching pack file
+like `learn-data.js` (families, grammar, starter set). `learn.js` builds the pack
+in `normalizePack()`; `scripts/test-learn.js` runs the whole loop against a tiny
+boxing fixture to prove no Jiu-Jitsu assumptions leak into the engine.
+
+### Checks
+
+```sh
+node scripts/validate-learn.js   # pack integrity and coverage
+node scripts/test-learn.js       # scheduler, items, migration, boxing fixture
+```
 
 ## Audio
 

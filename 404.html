@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jiu-Jitsu Name Atlas</title>
+    <script>
+      /* A static host has no rewrite rule, so a deep link such as /repo/learn
+         lands here as a 404. Send it back to the app, carrying the view in the
+         hash; the app then restores the clean path. */
+      (function () {
+        var views = ["learn", "browse", "flashcards", "glossary", "speed"];
+        var seg = location.pathname.replace(/\/+$/, "").split("/").pop() || "";
+        location.replace("./index.html" + (views.indexOf(seg) >= 0 ? "#" + seg : ""));
+      })();
+    </script>
+  </head>
+  <body>
+    <p><a href="./index.html">Abrir el Atlas de Nombres de Jiu-Jitsu</a></p>
+  </body>
+</html>

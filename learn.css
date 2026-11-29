@@ -1,0 +1,1055 @@
+/* ==========================================================================
+   Jiu-Jitsu Name Atlas — learning mode
+   Reuses the tokens in styles.css. Everything here is additive: with
+   learn.js absent the app keeps working exactly as before.
+   ========================================================================== */
+
+/* ---------- 1. Dashboard (inside #view-today) ---------- */
+
+.learn-hero {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--glow-1), transparent 60%),
+    var(--panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.learn-hero h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+
+/* The plan: the shape of the lesson, then the words it teaches. Two lines,
+   not a list — this is the first thing you see on a phone. */
+.learn-plan {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+
+.learn-plan-acts {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.learn-plan-sep {
+  margin: 0 6px;
+  color: var(--faint);
+  font-weight: 500;
+}
+
+.learn-plan-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.learn-start {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.05rem;
+}
+
+/* Everything below the action is quiet. */
+.learn-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.learn-lengths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The row of numbers reads for itself; the label stays for screen readers. */
+.learn-lengths-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.learn-length {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.learn-length:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.learn-length.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.learn-open-short { display: none; }
+
+.learn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.learn-link:hover { color: var(--accent); }
+
+.learn-tally {
+  margin: 14px 2px 0;
+  color: var(--faint);
+  font-size: 0.82rem;
+}
+
+/* ---------- 2. Session overlay ---------- */
+
+/* The whole app steps back: header, tab bar and footer disappear. */
+body.is-learning { overflow: hidden; }
+body.is-learning .topbar,
+body.is-learning .tabs,
+body.is-learning .footer { display: none !important; }
+
+/* A technique card opened from inside a session must sit above the overlay. */
+body.is-learning .modal { z-index: 90; }
+
+.learn-session {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overscroll-behavior: contain;
+}
+
+.learn-session[hidden] { display: none; }
+
+.learn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--line);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* The lesson map. Three words tell you where you are and what is left. */
+.learn-phases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.learn-phase {
+  color: var(--faint);
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.learn-phase.is-active {
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.learn-phase.is-done { color: var(--muted); }
+
+.learn-phase.is-done::after {
+  content: " ✓";
+  font-size: 0.72rem;
+}
+
+.learn-phase-sep {
+  color: var(--faint);
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+.learn-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.learn-close:hover { border-color: var(--accent); color: var(--accent); }
+
+.learn-bar {
+  position: relative;
+  height: 5px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.learn-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--accent);
+  transition: width 220ms var(--ease);
+}
+
+.learn-counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 8px 18px 0;
+  width: min(680px, 100%);
+  margin-inline: auto;
+  color: var(--faint);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-counter-step { white-space: nowrap; }
+
+.learn-counter-mix { color: var(--faint); }
+.learn-counter-mix:empty { display: none; }
+
+.learn-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 12px 18px calc(22px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 160px;
+  -webkit-overflow-scrolling: touch;
+}
+
+#learn-stage { display: grid; gap: 18px; }
+
+.learn-prompt { display: grid; gap: 8px; }
+
+.learn-eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.learn-word {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: calc(2rem * var(--learn-scale, 1));
+  font-weight: 720;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.learn-script {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: calc(1.3rem * var(--learn-scale, 1));
+}
+
+.learn-kana {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+
+.learn-context {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.learn-translation {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: calc(1.05rem * var(--learn-scale, 1));
+}
+
+.learn-speak,
+.learn-audio-big {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.learn-speak {
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+  flex: 0 0 auto;
+}
+
+.learn-audio-big {
+  width: 96px;
+  height: 96px;
+  font-size: 2.4rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.learn-speak:hover,
+.learn-audio-big:hover { border-color: var(--accent); }
+
+.learn-frame {
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: var(--stage-bg);
+}
+
+.learn-hint { justify-self: start; }
+
+.learn-hint-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 10px 10px 0;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+/* ---------- 3. Choices ---------- */
+
+.learn-choice-list { display: grid; gap: 10px; }
+
+.learn-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.learn-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), background 140ms var(--ease), transform 140ms var(--ease);
+}
+
+.learn-choice:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+
+.learn-choice:disabled { cursor: default; }
+
+.learn-choice-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--faint);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.learn-choice-label { min-width: 0; }
+
+.learn-image-choice {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.learn-image-choice img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--stage-bg);
+}
+
+.learn-image-choice .learn-choice-key {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+
+.learn-image-choice { position: relative; }
+
+.learn-choice.is-correct {
+  border-color: var(--good);
+  background: color-mix(in oklab, var(--good) 14%, var(--panel));
+}
+
+.learn-choice.is-wrong {
+  border-color: var(--bad);
+  background: color-mix(in oklab, var(--bad) 14%, var(--panel));
+}
+
+.learn-choice.is-selected { box-shadow: 0 0 0 2px var(--accent) inset; }
+
+/* ---------- 4. Build-from-chips ---------- */
+
+.learn-built,
+.learn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.learn-built {
+  min-height: 60px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  align-content: flex-start;
+}
+
+.learn-built-empty { color: var(--faint); font-size: 0.88rem; }
+
+.learn-chip {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), transform 140ms var(--ease), opacity 140ms var(--ease);
+}
+
+.learn-chip:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+
+.learn-chip:disabled { opacity: 0.35; cursor: default; }
+
+.learn-chip.is-built {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---------- 5. Feedback and summary ---------- */
+
+.learn-feedback {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.learn-feedback p { margin: 0; }
+
+.learn-feedback-title { font-size: 1.05rem; font-weight: 750; }
+.learn-feedback-title.is-good { color: var(--good); }
+.learn-feedback-title.is-bad { color: var(--bad); }
+
+.learn-feedback-note { color: var(--muted); font-size: 0.88rem; }
+
+.learn-contrast {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text-soft);
+  font-size: 0.88rem;
+}
+
+.learn-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.learn-feedback-actions .primary { flex: 1 1 auto; }
+.learn-feedback-actions .ghost { flex: 0 1 auto; }
+
+.learn-summary-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.learn-summary-actions .ghost { justify-self: center; }
+
+.learn-summary {
+  display: grid;
+  gap: 10px;
+  padding: 28px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+}
+
+.learn-summary h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.learn-summary p { margin: 0; color: var(--muted); }
+
+.learn-summary-list {
+  color: var(--text-soft) !important;
+  font-weight: 650;
+}
+
+#learn-actions { display: grid; gap: 10px; }
+
+/* One primary action; the ways out of a question recede beneath it. */
+.learn-actions-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.learn-actions-sub .ghost { flex: 1 1 0; }
+
+/* The focused primary action should read as "ready", not as an error ring. */
+.learn-session .primary:focus-visible {
+  outline-color: var(--primary-bg);
+  outline-offset: 3px;
+}
+
+/* ---------- 6. Teaching cards (shown, not graded) ---------- */
+
+.learn-hero-note {
+  margin: 8px 0 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.learn-teach { gap: 10px; }
+
+.learn-teach-meaning {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: calc(1.15rem * var(--learn-scale, 1));
+  line-height: 1.4;
+}
+
+.learn-definition {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: calc(0.95rem * var(--learn-scale, 1));
+  line-height: 1.55;
+}
+
+.learn-usage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.learn-usage-label {
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.learn-definition-prompt {
+  font-size: calc(1.08rem * var(--learn-scale, 1));
+  line-height: 1.55;
+}
+
+.learn-confuse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.learn-confuse-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.learn-confuse-chip b { font-size: 0.88rem; }
+.learn-confuse-chip i { font-style: normal; color: var(--muted); font-size: 0.76rem; }
+
+.learn-hook {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent-2);
+  background: var(--accent-soft);
+  border-radius: 0 10px 10px 0;
+  color: var(--text-soft);
+  font-size: 0.92rem;
+}
+
+.learn-teach-label {
+  margin: 8px 0 0;
+  color: var(--faint);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.learn-teach-note {
+  margin: 4px 0 0;
+  color: var(--faint);
+  font-size: 0.82rem;
+}
+
+.learn-examples {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.learn-example {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease);
+}
+
+.learn-example.is-static { cursor: default; }
+.learn-example:hover { border-color: var(--accent); }
+.learn-example.is-static:hover { border-color: var(--line); }
+
+.learn-example img {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--stage-bg);
+}
+
+.learn-example-body { display: grid; gap: 1px; min-width: 0; }
+.learn-example-body b { font-size: 0.9rem; }
+.learn-example-body i { font-style: normal; color: var(--muted); font-size: 0.76rem; }
+.learn-example-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.learn-part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.learn-part b { color: var(--text); font-size: 0.78rem; }
+.learn-part-sep { color: var(--faint); font-size: 0.72rem; }
+
+.learn-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.learn-slot {
+  display: grid;
+  gap: 2px;
+  min-width: 88px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.learn-slot em {
+  color: var(--accent);
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.learn-slot b { font-size: 1.12rem; }
+.learn-slot i { color: var(--muted); font-style: normal; font-size: 0.78rem; }
+
+.learn-slot-plus {
+  align-self: center;
+  color: var(--faint);
+  font-weight: 750;
+}
+
+/* Two real names, stacked, so the shared word and the changed words line up. */
+.learn-compose-title {
+  margin: 0;
+  font-size: calc(1.2rem * var(--learn-scale, 1));
+  line-height: 1.3;
+}
+
+.learn-compose { display: grid; gap: 14px; }
+.learn-compose-row { display: grid; gap: 6px; }
+
+.learn-compose-parts {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.learn-part-lg {
+  flex: 1 1 0;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.learn-part-lg b { font-size: 1.05rem; }
+.learn-part-lg i { color: var(--muted); font-style: normal; font-size: 0.72rem; }
+
+.learn-part-lg.is-shared {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.learn-part-lg.is-shared b { color: var(--accent); }
+
+.learn-compose-parts .learn-part-sep {
+  align-self: center;
+  color: var(--faint);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.learn-compose-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.learn-compose-name img {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--stage-bg);
+}
+
+.learn-compose-name b { color: var(--text); font-size: 0.9rem; }
+
+.learn-compose-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Orientation: the families a name can belong to. */
+.learn-cats {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-cat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.learn-cat-mark {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--cat-color, var(--accent));
+}
+
+.learn-cat-body { display: grid; gap: 1px; min-width: 0; }
+.learn-cat-body b { font-size: 0.95rem; }
+.learn-cat-body i { font-style: normal; color: var(--muted); font-size: 0.78rem; }
+.learn-cat-body small { color: var(--faint); font-size: 0.72rem; }
+
+/* The name, laid out as its pieces, for the parsing question. */
+.learn-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.learn-word-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- 7. Writing the answer (production) ---------- */
+
+.learn-type { display: block; }
+
+.learn-input {
+  width: 100%;
+  min-height: 58px;
+  padding: 14px 16px;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: calc(1.3rem * var(--learn-scale, 1));
+  letter-spacing: 0.02em;
+  /* Keep the field clear of the on-screen keyboard on a phone. */
+  scroll-margin: 140px 0;
+}
+
+.learn-input::placeholder { color: var(--faint); }
+
+.learn-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.learn-input.is-correct {
+  border-color: var(--good);
+  background: color-mix(in oklab, var(--good) 12%, var(--panel));
+}
+
+.learn-input.is-wrong {
+  border-color: var(--bad);
+  background: color-mix(in oklab, var(--bad) 12%, var(--panel));
+}
+
+.learn-input:disabled { opacity: 1; -webkit-text-fill-color: var(--text); }
+
+.learn-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.learn-bank-chip {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.learn-bank-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- 8. Learning settings sheet ---------- */
+
+.learn-seg { margin-bottom: 6px; }
+
+.learn-setting-label {
+  margin: 16px 0 6px;
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.learn-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.learn-data-actions .ghost { flex: 1 1 auto; }
+
+/* Destructive actions are separated and quieter than everything else. */
+.learn-danger {
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--bad);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.learn-danger:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.learn-danger-note {
+  margin: 2px 0 0;
+  color: var(--faint);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+/* Forgetting one word or technique, from the reference views. */
+.glossary-forget,
+.modal-forget {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.glossary-forget:hover,
+.modal-forget:hover { color: var(--bad); }
+
+/* ---------- 9. Motion, mobile and large screens ---------- */
+
+:root[data-reduce-motion="true"] * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (min-width: 720px) {
+  .learn-body { padding-top: 32px; }
+  .learn-hero { padding: 26px; }
+  .learn-hero h3 { font-size: 1.7rem; }
+}
+
+/* On a phone the lesson map collapses to the current act plus "step k/n",
+   so the header stays one calm line instead of wrapping to three. */
+@media (max-width: 599px) {
+  .learn-phases .learn-phase { display: none; }
+  .learn-phases .learn-phase.is-active { display: inline; }
+  .learn-phase-sep { display: none; }
+  .learn-phases::after {
+    content: attr(data-step);
+    margin-left: 8px;
+    color: var(--faint);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+  .learn-word { font-size: calc(1.7rem * var(--learn-scale, 1)); }
+  .learn-input { font-size: calc(1.15rem * var(--learn-scale, 1)); }
+
+  /* The dashboard has to be short on a phone. */
+  .learn-hero {
+    padding: 16px;
+    gap: 12px;
+    border-radius: var(--radius);
+  }
+  .learn-hero h3 { font-size: 1.2rem; }
+  .learn-plan-acts { font-size: 0.86rem; }
+  .learn-plan-detail { font-size: 0.84rem; }
+  .learn-length { padding: 8px 12px; font-size: 0.82rem; }
+  .learn-hero-meta { justify-content: flex-start; }
+  .learn-open-full { display: none; }
+  .learn-open-short { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-bar i,
+  .learn-choice,
+  .learn-chip { transition: none; }
+}

@@ -1,12 +1,16 @@
 /* Offline for the mat: the shell is served fresh when online and from the
    cache when not; the card images are cache-first, since they never change
    once a technique's frames are set. */
-const CACHE = "jj-atlas-v29";
+const CACHE = "jj-atlas-v41";
 const CORE = [
   "./",
   "./index.html",
+  "./404.html",
   "./styles.css",
+  "./learn.css",
   "./app.js",
+  "./learn.js",
+  "./learn-data.js",
   "./i18n.js",
   "./data.js",
   "./manifest.webmanifest",
@@ -57,6 +61,20 @@ self.addEventListener("fetch", (event) => {
   // Images are immutable here: take them from the cache first.
   if (request.destination === "image") {
     event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then(put)));
+    return;
+  }
+
+  // A deep link such as /repo/learn is not a real file on a static host. Serve
+  // the shell instead, so reloads, shared links and offline all reach the app.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) return put(response);
+          return caches.match("./index.html").then((hit) => hit || response);
+        })
+        .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
+    );
     return;
   }
 

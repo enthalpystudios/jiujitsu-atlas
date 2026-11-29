@@ -16,6 +16,36 @@
   const GRADES = DATA.grades || [];
   const LANGS = DATA.meta.languages || ["en", "es"];
 
+  /* Routing. Served over http(s) the app uses real paths (/learn, /browse), so
+     the URL shows where you are. Opened straight from disk paths cannot work,
+     so it falls back to hashes (#learn). The base is taken from the script's
+     own URL, so sub-path hosting (GitHub Pages /repo/) needs no configuration. */
+  const SCRIPT_URL = (document.currentScript && document.currentScript.src) || "";
+  const BASE = SCRIPT_URL
+    ? SCRIPT_URL.slice(0, SCRIPT_URL.lastIndexOf("/") + 1)
+    : location.href.slice(0, location.href.lastIndexOf("/") + 1);
+  const BASE_PATH = new URL(BASE, location.href).pathname;
+  const PATH_ROUTING = location.protocol === "http:" || location.protocol === "https:";
+
+  /* The curated plain-language definitions live in the learning pack. The
+     glossary is the reference for the same words, so it reads from the same
+     source and the two can never disagree. */
+  const LEARN_EXTRA = (window.ATLAS_LEARN_DATA && window.ATLAS_LEARN_DATA.termExtra) || {};
+  function learnSlug(value) {
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+  const GLOSSARY_BY_SLUG = Object.fromEntries(GLOSSARY.map((entry) => [learnSlug(entry.term), entry]));
+  function localized(value) {
+    if (!value) return "";
+    if (typeof value === "string") return value;
+    return value[state.lang] || value.en || value.es || "";
+  }
+
   const STORAGE = {
     known: "jj_atlas_known",
     best: "jj_atlas_best",
@@ -125,7 +155,7 @@
   }
 
   const state = {
-    view: "today",
+    view: "learn",
     lang: initialLang(),
     theme: initialTheme(),
     filterCategory: "all",
@@ -303,7 +333,7 @@
     renderGlossaryCategories();
     renderNameGrammar();
     renderKyuGuide();
-    renderToday();
+    renderLearn();
     renderSpeedDir();
     renderSpeedMode();
     updateSpeedStats();
@@ -323,7 +353,7 @@
     renderFlash();
     renderGlossaryCategories();
     renderKyuGuide();
-    renderToday();
+    renderLearn();
     renderSpeedDir();
     applyI18n();
     updateSpeedStats();
@@ -889,7 +919,7 @@
     setKnown(key, !isKnown(key));
     renderBrowse();
     renderFlash();
-    renderToday();
+    renderLearn();
   }
 
   /* Marks a card as known without moving on. It sits on the card because it is
@@ -959,15 +989,57 @@
 
   /* Everything that can be shown, then the subset that owns a tab. The
      speed round is launched from Hoy rather than sitting in the bar. */
-  const VIEWS = ["today", "browse", "flashcards", "glossary", "speed"];
-  const TABS = ["today", "browse", "flashcards", "speed", "glossary"];
+  const VIEWS = ["learn", "browse", "flashcards", "glossary", "speed"];
+  const TABS = ["learn", "browse", "flashcards", "speed", "glossary"];
 
-  function writeHash(hash) {
-    if (location.hash === hash) return;
+  /* The URL for a view. Over http(s) it is a real path (/learn); a technique
+     card is kept in the hash so the path never nests (nested paths would break
+     relative asset URLs on reload). From disk it is a plain hash. */
+  function routeUrl(view, cardId) {
+    if (!PATH_ROUTING) return cardId ? "#card/" + cardId : "#" + view;
+    return BASE + view + (cardId ? "#card/" + cardId : "");
+  }
+
+  function cardIdFromHash() {
+    const raw = location.hash.replace(/^#/, "");
+    return raw.indexOf("card/") === 0 ? decodeURIComponent(raw.slice(5)) : null;
+  }
+
+  function writeRoute(view, cardId, mode) {
+    const url = routeUrl(view, cardId);
+    let same = false;
     try {
-      history.replaceState(null, "", hash);
+      same = new URL(url, location.href).href === location.href;
     } catch (_) {
-      location.hash = hash;
+      same = false;
+    }
+    if (same) return;
+    try {
+      if (mode === "push") history.pushState(null, "", url);
+      else history.replaceState(null, "", url);
+    } catch (_) {
+      location.href = url;
+    }
+  }
+
+  /* The view named by the current path, if there is one. */
+  function pathView() {
+    if (!PATH_ROUTING) return null;
+    const rest =
+      location.pathname.indexOf(BASE_PATH) === 0
+        ? location.pathname.slice(BASE_PATH.length)
+        : location.pathname.replace(/^\/+/, "");
+    const segment = decodeURIComponent(rest).replace(/\/+$/, "");
+    return VIEWS.includes(segment) ? segment : null;
+  }
+
+  /* On first load, give the landing view an addressable URL: /index.html
+     becomes /learn, and a bare file gets #learn. */
+  function normalizeUrl(view) {
+    if (PATH_ROUTING) {
+      if (!pathView()) writeRoute(view, cardIdFromHash(), "replace");
+    } else if (!location.hash || location.hash === "#today") {
+      writeRoute(view, cardIdFromHash(), "replace");
     }
   }
 
@@ -979,7 +1051,7 @@
     }
     state.view = view;
     closeSheet();
-    closeModal();
+    closeModal({ writeUrl: false });
     syncHeaderForView();
     VIEWS.forEach((name) => {
       const section = document.getElementById(`view-${name}`);
@@ -992,7 +1064,7 @@
       tab.classList.toggle("active", active);
       tab.setAttribute("aria-selected", String(active));
     });
-    if (view === "today") renderToday();
+    if (view === "learn") renderLearn();
     if (view === "browse") renderBrowse();
     if (view === "flashcards") renderFlash();
     if (view === "glossary") {
@@ -1004,7 +1076,7 @@
       renderSpeedMode();
       if (state.speedMode === "quick" && !state.speed.running && !state.speed.question) showSpeedStart();
     }
-    if (options.updateHash !== false) writeHash(`#${view}`);
+    if (options.updateHash !== false) writeRoute(view, null, options.push ? "push" : "replace");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1451,6 +1523,11 @@
               <ul>${pickArray(tech, "mistakes").map((mistake) => `<li>${escapeHtml(mistake)}</li>`).join("")}</ul>
             </section>
             ${sourceLine}
+            ${
+              window.ATLAS_LEARN && window.ATLAS_LEARN.hasTech && window.ATLAS_LEARN.hasTech(tech.id)
+                ? `<button type="button" class="modal-forget" data-learn-forget-tech="${escapeHtml(tech.id)}">${escapeHtml(t("learn.forgetTech"))}</button>`
+                : ""
+            }
           </div>
         </div>
       </div>`;
@@ -1459,7 +1536,7 @@
     modal.hidden = false;
     markDragSurface($(".modal-panel", modal), $(".modal-layout", modal));
     document.body.style.overflow = "hidden";
-    if (options.updateHash !== false) writeHash(`#card/${tech.id}`);
+    if (options.updateHash !== false) writeRoute(state.view, tech.id, "push");
     const close = $(".modal-close", modal);
     if (close && !options.keepFocus) close.focus({ preventScroll: true });
   }
@@ -1494,7 +1571,7 @@
     selectModalFrame(state.modalFrame + delta);
   }
 
-  function closeModal() {
+  function closeModal(options = {}) {
     stopStageVideo();
     const modal = $("#modal");
     modal.hidden = true;
@@ -1502,7 +1579,7 @@
     $("#modal-content").innerHTML = "";
     state.modalId = null;
     state.modalFrame = 0;
-    if (location.hash.startsWith("#card/")) writeHash(`#${state.view}`);
+    if (options.writeUrl !== false && cardIdFromHash()) writeRoute(state.view, null, "replace");
   }
 
   let youTubeApi = null;
@@ -2076,7 +2153,7 @@
     if (rounds && !state.rounds.running) showRoundsStart();
   }
 
-  /* ---------------- today ---------------- */
+  /* ---------------- learn (the landing view) ---------------- */
 
   function dayIndex() {
     const now = new Date();
@@ -2091,8 +2168,8 @@
     return list[(dayIndex() * 7 + offset * 13) % list.length];
   }
 
-  function renderToday() {
-    const date = $("#today-date");
+  function renderLearn() {
+    const date = $("#learn-date");
     if (date) {
       try {
         date.textContent = new Date().toLocaleDateString(state.lang === "es" ? "es-ES" : "en-GB", {
@@ -2105,11 +2182,20 @@
       }
     }
 
+    /* Learning mode owns this view when it is present. */
+    const leg = $("#learn-legacy");
+    if (window.ATLAS_LEARN && typeof window.ATLAS_LEARN.renderDashboard === "function" && $("#learn-dash")) {
+      if (leg) leg.hidden = true;
+      window.ATLAS_LEARN.renderDashboard();
+      return;
+    }
+    if (leg) leg.hidden = false;
+
     const word = dailyPick(GLOSSARY, 0);
-    const wordHost = $("#today-word");
+    const wordHost = $("#learn-word");
     if (wordHost) {
       wordHost.innerHTML = word
-        ? `<p class="today-card-label">${escapeHtml(t("today.word"))}</p>
+        ? `<p class="today-card-label">${escapeHtml(t("learnView.word"))}</p>
            <h3 class="today-word">${escapeHtml(word.term)} ${speakButton(word.term)}</h3>
            <p class="today-reading">${escapeHtml(word.reading)}${kanaFor(word.term) ? `<span class="kana">${escapeHtml(kanaFor(word.term))}</span>` : ""}</p>
            <p class="today-meaning">${escapeHtml(pick(word, "meaning"))}</p>
@@ -2119,31 +2205,31 @@
     }
 
     const tech = dailyPick(activeTech(), 3);
-    const techHost = $("#today-tech");
+    const techHost = $("#learn-tech");
     if (techHost) {
       const hero = tech ? heroFrame(tech) : null;
       techHost.innerHTML = tech
-        ? `<p class="today-card-label">${escapeHtml(t("today.technique"))}</p>
+        ? `<p class="today-card-label">${escapeHtml(t("learnView.technique"))}</p>
            ${hero ? `<button type="button" class="today-thumb" data-open-card="${tech.id}"><img src="${hero.src}" alt="" loading="lazy"></button>` : ""}
            <h3 class="today-word">${escapeHtml(tech.japanese)} ${speakButton(tech.japanese)}</h3>
            <p class="today-meaning">${escapeHtml(pick(tech, "translation"))}</p>
            <p class="today-note">${escapeHtml(pick(tech, "cue"))}</p>
-           <button type="button" class="ghost today-open" data-open-card="${tech.id}">${escapeHtml(t("today.openCard"))}</button>`
+           <button type="button" class="ghost today-open" data-open-card="${tech.id}">${escapeHtml(t("learnView.openCard"))}</button>`
         : "";
     }
 
-    const progress = $("#today-progress");
+    const progress = $("#learn-progress");
     if (progress) {
       const pool = activeTech();
       const known = pool.filter((item) => isKnown(item.id)).length;
       const pct = pool.length ? Math.round((known / pool.length) * 100) : 0;
       progress.innerHTML = `
         <div class="today-progress-head">
-          <span>${escapeHtml(t("today.known", { n: known, total: pool.length }))}</span>
+          <span>${escapeHtml(t("learnView.known", { n: known, total: pool.length }))}</span>
           <span class="today-progress-pct">${pct}%</span>
         </div>
         <div class="today-bar"><i style="width:${pct}%"></i></div>
-        <p class="today-best">${escapeHtml(t("today.best", { n: state.speed.best }))}</p>`;
+        <p class="today-best">${escapeHtml(t("learnView.best", { n: state.speed.best }))}</p>`;
     }
   }
 
@@ -2388,7 +2474,7 @@
     $("#flash-known").checked = next;
     renderBrowse();
     renderFlash();
-    renderToday();
+    renderLearn();
   }
 
 
@@ -2928,7 +3014,9 @@
     const items = GLOSSARY.filter((item) => {
       if (state.glossaryGroup !== "all" && item.group !== state.glossaryGroup) return false;
       if (!query) return true;
-      return [item.term, item.reading, item.meaning, item.meaning_es, item.note, item.note_es]
+      const extra = LEARN_EXTRA[learnSlug(item.term)];
+      const definition = extra ? localized(extra.definition) : "";
+      return [item.term, item.reading, item.meaning, item.meaning_es, item.note, item.note_es, definition]
         .join(" ")
         .toLowerCase()
         .includes(query);
@@ -2936,6 +3024,19 @@
     host.innerHTML = items
       .map((item) => {
         const ids = techniquesForTerm(item.term);
+        const extra = LEARN_EXTRA[learnSlug(item.term)];
+        const definition = extra ? localized(extra.definition) : "";
+        const confuse =
+          extra && extra.confusedWith && extra.confusedWith.length
+            ? `<p class="glossary-confuse"><span>${escapeHtml(t("learn.confuseLabel"))}</span>${extra.confusedWith
+                .map((id) => {
+                  const other = GLOSSARY_BY_SLUG[id];
+                  return other
+                    ? `<button type="button" class="glossary-confuse-chip" data-gloss="${escapeHtml(other.term)}">${escapeHtml(other.term)}<i>${escapeHtml(pick(other, "meaning"))}</i></button>`
+                    : "";
+                })
+                .join("")}</p>`
+            : "";
         const uses = ids.length
           ? `<div class="glossary-uses">
               <p class="glossary-uses-label">${escapeHtml(t("glossary.uses", { n: ids.length }))}</p>
@@ -2956,8 +3057,15 @@
             <span class="glossary-reading">${item.reading}${kanaFor(item.term) ? `<span class="kana">${escapeHtml(kanaFor(item.term))}</span>` : ""}</span>
           </div>
           <p class="glossary-meaning">${escapeHtml(pick(item, "meaning"))}</p>
+          ${definition ? `<p class="glossary-definition">${escapeHtml(definition)}</p>` : ""}
           <p class="glossary-note">${escapeHtml(pick(item, "note"))}</p>
+          ${confuse}
           ${uses}
+          ${
+            window.ATLAS_LEARN && window.ATLAS_LEARN.hasTerm && window.ATLAS_LEARN.hasTerm(item.term)
+              ? `<button type="button" class="glossary-forget" data-learn-forget-term="${escapeHtml(item.term)}">${escapeHtml(t("learn.forget"))}</button>`
+              : ""
+          }
         </article>`;
       })
       .join("");
@@ -2968,7 +3076,7 @@
 
   function bindEvents() {
     $$(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => setView(tab.getAttribute("data-view")));
+      tab.addEventListener("click", () => setView(tab.getAttribute("data-view"), { push: true }));
     });
 
     // Browse (delegated, so the inline controls and the sheet stay in step)
@@ -3024,7 +3132,7 @@
       if (item) item.classList.toggle("is-known", next);
       refreshExamCounts();
       renderBrowse();
-      renderToday();
+      renderLearn();
       renderFlash();
     });
 
@@ -3375,20 +3483,20 @@
 
   /* ---------------- init ---------------- */
 
-  function routeFromHash() {
+  function routeFromLocation() {
     const raw = location.hash.replace(/^#/, "");
     const hash = raw ? decodeURIComponent(raw) : "";
-    if (hash.startsWith("card/")) {
-      const id = hash.slice(5);
-      if (!TECH_BY_ID[id]) return;
-      if (state.view !== "browse") setView("browse", { updateHash: false });
-      openModal(id, { updateHash: false });
-      return;
-    }
-    if (VIEWS.includes(hash)) {
-      closeModal();
-      setView(hash, { updateHash: false });
-    }
+    let view = pathView();
+    /* The landing view used to be linked as #today; keep those links alive. */
+    if (!view && hash === "today") view = "learn";
+    if (!view && VIEWS.includes(hash)) view = hash;
+    if (!view && !PATH_ROUTING && hash.indexOf("card/") === 0) view = "browse";
+
+    if (view) setView(view, { updateHash: false });
+
+    const cardId = hash.indexOf("card/") === 0 ? hash.slice(5) : null;
+    if (cardId && TECH_BY_ID[cardId]) openModal(cardId, { updateHash: false });
+    else closeModal({ writeUrl: false });
   }
 
   function preloadHeroes() {
@@ -3434,7 +3542,7 @@
     renderNameGrammar();
     renderKyuGuide();
     renderGlossaryMode();
-    renderToday();
+    renderLearn();
     rebuildFlashOrder();
     renderFlash();
     readRoundsCfg();
@@ -3443,8 +3551,12 @@
     renderSpeedMode();
     updateSpeedStats();
     bindEvents();
-    routeFromHash();
-    window.addEventListener("hashchange", routeFromHash);
+    routeFromLocation();
+    /* Give the landing view an addressable URL, and keep back/forward working
+       as the learner moves between views. */
+    normalizeUrl(state.view);
+    window.addEventListener("hashchange", routeFromLocation);
+    window.addEventListener("popstate", routeFromLocation);
     syncClearButtons();
     initVoices();
     preloadHeroes();
@@ -3463,6 +3575,27 @@
       },
     };
   }
+
+  /* A narrow bridge for the learning layer. The rest of this IIFE stays
+     private on purpose; only what learns.js genuinely needs is exposed. */
+  window.ATLAS_APP = {
+    t: t,
+    pick: pick,
+    escapeHtml: escapeHtml,
+    kanaFor: kanaFor,
+    speak: speak,
+    speakButton: speakButton,
+    heroFrame: heroFrame,
+    openModal: openModal,
+    closeModal: closeModal,
+    setView: setView,
+    isKnown: isKnown,
+    setKnown: setKnown,
+    activeTech: activeTech,
+    getLang: () => state.lang,
+    getGrade: () => state.grade,
+    getTech: (id) => TECH_BY_ID[id] || null,
+  };
 
   init();
 })();

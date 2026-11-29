@@ -1,0 +1,433 @@
+/* Tests for the learning engine. Pure Node, no framework.
+   Run: node scripts/test-learn.js */
+
+const path = require("path");
+
+global.window = global;
+require(path.join(__dirname, "..", "data.js"));
+require(path.join(__dirname, "..", "learn-data.js"));
+const Core = require(path.join(__dirname, "..", "learn.js"));
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function ok(label, condition, detail) {
+  if (condition) {
+    passed += 1;
+    return;
+  }
+  failed += 1;
+  failures.push(label + (detail ? " — " + detail : ""));
+}
+
+function group(name, fn) {
+  console.log("\n" + name);
+  fn();
+}
+
+/* Deterministic RNG so a failure can be reproduced. */
+function seeded(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/* ---------------- scheduler ---------------- */
+
+group("Scheduler", () => {
+  const today = "2026-01-01";
+  let again = Core.Scheduler.newState({ today: today });
+  let good = Core.Scheduler.newState({ today: today });
+  good = Core.Scheduler.grade(good, "good", today);
+  again = Core.Scheduler.grade(again, "again", today);
+  ok("good grade pushes due into the future", Core.daysBetween(today, good.due) >= 1, good.due);
+  ok("again grade keeps due today", Core.daysBetween(today, again.due) === 0, again.due);
+  ok("again records a lapse", again.lapses === 1, String(again.lapses));
+
+  let a = Core.Scheduler.newState({ today: today });
+  let b = Core.Scheduler.newState({ today: today });
+  a = Core.Scheduler.grade(a, "good", today);
+  b = Core.Scheduler.grade(b, "easy", today);
+  ok("easy yields a longer interval than good", Core.daysBetween(today, b.due) > Core.daysBetween(today, a.due));
+
+  const r0 = Core.Scheduler.retrievability(0, 5);
+  const r10 = Core.Scheduler.retrievability(10, 5);
+  ok("retrievability decreases with time", r0 > r10, r0 + " > " + r10);
+  ok("retrievability stays in (0,1]", r0 <= 1 && r10 >= 0);
+});
+
+/* ---------------- item factory ---------------- */
+
+group("Item factory", () => {
+  const rng = seeded(7);
+  const sense = Core.PACK.senses[0];
+  const termItem = Core.makeItem(Core.PACK, sense, "term_meaning", rng, "en");
+  ok("term item has four choices", termItem.choices.length === 4, String(termItem.choices.length));
+  ok("term item has exactly one correct choice", termItem.choices.filter((c) => c.correct).length === 1);
+  ok("term item correctId points at a choice", termItem.choices.some((c) => c.id === termItem.correctId));
+
+  const tech = Core.PACK.techniques.find((t) => t.media.length && t.parts.length >= 2);
+  const build = Core.makeItem(Core.PACK, tech, "build_name", rng, "en");
+  ok("build item has at least two answer chips", build.answer.length >= 2, String(build.answer.length));
+  ok("build item has distractors", build.chips.length > build.answer.length);
+  ok("build answer chips all exist", build.answer.every((senseId) => build.chips.some((chip) => chip.senseId === senseId)));
+
+  const frame = Core.makeItem(Core.PACK, tech, "frame_name", rng, "en");
+  ok("frame item carries media", Boolean(frame.prompt.media && frame.prompt.media.src));
+
+  const definedSense = Core.PACK.senses.find(
+    (s) => ((s.term || Core.PACK.termById[s.termId]) || {}).definition
+  );
+  const defItem = Core.makeDefinitionItem(Core.PACK, definedSense, rng, "en");
+  ok("definition item asks from the explanation", defItem && Boolean(defItem.prompt.definition));
+  ok("definition item offers four words", defItem && defItem.choices.length === 4, defItem ? String(defItem.choices.length) : "null");
+  ok("definition item has one right word", defItem && defItem.choices.filter((c) => c.correct).length === 1);
+  const defText = String(
+    (defItem.prompt.definition && (defItem.prompt.definition.en || defItem.prompt.definition.es)) || ""
+  ).toLowerCase();
+  ok(
+    "definition item does not name its distractors in the text",
+    defItem.choices
+      .filter((c) => !c.correct)
+      .every((c) => {
+        const sense = Core.PACK.senses.find((s) => s.id === c.id);
+        const meaning = String(
+          (sense && sense.meaning && (sense.meaning.en || sense.meaning.es)) || ""
+        ).toLowerCase();
+        return !meaning || meaning.length <= 2 || defText.indexOf(meaning) < 0;
+      })
+  );
+});
+
+/* ---------------- teaching items ---------------- */
+
+group("Teaching items", () => {
+  const sense = Core.PACK.senses.find((s) => s.id === "gari") || Core.PACK.senses[0];
+  const teach = Core.makeItem(Core.PACK, sense, "teach_term");
+  ok("teach_term is question-free", teach && teach.kind === "teach_term" && !teach.choices);
+  ok("teach_term carries meaning", Boolean(teach.teach && teach.teach.meaning));
+  ok("teach_term shows a real example", (teach.teach.examples || []).length > 0);
+  ok("teach_term defines the word in plain language", Boolean(teach.teach.definition));
+  ok("teach_term flags confusable words", (teach.teach.confusedWith || []).length > 0);
+  ok("teach_term shows the word's role in a name", Boolean(teach.teach.slot));
+  const termItem = Core.makeItem(Core.PACK, sense, "term_meaning", seeded(2), "en");
+  ok("term question offers the definition as a hint", Boolean(termItem.prompt.definition));
+  ok("term feedback repeats the definition", Boolean(termItem.feedback.definition));
+
+  const tech = Core.PACK.techniques.find((t) => t.media.length && t.parts.length >= 2);
+  const teachTech = Core.makeItem(Core.PACK, tech, "teach_tech");
+  ok("teach_tech has slot-labelled parts", teachTech.teach.parts.every((part) => "slot" in part && "word" in part));
+  ok("teach_tech keeps the frame", Boolean(teachTech.teach.media && teachTech.teach.media.src));
+
+  const rule = Core.PACK.grammar[0];
+  const teachRule = Core.makeItem(Core.PACK, rule, "teach_rule");
+  ok("teach_rule shows the pattern", Boolean(teachRule.teach.pattern));
+  ok("teach_rule has examples", (teachRule.teach.examples || []).length > 0);
+
+  const primer = Core.primerItems(Core.PACK);
+  ok("primer is a short sequence", primer.length >= 4 && primer.length <= 14, String(primer.length));
+  ok(
+    "primer teaches first and asks at most one question",
+    primer[0].kind.indexOf("teach") === 0 && primer.filter((item) => item.kind.indexOf("teach") !== 0).length <= 1
+  );
+  ok("primer teaches a word before the rule", primer.findIndex((i) => i.kind === "teach_term") <
+    primer.findIndex((i) => i.kind === "teach_rule"));
+  ok("primer orients before it teaches words", primer[0].kind === "teach_orient");
+});
+
+/* ---------------- the reading act (L0, L3, L6) ---------------- */
+
+group("Reading act", () => {
+  const rng = seeded(21);
+  const cat = Core.PACK.categories[0];
+  const tech = Core.PACK.techniques.find((t) => t.categoryId === cat.id) || Core.PACK.techniques[0];
+
+  const c = Core.makeCategoryItem(Core.PACK, tech, rng, "en");
+  ok("category item offers four kinds", c && c.choices.length === 4, c ? String(c.choices.length) : "null");
+  ok("category item has one right answer", c && c.choices.filter((x) => x.correct).length === 1);
+
+  const multi = Core.PACK.techniques.find((t) => t.parts.filter((p) => p.word).length >= 2);
+  const p = Core.makeParseItem(Core.PACK, multi, rng, "en");
+  ok("parse item asks about a piece", p && p.choices.length >= 2);
+  ok("parse item has one correct piece", p && p.choices.filter((x) => x.correct).length === 1);
+  ok("parse item shows the name's words", p && p.prompt.words.length >= 2);
+
+  const translated = Core.PACK.techniques.find((t) => t.translation && (t.translation.en || t.translation));
+  const pr = Core.makePredictItem(Core.PACK, translated, rng, "en");
+  ok("predict item offers four meanings", pr && pr.choices.length === 4, pr ? String(pr.choices.length) : "null");
+  ok("predict item has one right answer", pr && pr.choices.filter((x) => x.correct).length === 1);
+
+  const pair = Core.PACK.techniques.find((t) => (t.contrastIds || []).length && t.media.length);
+  const co = Core.makeContrastItem(Core.PACK, pair, rng, "en");
+  ok("contrast item is a two-way choice", co && co.choices.length === 2);
+  ok("contrast item explains the differing atom", co && co.feedback.diff && co.feedback.diff.a && co.feedback.diff.b);
+
+  const orient = Core.makeTeachOrient(Core.PACK);
+  ok("orientation lists the families", orient && orient.teach.categories.length >= 3);
+
+  const store = Core.createStore(Core.PACK.id);
+  const q = Core.buildQueue(Core.PACK, store, { minutes: 10, grade: "all", rng: seeded(5), today: "2026-01-01" });
+  ok("queue includes a read act", q.items.some((item) => item.phase === "read"));
+  ok("read act parses a name", q.items.some((item) => item.kind === "parse_name"));
+});
+
+/* ---------------- queue composition ---------------- */
+
+group("Session queue", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const rng = seeded(11);
+  const ten = Core.buildQueue(Core.PACK, store, { minutes: 10, grade: "all", rng: rng, today: "2026-01-01" });
+  ok("ten-minute queue has at least six items", ten.items.length >= 6, String(ten.items.length));
+  ok("ten-minute estimate is close to budget", ten.estimate <= 640, String(ten.estimate));
+  ok("queue ids are unique", new Set(ten.items.map((i) => i.id)).size === ten.items.length);
+  ok("first lesson teaches before it tests", ten.items[0].kind.indexOf("teach") === 0, ten.items[0].kind);
+
+  ok("every item belongs to a lesson act", ten.items.every((item) => Boolean(item.phase)));
+  const firstWord = ten.items.findIndex((i) => i.phase === "words");
+  const firstTech = ten.items.findIndex((i) => i.phase === "techniques");
+  ok("words come before techniques", firstWord >= 0 && firstTech >= 0 && firstWord < firstTech,
+    firstWord + " < " + firstTech);
+  const spine = ten.phases || [];
+  ok(
+    "the lesson is reported with a spine",
+    spine.indexOf("words") >= 0 && spine.indexOf("words") < spine.indexOf("techniques"),
+    JSON.stringify(spine)
+  );
+  ok("the lesson ends by reading names", spine.indexOf("read") === spine.length - 1, JSON.stringify(spine));
+
+  const keys = ten.items.map(
+    (i) => i.senseId || i.techId || (i.teach && i.teach.id) || i.nodeKey
+  );
+  let backToBack = 0;
+  for (let i = 1; i < keys.length; i += 1) {
+    if (keys[i] === keys[i - 1]) backToBack += 1;
+  }
+  ok("practice on one word is not stacked", backToBack === 0, backToBack + " back-to-back repeats");
+
+  const kinds = {};
+  ten.items.forEach((item) => {
+    kinds[item.kind] = true;
+  });
+  ok("queue mixes item kinds", Object.keys(kinds).length >= 3, Object.keys(kinds).join(","));
+
+  const solo = Core.buildQueue(Core.PACK, store, { minutes: 1, rng: rng, today: "2026-01-01" }).items.slice(0, 1);
+  ok("single item session yields one item", solo.length === 1);
+
+  const open = Core.buildQueue(Core.PACK, store, { minutes: 0, rng: rng, today: "2026-01-01" });
+  ok("open session is flagged open", open.open === true);
+  ok("open session ignores the budget", open.items.length >= 6);
+
+  /* Every item in a queue for the kyu scope must be reachable in that scope. */
+  const grade = (Core.PACK.grades[0] || {}).id;
+  if (grade) {
+    const scoped = Core.buildQueue(Core.PACK, store, { minutes: 10, grade: grade, rng: rng, today: "2026-01-01" });
+    const allowed = new Set(Core.PACK.techniques.filter((t) => t.gradeId === grade).map((t) => t.id));
+    const clean = scoped.items.every((item) => !item.techId || allowed.has(item.techId));
+    ok("scoped queue only touches in-scope techniques", clean);
+  }
+});
+
+/* ---------------- counting ---------------- */
+
+group("Due and new counts", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const today = "2026-01-01";
+  const fresh = Core.countNew(Core.PACK, store, "all");
+  ok("everything is new before any study", fresh > 0);
+  ok("nothing is due before any study", Core.countDue(Core.PACK, store, "all", today) === 0);
+
+  store.items["term:" + Core.PACK.senses[0].id] = Core.Scheduler.newState({ today: "2025-12-01" });
+  ok("an overdue item counts as due", Core.countDue(Core.PACK, store, "all", today) === 1);
+});
+
+/* ---------------- migration ---------------- */
+
+group("Migration", () => {
+  const memory = {};
+  const storage = {
+    getItem: (key) => (key in memory ? memory[key] : null),
+    setItem: (key, value) => {
+      memory[key] = value;
+    },
+  };
+  const firstTech = Core.PACK.techniques[0].id;
+  memory["jj_atlas_known"] = JSON.stringify({ [firstTech]: true });
+  const store = Core.loadStore(storage);
+  ok("old known technique becomes seen", (store.mastery[firstTech] || {}).see === 1, JSON.stringify(store.mastery[firstTech]));
+  ok("old known technique gets a scheduler state", Boolean(store.items["tech:" + firstTech]));
+  ok("migration runs once", store.migrated === true);
+
+  const again = Core.loadStore(storage);
+  ok("reloaded store keeps mastery", (again.mastery[firstTech] || {}).see === 1);
+});
+
+/* ---------------- export / import ---------------- */
+
+group("Export and import", () => {
+  const store = Core.createStore("rfejyda-jiujitsu");
+  store.items["term:gari"] = Core.Scheduler.grade(Core.Scheduler.newState({ today: "2026-01-01" }), "good", "2026-01-01");
+  store.settings.minutes = 15;
+  const json = Core.serialize(store);
+  const back = Core.deserialize(json);
+  ok("round-trip keeps settings", back.settings.minutes === 15);
+  ok("round-trip keeps scheduler state", back.items["term:gari"].due === store.items["term:gari"].due);
+
+  let threw = false;
+  try {
+    Core.deserialize("{\"nope\":true}");
+  } catch (_) {
+    threw = true;
+  }
+  ok("import rejects a foreign file", threw);
+});
+
+/* ---------------- portability: a boxing pack ---------------- */
+
+group("Boxing fixture (any martial art)", () => {
+  const boxing = Core.normalizePack({
+    id: "boxing",
+    name: "Boxing Basics",
+    locale: { default: "en", supported: ["en"] },
+    terms: [
+      { id: "jab", term: "Jab", meaning: { en: "Lead-hand straight" }, group: "punch" },
+      { id: "cross", term: "Cross", meaning: { en: "Rear-hand straight" }, group: "punch" },
+      { id: "hook", term: "Hook", meaning: { en: "Bent-arm side punch" }, group: "punch" },
+      { id: "slip", term: "Slip", meaning: { en: "Head movement off the line" }, group: "defence" },
+      { id: "guard", term: "Guard", meaning: { en: "Hands protecting the head" }, group: "stance" }
+    ],
+    families: [{ id: "punch", name: "Punch", meaning: { en: "Punch" } }],
+    categories: [
+      { id: "punch", name: "Punch" },
+      { id: "defence", name: "Defence" }
+    ],
+    techniques: [
+      { id: "b.jab", name: "Jab", translation: { en: "Lead-hand straight" }, categoryId: "punch", parts: [{ termId: "jab" }] },
+      { id: "b.cross", name: "Cross", translation: { en: "Rear-hand straight" }, categoryId: "punch", parts: [{ termId: "cross" }] },
+      { id: "b.one-two", name: "One-Two", translation: { en: "Jab then cross" }, categoryId: "punch", parts: [{ termId: "jab" }, { termId: "cross" }] },
+      { id: "b.hook", name: "Hook", translation: { en: "Bent-arm side punch" }, categoryId: "punch", parts: [{ termId: "hook" }] },
+      { id: "b.slip", name: "Slip", translation: { en: "Head movement off the line" }, categoryId: "defence", parts: [{ termId: "slip" }] }
+    ],
+    starter: { termIds: ["jab", "cross"], techniqueIds: ["b.jab", "b.one-two"] }
+  });
+
+  ok("boxing pack validates", Core.validate(boxing).ok, JSON.stringify(Core.validate(boxing).errors));
+
+  const rng = seeded(3);
+  const store = Core.createStore("boxing");
+  const queue = Core.buildQueue(boxing, store, { minutes: 10, rng: rng, today: "2026-01-01" });
+  ok("boxing queue is playable", queue.items.length >= 5, String(queue.items.length));
+  ok(
+    "boxing queue needs no media",
+    queue.items.every((item) => item.kind !== "frame_name" && item.kind !== "name_frame")
+  );
+
+  /* Run the whole loop: answer every item and grade it. */
+  let graded = 0;
+  queue.items.forEach((item) => {
+    const state = Core.Scheduler.grade(store.items[item.nodeKey], "good", "2026-01-01");
+    store.items[item.nodeKey] = state;
+    graded += 1;
+  });
+  ok("every boxing item can be graded", graded === queue.items.length);
+  ok("boxing due count becomes tomorrow's", Core.countDue(boxing, store, "all", "2026-01-01") === 0);
+});
+
+/* ---------------- production: writing the answer ---------------- */
+
+group("Production (writing)", () => {
+  ok("ignores case, spaces and hyphens", Core.matchTyped("O Soto Gari", "o-soto gari").correct);
+  ok("accepts run-together romaji", Core.matchTyped("O Soto Gari", "osotogari").correct);
+  const close = Core.matchTyped("Harai Goshi", "harai gosi");
+  ok("absorbs one letter of rendaku slip", close.correct && close.close, JSON.stringify(close));
+  ok("rejects a different word", !Core.matchTyped("O Soto Gari", "O Uchi Gari").correct);
+  ok("does not forgive short words", !Core.matchTyped("ko", "o").correct);
+
+  const rng = seeded(31);
+  const definedSense = Core.PACK.senses.find(
+    (s) => ((s.term || Core.PACK.termById[s.termId]) || {}).definition
+  );
+  const typed = Core.makeTypeTerm(Core.PACK, definedSense, rng, "en");
+  ok("type_term asks for the word", typed && typed.answerText === definedSense.word);
+  ok("type_term banks the answer", typed && typed.bank.indexOf(definedSense.word) >= 0);
+
+  const tech = Core.PACK.techniques.find((t) => t.parts.length >= 2 && t.media.length);
+  const typedName = Core.makeTypeName(Core.PACK, tech, rng, "en");
+  ok("type_name asks for the whole name", typedName && typedName.answerText === tech.name);
+  ok(
+    "type_name's bank holds every atom",
+    typedName && tech.parts.every((p) => typedName.bank.indexOf(p.word) >= 0)
+  );
+
+  /* A practised name is eventually asked back in writing. */
+  const store = Core.createStore(Core.PACK.id);
+  const practised = Core.PACK.techniques.find((t) => t.parts.length >= 2);
+  store.items["tech:" + practised.id] = Core.Scheduler.newState({ stability: 5, due: "2020-01-01" });
+  store.items["tech:" + practised.id].reps = 2;
+  practised.parts.forEach((p) => {
+    store.termMastery[p.senseId] = { recognize: 3, produce: 2, hear: 2 };
+  });
+  const q = Core.buildQueue(Core.PACK, store, { minutes: 10, grade: "all", rng: seeded(9), today: "2026-01-01" });
+  ok("a practised name is asked back in writing", q.items.some((i) => i.kind === "type_name"));
+  ok("the produce act appears in the spine", (q.phases || []).indexOf("produce") >= 0, JSON.stringify(q.phases));
+});
+
+/* ---------------- forgetting and resetting ---------------- */
+
+group("Forgetting and resetting", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const sense = Core.PACK.senses.find((s) => s.termId === "gari") || Core.PACK.senses[0];
+  store.items["term:" + sense.id] = Core.Scheduler.newState({ today: "2026-01-01" });
+  store.termMastery[sense.id] = { recognize: 2, produce: 1, hear: 1 };
+  const tech = Core.PACK.techniques.find((t) => t.id === "nage.o-soto-gari") || Core.PACK.techniques[0];
+  store.items["tech:" + tech.id] = Core.Scheduler.newState({ today: "2026-01-01" });
+  store.mastery[tech.id] = { read: 2, say: 1, see: 2, apply: 0 };
+
+  ok("forget clears the word", Core.forgetSenses(store, Core.PACK, "gari"));
+  ok("the word's schedule is gone", !store.items["term:" + sense.id]);
+  ok("the word's mastery is gone", !store.termMastery[sense.id]);
+  ok("forgetting an unknown word is a no-op", !Core.forgetSenses(store, Core.PACK, "not-a-word"));
+  ok("the technique is untouched by forgetting a word", Boolean(store.items["tech:" + tech.id]));
+
+  ok("forget clears the technique", Core.forgetTechnique(store, tech.id));
+  ok("the technique's mastery is gone", !store.mastery[tech.id]);
+
+  store.settings.minutes = 15;
+  store.settings.textScale = 1.3;
+  store.items["term:gari"] = Core.Scheduler.newState({ today: "2026-01-01" });
+  const reset = Core.resetProgress(store);
+  ok(
+    "reset clears progress",
+    Object.keys(reset.items).length === 0 && Object.keys(reset.mastery).length === 0
+  );
+  ok("reset keeps preferences", reset.settings.minutes === 15 && reset.settings.textScale === 1.3);
+  ok("reset keeps the pack", reset.packId === store.packId);
+});
+
+/* ---------------- session composition ---------------- */
+
+group("Session mix", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const q = Core.buildQueue(Core.PACK, store, { minutes: 10, grade: "all", rng: seeded(13), today: "2026-01-01" });
+  const mix = Core.sessionMix(store, q.items);
+  ok("a fresh session reports new words", mix.newWords > 0, JSON.stringify(mix));
+  ok("a fresh session reports no review", mix.reviewWords === 0 && mix.reviewNames === 0, JSON.stringify(mix));
+
+  q.items.forEach((item) => {
+    if (item.senseId) store.items["term:" + item.senseId] = Core.Scheduler.newState({ today: "2026-01-01" });
+    if (item.techId) store.items["tech:" + item.techId] = Core.Scheduler.newState({ today: "2026-01-01" });
+  });
+  const after = Core.sessionMix(store, q.items);
+  ok("once studied, the same session reads as review", after.newWords === 0, JSON.stringify(after));
+  ok("review counts the subjects", after.reviewWords >= mix.newWords, JSON.stringify(after));
+});
+
+/* ---------------- report ---------------- */
+
+console.log("\n" + passed + " passed, " + failed + " failed");
+if (failed) {
+  failures.forEach((failure) => console.error("  ✗ " + failure));
+  process.exit(1);
+}
