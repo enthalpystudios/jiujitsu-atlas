@@ -89,6 +89,10 @@ const UI = {
     openAppSub: "Los 112 nombres, en tu móvil y sin conexión",
     openCta: "Abrir la técnica",
     also: "También con",
+    familyEyebrow: "La familia",
+    familyIs: "<b>{name}</b> es una técnica de <b>{family}</b>.",
+    familyOthers: "Otras de la familia en este cinturón",
+    familyOthersAll: "Otras de la familia",
     appLink: "Abrir la app",
     share: "Compartir",
     whatsapp: "WhatsApp",
@@ -117,6 +121,10 @@ const UI = {
     openAppSub: "All 112 names, on your phone and offline",
     openCta: "Open the technique",
     also: "Also with",
+    familyEyebrow: "The family",
+    familyIs: "<b>{name}</b> is a <b>{family}</b> technique.",
+    familyOthers: "Also in the family at this belt",
+    familyOthersAll: "Also in the family",
     appLink: "Open the app",
     share: "Share",
     whatsapp: "WhatsApp",
@@ -366,6 +374,26 @@ function renderPage(tech, slug) {
     ? '<a href="' + esc(tech.source.url) + '" target="_blank" rel="noopener">' + esc(tech.source.title || tech.source.channel || "YouTube") + " ↗</a>"
     : "";
 
+  /* Placing the technique names its neighbours: the other techniques in the
+     same family at the same belt, or the rest of the family when this belt
+     has no others yet. */
+  const siblings = TECHNIQUES.filter(
+    (t) => t.category === tech.category && t.id !== tech.id && t.grade_id === tech.grade_id
+  );
+  const peers = (siblings.length
+    ? siblings
+    : TECHNIQUES.filter((t) => t.category === tech.category && t.id !== tech.id)
+  ).slice(0, 6);
+  const peerLabel = siblings.length ? "familyOthers" : "familyOthersAll";
+  const peersHtml = peers.length
+    ? '<div class="family-others">' +
+      '<p class="family-others-label"><span class="es-only">' + esc(UI.es[peerLabel]) +
+      '</span><span class="en-only">' + esc(UI.en[peerLabel]) + "</span></p>" +
+      "<ul>" +
+      peers.map((t) => '<li><a href="../' + slugOf(t) + '/">' + esc(t.japanese) + "</a></li>").join("") +
+      "</ul></div>"
+    : "";
+
   return (
     "<!doctype html>\n" +
     '<html lang="es">\n' +
@@ -420,6 +448,7 @@ function renderPage(tech, slug) {
     /* What the family itself means — the last word of the name names it, so it
        is the one word the breakdown cannot explain on its own. */
     '<section class="card family">' +
+    '<p class="family-eyebrow"><span class="es-only">' + esc(UI.es.familyEyebrow) + '</span><span class="en-only">' + esc(UI.en.familyEyebrow) + "</span></p>" +
     '<div class="family-head">' +
     '<span class="family-kanji" aria-hidden="true">' + esc(cat.kanji || "") + "</span>" +
     "<div>" +
@@ -427,7 +456,13 @@ function renderPage(tech, slug) {
     '<p class="family-meaning"><i class="es-only">' + esc(cat.meaning_es || cat.meaning || "") + '</i><i class="en-only">' + esc(cat.meaning || "") + "</i></p>" +
     "</div>" +
     "</div>" +
+    '<p class="family-lead"><i class="es-only">' +
+    fill(UI.es.familyIs, { name: esc(tech.japanese), family: esc(cat.name) }) +
+    '</i><i class="en-only">' +
+    fill(UI.en.familyIs, { name: esc(tech.japanese), family: esc(cat.name) }) +
+    "</i></p>" +
     '<p class="family-desc"><i class="es-only">' + esc(cat.description_es || cat.description || "") + '</i><i class="en-only">' + esc(cat.description || "") + "</i></p>" +
+    peersHtml +
     "</section>\n" +
 
     '<section class="card quiz" id="quiz">' +
@@ -640,6 +675,14 @@ function pageCss(accent) {
     ".family-head h2{margin:0;font-size:18px}\n" +
     ".family-meaning{color:var(--accent);font-weight:600;font-size:14px;margin:2px 0 0}\n" +
     ".family-desc{color:var(--soft);font-size:14.5px;margin:12px 0 0}\n" +
+    ".family-eyebrow{margin:0 0 10px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}\n" +
+    ".family-lead{margin:14px 0 0;font-size:15px;color:var(--text)}\n" +
+    ".family-lead b{color:var(--accent)}\n" +
+    ".family-others{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}\n" +
+    ".family-others-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}\n" +
+    ".family-others ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}\n" +
+    ".family-others a{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13.5px;text-decoration:none;color:var(--text)}\n" +
+    ".family-others a:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}\n" +
     ".hint{color:var(--muted);font-size:14px;margin:0 0 14px}\n" +
     ".opts{display:grid;gap:10px}\n" +
     ".opt{display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;font:inherit;color:inherit;" +
@@ -789,6 +832,13 @@ function field(obj, name, lang) {
 function pickArray(obj, name, lang) {
   if (lang === "es" && Array.isArray(obj[name + "_es"])) return obj[name + "_es"];
   return obj[name] || [];
+}
+
+/* UI strings carry {placeholders}; values are escaped before they land here. */
+function fill(template, vars) {
+  return String(template).replace(/\{(\w+)\}/g, (_, key) =>
+    vars[key] == null ? "" : String(vars[key])
+  );
 }
 
 function esc(value) {
