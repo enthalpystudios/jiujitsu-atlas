@@ -1652,6 +1652,26 @@
     if (options.writeUrl !== false && cardIdFromHash()) writeRoute(state.view, null, "replace");
   }
 
+  /* When the card was opened from a shared landing page in its own tab, the
+     close should hand the reader back to that page: the tab only ever existed
+     for this one technique. If the browser refuses to close the tab (it was
+     not opened by a script), fall back to closing the card. */
+  function closeModalOrTab() {
+    if (state.fromShare) {
+      state.fromShare = false;
+      try {
+        window.close();
+      } catch (_) {
+        /* fall through to closing the card */
+      }
+      setTimeout(() => {
+        if (!window.closed) closeModal();
+      }, 120);
+      return;
+    }
+    closeModal();
+  }
+
   let youTubeApi = null;
   let stagePlayer = null;
 
@@ -3335,7 +3355,7 @@
     // Modal
     $("#modal").addEventListener("click", (event) => {
       if (event.target.closest("[data-close='modal']")) {
-        closeModal();
+        closeModalOrTab();
         return;
       }
       const thumb = event.target.closest("[data-frame]");
@@ -3540,7 +3560,7 @@
         return;
       }
       if (event.key === "Escape" && !$("#modal").hidden) {
-        closeModal();
+        closeModalOrTab();
         return;
       }
       if (!$("#modal").hidden) {
@@ -3613,6 +3633,9 @@
   }
 
   function init() {
+    /* Opened from a shared landing page in its own tab: the card's close will
+       give the tab back to that page. */
+    state.fromShare = queryParam("from") === "share";
     if (LANGS.includes(queryParam("lang"))) writeRaw(STORAGE.lang, state.lang);
     if (queryParam("grade")) writeRaw(STORAGE.grade, state.grade);
     applyTheme(state.theme, false);

@@ -293,7 +293,9 @@ function renderPage(tech, slug) {
   const options = optionsFor(tech);
   const canonical = BASE + "t/" + slug + "/";
   const ogImage = canonical + "og." + IMAGE_EXT;
-  const appDeep = "../../#card/" + encodeURIComponent(tech.id);
+  /* ?from=share tells the app this tab was opened just to read this technique,
+     so closing the card can give the tab back to this page. */
+  const appDeep = "../../?from=share#card/" + encodeURIComponent(tech.id);
   const clueEs = field(tech, "translation", "es");
   const clueEn = field(tech, "translation", "en");
   const desc = (String(tech.japanese || "") + " — " + clueEs + ". " + UI.es.kicker + ".").slice(0, 300);
