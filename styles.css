@@ -2624,6 +2624,12 @@ h2 {
   letter-spacing: -0.015em;
 }
 
+.glossary-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .glossary-reading {
   color: var(--accent-2);
   font-size: 0.82rem;

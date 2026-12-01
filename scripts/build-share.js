@@ -4,12 +4,19 @@
    technique, so a name can be sent through WhatsApp and arrive with a rich
    preview and a 30-second lesson inside it.
 
-   For each technique in data.js it writes:
+   For each technique in data.js it writes (and the same shape for every
+   glossary term, under w/):
 
-       <out>/<slug>/index.html   a self-contained, bilingual landing page
-       <out>/<slug>/og.png       a 1200x630 share card, rendered by Chrome
+       <out>/<slug>/index.html      a landing page, Spanish
+       <out>/<slug>/en/index.html   the same page in English
+       <out>/<slug>/og.jpg          a 1200x630 share card, rendered by Chrome
+                                    (and <out>/<slug>/en/og.jpg)
 
    plus <out>/index.html, an index of every technique.
+
+   Two files per technique rather than one bilingual page because the link
+   preview is read by a crawler that never runs the language switch: the URL
+   itself has to commit to a language.
 
    The pages are static files on purpose: WhatsApp (and every link preview)
    does not run JavaScript, so the title, the description and the image have to
@@ -19,8 +26,9 @@
    --no-images skips them and still writes every page.
 
    Usage:
-     node scripts/build-share.js                 # all techniques, es + en pages
+     node scripts/build-share.js                 # techniques + words, es + en
      node scripts/build-share.js --only=o-soto-gari
+     node scripts/build-share.js --only-word=gari
      node scripts/build-share.js --no-images
      node scripts/build-share.js --base=https://example.com/repo/
 
@@ -39,6 +47,8 @@ const { execFileSync } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const ARGS = parseArgs(process.argv.slice(2));
 const OUT = path.resolve(ROOT, ARGS.out || "t");
+/* Glossary terms get the same treatment and live beside the technique pages. */
+const WORD_OUT = path.resolve(ROOT, ARGS["word-out"] || "w");
 const BASE = withSlash(ARGS.base || "https://enthalpystudios.github.io/jiujitsu-atlas/");
 const WITH_IMAGES = !ARGS["no-images"];
 const OG_WIDTH = 1200;
@@ -64,6 +74,31 @@ for (const t of TECHNIQUES) {
     const key = a.word.toLowerCase();
     (ATOM_TECH[key] = ATOM_TECH[key] || []).push(t);
   }
+}
+
+/* The techniques that use each glossary term: the word is either an atom of
+   the name (o-soto-gari → "o", "soto", "gari") or the name of its family. */
+const WORD_TECH = {};
+for (const entry of GLOSSARY) {
+  const term = String(entry.term || "").toLowerCase();
+  WORD_TECH[wordSlug(entry)] = TECHNIQUES.filter((t) => {
+    const cat = CATEGORY[t.category];
+    if (cat && String(cat.name).toLowerCase() === term) return true;
+    return atoms(t, "es").some((a) => String(a.word).toLowerCase() === term);
+  });
+}
+
+/* A colour for the word page. Category words borrow their family's colour;
+   the rest get one per glossary group. */
+const GROUP_COLOR = { basics: "#a41b12", categories: "#4fa97a", "name-parts": "#a06a12" };
+function wordColor(entry) {
+  if (entry.group === "categories") {
+    const cat = (DATA.categories || []).find(
+      (c) => String(c.name).toLowerCase() === String(entry.term || "").toLowerCase()
+    );
+    if (cat) return cat.color;
+  }
+  return GROUP_COLOR[entry.group] || "#a41b12";
 }
 
 /* The kana map and the Spanish phase names live in app.js; read them from
@@ -93,6 +128,16 @@ const UI = {
     familyIs: "<b>{name}</b> es una técnica de <b>{family}</b>.",
     familyOthers: "Otras de la familia en este cinturón",
     familyOthersAll: "Otras de la familia",
+    wordKicker: "Una palabra del atlas",
+    wordDetail: "La palabra, en detalle",
+    wordUsedIn: "Dónde aparece",
+    wordUsedInNone: "Todavía no aparece en el nombre de una técnica.",
+    wordSameGroup: "En el mismo grupo",
+    wordAppSub: "Consúltala en el glosario de la app, con su audio y sus ejemplos",
+    openWord: "Abrir la palabra",
+    wordCount: "{n} técnicas la usan",
+    allWords: "Ver todo el glosario",
+    wordGroups: { basics: "Fundamentos", categories: "Categorías", "name-parts": "Partes del nombre" },
     appLink: "Abrir la app",
     share: "Compartir",
     whatsapp: "WhatsApp",
@@ -125,6 +170,16 @@ const UI = {
     familyIs: "<b>{name}</b> is a <b>{family}</b> technique.",
     familyOthers: "Also in the family at this belt",
     familyOthersAll: "Also in the family",
+    wordKicker: "A word in the atlas",
+    wordDetail: "The word, in detail",
+    wordUsedIn: "Where it appears",
+    wordUsedInNone: "It is not in the name of a technique yet.",
+    wordSameGroup: "In the same group",
+    wordAppSub: "Look it up in the app's glossary, with audio and examples",
+    openWord: "Open the word",
+    wordCount: "{n} names use it",
+    allWords: "See the whole glossary",
+    wordGroups: { basics: "Basics", categories: "Categories", "name-parts": "Parts of a name" },
     appLink: "Open the app",
     share: "Share",
     whatsapp: "WhatsApp",
@@ -146,10 +201,14 @@ const UI = {
 function main() {
   if (!TECHNIQUES.length) fail("data.js has no techniques");
   const only = ARGS.only ? String(ARGS.only).replace(/\.html$/, "") : null;
-  const list = only ? TECHNIQUES.filter((t) => slugOf(t) === only || t.id === only) : TECHNIQUES;
-  if (!list.length) fail("no technique matches --only=" + only);
+  const onlyWord = ARGS["only-word"] ? wordSlug({ term: String(ARGS["only-word"]) }) : null;
+  const list = onlyWord ? [] : only ? TECHNIQUES.filter((t) => slugOf(t) === only || t.id === only) : TECHNIQUES;
+  const words = only ? [] : onlyWord ? GLOSSARY.filter((entry) => wordSlug(entry) === onlyWord) : GLOSSARY;
+  if (only && !list.length) fail("no technique matches --only=" + only);
+  if (onlyWord && !words.length) fail("no glossary term matches --only-word=" + ARGS["only-word"]);
 
   fs.mkdirSync(OUT, { recursive: true });
+  if (words.length) fs.mkdirSync(WORD_OUT, { recursive: true });
 
   let images = 0;
   let kept = 0;
@@ -161,18 +220,22 @@ function main() {
      the card design itself. */
   const fresh = [mtime(path.join(ROOT, "data.js"))];
 
+  /* A page per language: the preview (og:) is read by a crawler that never
+     runs the language switch, so the URL itself has to commit to a tongue. */
+  const LANGS = ["es", "en"];
   for (const tech of list) {
     const slug = slugOf(tech);
-    const dir = path.join(OUT, slug);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "index.html"), renderPage(tech, slug));
-    if (chrome) {
+    for (const lang of LANGS) {
+      const dir = path.join(OUT, slug, lang === "en" ? "en" : "");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "index.html"), renderPage(tech, slug, lang));
+      if (!chrome) continue;
       const img = path.join(dir, "og." + IMAGE_EXT);
       if (!ARGS["force-images"] && isNewerThan(img, fresh)) {
         kept += 1;
         continue;
       }
-      fs.writeFileSync(ogHtml, renderOg(tech));
+      fs.writeFileSync(ogHtml, renderOg(tech, lang));
       const shot = path.join(profile, "shot.png");
       screenshot(chrome, profile, ogHtml, shot);
       if (IMAGE_EXT === "jpg") toJpeg(shot, img);
@@ -181,14 +244,37 @@ function main() {
     }
   }
 
-  /* The index is cheap and gives the whole set one shareable front door. */
-  fs.writeFileSync(path.join(OUT, "index.html"), renderHub(list));
+  for (const entry of words) {
+    const slug = wordSlug(entry);
+    for (const lang of LANGS) {
+      const dir = path.join(WORD_OUT, slug, lang === "en" ? "en" : "");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "index.html"), renderWordPage(entry, slug, lang));
+      if (!chrome) continue;
+      const img = path.join(dir, "og." + IMAGE_EXT);
+      if (!ARGS["force-images"] && isNewerThan(img, fresh)) {
+        kept += 1;
+        continue;
+      }
+      fs.writeFileSync(ogHtml, renderWordOg(entry, lang));
+      const shot = path.join(profile, "shot.png");
+      screenshot(chrome, profile, ogHtml, shot);
+      if (IMAGE_EXT === "jpg") toJpeg(shot, img);
+      else fs.copyFileSync(shot, img);
+      images += 1;
+    }
+  }
+
+  /* The index is cheap and gives the whole set one shareable front door. It is
+     only written on a full run; --only must not shrink it to one entry. */
+  if (list.length && !only) fs.writeFileSync(path.join(OUT, "index.html"), renderHub(list));
+  if (words.length && !onlyWord) fs.writeFileSync(path.join(WORD_OUT, "index.html"), renderWordHub(words));
 
   if (profile) rmrf(profile);
 
   const note = chrome
-    ? `${list.length} pages, ${images} cards drawn${kept ? `, ${kept} kept` : ""}`
-    : `${list.length} pages (images skipped)`;
+    ? `${list.length} techniques, ${words.length} words, ${images} cards drawn${kept ? `, ${kept} kept` : ""}`
+    : `${list.length} techniques, ${words.length} words (images skipped)`;
   process.stdout.write(`share: wrote ${note} to ${path.relative(ROOT, OUT)}/\n`);
   if (!chrome && WITH_IMAGES) {
     process.stdout.write("share: Chrome not found — pages are complete, share cards were not rendered.\n");
@@ -200,6 +286,16 @@ function main() {
 function slugOf(tech) {
   const id = String(tech.id || "");
   return id.indexOf(".") >= 0 ? id.slice(id.indexOf(".") + 1) : id;
+}
+
+/* Same slug as the app's glossary deep link (app.js learnSlug). */
+function wordSlug(entry) {
+  return String((entry && entry.term) || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 /* "soto (outside) + uke (receive, block)" -> [{word, meaning}, ...] */
@@ -295,18 +391,26 @@ function optionsFor(tech) {
 
 /* ----------------------------------------------------------- page render */
 
-function renderPage(tech, slug) {
+function renderPage(tech, slug, lang) {
+  const isEn = lang === "en";
+  const loc = isEn ? "en" : "es";
+  /* A page lives at t/<slug>/ (es) or t/<slug>/en/ (en): the way back to the
+     root, the way to a sibling, and the preview all depend on the language. */
+  const base = isEn ? "../../../" : "../../";
+  const sibling = (other) => base + "t/" + other + "/" + (isEn ? "en/" : "");
   const cat = CATEGORY[tech.category] || { name: "", color: "#a41b12", kanji: "" };
   const parts = atoms(tech, "es");
   const options = optionsFor(tech);
-  const canonical = BASE + "t/" + slug + "/";
+  const canonical = BASE + "t/" + slug + "/" + (isEn ? "en/" : "");
   const ogImage = canonical + "og." + IMAGE_EXT;
   /* ?from=share tells the app this tab was opened just to read this technique,
      so closing the card can give the tab back to this page. */
-  const appDeep = "../../?from=share#card/" + encodeURIComponent(tech.id);
+  const appDeep = base + "?from=share";
+  const appHash = "#card/" + encodeURIComponent(tech.id);
   const clueEs = field(tech, "translation", "es");
   const clueEn = field(tech, "translation", "en");
-  const desc = (String(tech.japanese || "") + " — " + clueEs + ". " + UI.es.kicker + ".").slice(0, 300);
+  const clue = isEn ? clueEn : clueEs;
+  const desc = (String(tech.japanese || "") + " — " + clue + ". " + UI[loc].kicker + ".").slice(0, 300);
   const phases = (tech.frames || []).map((f) => f.phase).filter(Boolean);
 
   const atomRows = parts
@@ -320,7 +424,7 @@ function renderPage(tech, slug) {
       const kinHtml = kin.length
         ? '<div class="also"><span class="also-label"><i class="es-only">' +
           esc(UI.es.also) + '</i><i class="en-only">' + esc(UI.en.also) + '</i>:</span>' +
-          kin.map((t) => '<a href="../' + slugOf(t) + '/">' + esc(t.japanese) + "</a>").join("") +
+          kin.map((t) => '<a href="' + sibling(slugOf(t)) + '">' + esc(t.japanese) + "</a>").join("") +
           "</div>"
         : "";
       return (
@@ -329,10 +433,13 @@ function renderPage(tech, slug) {
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>' +
         "</button>" +
         '<div class="atom-text">' +
-        '<span class="atom-word">' + esc(a.word) +
+        /* The word links to its glossary page, when it has one. */
+        (g
+          ? '<a class="atom-word" href="' + base + "w/" + wordSlug(g) + "/" + (isEn ? "en/" : "") + '">'
+          : '<span class="atom-word">') + esc(a.word) +
         (kanji ? '<span class="atom-kanji">' + esc(kanji) + "</span>" : "") +
         (kana ? '<span class="atom-kana">' + esc(kana) + "</span>" : "") +
-        "</span>" +
+        (g ? "</a>" : "</span>") +
         '<span class="atom-meaning"><i class="es-only">' + esc(es) + '</i><i class="en-only">' + esc(en) + "</i></span>" +
         kinHtml +
         "</div>" +
@@ -390,32 +497,32 @@ function renderPage(tech, slug) {
       '<p class="family-others-label"><span class="es-only">' + esc(UI.es[peerLabel]) +
       '</span><span class="en-only">' + esc(UI.en[peerLabel]) + "</span></p>" +
       "<ul>" +
-      peers.map((t) => '<li><a href="../' + slugOf(t) + '/">' + esc(t.japanese) + "</a></li>").join("") +
+      peers.map((t) => '<li><a href="' + sibling(slugOf(t)) + '">' + esc(t.japanese) + "</a></li>").join("") +
       "</ul></div>"
     : "";
 
   return (
     "<!doctype html>\n" +
-    '<html lang="es">\n' +
+    '<html lang="' + loc + '">\n' +
     "<head>\n" +
     '<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     "<title>" + esc(tech.japanese) + " · Jiu-Jitsu</title>\n" +
-    '<link rel="icon" type="image/png" sizes="64x64" href="../../favicon.png">\n' +
-    '<link rel="icon" type="image/png" sizes="512x512" href="../../icon-512.png">\n' +
-    '<link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">\n' +
+    '<link rel="icon" type="image/png" sizes="64x64" href="' + base + 'favicon.png">\n' +
+    '<link rel="icon" type="image/png" sizes="512x512" href="' + base + 'icon-512.png">\n' +
+    '<link rel="apple-touch-icon" sizes="180x180" href="' + base + 'apple-touch-icon.png">\n' +
     '<meta name="description" content="' + esc(desc) + '">\n' +
     '<link rel="canonical" href="' + esc(canonical) + '">\n' +
     '<meta property="og:type" content="article">\n' +
-    '<meta property="og:site_name" content="' + esc(UI.es.brand) + '">\n' +
-    '<meta property="og:title" content="' + esc(tech.japanese) + " — " + esc(clueEs) + '">\n' +
+    '<meta property="og:site_name" content="' + esc(UI[loc].brand) + '">\n' +
+    '<meta property="og:title" content="' + esc(tech.japanese) + " — " + esc(clue) + '">\n' +
     '<meta property="og:description" content="' + esc(desc) + '">\n' +
     '<meta property="og:url" content="' + esc(canonical) + '">\n' +
     '<meta property="og:image" content="' + esc(ogImage) + '">\n' +
     '<meta property="og:image:width" content="' + OG_WIDTH + '">\n' +
     '<meta property="og:image:height" content="' + OG_HEIGHT + '">\n' +
-    '<meta property="og:locale" content="es_ES">\n' +
-    '<meta property="og:locale:alternate" content="en_GB">\n' +
+    '<meta property="og:locale" content="' + (isEn ? "en_GB" : "es_ES") + '">\n' +
+    '<meta property="og:locale:alternate" content="' + (isEn ? "es_ES" : "en_GB") + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="twitter:image" content="' + esc(ogImage) + '">\n' +
     '<meta name="theme-color" content="#0c0f11">\n' +
@@ -423,15 +530,15 @@ function renderPage(tech, slug) {
     "</head>\n" +
     '<body style="--cat:' + esc(cat.color) + '">\n' +
     '<header class="bar">' +
-    '<a class="mark" href="../../" aria-label="' + esc(tech.japanese) + " · Jiu-Jitsu" + '">' +
-    '<img class="mark-logo" src="../../apple-touch-icon.png" alt="">' +
+    '<a class="mark" href="' + base + '" aria-label="' + esc(tech.japanese) + " · Jiu-Jitsu" + '">' +
+    '<img class="mark-logo" src="' + base + 'apple-touch-icon.png" alt="">' +
     '<span class="mark-text">' +
     '<span class="mark-art">Jiu-Jitsu</span>' +
     '<span class="mark-name">' + esc(tech.japanese) + "</span>" +
     "</span>" +
     "</a>" +
     '<span class="bar-right">' +
-    '<a class="applink" href="../../" target="_blank" rel="noopener"><img class="applink-icon" src="../../favicon.png" alt="" width="18" height="18"><span class="es-only">' + esc(UI.es.appLink) + '</span><span class="en-only">' + esc(UI.en.appLink) + "</span> ↗</a>" +
+    '<a class="applink" href="' + base + '" target="_blank" rel="noopener"><img class="applink-icon" src="' + base + 'favicon.png" alt="" width="18" height="18"><span class="es-only">' + esc(UI.es.appLink) + '</span><span class="en-only">' + esc(UI.en.appLink) + "</span> ↗</a>" +
     '<button type="button" class="lang" id="lang" aria-label="' + esc(UI.es.langLabel) + '"><b>ES</b><span>/</span>EN</button>' +
     "</span>" +
     "</header>\n" +
@@ -492,23 +599,23 @@ function renderPage(tech, slug) {
     '<p class="band-sub"><span class="es-only">' + esc(UI.es.openAppSub) + '</span><span class="en-only">' + esc(UI.en.openAppSub) + "</span></p>" +
     /* New tab, so the shared page stays put behind the app: closing the app
        returns the reader exactly where they were. */
-    '<a class="cta" href="' + esc(appDeep) + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.openCta) + '</span><span class="en-only">' + esc(UI.en.openCta) + "</span> ↗</a>" +
+    '<a class="cta" href="' + esc(appDeep + "&lang=" + loc + appHash) + '" data-app="' + esc(appDeep) + '" data-app-hash="' + esc(appHash) + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.openCta) + '</span><span class="en-only">' + esc(UI.en.openCta) + "</span> ↗</a>" +
     '<div class="share">' +
     '<span class="share-label"><span class="es-only">' + esc(UI.es.share) + '</span><span class="en-only">' + esc(UI.en.share) + "</span></span>" +
-    '<button type="button" class="sbtn wa" id="wa">' + esc(UI.es.whatsapp) + "</button>" +
-    '<button type="button" class="sbtn" id="share">' + esc(UI.es.share) + "</button>" +
-    '<button type="button" class="sbtn" id="copy">' + esc(UI.es.copy) + "</button>" +
+    '<button type="button" class="sbtn wa" id="wa"><span class="es-only">' + esc(UI.es.whatsapp) + '</span><span class="en-only">' + esc(UI.en.whatsapp) + "</span></button>" +
+    '<button type="button" class="sbtn" id="share"><span class="es-only">' + esc(UI.es.share) + '</span><span class="en-only">' + esc(UI.en.share) + "</span></button>" +
+    '<button type="button" class="sbtn" id="copy"><span class="es-only">' + esc(UI.es.copy) + '</span><span class="en-only">' + esc(UI.en.copy) + "</span></button>" +
     "</div>" +
     "</section>\n" +
     "</main>\n" +
 
     '<footer class="foot">' +
-    '<p class="foot-brand"><a href="../../" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.brand) + '</span><span class="en-only">' + esc(UI.en.brand) + "</span> ↗</a></p>" +
+    '<p class="foot-brand"><a href="' + base + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.brand) + '</span><span class="en-only">' + esc(UI.en.brand) + "</span> ↗</a></p>" +
     (source ? '<p><span class="es-only">' + esc(UI.es.source) + '</span><span class="en-only">' + esc(UI.en.source) + "</span>: " + source + "</p>" : "") +
     '<p><span class="es-only">' + esc(UI.es.private) + '</span><span class="en-only">' + esc(UI.en.private) + "</span></p>" +
     "</footer>\n" +
 
-    "<script>\n" + clientJs(tech, slug) + "</script>\n" +
+    "<script>\n" + clientJs(tech.japanese, { quiz: true }) + "</script>\n" +
     "</body>\n</html>\n"
   );
 }
@@ -549,15 +656,233 @@ function renderHub(list) {
   );
 }
 
+/* -------------------------------------------------------- word page render */
+
+function renderWordPage(entry, slug, lang) {
+  const isEn = lang === "en";
+  const loc = isEn ? "en" : "es";
+  const base = isEn ? "../../../" : "../../";
+  const prefix = base + "w/";
+  const siblingWord = (other) => prefix + wordSlug(other) + "/" + (isEn ? "en/" : "");
+  const siblingTech = (tech) => base + "t/" + slugOf(tech) + "/" + (isEn ? "en/" : "");
+  const color = wordColor(entry);
+  const canonical = BASE + "w/" + slug + "/" + (isEn ? "en/" : "");
+  const ogImage = canonical + "og." + IMAGE_EXT;
+  const appDeep = base + "?from=share";
+  const appHash = "#word/" + slug;
+  const english = entry.meaning || "";
+  const spanish = entry.meaning_es || entry.meaning || "";
+  const noteEs = entry.note_es || entry.note || "";
+  const noteEn = entry.note || "";
+  const meaning = isEn ? english : spanish;
+  const kana = kanaFor(entry.term);
+  const group = entry.group || "name-parts";
+  const groupLabel = UI[loc].wordGroups[group] || "";
+  const desc = (String(entry.term || "") + " — " + meaning + ". " + UI[loc].wordKicker + ".").slice(0, 300);
+  const allUsed = WORD_TECH[slug] || [];
+  const used = allUsed.slice(0, 12);
+  const more = allUsed.length - used.length;
+  const usedHtml = used.length
+    ? '<div class="family-others"><ul>' +
+      used.map((t) => '<li><a href="' + siblingTech(t) + '">' + esc(t.japanese) + "</a></li>").join("") +
+      (more > 0
+        ? '<li class="more"><a href="' + base + 't/">' + esc(fill(UI[loc].readMore, { n: more })) + "</a></li>"
+        : "") +
+      "</ul></div>"
+    : '<p class="family-desc">' + esc(UI[loc].wordUsedInNone) + "</p>";
+  const sameGroup = GLOSSARY.filter((e) => e.group === group && wordSlug(e) !== slug).slice(0, 10);
+  const groupHtml = sameGroup.length
+    ? '<div class="family-others"><ul>' +
+      sameGroup.map((e) => '<li><a href="' + siblingWord(e) + '">' + esc(e.term) + "</a></li>").join("") +
+      "</ul></div>"
+    : "";
+
+  return (
+    "<!doctype html>\n" +
+    '<html lang="' + loc + '">\n' +
+    "<head>\n" +
+    '<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    "<title>" + esc(entry.term) + " · Jiu-Jitsu</title>\n" +
+    '<link rel="icon" type="image/png" sizes="64x64" href="' + base + 'favicon.png">\n' +
+    '<link rel="icon" type="image/png" sizes="512x512" href="' + base + 'icon-512.png">\n' +
+    '<link rel="apple-touch-icon" sizes="180x180" href="' + base + 'apple-touch-icon.png">\n' +
+    '<meta name="description" content="' + esc(desc) + '">\n' +
+    '<link rel="canonical" href="' + esc(canonical) + '">\n' +
+    '<meta property="og:type" content="article">\n' +
+    '<meta property="og:site_name" content="' + esc(UI[loc].brand) + '">\n' +
+    '<meta property="og:title" content="' + esc(entry.term) + " — " + esc(meaning) + '">\n' +
+    '<meta property="og:description" content="' + esc(desc) + '">\n' +
+    '<meta property="og:url" content="' + esc(canonical) + '">\n' +
+    '<meta property="og:image" content="' + esc(ogImage) + '">\n' +
+    '<meta property="og:image:width" content="' + OG_WIDTH + '">\n' +
+    '<meta property="og:image:height" content="' + OG_HEIGHT + '">\n' +
+    '<meta property="og:locale" content="' + (isEn ? "en_GB" : "es_ES") + '">\n' +
+    '<meta property="og:locale:alternate" content="' + (isEn ? "es_ES" : "en_GB") + '">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    '<meta name="twitter:image" content="' + esc(ogImage) + '">\n' +
+    '<meta name="theme-color" content="#0c0f11">\n' +
+    "<style>\n" + pageCss(color) + wordCss() + "</style>\n" +
+    "</head>\n" +
+    '<body style="--cat:' + esc(color) + '">\n' +
+    '<header class="bar">' +
+    '<a class="mark" href="' + base + '" aria-label="' + esc(entry.term) + " · Jiu-Jitsu" + '">' +
+    '<img class="mark-logo" src="' + base + 'apple-touch-icon.png" alt="">' +
+    '<span class="mark-text">' +
+    '<span class="mark-art">Jiu-Jitsu</span>' +
+    '<span class="mark-name">' + esc(entry.term) + "</span>" +
+    "</span>" +
+    "</a>" +
+    '<span class="bar-right">' +
+    '<a class="applink" href="' + base + '" target="_blank" rel="noopener"><img class="applink-icon" src="' + base + 'favicon.png" alt="" width="18" height="18"><span class="es-only">' + esc(UI.es.appLink) + '</span><span class="en-only">' + esc(UI.en.appLink) + "</span> ↗</a>" +
+    '<button type="button" class="lang" id="lang" aria-label="' + esc(UI.es.langLabel) + '"><b>ES</b><span>/</span>EN</button>' +
+    "</span>" +
+    "</header>\n" +
+
+    "<main>\n" +
+    '<section class="hero">' +
+    '<p class="kicker"><span class="es-only">' + esc(UI.es.wordKicker) + '</span><span class="en-only">' + esc(UI.en.wordKicker) + "</span></p>" +
+    '<p class="word-reading" aria-hidden="true">' + esc(entry.reading || "") + "</p>" +
+    '<div class="word-title"><h1>' + esc(entry.term) + "</h1>" +
+    '<button type="button" class="say" data-say="' + esc(kana || entry.term) + '" aria-label="' + esc(UI[loc].speak) + '">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>' +
+    "</div>" +
+    (kana ? '<p class="word-kana">' + esc(kana) + "</p>" : "") +
+    '<p class="trans"><i class="es-only">' + esc(spanish) + '</i><i class="en-only">' + esc(english) + "</i></p>" +
+    '<p class="meta"><span class="badge ghost">' + esc(groupLabel) + "</span></p>" +
+    "</section>\n" +
+
+    '<section class="card">' +
+    '<h2><span class="es-only">' + esc(UI.es.wordDetail) + '</span><span class="en-only">' + esc(UI.en.wordDetail) + "</span></h2>" +
+    '<p class="family-desc"><i class="es-only">' + esc(noteEs) + '</i><i class="en-only">' + esc(noteEn) + "</i></p>" +
+    "</section>\n" +
+
+    '<section class="card">' +
+    "<h2><span class=\"es-only\">" + esc(UI.es.wordUsedIn) + '</span><span class="en-only">' + esc(UI.en.wordUsedIn) + "</span></h2>" +
+    usedHtml +
+    "</section>\n" +
+
+    (groupHtml ? '<section class="card">' +
+      "<h2><span class=\"es-only\">" + esc(UI.es.wordSameGroup) + '</span><span class="en-only">' + esc(UI.en.wordSameGroup) + "</span></h2>" +
+      groupHtml +
+      '<p class="word-all"><a href="' + prefix + (isEn ? "en/" : "") + '">' +
+      '<span class="es-only">' + esc(UI.es.allWords) + '</span><span class="en-only">' + esc(UI.en.allWords) + "</span> →</a></p>" +
+      "</section>\n" : "") +
+
+    '<section class="band" style="--cat:' + esc(color) + '">' +
+    '<h2><span class="es-only">' + esc(UI.es.brand) + '</span><span class="en-only">' + esc(UI.en.brand) + "</span></h2>" +
+    '<p class="band-sub"><span class="es-only">' + esc(UI.es.wordAppSub) + '</span><span class="en-only">' + esc(UI.en.wordAppSub) + "</span></p>" +
+    '<a class="cta" href="' + esc(appDeep + "&lang=" + loc + appHash) + '" data-app="' + esc(appDeep) + '" data-app-hash="' + esc(appHash) + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.openWord) + '</span><span class="en-only">' + esc(UI.en.openWord) + "</span> ↗</a>" +
+    '<div class="share">' +
+    '<span class="share-label"><span class="es-only">' + esc(UI.es.share) + '</span><span class="en-only">' + esc(UI.en.share) + "</span></span>" +
+    '<button type="button" class="sbtn wa" id="wa"><span class="es-only">' + esc(UI.es.whatsapp) + '</span><span class="en-only">' + esc(UI.en.whatsapp) + "</span></button>" +
+    '<button type="button" class="sbtn" id="share"><span class="es-only">' + esc(UI.es.share) + '</span><span class="en-only">' + esc(UI.en.share) + "</span></button>" +
+    '<button type="button" class="sbtn" id="copy"><span class="es-only">' + esc(UI.es.copy) + '</span><span class="en-only">' + esc(UI.en.copy) + "</span></button>" +
+    "</div>" +
+    "</section>\n" +
+    "</main>\n" +
+
+    '<footer class="foot">' +
+    '<p class="foot-brand"><a href="' + base + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.brand) + '</span><span class="en-only">' + esc(UI.en.brand) + "</span> ↗</a></p>" +
+    "</footer>\n" +
+
+    "<script>\n" + clientJs(entry.term) + "</script>\n" +
+    "</body>\n</html>\n"
+  );
+}
+
+function wordCss() {
+  return (
+    ".word-reading{font-size:64px;line-height:1;font-weight:800;color:var(--cat);margin:0 0 14px}\n" +
+    ".word-title{display:flex;align-items:center;gap:14px;flex-wrap:wrap}\n" +
+    ".word-title h1{margin:0}\n" +
+    ".word-kana{font-size:16px;color:var(--muted);margin:6px 0 0;letter-spacing:.08em}\n" +
+    ".word-all{margin:14px 0 0;font-size:14px}\n" +
+    ".word-all a{color:var(--accent);text-decoration:none;font-weight:600}\n"
+  );
+}
+
+function renderWordOg(entry, lang) {
+  const isEn = lang === "en";
+  const loc = isEn ? "en" : "es";
+  const color = wordColor(entry);
+  const groupLabel = UI[loc].wordGroups[entry.group] || "";
+  const kana = kanaFor(entry.term);
+  const used = (WORD_TECH[wordSlug(entry)] || []).length;
+  const meaning = (isEn ? entry.meaning : entry.meaning_es) || entry.meaning || "";
+  return (
+    "<!doctype html><meta charset=\"utf-8\"><style>\n" +
+    "*{margin:0;box-sizing:border-box}\n" +
+    "html,body{width:" + OG_WIDTH + "px;height:" + OG_HEIGHT + "px;overflow:hidden}\n" +
+    "body{background:#0c0f11;color:#f2efe8;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif;" +
+    "position:relative;display:flex;flex-direction:column;padding:64px 72px}\n" +
+    ".wash{position:absolute;inset:0;background:radial-gradient(120% 140% at 12% 0%, " + esc(color) + "55, transparent 58%)}\n" +
+    ".kanji{position:absolute;right:40px;bottom:-40px;font-size:420px;line-height:1;color:#ffffff;opacity:.05;font-weight:700}\n" +
+    ".top{display:flex;align-items:center;gap:16px;z-index:1}\n" +
+    ".dot-l{width:14px;height:14px;border-radius:50%;background:" + esc(color) + "}\n" +
+    ".kicker{font-size:20px;letter-spacing:.32em;text-transform:uppercase;color:#b0aaa0}\n" +
+    ".mid{margin-top:auto;margin-bottom:auto;z-index:1}\n" +
+    "h1{font-size:130px;line-height:1.02;font-weight:800;letter-spacing:-.02em}\n" +
+    ".kana{font-size:34px;color:#8a847a;margin-top:10px;letter-spacing:.1em}\n" +
+    ".tr{font-size:40px;color:" + esc(color) + ";font-weight:600;margin-top:18px}\n" +
+    ".bot{display:flex;justify-content:space-between;align-items:center;z-index:1;color:#8a847a;font-size:24px;letter-spacing:.06em}\n" +
+    "</style>\n" +
+    '<div class="wash"></div><div class="kanji">' + esc(entry.reading || "") + "</div>" +
+    '<div class="top"><span class="dot-l"></span><span class="kicker">' + esc(UI[loc].brand) + " · " + esc(groupLabel) + "</span></div>" +
+    '<div class="mid"><h1>' + esc(entry.term) + '</h1>' +
+    (kana ? '<div class="kana">' + esc(kana) + "</div>" : "") +
+    '<div class="tr">' + esc(meaning) + "</div></div>" +
+    '<div class="bot"><span>' + esc(fill(UI[loc].wordCount, { n: used })) + '</span><span>' + esc(UI[loc].brand) + "</span></div>"
+  );
+}
+
+function renderWordHub(list) {
+  const groups = {};
+  for (const entry of list) {
+    const id = entry.group || "name-parts";
+    (groups[id] = groups[id] || []).push(entry);
+  }
+  const order = ["basics", "categories", "name-parts"];
+  const sections = order
+    .filter((id) => groups[id])
+    .map((id) => {
+      const items = groups[id]
+        .map((e) => '<li><a href="./' + wordSlug(e) + '/"><b>' + esc(e.term) + "</b> <span>" + esc(stripTags(e.meaning_es || e.meaning || "")) + "</span></a></li>")
+        .join("");
+      return '<section class="hub-sec"><h2><span class="hub-dot" style="background:' + esc(GROUP_COLOR[id] || "#a41b12") + '"></span>' +
+        esc(UI.es.wordGroups[id] || id) + "</h2><ul>" + items + "</ul></section>";
+    })
+    .join("");
+
+  return (
+    "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n" +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    "<title>" + esc(UI.es.brand) + " · Glosario</title>\n" +
+    '<link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">\n' +
+    '<link rel="icon" type="image/png" sizes="512x512" href="../icon-512.png">\n' +
+    '<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">\n' +
+    '<link rel="canonical" href="' + esc(BASE + "w/") + '">\n' +
+    "<style>\n" + hubCss() + "</style>\n</head>\n<body>\n" +
+    '<header class="bar"><a class="mark" href="../"><img class="mark-logo" src="../apple-touch-icon.png" alt="">' + esc(UI.es.brand) + "</a></header>\n" +
+    "<main>\n<h1>Glosario — " + list.length + "</h1>\n" +
+    sections +
+    "</main>\n" +
+    '<footer class="foot"><p><a href="../">← ' + esc(UI.es.brand) + "</a></p></footer>\n" +
+    "</body>\n</html>\n"
+  );
+}
+
 /* ------------------------------------------------------ OG card (Chrome) */
 
-function renderOg(tech) {
+function renderOg(tech, lang) {
+  const isEn = lang === "en";
+  const loc = isEn ? "en" : "es";
   const cat = CATEGORY[tech.category] || { name: "", color: "#a41b12", kanji: "" };
-  const parts = atoms(tech, "es");
+  const parts = atoms(tech, isEn ? "en" : "es");
   const chips = parts
     .map((a) => '<span class="chip"><b>' + esc(a.word) + "</b> " + esc(a.meaning) + "</span>")
     .join('<span class="dot">·</span>');
-  const trans = field(tech, "translation", "es");
+  const trans = field(tech, "translation", loc);
   return (
     "<!doctype html><meta charset=\"utf-8\"><style>\n" +
     "*{margin:0;box-sizing:border-box}\n" +
@@ -579,9 +904,9 @@ function renderOg(tech) {
     ".bot b{color:#f2efe8}\n" +
     "</style>\n" +
     '<div class="wash"></div><div class="kanji">' + esc(cat.kanji || "") + "</div>" +
-    '<div class="top"><span class="dot-l"></span><span class="kicker">' + esc(UI.es.brand) + " · " + esc(cat.name) + "</span></div>" +
+    '<div class="top"><span class="dot-l"></span><span class="kicker">' + esc(UI[loc].brand) + " · " + esc(cat.name) + "</span></div>" +
     '<div class="mid"><h1>' + esc(tech.japanese) + '</h1><div class="tr">' + esc(trans) + '</div><div class="chips">' + chips + "</div></div>" +
-    '<div class="bot"><span>' + esc(gradeLabel(tech, "es")) + '</span><span>' + esc(UI.es.openAppSub) + "</span></div>"
+    '<div class="bot"><span>' + esc(gradeLabel(tech, loc)) + '</span><span>' + esc(UI[loc].openAppSub) + "</span></div>"
   );
 }
 
@@ -701,7 +1026,9 @@ function pageCss(accent) {
     ".say{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);cursor:pointer;display:grid;place-items:center}\n" +
     ".say svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}\n" +
     ".atom-text{display:flex;flex-direction:column;gap:1px;min-width:0}\n" +
-    ".atom-word{font-weight:800;font-size:18px;display:flex;align-items:baseline;gap:8px}\n" +
+    ".atom-word{font-weight:800;font-size:18px;display:flex;align-items:baseline;gap:8px;text-decoration:none;color:inherit}\n" +
+    "a.atom-word{border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}\n" +
+    "a.atom-word:hover{border-bottom-color:var(--accent)}\n" +
     ".atom-kanji{font-size:18px;color:var(--muted);font-weight:500}\n" +
     ".atom-kana{font-size:13px;color:var(--muted);font-weight:400}\n" +
     ".atom-meaning{color:var(--soft);font-size:14px}\n" +
@@ -758,9 +1085,10 @@ function hubCss() {
 
 /* ----------------------------------------------------------- client js -- */
 
-function clientJs(tech, slug) {
+function clientJs(title, options) {
   /* No template literals in the output, so nothing needs escaping here. */
-  return [
+  const opts = options || {};
+  const head = [
     "(function(){",
     "  var root=document.documentElement;",
     "  try{",
@@ -773,25 +1101,36 @@ function clientJs(tech, slug) {
     "    lang.innerHTML='<b>'+(es?'ES':'EN')+'</b><span>/</span>'+(es?'EN':'ES');",
     "    lang.setAttribute('aria-label', es?'Cambiar a inglés':'Switch to Spanish');",
     "  }",
-    "  lang.addEventListener('click',function(){ root.lang=root.lang==='en'?'es':'en'; paintLang(); });",
-    "  paintLang();",
+    "  function paintApp(){",
+    "    var a=document.querySelector('[data-app]');",
+    "    if(a) a.href=a.getAttribute('data-app')+'&lang='+(root.lang==='en'?'en':'es')+a.getAttribute('data-app-hash');",
+    "  }",
+    "  lang.addEventListener('click',function(){ root.lang=root.lang==='en'?'es':'en'; paintLang(); paintApp(); });",
+    "  paintLang(); paintApp();",
     "  if(window.matchMedia){",
     "    var dark=window.matchMedia('(prefers-color-scheme: dark)');",
     "    function theme(){ root.setAttribute('data-theme', dark.matches?'dark':'light'); }",
     "    theme(); dark.addEventListener&&dark.addEventListener('change',theme);",
     "  }",
-    "  var quiz=document.getElementById('quiz');",
-    "  quiz.addEventListener('click',function(ev){",
-    "    var btn=ev.target.closest('.opt'); if(!btn) return;",
-    "    var good=btn.getAttribute('data-correct')==='1';",
-    "    var opts=quiz.querySelectorAll('.opt');",
-    "    for(var i=0;i<opts.length;i++){ opts[i].disabled=true; opts[i].classList.remove('picked-good'); }",
-    "    if(good){ btn.classList.add('picked-good'); } else { btn.classList.add('wrong'); quiz.querySelector('.opt.correct').classList.add('picked-good'); }",
-    "    var v=document.getElementById('verdict');",
-    "    var es=document.documentElement.lang!=='en';",
-    "    v.textContent=(good?(es?'¡Eso es! Ahora las palabras:':'That is it! Now the words:'):(es?'Casi. Aquí está el desglose:':'Almost. Here is the breakdown:'));",
-    "    var words=document.getElementById('words'); if(words&&words.scrollIntoView) words.scrollIntoView({behavior:'smooth',block:'start'});",
-    "  });",
+  ];
+  /* Only the technique pages carry the guess-the-meaning quiz. */
+  const quiz = opts.quiz
+    ? [
+        "  var quiz=document.getElementById('quiz');",
+        "  quiz.addEventListener('click',function(ev){",
+        "    var btn=ev.target.closest('.opt'); if(!btn) return;",
+        "    var good=btn.getAttribute('data-correct')==='1';",
+        "    var o=quiz.querySelectorAll('.opt');",
+        "    for(var i=0;i<o.length;i++){ o[i].disabled=true; o[i].classList.remove('picked-good'); }",
+        "    if(good){ btn.classList.add('picked-good'); } else { btn.classList.add('wrong'); quiz.querySelector('.opt.correct').classList.add('picked-good'); }",
+        "    var v=document.getElementById('verdict');",
+        "    var es=document.documentElement.lang!=='en';",
+        "    v.textContent=(good?(es?'¡Eso es! Ahora las palabras:':'That is it! Now the words:'):(es?'Casi. Aquí está el desglose:':'Almost. Here is the breakdown:'));",
+        "    var words=document.getElementById('words'); if(words&&words.scrollIntoView) words.scrollIntoView({behavior:'smooth',block:'start'});",
+        "  });",
+      ]
+    : [];
+  const tail = [
     "  function speak(text){",
     "    try{",
     "      if(!('speechSynthesis' in window)) return;",
@@ -804,12 +1143,12 @@ function clientJs(tech, slug) {
     "  var says=document.querySelectorAll('.say');",
     "  for(var s=0;s<says.length;s++){ says[s].addEventListener('click',function(){ speak(this.getAttribute('data-say')); }); }",
     "  var url=location.href.split('#')[0];",
-    "  var title=" + JSON.stringify(String(tech.japanese || "")) + ";",
+    "  var title=" + JSON.stringify(String(title || "")) + ";",
     "  var wa=document.getElementById('wa');",
     "  wa&&wa.addEventListener('click',function(){ window.open('https://wa.me/?text='+encodeURIComponent(title+' — '+url),'_blank'); });",
     "  var copy=document.getElementById('copy');",
     "  copy&&copy.addEventListener('click',function(){",
-    "    var done=function(){ var o=copy.textContent; copy.textContent=(document.documentElement.lang==='en'?'Copied':'Copiado'); setTimeout(function(){copy.textContent=o;},1500); };",
+    "    var done=function(){ var o=copy.innerHTML; copy.textContent=(document.documentElement.lang==='en'?'Copied':'Copiado'); setTimeout(function(){copy.innerHTML=o;},1500); };",
     "    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,done); }",
     "    else{ var t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(t); done(); }",
     "  });",
@@ -819,7 +1158,8 @@ function clientJs(tech, slug) {
     "    else{ var c=document.getElementById('copy'); c&&c.click(); }",
     "  });",
     "})();",
-  ].join("\n");
+  ];
+  return head.concat(quiz, tail).join("\n");
 }
 
 /* --------------------------------------------------------------- helpers */

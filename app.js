@@ -1451,23 +1451,11 @@
     return id.indexOf(".") >= 0 ? id.slice(id.indexOf(".") + 1) : id;
   }
 
-  function shareTechnique(tech) {
-    if (!tech) return;
-    const slug = shareSlug(tech);
-    let url;
-    try {
-      const target = new URL("t/" + slug + "/", location.href);
-      /* The landing page is bilingual; open it in whichever language the
-         sharer is reading the app in. */
-      if (state.lang === "en") target.searchParams.set("lang", "en");
-      url = target.href;
-    } catch (_) {
-      url = "t/" + slug + "/";
-    }
-    /* Share the URL on its own. Passing text as well lets some share targets
-       glue it to the link ("…/seiza/Seiza — …"), which makes a dead URL. */
+  /* Share the URL on its own. Passing text as well lets some share targets
+     glue it to the link ("…/seiza/Seiza — …"), which makes a dead URL. */
+  function shareUrl(title, url) {
     if (navigator.share) {
-      navigator.share({ title: tech.japanese, url: url }).catch(() => {});
+      navigator.share({ title: title, url: url }).catch(() => {});
       return;
     }
     /* No native share sheet (most desktops): open the landing page, which
@@ -1475,10 +1463,39 @@
     window.open(url, "_blank", "noopener");
   }
 
+  /* The landing page exists once per language (t/<slug>/ and t/<slug>/en/),
+     because a link preview is read by a crawler that never runs the app's
+     language switch. Share the page in the language being read. */
+  function sharePage(prefix, slug, title) {
+    const langPath = state.lang === "en" ? "en/" : "";
+    let url;
+    try {
+      url = new URL(prefix + slug + "/" + langPath, location.href).href;
+    } catch (_) {
+      url = prefix + slug + "/" + langPath;
+    }
+    shareUrl(title, url);
+  }
+
+  function shareTechnique(tech) {
+    if (!tech) return;
+    sharePage("t/", shareSlug(tech), tech.japanese);
+  }
+
+  function shareWord(entry) {
+    if (!entry) return;
+    sharePage("w/", learnSlug(entry.term), entry.term);
+  }
+
   /* The share button is built here rather than living in index.html: a stale
      service-worker copy of the shell would otherwise leave the card with no
      way to share, while this file (fetched fresh) would have removed the old
      text button. */
+  const SHARE_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>' +
+    '<path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"></path></svg>';
+
   function ensureModalShare() {
     let button = document.getElementById("modal-share");
     if (button) return button;
@@ -1490,10 +1507,7 @@
     button.className = "modal-share";
     button.hidden = true;
     button.setAttribute("aria-label", t("modal.share"));
-    button.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
-      '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>' +
-      '<path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"></path></svg>';
+    button.innerHTML = SHARE_ICON;
     panel.insertBefore(button, panel.firstChild);
     return button;
   }
@@ -2929,7 +2943,7 @@
 
   /* Opens the glossary on one term and flashes it, so a word chip on a card
      is a way into the vocabulary rather than a dead end. */
-  function gotoGlossary(term) {
+  function gotoGlossary(term, options = {}) {
     const key = term.trim().toLowerCase();
     state.glossaryMode = "words";
     state.glossaryGroup = "all";
@@ -2939,7 +2953,7 @@
     renderGlossaryChips();
     renderGlossaryMode();
     syncClearButtons();
-    setView("glossary");
+    setView("glossary", options);
     const card = Array.from(document.querySelectorAll("#glossary-grid .glossary-card"))
       .find((el) => el.getAttribute("data-term") === key);
     if (!card) return;
@@ -3151,7 +3165,10 @@
         <article class="glossary-card" data-term="${escapeHtml(item.term.trim().toLowerCase())}">
           <div class="glossary-term">
             <h3>${item.term} ${speakButton(item.term)}</h3>
-            <span class="glossary-reading">${item.reading}${kanaFor(item.term) ? `<span class="kana">${escapeHtml(kanaFor(item.term))}</span>` : ""}</span>
+            <span class="glossary-tools">
+              <span class="glossary-reading">${item.reading}${kanaFor(item.term) ? `<span class="kana">${escapeHtml(kanaFor(item.term))}</span>` : ""}</span>
+              <button type="button" class="card-share" data-share-word="${escapeHtml(item.term)}" aria-label="${escapeHtml(t("modal.share"))}" title="${escapeHtml(t("modal.share"))}">${SHARE_ICON}</button>
+            </span>
           </div>
           <p class="glossary-meaning">${escapeHtml(pick(item, "meaning"))}</p>
           ${definition ? `<p class="glossary-definition">${escapeHtml(definition)}</p>` : ""}
@@ -3332,11 +3349,15 @@
     document.addEventListener(
       "click",
       (event) => {
-        const button = event.target.closest("[data-share-tech]");
+        const button = event.target.closest("[data-share-tech], [data-share-word]");
         if (!button) return;
         event.preventDefault();
         event.stopPropagation();
-        shareTechnique(TECH_BY_ID[button.getAttribute("data-share-tech")]);
+        if (button.hasAttribute("data-share-tech")) {
+          shareTechnique(TECH_BY_ID[button.getAttribute("data-share-tech")]);
+          return;
+        }
+        shareWord(GLOSSARY_BY_SLUG[learnSlug(button.getAttribute("data-share-word"))]);
       },
       true
     );
@@ -3609,12 +3630,21 @@
        card over Browse so closing it lands in the app where the technique
        lives, instead of stranding the reader on the default view. */
     if (!view && hash.indexOf("card/") === 0) view = "browse";
+    /* A word share page opens on #word/<slug>: show the glossary already
+       filtered to that term, the way the card link does for a technique. */
+    const wordId = hash.indexOf("word/") === 0 ? decodeURIComponent(hash.slice(5)) : null;
+    if (!view && wordId) view = "glossary";
 
     if (view) setView(view, { updateHash: false });
 
     const cardId = hash.indexOf("card/") === 0 ? hash.slice(5) : null;
-    if (cardId && TECH_BY_ID[cardId]) openModal(cardId, { updateHash: false });
+    const openedSharedCard = Boolean(cardId && TECH_BY_ID[cardId]);
+    if (openedSharedCard) openModal(cardId, { updateHash: false });
     else closeModal({ writeUrl: false });
+    /* Only the tab that exists for one shared card should close itself. A word
+       page (or a plain app visit) that later opens a card must not. */
+    if (!openedSharedCard) state.fromShare = false;
+    if (wordId && GLOSSARY_BY_SLUG[wordId]) gotoGlossary(GLOSSARY_BY_SLUG[wordId].term, { updateHash: false });
   }
 
   function preloadHeroes() {

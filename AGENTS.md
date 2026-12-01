@@ -4,35 +4,46 @@ Jiu-Jitsu Name Atlas — a static, offline-friendly web app (PWA). No build step
 no dependencies, no server: open `index.html` and it works. The published site
 is the repository root, served by GitHub Pages from `main`.
 
-## Generated share pages (`t/`)
+## Generated share pages (`t/`, `w/`)
 
-`t/` is **generated — do not hand-edit it.** Each technique gets a shareable
-landing page, built from `data.js` by `scripts/build-share.js`:
+`t/` and `w/` are **generated — do not hand-edit them.** They are built from
+`data.js` by `scripts/build-share.js`, in two languages (a link preview is read
+by a crawler with no JavaScript and no language switch, so each URL commits to a
+tongue):
 
 ```
-t/<slug>/index.html   landing page (og: meta + the lesson)
-t/<slug>/og.jpg       the 1200x630 share card
-t/index.html          the hub, listing every technique
+t/<slug>/index.html      technique page, Spanish (og: meta + the lesson)
+t/<slug>/en/index.html   the same page in English
+t/<slug>/og.jpg          1200x630 share card (and t/<slug>/en/og.jpg)
+t/index.html             hub, listing every technique
+w/<slug>/                the same layout for every glossary term
+w/index.html             glossary hub
 ```
 
-The app's **Compartir** button (and the icon on the Explorer cards) links here,
-so a technique without a generated page has a dead share link.
+The app's **Compartir** button — on a technique card, the Explorer cards, and
+every glossary card — links here, so a technique or term without a generated
+page has a dead share link.
 
 ### If you add or change a technique
 
 1. Add it to `data.js` (and its frames under `cards/<id>/`).
-2. Regenerate the share pages and **commit the result**:
+2. Regenerate and **commit the result**:
 
    ```sh
    node scripts/build-share.js
    ```
 
+### If you add or change a glossary term
+
+Same: edit `data.js`, run `node scripts/build-share.js`, commit `w/`.
+
 That is the only regeneration required. The app itself (`index.html`, `app.js`,
 `data.js`, `styles.css`, `learn.js`, …) has no build step.
 
-Flags: `--only=<slug>` (one technique), `--no-images` (skip the cards),
-`--force-images` (redraw every card after a card-design change), `--base=<url>`
-(canonical/preview origin when not the default host). Chrome rasterises the
+Flags: `--only=<slug>` (one technique), `--only-word=<slug>` (one term),
+`--no-images` (skip the cards), `--force-images` (redraw every card after a
+card-design change), `--base=<url>` (canonical/preview origin when not the
+default host). Chrome rasterises the
 cards; `sips` converts them to JPEG. Cards are only redrawn when `data.js` is
 newer than the existing file, so a rebuild is normally instant.
 

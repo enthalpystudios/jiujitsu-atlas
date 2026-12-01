@@ -115,11 +115,20 @@ Every technique has a shareable, teachable landing page at `t/<slug>/` — for
 asks you to guess what it means, then takes the name apart word by word (`o` =
 *grande*, `soto` = *exterior*, `gari` = *siega*), says how the technique is
 done, and points into the app. It is bilingual, defaulting to Spanish with an
-English toggle (`?lang=en`).
+English toggle.
 
-The card in the modal has a **Compartir** button. It uses the native share
-sheet where there is one (`navigator.share`) and otherwise opens the landing
-page, which carries its own WhatsApp, share and copy actions.
+Every glossary term has its own page too, at `w/<slug>/`: what the word means,
+where it shows up in technique names, and the rest of its group.
+
+Both trees are generated in **two languages** — `t/<slug>/` and `w/<slug>/` in
+Spanish, `t/<slug>/en/` and `w/<slug>/en/` in English — because a link preview is
+read by a crawler with no JavaScript and no language switch: the URL itself has
+to commit to a tongue. The app shares the page matching the language being read.
+
+The card in the modal has a **Compartir** button (the glossary cards carry the
+same glyph). It uses the native share sheet where there is one
+(`navigator.share`) and otherwise opens the landing page, which carries its own
+WhatsApp, share and copy actions.
 
 ### Why the pages are static
 
@@ -134,15 +143,17 @@ are plain HTML and can be edited like any other template.
 ### Build them
 
 ```sh
-node scripts/build-share.js                 # all techniques → t/
+node scripts/build-share.js                   # techniques → t/, words → w/
 node scripts/build-share.js --only=o-soto-gari
-node scripts/build-share.js --no-images     # pages only, no Chrome
-node scripts/build-share.js --force-images  # redraw cards after a design change
+node scripts/build-share.js --only-word=gari
+node scripts/build-share.js --no-images       # pages only, no Chrome
+node scripts/build-share.js --force-images    # redraw cards after a design change
 ```
 
 - **Static output, no runtime dependencies.** `scripts/build-share.js` reads
-  `data.js` and writes `t/<slug>/index.html` plus a 1200×630 `og.jpg` share
-  card, and `t/index.html` as a front door. The kana map and the Spanish phase
+  `data.js` and writes `t/<slug>/index.html` and `w/<slug>/index.html` (each with
+  an `en/` twin) plus a 1200×630 `og.jpg` share card per page, and the two hub
+  pages `t/index.html` and `w/index.html`. The kana map and the Spanish phase
   names are read straight out of `app.js`, so the pages and the app agree.
 - **Incremental.** A card is only redrawn when `data.js` is newer than the
   existing image; otherwise the build is instant. Chrome is used only to rasterise
@@ -155,7 +166,8 @@ node scripts/build-share.js --force-images  # redraw cards after a design change
 - **Set the origin** for canonical and `og:` URLs when not deploying to the
   default host: `node scripts/build-share.js --base=https://example.com/repo/`.
 
-Commit the generated `t/` folder: it is the published artefact, like `cards/`.
+Commit the generated `t/` and `w/` folders: they are the published artefact,
+like `cards/`.
 
 ## Deploy to GitHub Pages
 
@@ -180,7 +192,8 @@ learn-data.js   Jiu-Jitsu learning content: families, grammar, starter set
 i18n.js         English/Spanish interface strings
 data.js         all technique, category and glossary content
 cards/<id>/     technique frame images (01.jpg … 05.jpg)
-t/<slug>/       share landing page + og.jpg card (generated, see below)
+t/<slug>/       technique share page + og.jpg card (generated, see below)
+w/<slug>/       glossary word share page + og.jpg card (generated, see below)
 scripts/        Node-only: build-share.js, validate-learn.js, test-learn.js
 sw.js           service worker: offline shell, cached frames
 manifest.webmanifest   installable web app
