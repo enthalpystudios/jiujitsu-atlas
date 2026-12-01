@@ -1456,7 +1456,11 @@
     const slug = shareSlug(tech);
     let url;
     try {
-      url = new URL("t/" + slug + "/", location.href).href;
+      const target = new URL("t/" + slug + "/", location.href);
+      /* The landing page is bilingual; open it in whichever language the
+         sharer is reading the app in. */
+      if (state.lang === "en") target.searchParams.set("lang", "en");
+      url = target.href;
     } catch (_) {
       url = "t/" + slug + "/";
     }
