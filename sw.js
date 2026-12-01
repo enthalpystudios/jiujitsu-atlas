@@ -1,7 +1,7 @@
 /* Offline for the mat: the shell is served fresh when online and from the
    cache when not; the card images are cache-first, since they never change
    once a technique's frames are set. */
-const CACHE = "jj-atlas-v47";
+const CACHE = "jj-atlas-v52";
 const CORE = [
   "./",
   "./index.html",
@@ -52,28 +52,34 @@ self.addEventListener("fetch", (event) => {
   // Everything cross-origin (YouTube, fonts) is left alone.
   if (url.origin !== self.location.origin) return;
 
-  const put = (response) => {
+  const cachePut = (response, key) => {
     const copy = response.clone();
-    caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+    caches.open(CACHE).then((cache) => cache.put(key || request, copy)).catch(() => {});
     return response;
   };
 
   // Images are immutable here: take them from the cache first.
   if (request.destination === "image") {
-    event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then(put)));
+    event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((res) => cachePut(res))));
     return;
   }
 
   // A deep link such as /repo/learn is not a real file on a static host. Serve
   // the shell instead, so reloads, shared links and offline all reach the app.
+  // The shell is revalidated (no-cache) so a new build is never masked by the
+  // cached copy — which is exactly what makes a stale shell ship with fresh JS.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
+    const shell = () =>
+      fetch("./index.html", { cache: "no-cache" })
         .then((response) => {
-          if (response && response.ok) return put(response);
+          if (response && response.ok) return cachePut(response, "./index.html");
           return caches.match("./index.html").then((hit) => hit || response);
         })
-        .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
+        .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")));
+    event.respondWith(
+      fetch(request)
+        .then((response) => (response && response.ok ? cachePut(response) : shell()))
+        .catch(() => shell())
     );
     return;
   }
@@ -81,7 +87,7 @@ self.addEventListener("fetch", (event) => {
   // The shell and the data: fresh when online, cached when not.
   event.respondWith(
     fetch(request)
-      .then(put)
+      .then((response) => cachePut(response))
       .catch(() => caches.match(request).then((hit) => hit || caches.match("./index.html")))
   );
 });

@@ -2682,6 +2682,13 @@
       rule +
       (loc(teach, "cue") ? '<p class="learn-feedback-note">' + esc(loc(teach, "cue")) + "</p>" : "") +
       contrast +
+      (item.techId
+        ? '<button type="button" class="learn-share" data-share-tech="' +
+          esc(item.techId) +
+          '">↗ ' +
+          esc(t("modal.share")) +
+          "</button>"
+        : "") +
       "</div>"
     );
   }

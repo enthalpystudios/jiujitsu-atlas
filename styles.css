@@ -1010,6 +1010,51 @@ h2 {
   text-transform: uppercase;
 }
 
+.card-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-share {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+/* The icon stays small, but the tap target is a comfortable 44 px so it is as
+   easy to hit as the rest of the app on a phone. */
+.card-share::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 12px;
+}
+
+.card-share:hover {
+  color: var(--accent);
+  border-color: var(--line-strong);
+}
+
+.card-share svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .known-mark {
   display: inline-flex;
   align-items: center;
@@ -1082,6 +1127,38 @@ h2 {
 .modal-close:hover {
   background: var(--panel);
   border-color: var(--line-strong);
+}
+
+/* The standard share affordance: the glyph, top-right, beside the close. */
+.modal-share {
+  position: absolute;
+  top: 10px;
+  right: 62px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
+}
+.modal-share:hover {
+  background: var(--panel);
+  border-color: var(--line-strong);
+}
+.modal-share svg {
+  width: 20px;
+  height: 20px;
+}
+/* The author rule above would beat the UA [hidden] rule. */
+.modal-share[hidden] {
+  display: none;
 }
 
 .modal-layout {
@@ -1268,6 +1345,7 @@ h2 {
    frame hid the very part you were looking at. */
 .stage-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1753,6 +1831,15 @@ h2 {
 .flashcard.is-back .flash-points { margin-top: 10px; font-size: 0.8rem; }
 .flashcard.is-back .flash-points li { margin: 3px 0; }
 .flashcard.is-back .flash-open { margin-top: 10px; }
+
+.flash-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.flash-actions-row .flash-open { margin-top: 0; }
 
 .flash-open {
   position: relative;
