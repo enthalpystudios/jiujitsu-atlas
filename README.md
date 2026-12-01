@@ -108,6 +108,55 @@ straight from disk (`file://`) the same places are hashes: `#learn`, `#card/<id>
 
 Example: `index.html?lang=es&sort=teaching&grade=4th#browse`
 
+## Share pages
+
+Every technique has a shareable, teachable landing page at `t/<slug>/` — for
+`nage.o-soto-gari` that is `t/o-soto-gari/`. The page leads with the name,
+asks you to guess what it means, then takes the name apart word by word (`o` =
+*grande*, `soto` = *exterior*, `gari` = *siega*), says how the technique is
+done, and points into the app. It is bilingual, defaulting to Spanish with an
+English toggle (`?lang=en`).
+
+The card in the modal has a **Compartir** button. It uses the native share
+sheet where there is one (`navigator.share`) and otherwise opens the landing
+page, which carries its own WhatsApp, share and copy actions.
+
+### Why the pages are static
+
+A link preview — the picture and title WhatsApp shows before you open the link —
+is read by a crawler that **does not run JavaScript**. This app renders in the
+browser, so a shared link would otherwise preview as a blank URL. A crawler also
+needs a real image file, not one a recipient's browser would draw. Since the app
+has no server, the only way to give each technique its own title, description
+and image is one static file per technique. The generator writes them; the pages
+are plain HTML and can be edited like any other template.
+
+### Build them
+
+```sh
+node scripts/build-share.js                 # all techniques → t/
+node scripts/build-share.js --only=o-soto-gari
+node scripts/build-share.js --no-images     # pages only, no Chrome
+node scripts/build-share.js --force-images  # redraw cards after a design change
+```
+
+- **Static output, no runtime dependencies.** `scripts/build-share.js` reads
+  `data.js` and writes `t/<slug>/index.html` plus a 1200×630 `og.jpg` share
+  card, and `t/index.html` as a front door. The kana map and the Spanish phase
+  names are read straight out of `app.js`, so the pages and the app agree.
+- **Incremental.** A card is only redrawn when `data.js` is newer than the
+  existing image; otherwise the build is instant. Chrome is used only to rasterise
+  the cards (`sips` converts them to JPEG); without Chrome, `--no-images` still
+  writes every page.
+- **The frames stay out of it.** The cards are stills from the credited YouTube
+  sources, kept for private study. The public share pages are drawn from type
+  and the belt/category colour, not from those stills; each page links back to
+  the source video.
+- **Set the origin** for canonical and `og:` URLs when not deploying to the
+  default host: `node scripts/build-share.js --base=https://example.com/repo/`.
+
+Commit the generated `t/` folder: it is the published artefact, like `cards/`.
+
 ## Deploy to GitHub Pages
 
 The repository root is already the published site.
@@ -131,7 +180,8 @@ learn-data.js   Jiu-Jitsu learning content: families, grammar, starter set
 i18n.js         English/Spanish interface strings
 data.js         all technique, category and glossary content
 cards/<id>/     technique frame images (01.jpg … 05.jpg)
-scripts/        Node-only checks: validate-learn.js, test-learn.js
+t/<slug>/       share landing page + og.jpg card (generated, see below)
+scripts/        Node-only: build-share.js, validate-learn.js, test-learn.js
 sw.js           service worker: offline shell, cached frames
 manifest.webmanifest   installable web app
 favicon.png     app icon, from the RFEJYDA Jiu-Jitsu patch (64 px)
