@@ -1,0 +1,903 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   build-share.js — generate the shareable, teachable landing page of every
+   technique, so a name can be sent through WhatsApp and arrive with a rich
+   preview and a 30-second lesson inside it.
+
+   For each technique in data.js it writes:
+
+       <out>/<slug>/index.html   a self-contained, bilingual landing page
+       <out>/<slug>/og.png       a 1200x630 share card, rendered by Chrome
+
+   plus <out>/index.html, an index of every technique.
+
+   The pages are static files on purpose: WhatsApp (and every link preview)
+   does not run JavaScript, so the title, the description and the image have to
+   be real markup, not something the app renders afterwards.
+
+   No dependencies. The only external tool is Chrome, and only for the images;
+   --no-images skips them and still writes every page.
+
+   Usage:
+     node scripts/build-share.js                 # all techniques, es + en pages
+     node scripts/build-share.js --only=o-soto-gari
+     node scripts/build-share.js --no-images
+     node scripts/build-share.js --base=https://example.com/repo/
+
+   The frames are stills from the credited YouTube sources and are kept out of
+   these public pages; the share card is drawn from type and the belt colour
+   instead. See README, "Share pages".
+   ========================================================================== */
+
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+const { execFileSync } = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+const ARGS = parseArgs(process.argv.slice(2));
+const OUT = path.resolve(ROOT, ARGS.out || "t");
+const BASE = withSlash(ARGS.base || "https://enthalpystudios.github.io/jiujitsu-atlas/");
+const WITH_IMAGES = !ARGS["no-images"];
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+const SIPS = fs.existsSync("/usr/bin/sips") ? "/usr/bin/sips" : null;
+/* JPEG keeps the 112 cards around 6 MB instead of 25 MB; PNG if sips is not
+   available to convert. Both are fine for link previews. */
+let IMAGE_EXT = String(ARGS.format || "jpg").replace(/^\./, "").replace(/^jpeg$/, "jpg");
+if (IMAGE_EXT === "jpg" && !SIPS) IMAGE_EXT = "png";
+
+const DATA = loadData();
+const GLOSSARY = DATA.glossary || [];
+const TECHNIQUES = (DATA.techniques || [])
+  .slice()
+  .sort((a, b) => (a.order || 0) - (b.order || 0));
+const CATEGORY = Object.fromEntries((DATA.categories || []).map((c) => [c.id, c]));
+
+/* Which techniques use each atom — so a page can turn the words it repeats
+   into a way of browsing sideways. */
+const ATOM_TECH = {};
+for (const t of TECHNIQUES) {
+  for (const a of atoms(t, "es")) {
+    const key = a.word.toLowerCase();
+    (ATOM_TECH[key] = ATOM_TECH[key] || []).push(t);
+  }
+}
+
+/* The kana map and the Spanish phase names live in app.js; read them from
+   there so the share page and the app can never disagree. */
+const HIRAGANA = extractObject(appJsSource(), "HIRAGANA") || {};
+const PHASE_ES = extractObject(appJsSource(), "PHASE_ES") || {};
+/* The belt names ("5º kyu · Amarillo") live in i18n.js too; use them verbatim
+   rather than gluing an English data field to a Spanish word. */
+const I18N = loadI18n();
+
+const UI = {
+  es: {
+    brand: "Atlas de Nombres de Jiu-Jitsu",
+    kicker: "Una palabra dentro de la palabra",
+    guessTitle: "¿Qué crees que significa?",
+    guessHint: "Elige. No pasa nada si fallas: justo debajo lo desmontamos.",
+    words: "Las palabras que la forman",
+    literal: "Literal",
+    howTitle: "Cómo se hace",
+    shape: "La forma",
+    watchVideo: "Mírala en vídeo",
+    openApp: "Aprende los 112 nombres",
+    openAppSub: "Los 112 nombres, en tu móvil y sin conexión",
+    openCta: "Abrir la técnica",
+    also: "También con",
+    appLink: "Abrir la app",
+    share: "Compartir",
+    whatsapp: "WhatsApp",
+    copy: "Copiar enlace",
+    copied: "Copiado",
+    source: "Fuente del vídeo",
+    private: "Estudio privado. Sigue el enlace para ver el vídeo completo.",
+    techniques: "técnicas",
+    readMore: "Y otras {n} más",
+    langLabel: "Cambiar idioma",
+    speak: "Escuchar",
+    correct: "¡Eso es!",
+    wrong: "Casi. Mira:",
+  },
+  en: {
+    brand: "Jiu-Jitsu Name Atlas",
+    kicker: "A word inside the word",
+    guessTitle: "What do you think it means?",
+    guessHint: "Pick one. Nothing is lost if you are wrong — it is taken apart right below.",
+    words: "The words it is made of",
+    literal: "Literally",
+    howTitle: "How it is done",
+    shape: "The shape",
+    watchVideo: "Watch the video",
+    openApp: "Learn all 112 names",
+    openAppSub: "All 112 names, on your phone and offline",
+    openCta: "Open the technique",
+    also: "Also with",
+    appLink: "Open the app",
+    share: "Share",
+    whatsapp: "WhatsApp",
+    copy: "Copy link",
+    copied: "Copied",
+    source: "Video source",
+    private: "Private study. Follow the link to watch the full video.",
+    techniques: "techniques",
+    readMore: "And {n} more",
+    langLabel: "Switch language",
+    speak: "Listen",
+    correct: "That is it!",
+    wrong: "Almost. Look:",
+  },
+};
+
+/* ------------------------------------------------------------------ run */
+
+function main() {
+  if (!TECHNIQUES.length) fail("data.js has no techniques");
+  const only = ARGS.only ? String(ARGS.only).replace(/\.html$/, "") : null;
+  const list = only ? TECHNIQUES.filter((t) => slugOf(t) === only || t.id === only) : TECHNIQUES;
+  if (!list.length) fail("no technique matches --only=" + only);
+
+  fs.mkdirSync(OUT, { recursive: true });
+
+  let images = 0;
+  let kept = 0;
+  const chrome = WITH_IMAGES ? findChrome() : null;
+  const profile = chrome ? fs.mkdtempSync(path.join(os.tmpdir(), "jj-share-")) : null;
+  const ogHtml = profile ? path.join(profile, "og.html") : null;
+  /* A card only needs redrawing when the content changes; otherwise keep the
+     existing PNG and skip Chrome entirely. Use --force-images after changing
+     the card design itself. */
+  const fresh = [mtime(path.join(ROOT, "data.js"))];
+
+  for (const tech of list) {
+    const slug = slugOf(tech);
+    const dir = path.join(OUT, slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "index.html"), renderPage(tech, slug));
+    if (chrome) {
+      const img = path.join(dir, "og." + IMAGE_EXT);
+      if (!ARGS["force-images"] && isNewerThan(img, fresh)) {
+        kept += 1;
+        continue;
+      }
+      fs.writeFileSync(ogHtml, renderOg(tech));
+      const shot = path.join(profile, "shot.png");
+      screenshot(chrome, profile, ogHtml, shot);
+      if (IMAGE_EXT === "jpg") toJpeg(shot, img);
+      else fs.copyFileSync(shot, img);
+      images += 1;
+    }
+  }
+
+  /* The index is cheap and gives the whole set one shareable front door. */
+  fs.writeFileSync(path.join(OUT, "index.html"), renderHub(list));
+
+  if (profile) rmrf(profile);
+
+  const note = chrome
+    ? `${list.length} pages, ${images} cards drawn${kept ? `, ${kept} kept` : ""}`
+    : `${list.length} pages (images skipped)`;
+  process.stdout.write(`share: wrote ${note} to ${path.relative(ROOT, OUT)}/\n`);
+  if (!chrome && WITH_IMAGES) {
+    process.stdout.write("share: Chrome not found — pages are complete, share cards were not rendered.\n");
+  }
+}
+
+/* --------------------------------------------------------------- models */
+
+function slugOf(tech) {
+  const id = String(tech.id || "");
+  return id.indexOf(".") >= 0 ? id.slice(id.indexOf(".") + 1) : id;
+}
+
+/* "soto (outside) + uke (receive, block)" -> [{word, meaning}, ...] */
+function atoms(tech, lang) {
+  const literal = field(tech, "literal", lang) || "";
+  return String(literal)
+    .split("+")
+    .map((part) => part.trim().match(/^(.+?)\s*\((.+)\)$/))
+    .filter(Boolean)
+    .map((m) => ({ word: m[1].trim(), meaning: m[2].trim() }))
+    .filter((a) => a.word);
+}
+
+function glossFor(word) {
+  const key = String(word || "").toLowerCase();
+  const exact = GLOSSARY.filter((g) => String(g.term).toLowerCase() === key);
+  if (exact.length) return exact.find((g) => g.group === "name-parts") || exact[0];
+  const loose = GLOSSARY.filter((g) =>
+    String(g.term).toLowerCase().split(/[/\s]+/).filter(Boolean).indexOf(key) >= 0
+  );
+  return loose.find((g) => g.group === "name-parts") || loose[0] || null;
+}
+
+/* Reading written under the word: the same romaji->hiragana map the app speaks. */
+function kanaFor(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return "";
+  const first = raw.split("/")[0].trim();
+  const direct = HIRAGANA[first.toLowerCase()];
+  if (direct) return direct;
+  const words = first.split(/\s+/).filter(Boolean);
+  const mapped = words.map((w) => HIRAGANA[w.toLowerCase()]);
+  if (mapped.length && mapped.every(Boolean)) return mapped.join("");
+  return "";
+}
+
+function kanjiFor(word) {
+  const term = glossFor(word);
+  if (!term) return "";
+  const reading = String(term.reading || "").trim();
+  /* Only show a reading that is actually kanji, not a duplicate romaji. */
+  return /[\u3400-\u9fff]/.test(reading) ? reading : "";
+}
+
+function videoId(url) {
+  const m = String(url || "").match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : "";
+}
+
+function phaseLabel(phase, lang) {
+  if (lang === "es" && PHASE_ES[phase]) return PHASE_ES[phase];
+  return phase;
+}
+
+/* A stable pseudo-random number from a string, so a page never changes art
+   between builds. */
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967295;
+}
+
+function distractors(tech) {
+  const answer = String(tech.japanese || "").toLowerCase();
+  const pool = TECHNIQUES.filter((t) => String(t.japanese || "").toLowerCase() !== answer);
+  const picked = [];
+  let n = 0;
+  while (picked.length < 2 && n < 400) {
+    const idx = Math.floor(hash(tech.id + "|" + n) * pool.length);
+    const cand = pool[idx];
+    if (cand && picked.indexOf(cand) < 0) picked.push(cand);
+    n += 1;
+  }
+  return picked;
+}
+
+function optionsFor(tech) {
+  const correct = { tech, isAnswer: true };
+  const others = distractors(tech).map((t) => ({ tech: t, isAnswer: false }));
+  const all = [correct].concat(others);
+  /* Deterministic shuffle. */
+  for (let i = all.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(hash(tech.id + "shuffle" + i) * (i + 1));
+    const tmp = all[i];
+    all[i] = all[j];
+    all[j] = tmp;
+  }
+  return all;
+}
+
+/* ----------------------------------------------------------- page render */
+
+function renderPage(tech, slug) {
+  const cat = CATEGORY[tech.category] || { name: "", color: "#a41b12", kanji: "" };
+  const parts = atoms(tech, "es");
+  const options = optionsFor(tech);
+  const canonical = BASE + "t/" + slug + "/";
+  const ogImage = canonical + "og." + IMAGE_EXT;
+  const appDeep = "../../#card/" + encodeURIComponent(tech.id);
+  const clueEs = field(tech, "translation", "es");
+  const clueEn = field(tech, "translation", "en");
+  const desc = (String(tech.japanese || "") + " — " + clueEs + ". " + UI.es.kicker + ".").slice(0, 300);
+  const phases = (tech.frames || []).map((f) => f.phase).filter(Boolean);
+
+  const atomRows = parts
+    .map((a) => {
+      const g = glossFor(a.word);
+      const es = (g && g.meaning_es) || a.meaning;
+      const en = (g && g.meaning) || a.meaning;
+      const kanji = kanjiFor(a.word);
+      const kana = kanaFor(a.word);
+      const kin = (ATOM_TECH[a.word.toLowerCase()] || []).filter((t) => t.id !== tech.id).slice(0, 4);
+      const kinHtml = kin.length
+        ? '<div class="also"><span class="also-label"><i class="es-only">' +
+          esc(UI.es.also) + '</i><i class="en-only">' + esc(UI.en.also) + '</i>:</span>' +
+          kin.map((t) => '<a href="../' + slugOf(t) + '/">' + esc(t.japanese) + "</a>").join("") +
+          "</div>"
+        : "";
+      return (
+        '<li class="atom">' +
+        '<button type="button" class="say" data-say="' + esc(kana || a.word) + '" aria-label="' + esc(UI.es.speak) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>' +
+        "</button>" +
+        '<div class="atom-text">' +
+        '<span class="atom-word">' + esc(a.word) +
+        (kanji ? '<span class="atom-kanji">' + esc(kanji) + "</span>" : "") +
+        (kana ? '<span class="atom-kana">' + esc(kana) + "</span>" : "") +
+        "</span>" +
+        '<span class="atom-meaning"><i class="es-only">' + esc(es) + '</i><i class="en-only">' + esc(en) + "</i></span>" +
+        kinHtml +
+        "</div>" +
+        "</li>"
+      );
+    })
+    .join("");
+
+  const optionHtml = options
+    .map((o) => {
+      const t = o.tech;
+      const labelEs = field(t, "translation", "es");
+      const labelEn = field(t, "translation", "en");
+      return (
+        '<button type="button" class="opt' + (o.isAnswer ? " correct" : "") + '" data-correct="' + (o.isAnswer ? "1" : "0") + '">' +
+        '<span class="opt-mean"><i class="es-only">' + esc(labelEs) + '</i><i class="en-only">' + esc(labelEn) + "</i></span>" +
+        "</button>"
+      );
+    })
+    .join("");
+
+  const keyPoints = pickArray(tech, "key_points", "es").slice(0, 3);
+  const phaseHtml = phases
+    .map((p) => '<li><i class="es-only">' + esc(phaseLabel(p, "es")) + '</i><i class="en-only">' + esc(phaseLabel(p, "en")) + "</i></li>")
+    .join("");
+
+  const vid = tech.source && tech.source.url ? videoId(tech.source.url) : "";
+  const videoSection = vid
+    ? '<section class="card">' +
+      '<h2><span class="es-only">' + esc(UI.es.watchVideo) + '</span><span class="en-only">' + esc(UI.en.watchVideo) + "</span></h2>" +
+      '<div class="video"><iframe src="https://www.youtube.com/embed/' + esc(vid) +
+      "?rel=0&start=" + Number((tech.source && tech.source.start) || 0) +
+      '" title="' + esc(tech.japanese) + '" loading="lazy" ' +
+      'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+      "</section>\n"
+    : "";
+
+  const source = tech.source && tech.source.url
+    ? '<a href="' + esc(tech.source.url) + '" target="_blank" rel="noopener">' + esc(tech.source.title || tech.source.channel || "YouTube") + " ↗</a>"
+    : "";
+
+  return (
+    "<!doctype html>\n" +
+    '<html lang="es">\n' +
+    "<head>\n" +
+    '<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    "<title>" + esc(tech.japanese) + " · Jiu-Jitsu</title>\n" +
+    '<link rel="icon" type="image/png" sizes="64x64" href="../../favicon.png">\n' +
+    '<link rel="icon" type="image/png" sizes="512x512" href="../../icon-512.png">\n' +
+    '<link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">\n' +
+    '<meta name="description" content="' + esc(desc) + '">\n' +
+    '<link rel="canonical" href="' + esc(canonical) + '">\n' +
+    '<meta property="og:type" content="article">\n' +
+    '<meta property="og:site_name" content="' + esc(UI.es.brand) + '">\n' +
+    '<meta property="og:title" content="' + esc(tech.japanese) + " — " + esc(clueEs) + '">\n' +
+    '<meta property="og:description" content="' + esc(desc) + '">\n' +
+    '<meta property="og:url" content="' + esc(canonical) + '">\n' +
+    '<meta property="og:image" content="' + esc(ogImage) + '">\n' +
+    '<meta property="og:image:width" content="' + OG_WIDTH + '">\n' +
+    '<meta property="og:image:height" content="' + OG_HEIGHT + '">\n' +
+    '<meta property="og:locale" content="es_ES">\n' +
+    '<meta property="og:locale:alternate" content="en_GB">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    '<meta name="twitter:image" content="' + esc(ogImage) + '">\n' +
+    '<meta name="theme-color" content="#0c0f11">\n' +
+    "<style>\n" + pageCss(cat.color) + "</style>\n" +
+    "</head>\n" +
+    '<body style="--cat:' + esc(cat.color) + '">\n' +
+    '<header class="bar">' +
+    '<a class="mark" href="../../" aria-label="' + esc(tech.japanese) + " · Jiu-Jitsu" + '">' +
+    '<img class="mark-logo" src="../../apple-touch-icon.png" alt="">' +
+    '<span class="mark-text">' +
+    '<span class="mark-art">Jiu-Jitsu</span>' +
+    '<span class="mark-name">' + esc(tech.japanese) + "</span>" +
+    "</span>" +
+    "</a>" +
+    '<span class="bar-right">' +
+    '<a class="applink" href="../../" target="_blank" rel="noopener"><img class="applink-icon" src="../../favicon.png" alt="" width="18" height="18"><span class="es-only">' + esc(UI.es.appLink) + '</span><span class="en-only">' + esc(UI.en.appLink) + "</span> ↗</a>" +
+    '<button type="button" class="lang" id="lang" aria-label="' + esc(UI.es.langLabel) + '"><b>ES</b><span>/</span>EN</button>' +
+    "</span>" +
+    "</header>\n" +
+
+    "<main>\n" +
+    '<section class="hero">' +
+    '<p class="kicker"><span class="es-only">' + esc(UI.es.kicker) + '</span><span class="en-only">' + esc(UI.en.kicker) + "</span></p>" +
+    "<h1>" + esc(tech.japanese) + "</h1>" +
+    '<p class="trans"><i class="es-only">' + esc(clueEs) + '</i><i class="en-only">' + esc(clueEn) + "</i></p>" +
+    '<p class="meta"><span class="badge"><i class="es-only">' + esc(gradeLabel(tech, "es")) + '</i><i class="en-only">' + esc(gradeLabel(tech, "en")) + "</i></span>" +
+    '<span class="badge ghost">' + esc(cat.name) + "</span></p>" +
+    "</section>\n" +
+
+    /* What the family itself means — the last word of the name names it, so it
+       is the one word the breakdown cannot explain on its own. */
+    '<section class="card family">' +
+    '<div class="family-head">' +
+    '<span class="family-kanji" aria-hidden="true">' + esc(cat.kanji || "") + "</span>" +
+    "<div>" +
+    "<h2>" + esc(cat.name) + "</h2>" +
+    '<p class="family-meaning"><i class="es-only">' + esc(cat.meaning_es || cat.meaning || "") + '</i><i class="en-only">' + esc(cat.meaning || "") + "</i></p>" +
+    "</div>" +
+    "</div>" +
+    '<p class="family-desc"><i class="es-only">' + esc(cat.description_es || cat.description || "") + '</i><i class="en-only">' + esc(cat.description || "") + "</i></p>" +
+    "</section>\n" +
+
+    '<section class="card quiz" id="quiz">' +
+    '<h2><span class="es-only">' + esc(UI.es.guessTitle) + '</span><span class="en-only">' + esc(UI.en.guessTitle) + "</span></h2>" +
+    '<p class="hint"><span class="es-only">' + esc(UI.es.guessHint) + '</span><span class="en-only">' + esc(UI.en.guessHint) + "</span></p>" +
+    '<div class="opts">' + optionHtml + "</div>" +
+    '<p class="verdict" id="verdict" aria-live="polite"></p>' +
+    "</section>\n" +
+
+    '<section class="card" id="words">' +
+    '<h2><span class="es-only">' + esc(UI.es.words) + '</span><span class="en-only">' + esc(UI.en.words) + "</span></h2>" +
+    '<p class="literal"><span class="es-only"><b>' + esc(UI.es.literal) + ":</b> " + esc(field(tech, "literal", "es")) + '</span>' +
+    '<span class="en-only"><b>' + esc(UI.en.literal) + ":</b> " + esc(field(tech, "literal", "en")) + "</span></p>" +
+    '<ul class="atoms">' + atomRows + "</ul>" +
+    "</section>\n" +
+
+    '<section class="card">' +
+    '<h2><span class="es-only">' + esc(UI.es.howTitle) + '</span><span class="en-only">' + esc(UI.en.howTitle) + "</span></h2>" +
+    '<p class="cue"><i class="es-only">' + esc(field(tech, "cue", "es")) + '</i><i class="en-only">' + esc(field(tech, "cue", "en")) + "</i></p>" +
+    (keyPoints.length ? '<ul class="points es-only">' + keyPoints.map((p) => "<li>" + esc(p) + "</li>").join("") + "</ul>" : "") +
+    (phaseHtml ? '<div class="shape"><span class="shape-label"><i class="es-only">' + esc(UI.es.shape) + '</i><i class="en-only">' + esc(UI.en.shape) + "</i></span><ol>" + phaseHtml + "</ol></div>" : "") +
+    "</section>\n" +
+
+    videoSection +
+    '<section class="band" style="--cat:' + esc(cat.color) + '">' +
+    '<h2><span class="es-only">' + esc(UI.es.openApp) + '</span><span class="en-only">' + esc(UI.en.openApp) + "</span></h2>" +
+    '<p class="band-sub"><span class="es-only">' + esc(UI.es.openAppSub) + '</span><span class="en-only">' + esc(UI.en.openAppSub) + "</span></p>" +
+    /* New tab, so the shared page stays put behind the app: closing the app
+       returns the reader exactly where they were. */
+    '<a class="cta" href="' + esc(appDeep) + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.openCta) + '</span><span class="en-only">' + esc(UI.en.openCta) + "</span> ↗</a>" +
+    '<div class="share">' +
+    '<span class="share-label"><span class="es-only">' + esc(UI.es.share) + '</span><span class="en-only">' + esc(UI.en.share) + "</span></span>" +
+    '<button type="button" class="sbtn wa" id="wa">' + esc(UI.es.whatsapp) + "</button>" +
+    '<button type="button" class="sbtn" id="share">' + esc(UI.es.share) + "</button>" +
+    '<button type="button" class="sbtn" id="copy">' + esc(UI.es.copy) + "</button>" +
+    "</div>" +
+    "</section>\n" +
+    "</main>\n" +
+
+    '<footer class="foot">' +
+    '<p class="foot-brand"><a href="../../" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.brand) + '</span><span class="en-only">' + esc(UI.en.brand) + "</span> ↗</a></p>" +
+    (source ? '<p><span class="es-only">' + esc(UI.es.source) + '</span><span class="en-only">' + esc(UI.en.source) + "</span>: " + source + "</p>" : "") +
+    '<p><span class="es-only">' + esc(UI.es.private) + '</span><span class="en-only">' + esc(UI.en.private) + "</span></p>" +
+    "</footer>\n" +
+
+    "<script>\n" + clientJs(tech, slug) + "</script>\n" +
+    "</body>\n</html>\n"
+  );
+}
+
+/* ------------------------------------------------------------- hub render */
+
+function renderHub(list) {
+  const groups = {};
+  for (const t of list) {
+    const id = t.category || "other";
+    (groups[id] = groups[id] || []).push(t);
+  }
+  const sections = (DATA.categories || [])
+    .filter((c) => groups[c.id])
+    .map((c) => {
+      const items = groups[c.id]
+        .map((t) => '<li><a href="./' + slugOf(t) + '/"><b>' + esc(t.japanese) + '</b> <span>' + esc(stripTags(t.translation_es || t.translation || "")) + "</span></a></li>")
+        .join("");
+      return '<section class="hub-sec"><h2><span class="hub-dot" style="background:' + esc(c.color) + '"></span>' + esc(c.name) + "</h2><ul>" + items + "</ul></section>";
+    })
+    .join("");
+
+  return (
+    "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n" +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    "<title>" + esc(UI.es.brand) + " · Compartir</title>\n" +
+    '<link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">\n' +
+    '<link rel="icon" type="image/png" sizes="512x512" href="../icon-512.png">\n' +
+    '<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">\n' +
+    '<link rel="canonical" href="' + esc(BASE + "t/") + '">\n' +
+    "<style>\n" + hubCss() + "</style>\n</head>\n<body>\n" +
+    '<header class="bar"><a class="mark" href="../"><img class="mark-logo" src="../apple-touch-icon.png" alt="">' + esc(UI.es.brand) + "</a></header>\n" +
+    "<main>\n<h1>" + esc(UI.es.techniques) + " — " + list.length + "</h1>\n" +
+    sections +
+    "</main>\n" +
+    '<footer class="foot"><p><a href="../">← ' + esc(UI.es.brand) + "</a></p></footer>\n" +
+    "</body>\n</html>\n"
+  );
+}
+
+/* ------------------------------------------------------ OG card (Chrome) */
+
+function renderOg(tech) {
+  const cat = CATEGORY[tech.category] || { name: "", color: "#a41b12", kanji: "" };
+  const parts = atoms(tech, "es");
+  const chips = parts
+    .map((a) => '<span class="chip"><b>' + esc(a.word) + "</b> " + esc(a.meaning) + "</span>")
+    .join('<span class="dot">·</span>');
+  const trans = field(tech, "translation", "es");
+  return (
+    "<!doctype html><meta charset=\"utf-8\"><style>\n" +
+    "*{margin:0;box-sizing:border-box}\n" +
+    "html,body{width:" + OG_WIDTH + "px;height:" + OG_HEIGHT + "px;overflow:hidden}\n" +
+    "body{background:#0c0f11;color:#f2efe8;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif;" +
+    "position:relative;display:flex;flex-direction:column;padding:64px 72px}\n" +
+    ".wash{position:absolute;inset:0;background:radial-gradient(120% 140% at 12% 0%, " + esc(cat.color) + "55, transparent 58%)}\n" +
+    ".kanji{position:absolute;right:40px;bottom:-40px;font-size:420px;line-height:1;color:#ffffff;opacity:.05;font-weight:700}\n" +
+    ".top{display:flex;align-items:center;gap:16px;z-index:1}\n" +
+    ".dot-l{width:14px;height:14px;border-radius:50%;background:" + esc(cat.color) + "}\n" +
+    ".kicker{font-size:20px;letter-spacing:.32em;text-transform:uppercase;color:#b0aaa0}\n" +
+    ".mid{margin-top:auto;margin-bottom:auto;z-index:1}\n" +
+    "h1{font-size:120px;line-height:1.02;font-weight:800;letter-spacing:-.02em}\n" +
+    ".tr{font-size:40px;color:" + esc(cat.color) + ";font-weight:600;margin-top:18px}\n" +
+    ".chips{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-top:34px;font-size:30px;color:#d8d3c9}\n" +
+    ".chip b{color:#fff;font-weight:800}\n" +
+    ".dot{color:#6e6e6e}\n" +
+    ".bot{display:flex;justify-content:space-between;align-items:center;z-index:1;color:#8a847a;font-size:24px;letter-spacing:.06em}\n" +
+    ".bot b{color:#f2efe8}\n" +
+    "</style>\n" +
+    '<div class="wash"></div><div class="kanji">' + esc(cat.kanji || "") + "</div>" +
+    '<div class="top"><span class="dot-l"></span><span class="kicker">' + esc(UI.es.brand) + " · " + esc(cat.name) + "</span></div>" +
+    '<div class="mid"><h1>' + esc(tech.japanese) + '</h1><div class="tr">' + esc(trans) + '</div><div class="chips">' + chips + "</div></div>" +
+    '<div class="bot"><span>' + esc(gradeLabel(tech, "es")) + '</span><span>' + esc(UI.es.openAppSub) + "</span></div>"
+  );
+}
+
+function toJpeg(src, dst) {
+  try {
+    execFileSync(SIPS, ["-s", "format", "jpeg", "-s", "formatOptions", "82", src, "--out", dst], { stdio: "ignore" });
+  } catch (_) {
+    /* LAST RESORT: keep the PNG bytes under the requested name is invalid, so
+       fail loudly rather than write a broken card. */
+    fail("could not convert share card to JPEG (" + path.basename(dst) + ")");
+  }
+}
+
+function screenshot(chrome, profile, htmlPath, pngPath) {  try {
+    execFileSync(
+      chrome,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--hide-scrollbars",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--force-device-scale-factor=1",
+        "--user-data-dir=" + profile,
+        "--window-size=" + OG_WIDTH + "," + OG_HEIGHT,
+        "--screenshot=" + pngPath,
+        "file://" + htmlPath,
+      ],
+      { stdio: "ignore" }
+    );
+  } catch (err) {
+    fail("Chrome failed to render " + path.basename(path.dirname(pngPath)) + ": " + err.message);
+  }
+}
+
+function findChrome() {
+  if (ARGS.chrome && fs.existsSync(ARGS.chrome)) return ARGS.chrome;
+  const candidates = [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ];
+  return candidates.find((c) => { try { return fs.existsSync(c); } catch (_) { return false; } }) || null;
+}
+
+/* --------------------------------------------------------------- css ---- */
+
+function pageCss(accent) {
+  return (
+    ":root{color-scheme:light;--bg:#f5f5f4;--bg2:#fdfdfc;--panel:#fff;--panel2:#f0f0ee;" +
+    "--text:#1a1a1a;--soft:#3c3c3c;--muted:#5d5d5d;--line:rgba(0,0,0,.1);--accent:" + accent + ";" +
+    "--ink:#1a1a1a;--ink-ink:#fff;--shadow:0 16px 40px rgba(28,26,23,.1);--radius:18px;" +
+    "--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif}\n" +
+    ":root[data-theme='dark']{color-scheme:dark;--bg:#0a0b0c;--bg2:#101214;--panel:#15181a;--panel2:#1d2023;" +
+    "--text:#f2efe8;--soft:#d8d3c9;--muted:#b0aaa0;--line:rgba(255,255,255,.1);--ink:#f2af40;--ink-ink:#241705;--shadow:0 22px 60px rgba(0,0,0,.5)}\n" +
+    "*{box-sizing:border-box}\n" +
+    "html{-webkit-text-size-adjust:100%}\n" +
+    "body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;" +
+    "background-image:radial-gradient(120% 120% at 10% -10%, color-mix(in srgb, var(--cat) 12%, transparent), transparent 60%)}\n" +
+    "html[lang='es'] .en-only,html[lang='en'] .es-only{display:none!important}\n" +
+    "a{color:inherit}\n" +
+    ".bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;" +
+    "gap:12px;padding:12px 18px;background:color-mix(in srgb, var(--bg) 82%, transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}\n" +
+    ".mark{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--soft);min-width:0}\n" +
+    ".mark-logo{flex:none;width:30px;height:30px;border-radius:9px;display:block}\n" +
+    ".mark-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}\n" +
+    ".mark-art{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}\n" +
+    ".mark-name{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n" +
+    ".bar-right{display:inline-flex;align-items:center;gap:8px;flex:none}\n" +
+    ".applink{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px 6px 8px;white-space:nowrap}\n" +
+    ".applink-icon{width:18px;height:18px;border-radius:5px;display:block}\n" +
+    ".applink:hover{border-color:var(--line-strong)}\n" +
+    ".lang{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:3px}\n" +
+    ".lang b{color:var(--text)}\n" +
+    "main{max-width:720px;margin:0 auto;padding:18px 18px 64px}\n" +
+    ".hero{padding:26px 4px 20px}\n" +
+    ".kicker{text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:var(--muted);margin:0 0 12px}\n" +
+    "h1{font-size:clamp(40px,11vw,72px);line-height:1.02;letter-spacing:-.02em;margin:0;font-weight:800}\n" +
+    ".trans{font-size:clamp(19px,4.6vw,26px);color:var(--accent);font-weight:600;margin:12px 0 18px}\n" +
+    ".meta{display:flex;flex-wrap:wrap;gap:8px;margin:0}\n" +
+    ".badge{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--cat) 16%,transparent);border:1px solid color-mix(in srgb,var(--cat) 34%,transparent)}\n" +
+    ".badge.ghost{background:transparent;border-color:var(--line);color:var(--muted);font-weight:500}\n" +
+    ".card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:14px 0}\n" +
+    ".card h2,.band h2{font-size:17px;letter-spacing:.01em;margin:0 0 6px}\n" +
+    ".family-head{display:flex;align-items:center;gap:14px}\n" +
+    ".family-kanji{flex:none;font-size:34px;line-height:1;font-weight:800;color:var(--cat);width:1.5em;text-align:center}\n" +
+    ".family-head h2{margin:0;font-size:18px}\n" +
+    ".family-meaning{color:var(--accent);font-weight:600;font-size:14px;margin:2px 0 0}\n" +
+    ".family-desc{color:var(--soft);font-size:14.5px;margin:12px 0 0}\n" +
+    ".hint{color:var(--muted);font-size:14px;margin:0 0 14px}\n" +
+    ".opts{display:grid;gap:10px}\n" +
+    ".opt{display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;font:inherit;color:inherit;" +
+    "background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;transition:transform .12s ease,border-color .12s ease}\n" +
+    ".opt:hover{transform:translateY(-1px)}\n" +
+    ".opt-name{font-weight:700;font-size:16px}\n" +
+    ".opt-mean{color:var(--muted);font-size:14px;font-style:italic}\n" +
+    ".opt.wrong{border-color:#b23a2e;opacity:.7}\n" +
+    ".opt[disabled]{cursor:default}\n" +
+    ".opt.picked-good{background:color-mix(in srgb,var(--accent) 14%,transparent)}\n" +
+    ".verdict{margin:12px 0 0;font-weight:700;min-height:1.1em}\n" +
+    ".literal{font-size:14px;color:var(--muted);margin:0 0 14px}\n" +
+    ".literal b{color:var(--text)}\n" +
+    ".atoms{list-style:none;margin:0;padding:0;display:grid;gap:8px}\n" +
+    ".atom{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:14px;padding:10px 12px}\n" +
+    ".say{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);cursor:pointer;display:grid;place-items:center}\n" +
+    ".say svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}\n" +
+    ".atom-text{display:flex;flex-direction:column;gap:1px;min-width:0}\n" +
+    ".atom-word{font-weight:800;font-size:18px;display:flex;align-items:baseline;gap:8px}\n" +
+    ".atom-kanji{font-size:18px;color:var(--muted);font-weight:500}\n" +
+    ".atom-kana{font-size:13px;color:var(--muted);font-weight:400}\n" +
+    ".atom-meaning{color:var(--soft);font-size:14px}\n" +
+    ".also{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-top:5px;font-size:12.5px}\n" +
+    ".also-label{color:var(--muted)}\n" +
+    ".also a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 32%,transparent)}\n" +
+    ".cue{font-size:16px;color:var(--soft);margin:6px 0 12px}\n" +
+    ".video{position:relative;width:100%;aspect-ratio:16/9;margin-top:10px;border-radius:14px;overflow:hidden;background:#000}\n" +
+    ".video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}\n" +
+    ".points{margin:0;padding-left:20px;color:var(--soft);font-size:14.5px;display:grid;gap:6px}\n" +
+    ".shape{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}\n" +
+    ".shape-label{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted)}\n" +
+    ".shape ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;counter-reset:s}\n" +
+    ".shape li{counter-increment:s;font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;display:inline-flex;align-items:center;gap:7px;color:var(--soft)}\n" +
+    ".shape li::before{content:counter(s);display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--cat);color:#fff;font-size:11px;font-weight:700}\n" +
+    ".band{margin-top:18px;padding:26px 22px;border-radius:var(--radius);color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--cat) 92%,#000),color-mix(in srgb,var(--cat) 62%,#000));box-shadow:var(--shadow)}\n" +
+    ".band h2{color:#fff}\n" +
+    ".band-sub{color:rgba(255,255,255,.82);font-size:14px;margin:0 0 16px}\n" +
+    ".cta{display:inline-block;background:#fff;color:#111;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:999px}\n" +
+    ".share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}\n" +
+    ".share-label{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:rgba(255,255,255,.7);margin-right:2px}\n" +
+    ".sbtn{font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:999px;padding:9px 15px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.1);color:#fff}\n" +
+    ".sbtn.wa{background:#25d366;border-color:#25d366;color:#04220f}\n" +
+    ".foot{max-width:720px;margin:0 auto;padding:0 18px 60px;color:var(--muted);font-size:13px}\n" +
+    ".foot a{color:var(--accent)}\n" +
+    ".foot-brand{margin:0 0 8px;font-weight:700;font-size:14px}\n" +
+    ".foot-brand a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line-strong)}\n" +
+    "@media (max-width:600px){.bar{padding:10px 12px;gap:8px}.mark-art{display:none}.mark-name{font-size:14px}.mark-logo{width:26px;height:26px}.bar-right{gap:6px}.applink{padding:6px 10px 6px 7px;font-size:12px;gap:5px}.applink-icon{width:16px;height:16px}.lang{padding:6px 9px;font-size:12px}}\n" +
+    "@media (prefers-reduced-motion:reduce){.opt{transition:none}}"
+  );
+}
+
+function hubCss() {
+  return (
+    ":root{color-scheme:light dark}*{box-sizing:border-box}\n" +
+    "body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#f5f5f4;color:#1a1a1a;line-height:1.5}\n" +
+    "@media (prefers-color-scheme:dark){body{background:#0a0b0c;color:#f2efe8}}\n" +
+    ".bar{padding:14px 18px;border-bottom:1px solid rgba(128,128,128,.25);font-weight:700}\n" +
+    ".mark{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit}\n" +
+    ".mark-dot{width:12px;height:12px;border-radius:50%;background:#a41b12}\n" +
+    ".mark-logo{width:24px;height:24px;border-radius:7px;display:block}\n" +
+    "main{max-width:820px;margin:0 auto;padding:20px 18px 60px}\n" +
+    "h1{font-size:22px}\n" +
+    ".hub-sec{margin:22px 0}\n" +
+    ".hub-sec h2{font-size:15px;display:flex;align-items:center;gap:9px;color:#5d5d5d}\n" +
+    ".hub-dot{width:11px;height:11px;border-radius:50%;display:inline-block}\n" +
+    ".hub-sec ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}\n" +
+    ".hub-sec a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;padding:9px 12px;border-radius:10px;background:rgba(128,128,128,.09);font-size:14px}\n" +
+    ".hub-sec a span{color:#8a847a;font-size:12.5px;text-align:right}\n" +
+    ".foot{max-width:820px;margin:0 auto;padding:0 18px 60px;color:#8a847a;font-size:13px}\n" +
+    ".foot a{color:inherit}"
+  );
+}
+
+/* ----------------------------------------------------------- client js -- */
+
+function clientJs(tech, slug) {
+  /* No template literals in the output, so nothing needs escaping here. */
+  return [
+    "(function(){",
+    "  var root=document.documentElement;",
+    "  try{",
+    "    var q=new URLSearchParams(location.search).get('lang');",
+    "    if(q==='en'||q==='es') root.lang=q;",
+    "  }catch(e){}",
+    "  var lang=document.getElementById('lang');",
+    "  function paintLang(){",
+    "    var es=root.lang!=='en';",
+    "    lang.innerHTML='<b>'+(es?'ES':'EN')+'</b><span>/</span>'+(es?'EN':'ES');",
+    "    lang.setAttribute('aria-label', es?'Cambiar a inglés':'Switch to Spanish');",
+    "  }",
+    "  lang.addEventListener('click',function(){ root.lang=root.lang==='en'?'es':'en'; paintLang(); });",
+    "  paintLang();",
+    "  if(window.matchMedia){",
+    "    var dark=window.matchMedia('(prefers-color-scheme: dark)');",
+    "    function theme(){ root.setAttribute('data-theme', dark.matches?'dark':'light'); }",
+    "    theme(); dark.addEventListener&&dark.addEventListener('change',theme);",
+    "  }",
+    "  var quiz=document.getElementById('quiz');",
+    "  quiz.addEventListener('click',function(ev){",
+    "    var btn=ev.target.closest('.opt'); if(!btn) return;",
+    "    var good=btn.getAttribute('data-correct')==='1';",
+    "    var opts=quiz.querySelectorAll('.opt');",
+    "    for(var i=0;i<opts.length;i++){ opts[i].disabled=true; opts[i].classList.remove('picked-good'); }",
+    "    if(good){ btn.classList.add('picked-good'); } else { btn.classList.add('wrong'); quiz.querySelector('.opt.correct').classList.add('picked-good'); }",
+    "    var v=document.getElementById('verdict');",
+    "    var es=document.documentElement.lang!=='en';",
+    "    v.textContent=(good?(es?'¡Eso es! Ahora las palabras:':'That is it! Now the words:'):(es?'Casi. Aquí está el desglose:':'Almost. Here is the breakdown:'));",
+    "    var words=document.getElementById('words'); if(words&&words.scrollIntoView) words.scrollIntoView({behavior:'smooth',block:'start'});",
+    "  });",
+    "  function speak(text){",
+    "    try{",
+    "      if(!('speechSynthesis' in window)) return;",
+    "      var u=new SpeechSynthesisUtterance(text); u.lang='ja-JP'; u.rate=0.9;",
+    "      var voices=speechSynthesis.getVoices()||[];",
+    "      for(var i=0;i<voices.length;i++){ if(/^ja/i.test(voices[i].lang)){ u.voice=voices[i]; break; } }",
+    "      speechSynthesis.cancel(); speechSynthesis.speak(u);",
+    "    }catch(e){}",
+    "  }",
+    "  var says=document.querySelectorAll('.say');",
+    "  for(var s=0;s<says.length;s++){ says[s].addEventListener('click',function(){ speak(this.getAttribute('data-say')); }); }",
+    "  var url=location.href.split('#')[0];",
+    "  var title=" + JSON.stringify(String(tech.japanese || "")) + ";",
+    "  var wa=document.getElementById('wa');",
+    "  wa&&wa.addEventListener('click',function(){ window.open('https://wa.me/?text='+encodeURIComponent(title+' — '+url),'_blank'); });",
+    "  var copy=document.getElementById('copy');",
+    "  copy&&copy.addEventListener('click',function(){",
+    "    var done=function(){ var o=copy.textContent; copy.textContent=(document.documentElement.lang==='en'?'Copied':'Copiado'); setTimeout(function(){copy.textContent=o;},1500); };",
+    "    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,done); }",
+    "    else{ var t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(t); done(); }",
+    "  });",
+    "  var share=document.getElementById('share');",
+    "  share&&share.addEventListener('click',function(){",
+    "    if(navigator.share){ navigator.share({title:title,url:url}).catch(function(){}); }",
+    "    else{ var c=document.getElementById('copy'); c&&c.click(); }",
+    "  });",
+    "})();",
+  ].join("\n");
+}
+
+/* --------------------------------------------------------------- helpers */
+
+function field(obj, name, lang) {
+  if (lang === "es" && obj[name + "_es"]) return obj[name + "_es"];
+  return obj[name];
+}
+
+function pickArray(obj, name, lang) {
+  if (lang === "es" && Array.isArray(obj[name + "_es"])) return obj[name + "_es"];
+  return obj[name] || [];
+}
+
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function stripTags(value) {
+  return String(value || "").replace(/<[^>]*>/g, "");
+}
+
+function withSlash(url) {
+  return String(url).replace(/\/+$/, "") + "/";
+}
+
+function mtime(file) {
+  try {
+    return fs.statSync(file).mtimeMs;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function isNewerThan(file, times) {
+  const t = mtime(file);
+  if (!t) return false;
+  return times.every((x) => t > x);
+}
+
+function loadI18n() {
+  const src = fs.readFileSync(path.join(ROOT, "i18n.js"), "utf8");
+  try {
+    /* i18n.js uses bare keys (`en: {`), so run it with a window shim. */
+    return Function("window", src + "\nreturn window.ATLAS_I18N;")({}) || { en: {}, es: {} };
+  } catch (_) {
+    return { en: {}, es: {} };
+  }
+}
+
+/* "5th kyu · Yellow" / "5º kyu · Amarillo", straight from the interface
+   strings, so the page cannot invent its own belt name. */
+function gradeLabel(tech, lang) {
+  const dict = I18N[lang] || {};
+  if (tech.grade_id && dict["grade." + tech.grade_id]) return dict["grade." + tech.grade_id];
+  return tech.belt || "";
+}
+
+function loadData() {
+  const src = fs.readFileSync(path.join(ROOT, "data.js"), "utf8");
+  const start = src.indexOf("{");
+  const end = src.lastIndexOf("}");
+  if (start < 0 || end < 0) fail("data.js is not a JSON literal");
+  return JSON.parse(src.slice(start, end + 1));
+}
+
+function appJsSource() {
+  return fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
+}
+
+/* Read a `const NAME = { ... };` object literal straight out of app.js, so the
+   kana map and the Spanish phase names have one source. */
+function extractObject(source, name) {
+  const key = "const " + name + " = {";
+  const at = source.indexOf(key);
+  if (at < 0) return null;
+  const open = source.indexOf("{", at);
+  let depth = 0;
+  for (let i = open; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        const text = source.slice(open, i + 1);
+        try {
+          return Function("return (" + text + ")")();
+        } catch (_) {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function parseArgs(argv) {
+  const out = {};
+  for (const raw of argv) {
+    if (raw.slice(0, 2) !== "--") continue;
+    const eq = raw.indexOf("=");
+    if (eq < 0) out[raw.slice(2)] = true;
+    else out[raw.slice(2, eq)] = raw.slice(eq + 1);
+  }
+  return out;
+}
+
+function fail(message) {
+  process.stderr.write("build-share: " + message + "\n");
+  process.exit(1);
+}
+
+/* fs.rmSync is Node 14.14+; the app's scripts run on older Node too. */
+function rmrf(dir) {
+  try {
+    fs.rmdirSync(dir, { recursive: true });
+  } catch (_) {
+    /* nothing to clean up */
+  }
+}
+
+main();
