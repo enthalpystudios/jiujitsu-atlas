@@ -369,6 +369,23 @@ body.is-learning .modal { z-index: 90; }
   background: var(--stage-bg);
 }
 
+/* The frames of one technique as a strip: the change between them is the
+   movement. No captions, so a question never leaks its answer. */
+.learn-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 4px;
+}
+
+.learn-strip img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--stage-bg);
+}
+
 .learn-hint { justify-self: start; }
 
 .learn-hint-text {
@@ -441,6 +458,25 @@ body.is-learning .modal { z-index: 90; }
   aspect-ratio: 16 / 10;
   object-fit: cover;
   background: var(--stage-bg);
+}
+
+/* Two or four frames per option: a still cannot say which technique it is,
+   a small sequence can. */
+.learn-choice-frames {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--stage-bg);
+}
+
+.learn-choice-frames img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: cover;
 }
 
 .learn-image-choice .learn-choice-key {
@@ -666,6 +702,14 @@ body.is-learning .modal { z-index: 90; }
   background: transparent;
 }
 
+button.learn-confuse-chip {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.learn-confuse-chip:hover { border-color: var(--accent); }
+
 .learn-confuse-chip b { font-size: 0.88rem; }
 .learn-confuse-chip i { font-style: normal; color: var(--muted); font-size: 0.76rem; }
 
@@ -778,6 +822,13 @@ body.is-learning .modal { z-index: 90; }
 .learn-slot b { font-size: 1.12rem; }
 .learn-slot i { color: var(--muted); font-style: normal; font-size: 0.78rem; }
 
+button.learn-slot {
+  text-align: left;
+  cursor: pointer;
+}
+
+button.learn-slot:hover { border-color: var(--accent); }
+
 .learn-slot-plus {
   align-self: center;
   color: var(--faint);
@@ -812,6 +863,14 @@ body.is-learning .modal { z-index: 90; }
   text-align: center;
 }
 
+button.learn-part-lg {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.learn-part-lg:hover { border-color: var(--accent); }
+
 .learn-part-lg b { font-size: 1.05rem; }
 .learn-part-lg i { color: var(--muted); font-style: normal; font-size: 0.72rem; }
 
@@ -833,10 +892,32 @@ body.is-learning .modal { z-index: 90; }
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   margin: 0;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
   color: var(--muted);
   font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
 }
+
+.learn-compose-name:hover {
+  border-color: var(--line-strong);
+  background: var(--panel);
+}
+
+.learn-compose-open {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.learn-compose-name:hover .learn-compose-open { color: var(--accent); }
 
 .learn-compose-name img {
   flex: 0 0 auto;
@@ -1049,6 +1130,68 @@ body.is-learning .modal { z-index: 90; }
 
 .glossary-forget:hover,
 .modal-forget:hover { color: var(--bad); }
+
+/* A word opened from inside the lesson. It is a layer of the session, not a
+   route: the lesson, the current question and its chips are all still there
+   when it closes. */
+.learn-term {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.learn-term[hidden] { display: none; }
+
+.learn-term-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 10, 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.learn-term-panel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+}
+
+.learn-term-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.learn-term-close:hover { border-color: var(--accent); color: var(--text); }
+
+.learn-term-body { display: grid; gap: 8px; padding-top: 6px; }
+
+.learn-term-body .learn-word {
+  padding-right: 42px;
+  font-size: calc(1.75rem * var(--learn-scale, 1));
+}
 
 /* ---------- 9. Motion, mobile and large screens ---------- */
 

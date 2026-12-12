@@ -380,7 +380,7 @@ window.ATLAS_LEARN_DATA = {
     mawashi: "direction",
     ashi: "body", te: "body", ude: "body", eri: "body", hiza: "body",
     "goshi-koshi": "body", tai: "body", kote: "body", hadaka: "body",
-    kubi: "body", juji: "body", kesa: "body",
+    kubi: "body", juji: "body", kesa: "body", kakato: "body",
     gari: "action", guruma: "action", harai: "action", barai: "action",
     otoshi: "action", gaeshi: "action", gatame: "action", jime: "action",
     tsuki: "action", geri: "action", uchi: "action", makikomi: "action",

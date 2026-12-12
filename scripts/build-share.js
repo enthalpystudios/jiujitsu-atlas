@@ -429,7 +429,7 @@ function renderPage(tech, slug, lang) {
         : "";
       return (
         '<li class="atom">' +
-        '<button type="button" class="say" data-say="' + esc(kana || a.word) + '" aria-label="' + esc(UI.es.speak) + '">' +
+        '<button type="button" class="say" data-say="' + esc(a.word) + '" aria-label="' + esc(UI.es.speak) + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>' +
         "</button>" +
         '<div class="atom-text">' +
@@ -546,7 +546,11 @@ function renderPage(tech, slug, lang) {
     "<main>\n" +
     '<section class="hero">' +
     '<p class="kicker"><span class="es-only">' + esc(UI.es.kicker) + '</span><span class="en-only">' + esc(UI.en.kicker) + "</span></p>" +
-    "<h1>" + esc(tech.japanese) + "</h1>" +
+    '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+    "<h1 style=\"margin:0\">" + esc(tech.japanese) + "</h1>" +
+    '<button type="button" class="say" data-say="' + esc(tech.japanese) + '" aria-label="' + esc(UI[loc].speak) + '">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>' +
+    "</button></div>" +
     '<p class="trans"><i class="es-only">' + esc(clueEs) + '</i><i class="en-only">' + esc(clueEn) + "</i></p>" +
     '<p class="meta"><span class="badge"><i class="es-only">' + esc(gradeLabel(tech, "es")) + '</i><i class="en-only">' + esc(gradeLabel(tech, "en")) + "</i></span>" +
     '<span class="badge ghost">' + esc(cat.name) + "</span></p>" +
@@ -615,7 +619,7 @@ function renderPage(tech, slug, lang) {
     '<p><span class="es-only">' + esc(UI.es.private) + '</span><span class="en-only">' + esc(UI.en.private) + "</span></p>" +
     "</footer>\n" +
 
-    "<script>\n" + clientJs(tech.japanese, { quiz: true }) + "</script>\n" +
+    "<script>\n" + clientJs(tech.japanese, { quiz: true, audioBase: base + "audio/" }) + "</script>\n" +
     "</body>\n</html>\n"
   );
 }
@@ -744,7 +748,7 @@ function renderWordPage(entry, slug, lang) {
     '<p class="kicker"><span class="es-only">' + esc(UI.es.wordKicker) + '</span><span class="en-only">' + esc(UI.en.wordKicker) + "</span></p>" +
     '<p class="word-reading" aria-hidden="true">' + esc(entry.reading || "") + "</p>" +
     '<div class="word-title"><h1>' + esc(entry.term) + "</h1>" +
-    '<button type="button" class="say" data-say="' + esc(kana || entry.term) + '" aria-label="' + esc(UI[loc].speak) + '">' +
+    '<button type="button" class="say" data-say="' + esc(entry.term) + '" aria-label="' + esc(UI[loc].speak) + '">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>' +
     "</div>" +
     (kana ? '<p class="word-kana">' + esc(kana) + "</p>" : "") +
@@ -786,7 +790,7 @@ function renderWordPage(entry, slug, lang) {
     '<p class="foot-brand"><a href="' + base + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.brand) + '</span><span class="en-only">' + esc(UI.en.brand) + "</span> ↗</a></p>" +
     "</footer>\n" +
 
-    "<script>\n" + clientJs(entry.term) + "</script>\n" +
+    "<script>\n" + clientJs(entry.term, { audioBase: base + "audio/" }) + "</script>\n" +
     "</body>\n</html>\n"
   );
 }
@@ -1131,7 +1135,13 @@ function clientJs(title, options) {
       ]
     : [];
   const tail = [
-    "  function speak(text){",
+    /* The committed clip in the language being read (English voice in the
+       English page, Spanish phonetics in the Spanish one); the live synth is
+       only the fallback when the clip is missing or blocked. */
+    "  var audioBase=" + JSON.stringify(opts.audioBase || "") + ";",
+    "  function audioSlug(t){return String(t||'').split('/')[0].trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}",
+    "  var speakingClip=null;",
+    "  function synthFallback(text){",
     "    try{",
     "      if(!('speechSynthesis' in window)) return;",
     "      var u=new SpeechSynthesisUtterance(text); u.lang='ja-JP'; u.rate=0.9;",
@@ -1139,6 +1149,20 @@ function clientJs(title, options) {
     "      for(var i=0;i<voices.length;i++){ if(/^ja/i.test(voices[i].lang)){ u.voice=voices[i]; break; } }",
     "      speechSynthesis.cancel(); speechSynthesis.speak(u);",
     "    }catch(e){}",
+    "  }",
+    "  function speak(text){",
+    "    var slug=audioSlug(text);",
+    "    if(!audioBase||!slug){ synthFallback(text); return; }",
+    "    var lang=document.documentElement.lang==='en'?'en':'es';",
+    "    if(speakingClip){ try{speakingClip.pause();}catch(e){} speakingClip=null; }",
+    "    var clip=new Audio(audioBase+lang+'/'+slug+'.mp3');",
+    "    clip.playbackRate=(lang==='es'?1.08:1);",
+    "    if('preservesPitch' in clip) clip.preservesPitch=true;",
+    "    speakingClip=clip;",
+    "    clip.onended=function(){ if(speakingClip===clip) speakingClip=null; };",
+    "    clip.onerror=function(){ if(speakingClip===clip) speakingClip=null; synthFallback(text); };",
+    "    var started=clip.play();",
+    "    if(started&&started.catch) started.catch(function(){ synthFallback(text); });",
     "  }",
     "  var says=document.querySelectorAll('.say');",
     "  for(var s=0;s<says.length;s++){ says[s].addEventListener('click',function(){ speak(this.getAttribute('data-say')); }); }",

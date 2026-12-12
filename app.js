@@ -599,7 +599,70 @@
     alert(t("noJapaneseVoice"));
   }
 
-  function speak(text) {
+  /* Every word has a pre-rendered clip, named after the word itself. The same
+     slug is used by scripts/build-audio.js and the generated share pages, so
+     the file a tap asks for is the file the build wrote. */
+  function audioSlug(value) {
+    return String(value || "")
+      .split("/")[0]
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  let currentAudio = null;
+
+  function stopAudio() {
+    if (!currentAudio) return;
+    try {
+      currentAudio.pause();
+    } catch (_) {
+      /* already stopped */
+    }
+    currentAudio = null;
+  }
+
+  /* Play the committed clip for this word in the language being read. The clip
+     is the reason a device with no Japanese voice still sounds right; when it
+     is missing or blocked, the live synth below is the safety net. */
+  function speakFile(text) {
+    const slug = audioSlug(text);
+    if (!slug || typeof Audio === "undefined") return null;
+    const lang = state.lang === "en" ? "en" : "es";
+    const handle = { onend: null, onerror: null };
+    let fellBack = false;
+    const audio = new Audio(BASE + "audio/" + lang + "/" + slug + ".mp3");
+    audio.preload = "auto";
+    /* Spanish clips run a touch faster: Google's Spanish delivery sits slow
+       against the English folder. Pitch is preserved where the browser
+       supports it. */
+    audio.playbackRate = lang === "es" ? 1.08 : 1;
+    if ("preservesPitch" in audio) audio.preservesPitch = true;
+    stopAudio();
+    currentAudio = audio;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      if (currentAudio === audio) currentAudio = null;
+      synthSpeak(text);
+    };
+    audio.onended = () => {
+      if (currentAudio === audio) currentAudio = null;
+      if (handle.onend) handle.onend();
+    };
+    audio.onerror = () => {
+      if (handle.onerror) handle.onerror();
+      fallback();
+    };
+    const started = audio.play();
+    if (started && started.catch) started.catch(fallback);
+    return handle;
+  }
+
+  function synthSpeak(text) {
     if (!("speechSynthesis" in window)) {
       alert(t("noAudio"));
       return null;
@@ -641,6 +704,10 @@
       }
     }
     return utterance;
+  }
+
+  function speak(text) {
+    return speakFile(text) || synthSpeak(text);
   }
 
   function speakButton(text, extraClass = "") {

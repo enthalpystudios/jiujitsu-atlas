@@ -265,10 +265,21 @@ node scripts/test-learn.js       # scheduler, items, migration, boxing fixture
 
 ## Audio
 
-Every Japanese name and word chip has a speaker button. It uses the browser's
-`speechSynthesis` with a Japanese voice when one is installed, converting the
-romaji name to hiragana first so the voice cannot misread a kanji. If no
-Japanese voice is installed the app says so once and falls back to the default.
+Every Japanese name and word chip has a speaker button. It plays a committed
+clip from `audio/<lang>/<word>.mp3`, so every device hears the same voice
+instead of whatever `speechSynthesis` happens to have installed. English clips
+are ElevenLabs (Sarah); Spanish clips are Google Translate TTS, whose Spanish
+phonetics suit the romaji vowels (GA-ke, GE-ri) — J words (`jime`, `jitsu`)
+get a Spanish flavour in exchange. If a clip is missing or blocked the
+browser's Japanese voice is the fallback.
+
+Regenerate only when the voice or the word list changes (existing clips are
+kept):
+
+```sh
+node scripts/build-audio.js            # key from ELEVENLABS_API_KEY or ~/.elevenlabs_key
+node scripts/build-audio.js --check    # what is missing
+```
 
 ## Sources and scope
 

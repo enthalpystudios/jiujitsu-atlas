@@ -102,6 +102,58 @@ group("Item factory", () => {
   );
 });
 
+/* ---------------- feedback wording ---------------- */
+
+group("Feedback wording", () => {
+  const rng = seeded(11);
+  const correctChoice = (item) => (item.choices || []).find((choice) => choice.correct);
+
+  const sense = Core.PACK.senses.find((s) => s.id === "jime") || Core.PACK.senses[0];
+  const termItem = Core.makeItem(Core.PACK, sense, "term_meaning", rng, "es");
+  ok(
+    "a wrong meaning names the meaning that was right",
+    Core.correctChoiceLabel(termItem) === correctChoice(termItem).label,
+    Core.correctChoiceLabel(termItem)
+  );
+  ok(
+    "a wrong meaning is not answered with the word itself",
+    Core.correctChoiceLabel(termItem) !== termItem.feedback.term,
+    Core.correctChoiceLabel(termItem)
+  );
+
+  const tech = Core.PACK.techniques.find((t) => t.parts.length >= 2 && t.translation.es);
+  const parse = Core.makeItem(Core.PACK, tech, "parse_name", rng, "es");
+  ok(
+    "a wrong piece names the piece that was right",
+    parse && Core.correctChoiceLabel(parse) === correctChoice(parse).label,
+    parse ? Core.correctChoiceLabel(parse) : "null"
+  );
+  ok(
+    "a wrong piece is not answered with the whole technique",
+    parse && Core.correctChoiceLabel(parse) !== parse.feedback.name,
+    parse ? Core.correctChoiceLabel(parse) : "null"
+  );
+
+  const predict = Core.makeItem(Core.PACK, tech, "predict_meaning", rng, "es");
+  ok(
+    "a wrong reading names the translation that was right",
+    predict && Core.correctChoiceLabel(predict) === correctChoice(predict).label,
+    predict ? Core.correctChoiceLabel(predict) : "null"
+  );
+  ok(
+    "a wrong reading is not answered with the technique name",
+    predict && Core.correctChoiceLabel(predict) !== predict.feedback.name,
+    predict ? Core.correctChoiceLabel(predict) : "null"
+  );
+
+  const category = Core.makeItem(Core.PACK, tech, "name_category", rng, "es");
+  ok(
+    "a wrong category names the category that was right",
+    category && Core.correctChoiceLabel(category) === correctChoice(category).label,
+    category ? Core.correctChoiceLabel(category) : "null"
+  );
+});
+
 /* ---------------- teaching items ---------------- */
 
 group("Teaching items", () => {
@@ -121,6 +173,11 @@ group("Teaching items", () => {
   const teachTech = Core.makeItem(Core.PACK, tech, "teach_tech");
   ok("teach_tech has slot-labelled parts", teachTech.teach.parts.every((part) => "slot" in part && "word" in part));
   ok("teach_tech keeps the frame", Boolean(teachTech.teach.media && teachTech.teach.media.src));
+  ok(
+    "teach_tech carries every frame, not one still",
+    (teachTech.teach.frames || []).length === tech.media.length,
+    String((teachTech.teach.frames || []).length)
+  );
 
   const rule = Core.PACK.grammar[0];
   const teachRule = Core.makeItem(Core.PACK, rule, "teach_rule");
@@ -164,6 +221,11 @@ group("Reading act", () => {
   const co = Core.makeContrastItem(Core.PACK, pair, rng, "en");
   ok("contrast item is a two-way choice", co && co.choices.length === 2);
   ok("contrast item explains the differing atom", co && co.feedback.diff && co.feedback.diff.a && co.feedback.diff.b);
+  ok(
+    "contrast prompt carries every frame, not one still",
+    co && (co.prompt.frames || []).length === pair.media.length,
+    co ? String((co.prompt.frames || []).length) : "null"
+  );
 
   const orient = Core.makeTeachOrient(Core.PACK);
   ok("orientation lists the families", orient && orient.teach.categories.length >= 3);

@@ -1,7 +1,7 @@
 /* Offline for the mat: the shell is served fresh when online and from the
    cache when not; the card images are cache-first, since they never change
    once a technique's frames are set. */
-const CACHE = "jj-atlas-v54";
+const CACHE = "jj-atlas-v59";
 const CORE = [
   "./",
   "./index.html",
@@ -57,6 +57,11 @@ self.addEventListener("fetch", (event) => {
     caches.open(CACHE).then((cache) => cache.put(key || request, copy)).catch(() => {});
     return response;
   };
+
+  // Pronunciation clips play straight from the network: media range requests
+  // routed through a service worker fail in some browsers, which silently
+  // dropped playback back to the device's built-in voice.
+  if (request.destination === "audio" || url.pathname.indexOf("/audio/") >= 0) return;
 
   // Images are immutable here: take them from the cache first.
   if (request.destination === "image") {

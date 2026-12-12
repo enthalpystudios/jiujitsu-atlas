@@ -4346,11 +4346,11 @@ window.ATLAS_DATA = {
     },
     {
       "id": "atemi.kakato-geri",
-      "japanese": "Kakato Geri",
-      "translation": "Heel kick",
-      "translation_es": "Patada con el talón",
-      "literal": "kakato (heel) + geri (kick)",
-      "literal_es": "kakato (talón) + geri (patada)",
+      "japanese": "Mae Kakato Geri",
+      "translation": "Front heel kick",
+      "translation_es": "Patada frontal con el talón",
+      "literal": "mae (front) + kakato (heel) + geri (kick)",
+      "literal_es": "mae (frontal) + kakato (talón) + geri (patada)",
       "category": "atemi",
       "grade": "3rd kyu",
       "grade_id": "3rd",
@@ -4359,7 +4359,7 @@ window.ATLAS_DATA = {
       "cue_es": "Recoge la rodilla trasera bien alta con los dedos del pie hacia arriba y clava el talón recto hacia delante en el objetivo.",
       "common": 2,
       "source": {
-        "title": "Kakato Geri",
+        "title": "Mae Kakato Geri",
         "channel": "Cumbria Coast Karate",
         "url": "https://www.youtube.com/watch?v=yh5sK5T9FmU",
         "start": 14
@@ -8088,9 +8088,9 @@ window.ATLAS_DATA = {
       "reading": "踵",
       "group": "name-parts",
       "meaning": "Heel of the foot.",
-      "note": "Kakato Geri strikes with the heel, not the ball of the foot.",
+      "note": "Mae Kakato Geri strikes with the heel, not the ball of the foot.",
       "meaning_es": "Talón del pie.",
-      "note_es": "Kakato Geri golpea con el talón, no con la planta."
+      "note_es": "Mae Kakato Geri golpea con el talón, no con la planta."
     },
     {
       "term": "Teisho",

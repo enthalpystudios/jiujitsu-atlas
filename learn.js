@@ -808,11 +808,12 @@
     const distractors = pickDistinct(source, 3, (item) => item.id, [tech.id], rng);
     const media = tech.media[0];
     const choices = shuffle(
-      [{ id: tech.id, label: tech.name, media: media, correct: true }].concat(
+      [{ id: tech.id, label: tech.name, media: media, frames: tech.media, correct: true }].concat(
         distractors.map((item) => ({
           id: item.id,
           label: item.name,
           media: item.media[0],
+          frames: item.media,
           correct: false
         }))
       ),
@@ -831,6 +832,14 @@
         name: tech.name,
         translation: tech.translation,
         media: media,
+        frames: tech.media,
+        parts: tech.parts.map((part) => ({
+          termId: part.termId,
+          senseId: part.senseId,
+          word: part.word,
+          meaning: part.meaning,
+          slot: part.slot || "other"
+        })),
         cue: tech.cue
       },
       choices: choices,
@@ -875,7 +884,8 @@
       prompt: {
         translation: tech.translation,
         name: tech.name,
-        cue: tech.cue
+        cue: tech.cue,
+        media: tech.media
       },
       chips: chips,
       answer: correctChips.map((chip) => chip.senseId),
@@ -955,8 +965,11 @@
         name: tech.name,
         translation: tech.translation,
         media: tech.media[0] || null,
+        frames: tech.media || [],
         cue: tech.cue,
         parts: tech.parts.map((part) => ({
+          termId: part.termId,
+          senseId: part.senseId,
           word: part.word,
           meaning: part.meaning,
           slot: part.slot || "other"
@@ -993,6 +1006,8 @@
           translation: tech.translation,
           media: tech.media[0] || null,
           parts: tech.parts.map((part) => ({
+            termId: part.termId,
+            senseId: part.senseId,
             word: part.word,
             meaning: part.meaning,
             slot: part.slot || "other"
@@ -1165,7 +1180,7 @@
       strand: "see",
       techId: tech.id,
       partnerId: partner.id,
-      prompt: { media: tech.media[0], cue: tech.cue },
+      prompt: { media: tech.media[0], frames: tech.media, cue: tech.cue },
       choices: choices,
       correctId: tech.id,
       estimate: 18,
@@ -2004,6 +2019,7 @@
     buildSenses: buildSenses,
     parseParts: parseParts,
     makeItem: makeItem,
+    correctChoiceLabel: correctChoiceLabel,
     makeTeachTerm: makeTeachTerm,
     makeTeachTech: makeTeachTech,
     makeTeachRule: makeTeachRule,
@@ -2488,9 +2504,7 @@
               '" aria-label="' +
               esc(t("learn.option", { n: index + 1 })) +
               '">' +
-              '<img src="' +
-              esc(choice.media ? choice.media.src : "") +
-              '" alt="" loading="lazy">' +
+              frameStrip(choice.frames, "learn-choice-frames") +
               '<span class="learn-choice-key">' +
               (index + 1) +
               "</span>" +
@@ -2557,6 +2571,160 @@
       chips +
       "</div>"
     );
+  }
+
+  /* The frames of one technique, side by side: the sequence reads as movement
+     without ever spelling out the name. Not clickable on purpose — in a
+     "what is this called?" question a tap would open the answer. */
+  function frameStrip(frames, className) {
+    if (!frames || !frames.length) return "";
+    return (
+      '<div class="' +
+      esc(className || "learn-strip") +
+      '" role="img" aria-label="' +
+      esc(t("learn.motionAria")) +
+      '">' +
+      frames
+        .map(
+          (frame) =>
+            '<img src="' + esc(frame.src) + '" alt="" loading="lazy" decoding="async">'
+        )
+        .join("") +
+      "</div>"
+    );
+  }
+
+  function learnedParts(parts) {
+    return (parts || []).filter(
+      (part) => store.items["term:" + part.senseId] || store.termMastery[part.senseId]
+    );
+  }
+
+  /* The techniques a word lives in, as little cards. A word on its own is an
+     abstraction; the same word inside several names is what makes it stick. */
+  function exampleCards(techIds, limit) {
+    return (techIds || [])
+      .map((id) => PACK.techById[id])
+      .filter(Boolean)
+      .slice(0, limit == null ? 4 : limit)
+      .map(
+        (tech) =>
+          '<button type="button" class="learn-example" data-open-card="' +
+          esc(tech.id) +
+          '">' +
+          (tech.media[0]
+            ? '<img src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+            : "") +
+          '<span class="learn-example-body"><b>' +
+          esc(tech.name) +
+          "</b><i>" +
+          esc(loc(tech, "translation")) +
+          "</i></span></button>"
+      )
+      .join("");
+  }
+
+  /* A word opened from inside a lesson: meaning, definition, memory hook,
+     the words it is confused with and the names it appears in. It stays inside
+     the session, so leaving to the glossary never loses the lesson. */
+  function renderTermPanel(termId, senseId) {
+    const term = PACK.termById[termId] || null;
+    const sense =
+      (senseId && PACK.senses.find((item) => item.id === senseId)) ||
+      (PACK.senses.find((item) => item.termId === termId && item.id === termId) ||
+        PACK.senses.find((item) => item.termId === termId) ||
+        null);
+    const word = (sense && sense.word) || (term && term.term) || termId;
+    const meaning = (sense && sense.meaning) || (term && term.meaning) || null;
+    const kana = (term && term.kana) || (app().kanaFor ? app().kanaFor(word) : "");
+    const slot = (PACK.slots || {})[termId] || "other";
+    const techIds = sense && sense.techniques && sense.techniques.length
+      ? sense.techniques
+      : (GRAPH.termToTech || {})[termId] || [];
+    const totalExamples = techIds.length;
+    const examplesMarkup = exampleCards(techIds, 4);
+    const confused = ((term && term.confusedWith) || [])
+      .map((id) => PACK.termById[id])
+      .filter(Boolean);
+    const confusedMarkup = confused
+      .map(
+        (other) =>
+          '<button type="button" class="learn-confuse-chip" data-learn-term="' +
+          esc(other.id) +
+          '">' +
+          "<b>" +
+          esc(other.term) +
+          "</b><i>" +
+          esc(loc(other, "meaning")) +
+          "</i></button>"
+      )
+      .join("");
+    return (
+      '<div class="learn-prompt learn-teach">' +
+      '<p class="learn-eyebrow">' +
+      esc(t("learn.wordEyebrow")) +
+      "</p>" +
+      '<h2 class="learn-word" id="learn-term-title">' +
+      esc(word) +
+      (store.settings.audio ? speakBtn(word) : "") +
+      "</h2>" +
+      (term && term.script
+        ? '<p class="learn-script">' + esc(term.script) + "</p>"
+        : "") +
+      (kana ? '<p class="learn-kana">' + esc(kana) + "</p>" : "") +
+      '<p class="learn-teach-meaning">' +
+      esc(meaning ? textOf(meaning, lang()) : "") +
+      "</p>" +
+      (term && term.definition
+        ? '<p class="learn-definition">' + esc(loc(term, "definition")) + "</p>"
+        : "") +
+      (term && term.mnemonic ? '<p class="learn-hook">' + esc(loc(term, "mnemonic")) + "</p>" : "") +
+      (slot !== "other"
+        ? '<p class="learn-usage"><span class="learn-usage-label">' +
+          esc(t("learn.usageLabel")) +
+          '</span><span class="learn-slot"><em>' +
+          esc(slotLabel(slot)) +
+          "</em></span></p>"
+        : "") +
+      (confusedMarkup
+        ? '<p class="learn-teach-label">' +
+          esc(t("learn.confuseLabel")) +
+          '</p><div class="learn-confuse">' +
+          confusedMarkup +
+          "</div>"
+        : "") +
+      (examplesMarkup
+        ? '<p class="learn-teach-label">' +
+          esc(t("learn.wordAppears", { n: totalExamples })) +
+          '</p><div class="learn-examples">' +
+          examplesMarkup +
+          "</div>"
+        : "") +
+      "</div>"
+    );
+  }
+
+  let termReturnFocus = null;
+
+  function openTermPanel(termId, senseId) {
+    const panel = $("#learn-term");
+    const body = $("#learn-term-body");
+    if (!panel || !body || !termId) return;
+    termReturnFocus = document.activeElement;
+    body.innerHTML = renderTermPanel(termId, senseId);
+    panel.hidden = false;
+    const close = $(".learn-term-close", panel);
+    if (close) close.focus({ preventScroll: true });
+  }
+
+  function closeTermPanel() {
+    const panel = $("#learn-term");
+    if (!panel || panel.hidden) return;
+    panel.hidden = true;
+    if (termReturnFocus && termReturnFocus.focus) {
+      termReturnFocus.focus({ preventScroll: true });
+    }
+    termReturnFocus = null;
   }
 
   function renderTeachTerm(item) {
@@ -2637,7 +2805,11 @@
     const parts = (teach.parts || [])
       .map(
         (part) =>
-          '<span class="learn-slot">' +
+          '<button type="button" class="learn-slot" data-learn-term="' +
+          esc(part.termId || "") +
+          '" data-learn-sense="' +
+          esc(part.senseId || "") +
+          '">' +
           "<em>" +
           esc(slotLabel(part.slot)) +
           "</em>" +
@@ -2647,7 +2819,7 @@
           "<i>" +
           esc(loc(part, "meaning")) +
           "</i>" +
-          "</span>"
+          "</button>"
       )
       .join('<span class="learn-slot-plus" aria-hidden="true">+</span>');
     const rule = teach.rule
@@ -2664,7 +2836,7 @@
       esc(t("learn.teachTechEyebrow")) +
       "</p>" +
       (teach.media
-        ? '<img class="learn-frame" src="' + esc(teach.media.src) + '" alt="' + esc(teach.name) + '">'
+        ? frameStrip(teach.frames && teach.frames.length ? teach.frames : [teach.media])
         : "") +
       '<h2 class="learn-word">' +
       esc(teach.name) +
@@ -2717,13 +2889,17 @@
           .map((part) => {
             const isShared = shared.indexOf(part.word) >= 0;
             return (
-              '<span class="learn-part learn-part-lg' +
+              '<button type="button" class="learn-part learn-part-lg' +
               (isShared ? " is-shared" : "") +
+              '" data-learn-term="' +
+              esc(part.termId || "") +
+              '" data-learn-sense="' +
+              esc(part.senseId || "") +
               '"><b>' +
               esc(part.word) +
               "</b><i>" +
               esc(cleanGloss(loc(part, "meaning"))) +
-              "</i></span>"
+              "</i></button>"
             );
           })
           .join('<span class="learn-part-sep" aria-hidden="true">+</span>');
@@ -2732,13 +2908,17 @@
           '<div class="learn-compose-parts">' +
           parts +
           "</div>" +
-          '<p class="learn-compose-name">' +
+          '<button type="button" class="learn-compose-name" data-open-card="' +
+          esc(ex.id) +
+          '">' +
           (ex.media ? '<img src="' + esc(ex.media.src) + '" alt="" loading="lazy">' : "") +
           "<b>" +
           esc(ex.name) +
           "</b><span>" +
           esc(loc(ex, "translation")) +
-          "</span></p></div>"
+          '</span><span class="learn-compose-open">↗ ' +
+          esc(t("learn.openCard")) +
+          "</span></button></div>"
         );
       })
       .join("");
@@ -2910,23 +3090,39 @@
         "</p>" +
         "</div>";
     } else if (item.kind === "frame_name") {
+      const known = learnedParts(item.prompt.parts)
+        .map((part) => part.word + " (" + cleanGloss(loc(part, "meaning")) + ")")
+        .join(" · ");
       head =
         '<div class="learn-prompt">' +
         '<p class="learn-eyebrow">' +
         esc(eyebrow) +
         "</p>" +
-        (item.prompt.media
-          ? '<img class="learn-frame" src="' +
-            esc(item.prompt.media.src) +
-            '" alt="' +
-            esc(t("learn.frameAlt")) +
-            '">'
+        frameStrip(item.prompt.frames) +
+        (known
+          ? '<button type="button" class="ghost learn-hint" data-learn-hint>' +
+            esc(t("learn.hint")) +
+            "</button>" +
+            '<p class="learn-hint-text" hidden>' +
+            esc(t("learn.wordRelated", { words: known })) +
+            "</p>"
           : "") +
-        '<button type="button" class="ghost learn-hint" data-learn-hint>' +
-        esc(t("learn.hint")) +
-        "</button>" +
-        '<p class="learn-hint-text" hidden>' +
-        esc(loc(item.prompt, "cue")) +
+        "</div>";
+    } else if (item.kind === "build_name") {
+      head =
+        '<div class="learn-prompt">' +
+        '<p class="learn-eyebrow">' +
+        esc(eyebrow) +
+        "</p>" +
+        frameStrip(item.prompt.media) +
+        '<h2 class="learn-word">' +
+        esc(loc(item.prompt, "translation")) +
+        "</h2>" +
+        (loc(item.prompt, "cue")
+          ? '<p class="learn-feedback-note">' + esc(loc(item.prompt, "cue")) + "</p>"
+          : "") +
+        '<p class="learn-context">' +
+        esc(t("learn.buildHint")) +
         "</p>" +
         "</div>";
     } else if (item.kind === "decode_name") {
@@ -2941,19 +3137,6 @@
         "</h2>" +
         '<p class="learn-context">' +
         esc(t("learn.decodeHint")) +
-        "</p>" +
-        "</div>";
-    } else if (item.kind === "build_name") {
-      head =
-        '<div class="learn-prompt">' +
-        '<p class="learn-eyebrow">' +
-        esc(eyebrow) +
-        "</p>" +
-        '<h2 class="learn-word">' +
-        esc(loc(item.prompt, "translation")) +
-        "</h2>" +
-        '<p class="learn-context">' +
-        esc(t("learn.buildHint")) +
         "</p>" +
         "</div>";
     } else if (item.kind === "name_category") {
@@ -2999,11 +3182,11 @@
         esc(t("learn.whichOfTwo")) +
         "</p>" +
         (item.prompt.media
-          ? '<img class="learn-frame" src="' +
-            esc(item.prompt.media.src) +
-            '" alt="' +
-            esc(t("learn.frameAlt")) +
-            '">'
+          ? frameStrip(
+              item.prompt.frames && item.prompt.frames.length
+                ? item.prompt.frames
+                : [item.prompt.media]
+            )
           : "") +
         '<button type="button" class="ghost learn-hint" data-learn-hint>' +
         esc(t("learn.hint")) +
@@ -3171,6 +3354,16 @@
     );
   }
 
+  /* The label of the answer the learner should have picked. A wrong answer is
+     reported with that label, never with the item's subject: a "what does it
+     mean?" item is wrong about a meaning, not about the technique name it
+     happens to be attached to. */
+  function correctChoiceLabel(item) {
+    const correctChoice = ((item && item.choices) || []).find((choice) => choice.correct);
+    if (correctChoice) return correctChoice.label;
+    return (item && item.feedback && (item.feedback.term || item.feedback.name)) || "";
+  }
+
   function renderFeedback(item, correct, chosen, typed) {
     const actions = $("#learn-actions");
     if (!actions) return;
@@ -3244,6 +3437,11 @@
           ? '<p class="learn-feedback-note">' + esc(t("learn.compareWith", { name: partner.name })) + "</p>"
           : "");
     } else {
+      const sense = item.senseId
+        ? PACK.senses.find((entry) => entry.id === item.senseId) || null
+        : null;
+      const uses = (sense && sense.techniques) || [];
+      const usesMarkup = exampleCards(uses, 3);
       body =
         "<p><b>" +
         esc(item.feedback.term) +
@@ -3255,6 +3453,13 @@
           : "") +
         (item.feedback.mnemonic
           ? '<p class="learn-feedback-note">' + esc(loc(item.feedback, "mnemonic")) + "</p>"
+          : "") +
+        (usesMarkup
+          ? '<p class="learn-teach-label">' +
+            esc(t("learn.wordAppears", { n: uses.length })) +
+            '</p><div class="learn-examples">' +
+            usesMarkup +
+            "</div>"
           : "");
     }
     if (!correct && chosen) {
@@ -3263,19 +3468,30 @@
         esc(
           t("learn.contrast", {
             chosen: chosen.label,
-            correct: item.feedback.term || item.feedback.name
+            correct: correctChoiceLabel(item)
           })
         ) +
         "</p>" +
         body;
     }
-    const link = item.techId
-      ? '<button type="button" class="ghost" data-open-card="' +
-        esc(item.techId) +
+    /* A word question is answered about the word, so its card is the word's
+       card — meaning, definition, confusions and the names it appears in — not
+       the first technique that happens to use it. */
+    const link = item.senseId && item.termId
+      ? '<button type="button" class="ghost" data-learn-term="' +
+        esc(item.termId) +
+        '" data-learn-sense="' +
+        esc(item.senseId) +
         '">' +
         esc(t("learn.openCard")) +
         "</button>"
-      : "";
+      : item.techId
+        ? '<button type="button" class="ghost" data-open-card="' +
+          esc(item.techId) +
+          '">' +
+          esc(t("learn.openCard")) +
+          "</button>"
+        : "";
     actions.innerHTML =
       '<div class="learn-feedback" role="status">' +
       title +
@@ -3561,6 +3777,7 @@
   }
 
   function closeSession() {
+    closeTermPanel();
     session.active = false;
     document.body.classList.remove("is-learning");
     const overlay = $("#learn-session");
@@ -3730,6 +3947,15 @@
        closes it; the lesson must not react or the card would be lost. */
     const modal = document.getElementById("modal");
     if (modal && !modal.hidden) return;
+    /* A word panel is a layer between the card and the lesson. */
+    const term = document.getElementById("learn-term");
+    if (term && !term.hidden) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeTermPanel();
+      }
+      return;
+    }
     const el = event.target;
     const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
     if (event.key === "Escape") {
@@ -3770,6 +3996,18 @@
 
   function bindEvents() {
     document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-learn-term-close]")) {
+        closeTermPanel();
+        return;
+      }
+      const termButton = event.target.closest("[data-learn-term]");
+      if (termButton) {
+        openTermPanel(
+          termButton.getAttribute("data-learn-term"),
+          termButton.getAttribute("data-learn-sense")
+        );
+        return;
+      }
       const minutesButton = event.target.closest("[data-learn-minutes]");
       if (minutesButton) {
         store.settings.minutes = Number(minutesButton.getAttribute("data-learn-minutes"));

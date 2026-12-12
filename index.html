@@ -563,6 +563,15 @@
       <div id="learn-stage"></div>
       <div id="learn-actions"></div>
     </div>
+
+    <!-- A word, opened without leaving the lesson -->
+    <div id="learn-term" class="learn-term" role="dialog" aria-modal="true" aria-labelledby="learn-term-title" hidden>
+      <div class="learn-term-backdrop" data-learn-term-close></div>
+      <div class="learn-term-panel">
+        <button type="button" class="learn-term-close" data-learn-term-close aria-label="Cerrar palabra" data-i18n-aria="learn.closeWord">×</button>
+        <div id="learn-term-body" class="learn-term-body"></div>
+      </div>
+    </div>
   </div>
 
   <script src="data.js"></script>
