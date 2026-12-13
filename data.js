@@ -608,8 +608,8 @@ window.ATLAS_DATA = {
     {
       "id": "dan6",
       "label": "6th dan",
-      "belt": "Black",
-      "color": "#1c1c1c",
+      "belt": "Red and white",
+      "color": "#b23a3a",
       "order": 11,
       "kind": "dan",
       "stripes": 6,
