@@ -12,14 +12,15 @@
      node scripts/build-audio.js --only=o-soto-gari
      node scripts/build-audio.js --force         # redraw everything
      node scripts/build-audio.js --check         # report what is missing
-     node scripts/build-audio.js --lang=en --google-fallback  # keyless English fallback
+     node scripts/build-audio.js --elevenlabs    # use ElevenLabs for both (needs key)
 
-   The key comes from ELEVENLABS_API_KEY or ~/.elevenlabs_key. It is never
-   printed. English clips are ElevenLabs (Sarah, premade, default settings).
-   Spanish clips are Google Translate TTS (keyless, tl=es): a genuinely
-   Spanish voice reads GA-ke/GE-ri correctly, at the cost of Spanish-flavoured
-   J words (jime/jitsu). Override English with --voice-en=ID; pass
-   --voice-es=ID to render Spanish through ElevenLabs instead. */
+   Both languages use Google Translate TTS by default (keyless): a genuinely
+   Spanish voice reads GA-ke/GE-ri correctly, and English gets the same
+   provider so the folder never mixes voices. The keyless endpoint is
+   unofficial and short-text only, but the MP3s are committed, so it is a
+   one-off generation path, not a runtime dependency. Override a language
+   with --voice-en=ID / --voice-es=ID, or use --elevenlabs with the key from
+   ELEVENLABS_API_KEY or ~/.elevenlabs_key. The key is never printed. */
 
 const fs = require("fs");
 const os = require("os");
@@ -95,6 +96,15 @@ function collect(value) {
 PACK.senses.forEach((sense) => collect(sense.word));
 PACK.techniques.forEach((tech) => collect(tech.name));
 GLOSSARY.forEach((entry) => collect(entry.term));
+/* The card's name breakdown is also tappable: every atom in a technique's
+   `literal` needs a clip even when the atom only exists as a headword variant
+   ("ne" inside Ne Waza is the case that exposed this). */
+const TECHNIQUES = (global.window.ATLAS_DATA && global.window.ATLAS_DATA.techniques) || [];
+TECHNIQUES.forEach((tech) => {
+  String(tech.literal || "")
+    .split("+")
+    .forEach((part) => collect(part.replace(/\s*\([^)]*\)\s*$/, "").trim()));
+});
 
 const only = ARGS.only ? String(ARGS.only).replace(/^audio\//, "").replace(/\.mp3$/, "") : null;
 const list = (only ? texts.filter((item) => item.slug === only) : texts).sort((a, b) =>
@@ -103,8 +113,8 @@ const list = (only ? texts.filter((item) => item.slug === only) : texts).sort((a
 if (only && !list.length) fail("no word matches --only=" + only);
 
 const key = readKey();
-const needsKey = LANGS.some((lang) => lang !== "es" || ARGS["voice-es"]);
-if (needsKey && !key && !ARGS.check) fail("no ElevenLabs key (ELEVENLABS_API_KEY or ~/.elevenlabs_key)");
+const useEleven = Boolean(ARGS.elevenlabs || ARGS["voice-en"] || ARGS["voice-es"]);
+if (useEleven && !key && !ARGS.check) fail("no ElevenLabs key (ELEVENLABS_API_KEY or ~/.elevenlabs_key)");
 
 function clipPath(lang, item) {
   return path.join(OUT, lang, item.slug + ".mp3");
@@ -200,9 +210,9 @@ function wait(ms) {
 
 async function render(lang, item) {
   const voice = VOICES[lang];
-  const useGoogle =
-    (lang === "es" && !ARGS["voice-es"]) ||
-    (lang === "en" && Boolean(ARGS["google-fallback"]));
+  const useGoogle = ARGS.elevenlabs
+    ? false
+    : !(lang === "es" ? ARGS["voice-es"] : ARGS["voice-en"]);
   if (!useGoogle && !voice) return { skipped: true };
   const file = clipPath(lang, item);
   if (fs.existsSync(file) && !ARGS.force) return { kept: true };

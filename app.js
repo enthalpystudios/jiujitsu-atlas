@@ -302,6 +302,14 @@
     return obj[field] || [];
   }
 
+  function syncTagline() {
+    const tagline = $("#tagline");
+    if (!tagline) return;
+    const gradeText = state.grade === "all" ? t("grade.all") : t("grade." + state.grade);
+    const n = activeTech().length;
+    tagline.textContent = t(n === 1 ? "tagline.one" : "tagline", { n: n, grade: gradeText });
+  }
+
   function applyI18n() {
     document.documentElement.lang = state.lang;
     $$("[data-i18n]").forEach((el) => {
@@ -320,14 +328,14 @@
       const value = t(el.getAttribute("data-i18n-alt"));
       if (value) el.setAttribute("alt", value);
     });
+    $$("[data-i18n-title]").forEach((el) => {
+      const value = t(el.getAttribute("data-i18n-title"));
+      if (value) el.setAttribute("title", value);
+    });
     document.title = t("app.docTitle");
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", t("app.description"));
-    const tagline = $("#tagline");
-    if (tagline) {
-      const gradeText = state.grade === "all" ? t("grade.all") : t("grade." + state.grade);
-      tagline.textContent = t("tagline", { n: activeTech().length, grade: gradeText });
-    }
+    syncTagline();
     const footer = $("#footer-meta");
     if (footer) footer.textContent = t("footer.meta", { n: TECH.length, g: GLOSSARY.length });
     $$("[data-lang]").forEach((btn) => {
@@ -335,7 +343,7 @@
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
-    syncScopeChip();
+    syncBeltBar();
     syncFiltersBadge();
     updateThemeLabel();
   }
@@ -1068,10 +1076,18 @@
       .replace(/"/g, "&quot;");
   }
 
+  function foldText(value) {
+    return String(value)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[ōŌ]/g, "o");
+  }
+
   function matchesSearch(tech, query) {
     if (!query) return true;
     const cat = categoryOf(tech);
-    const haystack = [
+    const haystack = foldText([
       tech.japanese,
       tech.translation,
       tech.translation_es,
@@ -1087,18 +1103,18 @@
       ...(tech.mistakes || []),
       ...(tech.mistakes_es || []),
     ]
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(query);
+      .join(" "));
+    return haystack.includes(foldText(query));
   }
 
   /* Exact and prefix matches first; body matches last. This is the order a
      learner expects when they type a name they half-remember. */
   function techSearchScore(tech, query) {
     if (!query) return 0;
-    const name = String(tech.japanese || "").toLowerCase();
-    const translation = String(tech.translation || "").toLowerCase();
-    const translationEs = String(tech.translation_es || "").toLowerCase();
+    query = foldText(query);
+    const name = foldText(tech.japanese || "");
+    const translation = foldText(tech.translation || "");
+    const translationEs = foldText(tech.translation_es || "");
     if (name === query) return 100;
     if (name.startsWith(query)) return 90;
     if (name.split(/\s+/).some((word) => word.startsWith(query))) return 80;
@@ -1313,82 +1329,104 @@
     );
   }
 
-  function beltChipsHTML() {
-    const counts = TECH.reduce(
-      (acc, tech) => {
+  /* ---------------- belt picker ---------------- */
+
+  /* Counts are fixed at load. A form is counted apart from the names because it
+     never enters the name engine, and "10 + 2" said neither word. */
+  let gradeCountsCache = null;
+  function gradeCounts() {
+    if (!gradeCountsCache) {
+      gradeCountsCache = TECH.reduce((acc, tech) => {
         const bucket = acc[tech.grade_id] || (acc[tech.grade_id] = { names: 0, forms: 0 });
         if (isForm(tech)) bucket.forms += 1;
         else bucket.names += 1;
         return acc;
-      },
-      {}
-    );
-    const chip = (grade) => {
-      const bucket = counts[grade.id] || { names: 0, forms: 0 };
-      const count = bucket.forms
-        ? bucket.names + "+" + bucket.forms
-        : String(bucket.names);
-      return `<button type="button" class="belt-chip" data-grade="${grade.id}" data-grade-kind="${grade.kind || "kyu"}" aria-pressed="false" style="--belt-color:${grade.color}">
-        <span class="belt-chip-dot"></span>${t("grade." + grade.id)}${stripesHTML(grade)}
-        <span class="chip-count">${count}</span>
-      </button>`;
-    };
-    const groups = [
-      { kind: "kyu", label: t("grade.kyuGroup") },
-      { kind: "dan", label: t("grade.danGroup") }
-    ];
-    const items = [
-      `<button type="button" class="belt-chip" data-grade="all" aria-pressed="false">
-        <span class="belt-chip-dot" style="--belt-color:#8b8b8b"></span>${t("grade.all")}
-        <span class="chip-count">${TECH.length}</span>
-      </button>`,
-    ];
-    groups.forEach((group) => {
-      const grades = GRADES.filter((grade) => (grade.kind || "kyu") === group.kind);
-      if (!grades.length) return;
-      items.push(`<span class="belt-group-label">${group.label}</span>`);
-      grades.forEach((grade) => items.push(chip(grade)));
-    });
-    return items.join("");
+      }, {});
+    }
+    return gradeCountsCache;
   }
 
+  function gradeCountText(gradeId) {
+    if (gradeId === "all") return t("belt.countAll", { n: TECH.length });
+    const bucket = gradeCounts()[gradeId] || { names: 0, forms: 0 };
+    const parts = [];
+    if (bucket.names || !bucket.forms) {
+      parts.push(t(bucket.names === 1 ? "belt.techniqueOne" : "belt.techniques", { n: bucket.names }));
+    }
+    if (bucket.forms) {
+      parts.push(t(bucket.forms === 1 ? "belt.formOne" : "belt.forms", { n: bucket.forms }));
+    }
+    return parts.join(" · ");
+  }
+
+  function beltSwatchHTML(color) {
+    return `<span class="belt-swatch" aria-hidden="true" style="--belt-color:${color}"></span>`;
+  }
+
+  function beltOptionHTML(grade) {
+    const id = grade ? grade.id : "all";
+    return `<div class="belt-option${grade ? "" : " belt-option-all"}" role="option" tabindex="-1" aria-selected="false" data-grade="${id}">
+      ${beltSwatchHTML(grade ? grade.color : "var(--faint)")}
+      <span class="belt-option-text">
+        <span class="belt-option-name">${t("grade." + id)}</span>
+        <span class="belt-option-meta">${gradeCountText(id)}</span>
+      </span>
+      <svg class="belt-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7"></path></svg>
+    </div>`;
+  }
+
+  /* One list, grouped so the ladder kyu → dan reads top to bottom. The belt
+     colour is the first cue; the full label names the colour so it is never
+     the only cue. "All belts" sits alone above a hairline: it is a scope,
+     not a rung of the ladder. */
+  function beltOptionsHTML() {
+    const group = (kind) => {
+      const grades = GRADES.filter((grade) => (grade.kind || "kyu") === kind);
+      if (!grades.length) return "";
+      const labelId = "belt-group-" + kind;
+      return `<div class="belt-group" role="group" aria-labelledby="${labelId}">
+        <p class="belt-group-label" id="${labelId}">${t(kind === "dan" ? "grade.danGroup" : "grade.kyuGroup")}</p>
+        ${grades.map(beltOptionHTML).join("")}
+      </div>`;
+    };
+    return `${beltOptionHTML(null)}${group("kyu")}${group("dan")}`;
+  }
+
+  /* The triggers are static markup: only their text and swatch change, so a
+     grade choice never tears the focused control out of the page. */
   function renderBeltBar() {
-    const hosts = $$("[data-belt-host]");
-    if (!hosts.length) return;
-    // Build once per language; afterwards only sync the active state so the
-    // clicked chip keeps keyboard focus instead of being torn out of the DOM.
-    hosts.forEach((host) => {
-      if (host.dataset.built !== state.lang) {
-        host.innerHTML = beltChipsHTML();
-        host.dataset.built = state.lang;
-      }
-    });
+    const list = $("#belt-list");
+    // Rebuild the options only when the language changes; afterwards sync, so
+    // the focused option survives the update.
+    if (list && list.dataset.built !== state.lang) {
+      list.innerHTML = beltOptionsHTML();
+      list.dataset.built = state.lang;
+    }
     syncBeltBar();
   }
 
   function syncBeltBar() {
-    $$("[data-belt-host] .belt-chip").forEach((chip) => {
-      const active = chip.getAttribute("data-grade") === state.grade;
-      chip.classList.toggle("active", active);
-      chip.setAttribute("aria-pressed", String(active));
-      if (active) {
-        // Keep the selected belt visible when the host scrolls horizontally.
-        const bar = chip.closest(".belt-bar");
-        if (bar && bar.scrollWidth > bar.clientWidth) {
-          const left = chip.offsetLeft;
-          const right = left + chip.offsetWidth;
-          const visibleLeft = bar.scrollLeft;
-          const visibleRight = visibleLeft + bar.clientWidth;
-          if (left < visibleLeft || right > visibleRight) {
-            bar.scrollLeft = Math.max(0, left - bar.clientWidth / 2 + chip.offsetWidth / 2);
-          }
-        }
-      }
+    const grade = GRADES.find((g) => g.id === state.grade);
+    const label = t("grade." + state.grade);
+    /* The phone chip has one short line to give: the rung and its colour
+       swatch. The full label with the belt name lives in the picker. */
+    const short = state.grade === "all" ? t("belt.allShort") : label.split(" · ")[0];
+    const count = gradeCountText(state.grade);
+    $$("[data-belt-trigger]").forEach((trigger) => {
+      const swatch = $(".belt-swatch", trigger);
+      if (swatch) swatch.style.setProperty("--belt-color", grade ? grade.color : "var(--faint)");
+      const full = $(".belt-trigger-full", trigger);
+      if (full) full.textContent = label;
+      const compact = $(".belt-trigger-short", trigger);
+      if (compact) compact.textContent = short;
+      const countEl = $(".belt-trigger-count", trigger);
+      if (countEl) countEl.textContent = count;
+      trigger.setAttribute("aria-label", t("belt.triggerAria", { grade: label, count }));
     });
-    syncScopeChip();
+    syncBeltOptions();
     const lede = $("#browse-lede");
     if (lede) {
-      const gradeName = t("grade." + state.grade).split(" · ")[0];
+      const gradeName = label.split(" · ")[0];
       lede.textContent =
         state.grade === "all"
           ? t("browse.ledeAll")
@@ -1396,13 +1434,66 @@
     }
   }
 
-  function syncScopeChip() {
-    const label = $("#scope-label");
-    if (!label) return;
-    const grade = GRADES.find((g) => g.id === state.grade);
-    const dot = $("#scope-dot");
-    if (dot) dot.style.setProperty("--belt-color", grade ? grade.color : "#8b8b8b");
-    label.textContent = t("grade." + state.grade);
+  /* Exactly one option is in the tab order (the selected one), the rest are
+     reached with the arrow keys. */
+  function syncBeltOptions() {
+    const list = $("#belt-list");
+    if (!list) return;
+    const options = $$(".belt-option", list);
+    let selected = null;
+    options.forEach((option) => {
+      const active = option.getAttribute("data-grade") === state.grade;
+      option.classList.toggle("active", active);
+      option.setAttribute("aria-selected", String(active));
+      if (active) selected = option;
+    });
+    const tabbable = selected || options[0];
+    options.forEach((option) => {
+      option.tabIndex = option === tabbable ? 0 : -1;
+    });
+  }
+
+  function beltOptionAt(offset) {
+    const list = $("#belt-list");
+    if (!list) return null;
+    const options = $$(".belt-option", list);
+    if (!options.length) return null;
+    const current = options.indexOf(document.activeElement);
+    const index = current < 0 ? 0 : (current + offset + options.length) % options.length;
+    return options[index];
+  }
+
+  function focusBeltOption(option) {
+    if (!option) return;
+    const list = $("#belt-list");
+    $$(".belt-option", list).forEach((item) => {
+      item.tabIndex = item === option ? 0 : -1;
+    });
+    option.focus({ preventScroll: true });
+    revealBeltOption(option);
+  }
+
+  function onBeltListKeydown(event) {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) {
+      event.preventDefault();
+      focusBeltOption(beltOptionAt(step));
+      return;
+    }
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      const list = $("#belt-list");
+      const options = $$(".belt-option", list);
+      focusBeltOption(event.key === "Home" ? options[0] : options[options.length - 1]);
+      return;
+    }
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      const option = event.target.closest(".belt-option");
+      if (!option) return;
+      event.preventDefault();
+      setGrade(option.getAttribute("data-grade"));
+      closeSheet();
+    }
   }
 
   function renderGlossaryCategories() {
@@ -1515,6 +1606,7 @@
       emptyText.textContent = gradeEmpty ? t("browse.emptyGrade") : t("browse.empty");
     }
     empty.hidden = items.length > 0;
+    syncTagline();
   }
 
   /* A clear button only earns its space when there is something to clear. */
@@ -1527,7 +1619,6 @@
 
   function clearBrowseFilters() {
     state.filterCategory = "all";
-    state.grade = "all";
     state.search = "";
     state.onlyUnknown = false;
     $("#search").value = "";
@@ -1554,25 +1645,108 @@
     "sheet-rounds": "rounds-pick-btn",
   };
   let openSheetId = null;
+  let sheetTrigger = null;
 
-  function openSheet(id) {
+  /* A sheet is modal: the page behind it must not scroll. The width of the
+     scrollbar it hides is repaid as padding so the page does not jump. */
+  function lockPageScroll() {
+    const gap = window.innerWidth - document.documentElement.clientWidth;
+    if (gap > 0) document.body.style.paddingRight = gap + "px";
+    document.documentElement.classList.add("sheet-open");
+  }
+
+  function unlockPageScroll() {
+    document.documentElement.classList.remove("sheet-open");
+    document.body.style.paddingRight = "";
+  }
+
+  /* On desktop the belt picker is a popover under its trigger rather than a
+     sheet rising from the bottom of a screen that already has room for it. */
+  function positionBeltSheet() {
+    const sheet = document.getElementById("sheet-belt");
+    if (!sheet || sheet.hidden) return;
+    const panel = $(".sheet-panel", sheet);
+    if (!panel) return;
+    if (!window.matchMedia("(min-width: 720px)").matches) {
+      panel.style.removeProperty("--belt-panel-top");
+      panel.style.removeProperty("--belt-panel-left");
+      return;
+    }
+    const trigger = document.getElementById("belt-trigger");
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const left = Math.max(16, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 16));
+    panel.style.setProperty("--belt-panel-left", left + "px");
+    panel.style.setProperty("--belt-panel-top", Math.round(rect.bottom + 8) + "px");
+  }
+
+  /* The picker lands on the grade in force. Focus scrolls only if the row is
+     out of view, leaving the rungs around it where they were. */
+  function revealBeltOption(option) {
+    if (!option) return;
+    const sheet = option.closest(".sheet");
+    const panel = sheet && $(".sheet-panel", sheet);
+    if (!panel) return;
+    const head = $(".sheet-head", sheet);
+    const panelRect = panel.getBoundingClientRect();
+    const optionRect = option.getBoundingClientRect();
+    const topLimit = panelRect.top + (head ? head.offsetHeight : 0) + 8;
+    const bottomLimit = panelRect.bottom - 8;
+    if (optionRect.top < topLimit) panel.scrollTop -= topLimit - optionRect.top;
+    else if (optionRect.bottom > bottomLimit) panel.scrollTop += optionRect.bottom - bottomLimit;
+  }
+
+  function beltOptionVisible(option) {
+    if (!option) return false;
+    const sheet = option.closest(".sheet");
+    const panel = sheet && $(".sheet-panel", sheet);
+    if (!panel) return false;
+    const head = $(".sheet-head", sheet);
+    const panelRect = panel.getBoundingClientRect();
+    const optionRect = option.getBoundingClientRect();
+    return (
+      optionRect.top >= panelRect.top + (head ? head.offsetHeight : 0) &&
+      optionRect.bottom <= panelRect.bottom
+    );
+  }
+
+  function openSheet(id, trigger) {
     const sheet = document.getElementById(id);
     if (!sheet || openSheetId === id) return;
     if (openSheetId) closeSheet();
     sheet.hidden = false;
     markDragSurface(sheet.querySelector(".sheet-panel"));
     openSheetId = id;
-    const trigger = document.getElementById(SHEET_TRIGGERS[id]);
-    if (trigger) trigger.setAttribute("aria-expanded", "true");
+    const opener = trigger || document.getElementById(SHEET_TRIGGERS[id]);
+    sheetTrigger = opener || null;
+    if (opener) opener.setAttribute("aria-expanded", "true");
+    lockPageScroll();
+    /* The ladder opens at its first rung, so the kyu → dan reading is intact;
+       when the grade in force is already in view it takes the focus instead. */
+    if (id === "sheet-belt") {
+      syncBeltBar();
+      const panel = $(".sheet-panel", sheet);
+      if (panel) panel.scrollTop = 0;
+      const current = $(".belt-option.active", sheet);
+      focusBeltOption(beltOptionVisible(current) ? current : $(".belt-option", sheet));
+      positionBeltSheet();
+    } else {
+      const close = $(".sheet-close", sheet);
+      if (close) close.focus();
+    }
   }
 
   function closeSheet() {
     if (!openSheetId) return;
     const sheet = document.getElementById(openSheetId);
     if (sheet) sheet.hidden = true;
-    const trigger = document.getElementById(SHEET_TRIGGERS[openSheetId]);
-    if (trigger) trigger.setAttribute("aria-expanded", "false");
+    if (sheetTrigger) {
+      sheetTrigger.setAttribute("aria-expanded", "false");
+      sheetTrigger.focus();
+    }
+    sheetTrigger = null;
     openSheetId = null;
+    unlockPageScroll();
   }
 
   /* Sheets are pulled, not only tapped. A downward drag on the sheet *or* on
@@ -1750,7 +1924,7 @@
           .join("")
       : "";
 
-    const video = tech.source && tech.source.url
+    const video = tech.source && tech.source.url && !tech.source.noEmbed
       ? { id: videoIdFrom(tech.source.url), start: Number(tech.source.start || 0) }
       : null;
     const visual = hasFrames
@@ -3606,11 +3780,37 @@
     });
 
     // Phone sheets
-    [["scope-btn", "sheet-belt"], ["filters-btn", "sheet-filters"], ["settings-btn", "sheet-settings"]]
+    [["scope-btn", "sheet-belt"], ["belt-trigger", "sheet-belt"], ["filters-btn", "sheet-filters"], ["settings-btn", "sheet-settings"]]
       .forEach(([buttonId, sheetId]) => {
         const button = document.getElementById(buttonId);
-        if (button) button.addEventListener("click", () => openSheet(sheetId));
+        if (button) button.addEventListener("click", () => openSheet(sheetId, button));
       });
+
+    /* The picker is a listbox: arrows walk the ladder, Home/End jump to its
+       ends, Enter or Space chooses. A modal sheet keeps Tab inside itself. */
+    $("#belt-list").addEventListener("keydown", onBeltListKeydown);
+    $$(".sheet").forEach((sheet) => {
+      sheet.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab") return;
+        const panel = $(".sheet-panel", sheet);
+        if (!panel) return;
+        const items = $$(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+          panel
+        ).filter((el) => !el.disabled && el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+    });
+    window.addEventListener("resize", positionBeltSheet);
 
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-sheet-close]")) closeSheet();
@@ -3970,6 +4170,30 @@
 
     // Global keyboard shortcuts
     document.addEventListener("keydown", (event) => {
+      /* A card is a modal dialog: Tab must cycle inside it, never escape to
+         the tabs and controls behind the overlay. */
+      if (event.key === "Tab" && !$("#modal").hidden) {
+        const panel = $(".modal-panel");
+        if (!panel) return;
+        const items = $$(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          panel
+        ).filter((el) => !el.hidden && el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!panel.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
       /* The modal sits above the sheet, so Escape must pop the top layer
          first: close the card, leave the picker underneath. */
       if (event.key === "Escape" && !$("#modal").hidden) {
@@ -4064,6 +4288,12 @@
       if (!hadController || window.__jjSwReloaded) return;
       window.__jjSwReloaded = true;
       location.reload();
+    });
+    window.addEventListener("atlas:reset", () => {
+      state.known = {};
+      renderBrowse();
+      renderFlash();
+      syncTagline();
     });
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

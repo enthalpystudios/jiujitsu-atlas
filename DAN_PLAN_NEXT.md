@@ -38,8 +38,12 @@ Programme grid: page 4 (1st/2nd dan), page 5 (3rd–6th dan). Exam sheets: pages
 ## 0. Where the project actually stands
 
 Verified in the repo on 2026-12-13, not assumed from `DAN_PLAN.md`.
+**This table and the totals under it are a snapshot of the day the plan was
+written** — the "missing"/"open" rows in it were the work the plan set out to
+do, and most of it has since shipped. For the current state, read `data.js` and
+run the checks at the end of `README.md`.
 
-| Surface | State | Where |
+| Surface | State (at the time of writing) | Where |
 |---|---|---|
 | Grade `dan1` with `kind`, `stripes`, `cumulative`, `syllabus`, `source`, `requirements` | shipped | `data.js` grades |
 | 21 1st-dan technique rows with frames, cue, key points, mistakes, source, `examinedAt`, `syllabusGroup` | shipped | `data.js` after 1st kyu |
@@ -58,8 +62,10 @@ Verified in the repo on 2026-12-13, not assumed from `DAN_PLAN.md`.
 | **Frame timestamps for the 21 1st-dan rows** | **missing** | 0/21 have `source.start`; 0/70 frames have `source_time` |
 | **Frame audit debt** | **open** | `FRAME_AUDIT.md`: 48 of 70 1st-dan frames across 16 techniques still pending or thumbnail-only; the 12 severe kyu cards are fixed |
 
-Current totals: **133 techniques, 494 frames, 141 terms, 6 grades**. The README
-says 494 frames. `meta.version` is 8.
+Totals when this plan was written: **133 techniques, 494 frames, 141 terms, 6
+grades** (the README said 494 frames), `meta.version` 8. The repository now holds
+**184 rows (177 named techniques + 7 forms), 724 frames, 178 terms, 11 grades**
+and `meta.version` 9 — use those numbers, not the snapshot above.
 
 The 1st dan is **source-complete** (21/21 credited videos, see
 `DAN_SOURCES.md`) but **not frame-complete**: the re-captured stills were saved

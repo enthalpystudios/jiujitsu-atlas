@@ -140,7 +140,7 @@ and the card says so.
 | `nage.tani-otoshi` | Tani Otoshi | `3b9Me3Fohpk` | KODOKAN | verified |
 | `nage.makikomi` | Makikomi | `bWG9O1BVKtQ` | KODOKAN (Soto-makikomi) | review: family card |
 | `katame.gokyo` | Gokyo | `b3MGSYIzUFw` | Howcast (Aikido) | review: fifth wrist lock; Aikido-shaped |
-| `shime.tsukomi-jime` | Tsukomi Jime | `dKKpnD3eLcY` | KODOKAN (Tsukkomi-jime) | verified; spelling alias |
+| `shime.tsukomi-jime` | Tsukkomi Jime | `dKKpnD3eLcY` | KODOKAN (Tsukkomi-jime) | verified; spelling alias |
 | `katame.ashi-kansetsu-gatame` | Ashi Kansetsu Gatame | `kRhT6xHuKgU` | Jukido Academy (Ashi Hishigi) | review: leg-joint family |
 | `kata.ude-ate-jitsu-no-kata` | Ude Ate Jitsu no Kata | `Zqx7NWmiQ1A` | Jiu-Jitsu (España) | verified |
 | `kata.ashi-ate-jitsu-no-kata` | Ashi Ate Jitsu no Kata | `Sm_Kr7bWpkI` | Jiu-Jitsu (España) | verified |
@@ -183,7 +183,7 @@ guessed into extra steps. Tanto step 4 uses Gokyo, the fifth wrist lock.
 | `uke.kakiwake-uke` | Kakiwake Uke | `Qk5TGs6D2QY` | Maria Merino Fernández | verified |
 | `uke.sukui-uke` | Sukui Uke | `b9ZLHJ84Qww` | Kyushin Ryu School of Jujitsu | verified jujutsu |
 | `nage.o-soto-guruma` | O Soto Guruma | `92KbCm6pQeI` | KODOKAN | verified |
-| `nage.kibishu-gaeshi` | Kibishu Gaeshi | `tJylJYfBliA` | KODOKAN (Kibisu-gaeshi) | verified; spelling alias |
+| `nage.kibishu-gaeshi` | Kibisu Gaeshi | `tJylJYfBliA` | KODOKAN (Kibisu-gaeshi) | verified; spelling alias |
 | `nage.tawara-gaeshi` | Tawara Gaeshi | `TmTWgrmViZc` | KODOKAN | verified |
 | `nage.ude-kime-nage` | Ude Kime Nage | `q1Qrdsewj08` | Dojo Online (Mushin ryu Ju Jitsu) | review: Aikido-shaped |
 | `nage.juji-garami` | Juji Garami | `f5f_aiL2w3c` | Maria Merino Fernández | verified; not Juji Gatame |

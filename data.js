@@ -2,7 +2,7 @@ window.ATLAS_DATA = {
   "meta": {
     "title": "Jiu-Jitsu Name Atlas",
     "subtitle": "RFEJYDA Jiu-Jitsu syllabus · kyu and dan",
-    "version": 9,
+    "version": 10,
     "updated": "2026-12-13",
     "note": "All five kyu belts and all six dan grades have cards and credited sources. The dan content follows the RFEJYDA Jiu-Jitsu 2022 programme; forms are modelled as sequences and never enter the name engine.",
     "languages": [
@@ -1084,15 +1084,11 @@ window.ATLAS_DATA = {
         "url": "https://www.youtube.com/watch?v=DjbMmmIpMFk",
         "start": 34
       },
-      "hero": 2,
+      "hero": 1,
       "order": 6,
       "frames": [
         {
           "src": "cards/kihon.zenkutsu-dachi/01.jpg",
-          "phase": "Step"
-        },
-        {
-          "src": "cards/kihon.zenkutsu-dachi/02.jpg",
           "phase": "Front stance"
         }
       ],
@@ -1113,7 +1109,7 @@ window.ATLAS_DATA = {
         "Levantar el talón trasero o flexionar la pierna de atrás.",
         "Postura demasiado corta que hace subir las caderas."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "kihon.seiza",
@@ -2498,7 +2494,7 @@ window.ATLAS_DATA = {
       ],
       "mistakes_es": [
         "Dejar espacio entre tu cabeza y la de uke y que se escape.",
-        "Intentar lanzar con los brazos en lugar de girar las caderas.",
+        "Intentar proyectar con los brazos en lugar de girar las caderas.",
         "Hacer rodar a uke por encima del hombro en lugar de la cadera.",
         "Girar demasiado poco y que uke se quede delante de ti."
       ],
@@ -2507,8 +2503,8 @@ window.ATLAS_DATA = {
     {
       "id": "katame.ikkyo",
       "japanese": "Ikkyo",
-      "translation": "First control",
-      "literal": "ichi (first) + kyo (teaching)",
+      "translation": "First teaching",
+      "literal": "ikkyo (first teaching)",
       "category": "katame",
       "grade": "5th kyu",
       "belt": "Yellow",
@@ -2559,8 +2555,8 @@ window.ATLAS_DATA = {
       "views": 818,
       "common": 2,
       "grade_id": "5th",
-      "translation_es": "Primer control",
-      "literal_es": "ichi (primero) + kyo (enseñanza)",
+      "translation_es": "Primera enseñanza",
+      "literal_es": "ikkyo (primera enseñanza)",
       "cue_es": "Controla el codo, luego la muñeca, y fija el brazo contra el tapiz con tu peso.",
       "key_points_es": [
         "Toma el brazo de uke con las dos manos, la mano cercana en el codo y la lejana en la muñeca.",
@@ -2644,7 +2640,7 @@ window.ATLAS_DATA = {
       ],
       "mistakes_es": [
         "Torcer la muñeca sin girar el cuerpo.",
-        "Dejar que el brazo de uke se estire y se escape la llave.",
+        "Dejar que el brazo de uke se estire y se escape la luxación.",
         "Sacudir la muñeca en lugar de girar de forma fluida.",
         "Perder la muñeca al caer uke y que se escape."
       ],
@@ -2656,8 +2652,8 @@ window.ATLAS_DATA = {
       "translation": "Arm lock",
       "literal": "ude (arm) + gatame (hold, lock)",
       "category": "katame",
-      "grade": "5th kyu",
-      "belt": "Yellow",
+      "grade": "4th kyu",
+      "belt": "Orange",
       "cue": "Trap uke's arm against your body, lock the elbow, and take them down.",
       "key_points": [
         "Grip uke's wrist and pull their arm tight against your chest or ribs.",
@@ -2679,7 +2675,7 @@ window.ATLAS_DATA = {
         "start": 0
       },
       "hero": 3,
-      "order": 30,
+      "order": 50,
       "frames": [
         {
           "src": "cards/katame.ude-gatame/01.jpg",
@@ -2704,7 +2700,7 @@ window.ATLAS_DATA = {
       ],
       "views": 1072,
       "common": 2,
-      "grade_id": "5th",
+      "grade_id": "4th",
       "translation_es": "Luxación de brazo",
       "literal_es": "ude (brazo) + gatame (control, luxación)",
       "cue_es": "Atrapa el brazo de uke contra tu cuerpo, bloquea el codo y llévalo al suelo.",
@@ -2726,24 +2722,22 @@ window.ATLAS_DATA = {
     {
       "id": "osae.kesa-gatame",
       "japanese": "Kesa Gatame",
-      "translation": "Scarf hold",
+      "translation": "Kesa position",
       "literal": "kesa (scarf) + gatame (hold)",
       "category": "osae",
       "grade": "5th kyu",
       "belt": "Yellow",
-      "cue": "Sit at uke's side, clamp their arm under your armpit, and pull their head against your ribs.",
+      "cue": "Take the basic kesa position at uke's side: hips low, the near arm clamped, the head controlled and a wide base.",
       "key_points": [
-        "Trap uke's right arm under your left armpit and grip your own belt or thigh to close the clamp.",
-        "Wrap your right arm around uke's head and pull it against your left ribs.",
-        "Sit with your hips low, one leg forward and one leg back, to keep a wide base.",
-        "Keep your chest up over uke's chest instead of leaning back.",
-        "Drive your weight down through the clamped arm and the head control."
+        "Sit at uke's side with your hips low and your chest over theirs.",
+        "Clamp uke's near arm under your armpit, without yet settling the pin.",
+        "Control the head with your far arm, keeping your elbow tight.",
+        "Keep one leg forward and one back for a wide base."
       ],
       "mistakes": [
-        "Sitting upright with your weight back so uke can roll you.",
-        "Loosening the armpit clamp so uke pulls the arm free.",
-        "Letting your head drop within uke's reach.",
-        "Leaning back instead of sitting heavy on uke's chest."
+        "Sitting upright with your weight back.",
+        "Leaving space between your ribs and uke's arm.",
+        "Crossing the feet or narrowing the base."
       ],
       "source": {
         "title": "KESA GATAME",
@@ -2752,7 +2746,7 @@ window.ATLAS_DATA = {
         "start": 1
       },
       "hero": 3,
-      "order": 31,
+      "order": 30,
       "frames": [
         {
           "src": "cards/osae.kesa-gatame/01.jpg",
@@ -2778,21 +2772,19 @@ window.ATLAS_DATA = {
       "views": 299,
       "common": 1,
       "grade_id": "5th",
-      "translation_es": "Inmovilización en bufanda",
+      "translation_es": "Posición kesa",
       "literal_es": "kesa (bufanda) + gatame (inmovilización)",
-      "cue_es": "Siéntate al costado de uke, atrapa su brazo bajo tu axila y atrae su cabeza contra tus costillas.",
+      "cue_es": "Toma la posición kesa básica al costado de uke: caderas bajas, el brazo cercano atrapado, la cabeza controlada y una base ancha.",
       "key_points_es": [
-        "Atrapa el brazo derecho de uke bajo tu axila izquierda y agarra tu propio cinturón o muslo para cerrar la pinza.",
-        "Rodea la cabeza de uke con tu brazo derecho y atráela contra tus costillas izquierdas.",
-        "Siéntate con las caderas bajas, una pierna adelante y otra atrás, para mantener una base ancha.",
-        "Mantén el pecho alto sobre el pecho de uke en lugar de inclinarte hacia atrás.",
-        "Clava tu peso hacia abajo a través del brazo atrapado y del control de la cabeza."
+        "Siéntate al costado de uke con las caderas bajas y el pecho sobre el suyo.",
+        "Atrapa el brazo cercano de uke bajo tu axila, sin cerrar todavía la inmovilización.",
+        "Controla la cabeza con el brazo lejano, con el codo pegado.",
+        "Mantén una pierna adelante y otra atrás para una base ancha."
       ],
       "mistakes_es": [
-        "Sentarte erguido con el peso atrás y que uke te haga rodar.",
-        "Aflojar la pinza de la axila y que uke saque el brazo.",
-        "Dejar caer la cabeza al alcance de uke.",
-        "Inclinarte hacia atrás en lugar de sentarte pesado sobre el pecho de uke."
+        "Sentarte erguido con el peso atrás.",
+        "Dejar espacio entre tus costillas y el brazo de uke.",
+        "Cruzar los pies o estrechar la base."
       ],
       "frames_ok": "ok"
     },
@@ -2802,8 +2794,8 @@ window.ATLAS_DATA = {
       "translation": "Upper four-corner hold",
       "literal": "kami (upper) + shiho (four directions) + gatame (hold)",
       "category": "osae",
-      "grade": "5th kyu",
-      "belt": "Yellow",
+      "grade": "4th kyu",
+      "belt": "Orange",
       "cue": "Sit at uke's head, spread your legs wide, and hook your arms under their shoulders.",
       "key_points": [
         "Kneel or sit at uke's head with your legs spread wide and your toes on the mat.",
@@ -2825,7 +2817,7 @@ window.ATLAS_DATA = {
         "start": 2
       },
       "hero": 3,
-      "order": 32,
+      "order": 55,
       "frames": [
         {
           "src": "cards/osae.kami-shiho-gatame/01.jpg",
@@ -2850,8 +2842,8 @@ window.ATLAS_DATA = {
       ],
       "views": 408,
       "common": 1,
-      "grade_id": "5th",
-      "translation_es": "Inmovilización superior en cuatro esquinas",
+      "grade_id": "4th",
+      "translation_es": "Inmovilización superior en cuatro direcciones",
       "literal_es": "kami (superior) + shiho (cuatro direcciones) + gatame (inmovilización)",
       "cue_es": "Siéntate a la cabeza de uke, abre bien las piernas y engancha los brazos bajo sus hombros.",
       "key_points_es": [
@@ -2875,8 +2867,8 @@ window.ATLAS_DATA = {
       "translation": "Side four-corner hold",
       "literal": "yoko (side) + shiho (four directions) + gatame (hold)",
       "category": "osae",
-      "grade": "5th kyu",
-      "belt": "Yellow",
+      "grade": "4th kyu",
+      "belt": "Orange",
       "cue": "Lie across uke's chest from the side, trap their near arm, and spread your legs.",
       "key_points": [
         "Lie on your side across uke's chest with your hip against their ribs.",
@@ -2898,7 +2890,7 @@ window.ATLAS_DATA = {
         "start": 2
       },
       "hero": 3,
-      "order": 33,
+      "order": 56,
       "frames": [
         {
           "src": "cards/osae.yoko-shiho-gatame/01.jpg",
@@ -2923,8 +2915,8 @@ window.ATLAS_DATA = {
       ],
       "views": 460,
       "common": 1,
-      "grade_id": "5th",
-      "translation_es": "Inmovilización lateral en cuatro esquinas",
+      "grade_id": "4th",
+      "translation_es": "Inmovilización lateral en cuatro direcciones",
       "literal_es": "yoko (lado) + shiho (cuatro direcciones) + gatame (inmovilización)",
       "cue_es": "Acuéstate de lado sobre el pecho de uke, atrapa su brazo cercano y abre las piernas.",
       "key_points_es": [
@@ -2948,8 +2940,8 @@ window.ATLAS_DATA = {
       "translation": "Lengthwise four-corner hold",
       "literal": "tate (lengthwise, vertical) + shiho (four directions) + gatame (hold)",
       "category": "osae",
-      "grade": "5th kyu",
-      "belt": "Yellow",
+      "grade": "4th kyu",
+      "belt": "Orange",
       "cue": "Lie chest to chest along uke, hook their shoulders, and spread your legs for base.",
       "key_points": [
         "Lie on top of uke chest to chest with your head beside theirs.",
@@ -2971,7 +2963,7 @@ window.ATLAS_DATA = {
         "start": 2
       },
       "hero": 3,
-      "order": 34,
+      "order": 57,
       "frames": [
         {
           "src": "cards/osae.tate-shiho-gatame/01.jpg",
@@ -2996,8 +2988,8 @@ window.ATLAS_DATA = {
       ],
       "views": 5655,
       "common": 1,
-      "grade_id": "5th",
-      "translation_es": "Inmovilización longitudinal en cuatro esquinas",
+      "grade_id": "4th",
+      "translation_es": "Inmovilización longitudinal en cuatro direcciones",
       "literal_es": "tate (vertical, longitudinal) + shiho (cuatro direcciones) + gatame (inmovilización)",
       "cue_es": "Acuéstate pecho contra pecho sobre uke, engancha sus hombros y abre las piernas para tener base.",
       "key_points_es": [
@@ -3042,7 +3034,7 @@ window.ATLAS_DATA = {
         "start": 10
       },
       "hero": 4,
-      "order": 35,
+      "order": 31,
       "frames": [
         {
           "src": "cards/kata.tsuki-jitsu-no-kata/01.jpg",
@@ -3078,8 +3070,8 @@ window.ATLAS_DATA = {
       "views": 481,
       "common": 1,
       "grade_id": "5th",
-      "translation_es": "Forma del arte de la estocada",
-      "literal_es": "tsuki (estocada) + jitsu (arte) + no (de) + kata (forma)",
+      "translation_es": "Forma del arte del golpe recto",
+      "literal_es": "tsuki (golpe recto) + jitsu (arte) + no (de) + kata (forma)",
       "cue_es": "Forma a dos personas basada en ataques de estocada y sus defensas.",
       "key_points_es": [
         "Desde la guardia, el atacante entra y lanza una estocada recta con la derecha al pecho; el defensor la desvía fuera de la línea central.",
@@ -3131,7 +3123,7 @@ window.ATLAS_DATA = {
           "source_time": 27.28
         }
       ],
-      "order": 36,
+      "order": 32,
       "hero": 2,
       "views": 2120,
       "key_points": [
@@ -3184,8 +3176,8 @@ window.ATLAS_DATA = {
           "phase": "Stance"
         }
       ],
-      "order": 37,
-      "hero": 2,
+      "order": 33,
+      "hero": 1,
       "views": 734,
       "key_points": [
         "Place the feet parallel at about shoulder width.",
@@ -3248,7 +3240,7 @@ window.ATLAS_DATA = {
           "source_time": 16.72
         }
       ],
-      "order": 38,
+      "order": 34,
       "hero": 2,
       "views": 104791,
       "key_points": [
@@ -3273,7 +3265,7 @@ window.ATLAS_DATA = {
         "Caer plano sobre la espalda en lugar de rodar en diagonal sobre el hombro.",
         "Llevar el brazo atrás demasiado tarde y golpear el tatami con el codo."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "kihon.yoko-mawari-ukemi",
@@ -3312,7 +3304,7 @@ window.ATLAS_DATA = {
           "source_time": 9.5
         }
       ],
-      "order": 39,
+      "order": 35,
       "hero": 2,
       "views": 957,
       "key_points": [
@@ -3381,7 +3373,7 @@ window.ATLAS_DATA = {
           "source_time": 32.8
         }
       ],
-      "order": 40,
+      "order": 37,
       "hero": 2,
       "views": 276,
       "key_points": [
@@ -3450,7 +3442,7 @@ window.ATLAS_DATA = {
           "source_time": 13.2
         }
       ],
-      "order": 41,
+      "order": 38,
       "hero": 2,
       "views": 821,
       "key_points": [
@@ -3519,7 +3511,7 @@ window.ATLAS_DATA = {
           "source_time": 2.5
         }
       ],
-      "order": 42,
+      "order": 39,
       "hero": 2,
       "views": 573,
       "key_points": [
@@ -3544,7 +3536,7 @@ window.ATLAS_DATA = {
         "Echarse atrás y perder el equilibrio sobre la pierna de apoyo.",
         "Soltar el cuello de uke antes de que conecte la rodilla."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "atemi.yoko-geri",
@@ -3564,7 +3556,7 @@ window.ATLAS_DATA = {
         "title": "Yoko Geri",
         "channel": "Kyushin Ryu School of Jujitsu",
         "url": "https://www.youtube.com/watch?v=2NAXvWQmceU",
-        "start": 4.92
+        "start": 20.8
       },
       "frames": [
         {
@@ -3588,7 +3580,7 @@ window.ATLAS_DATA = {
           "source_time": 21.8
         }
       ],
-      "order": 43,
+      "order": 40,
       "hero": 2,
       "views": 2819,
       "key_points": [
@@ -3657,7 +3649,7 @@ window.ATLAS_DATA = {
           "source_time": 59.84
         }
       ],
-      "order": 44,
+      "order": 41,
       "hero": 2,
       "views": 14087,
       "key_points": [
@@ -3682,7 +3674,7 @@ window.ATLAS_DATA = {
         "Echarse atrás y dejar que la pierna de apoyo se desplace.",
         "Bajar la guardia mientras la pierna pasa."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "uke.jodan-uke",
@@ -3695,8 +3687,8 @@ window.ATLAS_DATA = {
       "grade": "4th kyu",
       "grade_id": "4th",
       "belt": "Orange",
-      "cue": "Sweep the forearm up and across to deflect a high attack.",
-      "cue_es": "Barre el antebrazo hacia arriba y de través para desviar un ataque alto.",
+      "cue": "From guard, sweep the forearm up and across until it finishes above the forehead, turning the forearm outward and keeping the elbow in front of the face.",
+      "cue_es": "Desde la guardia, barre el antebrazo hacia arriba y de través hasta terminar por encima de la frente, girando el antebrazo hacia fuera y manteniendo el codo delante de la cara.",
       "common": 2,
       "source": {
         "title": "Jyodan Uke",
@@ -3706,22 +3698,22 @@ window.ATLAS_DATA = {
       },
       "frames": [
         {
-          "src": "cards/uke.jyodan-uke/01.jpg",
+          "src": "cards/uke.jodan-uke/01.jpg",
           "phase": "Guard",
           "source_time": 40.08
         },
         {
-          "src": "cards/uke.jyodan-uke/02.jpg",
+          "src": "cards/uke.jodan-uke/02.jpg",
           "phase": "Block",
           "source_time": 167
         },
         {
-          "src": "cards/uke.jyodan-uke/03.jpg",
+          "src": "cards/uke.jodan-uke/03.jpg",
           "phase": "Return",
           "source_time": 293.92
         }
       ],
-      "order": 45,
+      "order": 42,
       "hero": 2,
       "views": 96,
       "key_points": [
@@ -3746,7 +3738,7 @@ window.ATLAS_DATA = {
         "Inclinarse lejos del ataque en lugar de salir a su encuentro.",
         "Bajar el brazo que bloquea tras la desviación."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "uke.nagashi-uke",
@@ -3785,7 +3777,7 @@ window.ATLAS_DATA = {
           "source_time": 12.32
         }
       ],
-      "order": 46,
+      "order": 43,
       "hero": 2,
       "views": 18679,
       "key_points": [
@@ -3849,7 +3841,7 @@ window.ATLAS_DATA = {
           "source_time": 25.52
         }
       ],
-      "order": 47,
+      "order": 44,
       "hero": 2,
       "views": 18,
       "key_points": [
@@ -3914,7 +3906,7 @@ window.ATLAS_DATA = {
           "phase": "Landing"
         }
       ],
-      "order": 48,
+      "order": 45,
       "hero": 2,
       "views": 2205,
       "key_points": [
@@ -3959,7 +3951,7 @@ window.ATLAS_DATA = {
         "title": "Ko Soto Gari",
         "channel": "ConwayToe2Toe Jiu-Jitsu",
         "url": "https://www.youtube.com/watch?v=9nFKizOUCdI",
-        "start": 2.4
+        "start": 13.5
       },
       "frames": [
         {
@@ -3983,7 +3975,7 @@ window.ATLAS_DATA = {
           "source_time": 15.5
         }
       ],
-      "order": 49,
+      "order": 46,
       "hero": 2,
       "views": 1465,
       "key_points": [
@@ -4052,7 +4044,7 @@ window.ATLAS_DATA = {
           "source_time": 6
         }
       ],
-      "order": 50,
+      "order": 47,
       "hero": 2,
       "views": 103387,
       "key_points": [
@@ -4121,7 +4113,7 @@ window.ATLAS_DATA = {
           "phase": "Landing"
         }
       ],
-      "order": 51,
+      "order": 48,
       "hero": 2,
       "views": 10438,
       "key_points": [
@@ -4159,8 +4151,8 @@ window.ATLAS_DATA = {
       "grade": "4th kyu",
       "grade_id": "4th",
       "belt": "Orange",
-      "cue": "Turn your back into uke, tuck your right arm under their left armpit and throw them forward over your right shoulder.",
-      "cue_es": "Gira la espalda hacia uke, mete el brazo derecho bajo su axila izquierda y lánzalo hacia delante por encima de tu hombro derecho.",
+      "cue": "Turn your back into uke, tuck your right arm under their right armpit and throw them forward over your right shoulder.",
+      "cue_es": "Gira la espalda hacia uke, mete el brazo derecho bajo su axila derecha y lánzalo hacia delante por encima de tu hombro derecho.",
       "common": 2,
       "source": {
         "title": "Seoi Nage",
@@ -4190,20 +4182,20 @@ window.ATLAS_DATA = {
           "source_time": 119.68
         }
       ],
-      "order": 52,
+      "order": 49,
       "hero": 2,
       "views": 357762,
       "key_points": [
         "Grip uke's left lapel with your right hand and their right sleeve with your left.",
-        "Pivot your back into uke and tuck your right arm under their left armpit.",
+        "Pivot your back into uke and tuck your right arm under their right armpit.",
         "Bend your knees, load uke onto your back over your right shoulder and drive the hips up.",
         "Pull the sleeve and turn your shoulders to throw uke forward over your right shoulder, then follow them down."
       ],
       "key_points_es": [
         "Agarra la solapa izquierda de uke con la mano derecha y su manga derecha con la izquierda.",
-        "Gira la espalda hacia uke y mete el brazo derecho bajo su axila izquierda.",
+        "Gira la espalda hacia uke y mete el brazo derecho bajo su axila derecha.",
         "Flexiona las rodillas, carga a uke sobre tu espalda por encima del hombro derecho e impulsa las caderas hacia arriba.",
-        "Tira de la manga y gira los hombros para lanzar a uke hacia delante por encima de tu hombro derecho, y acompáñalo en la caída."
+        "Tira de la manga y gira los hombros para proyectar a uke hacia delante por encima de tu hombro derecho, y acompáñalo en la caída."
       ],
       "mistakes": [
         "Turning too shallow so uke stays in front of you.",
@@ -4221,7 +4213,7 @@ window.ATLAS_DATA = {
       "id": "katame.waki-gatame",
       "japanese": "Waki Gatame",
       "translation": "Armpit lock",
-      "translation_es": "Luxación de axila",
+      "translation_es": "Luxación de brazo en la axila",
       "literal": "waki (armpit) + gatame (lock)",
       "literal_es": "waki (axila) + gatame (luxación)",
       "category": "katame",
@@ -4259,7 +4251,7 @@ window.ATLAS_DATA = {
           "source_time": 19.36
         }
       ],
-      "order": 54,
+      "order": 51,
       "hero": 2,
       "views": 7671,
       "key_points": [
@@ -4294,9 +4286,9 @@ window.ATLAS_DATA = {
       "literal": "hon (basic) + kesa (scarf) + gatame (hold)",
       "literal_es": "hon (básica) + kesa (bufanda) + gatame (inmovilización)",
       "category": "osae",
-      "grade": "5th kyu",
-      "grade_id": "5th",
-      "belt": "Yellow",
+      "grade": "4th kyu",
+      "grade_id": "4th",
+      "belt": "Orange",
       "cue": "Sit at uke's right side, clamp their right arm under your left armpit and wrap your right arm around their head.",
       "cue_es": "Siéntate al lado derecho de uke, sujeta su brazo derecho bajo tu axila izquierda y rodea su cabeza con el brazo derecho.",
       "common": 2,
@@ -4328,7 +4320,7 @@ window.ATLAS_DATA = {
           "source_time": 28.16
         }
       ],
-      "order": 55,
+      "order": 58,
       "hero": 2,
       "views": 68067,
       "key_points": [
@@ -4407,7 +4399,7 @@ window.ATLAS_DATA = {
           "source_time": 37.84
         }
       ],
-      "order": 56,
+      "order": 59,
       "hero": 3,
       "views": 240,
       "key_points": [
@@ -4437,11 +4429,11 @@ window.ATLAS_DATA = {
     {
       "id": "kata.fusegi-kata",
       "japanese": "Fusegi Kata",
-      "translation": "Defence form",
-      "translation_es": "Kata de defensa",
+      "translation": "Basic defence movements",
+      "translation_es": "Movimientos básicos de defensa",
       "literal": "fusegi (defence) + kata (form)",
       "literal_es": "fusegi (defensa) + kata (forma)",
-      "category": "kata",
+      "category": "kihon",
       "grade": "4th kyu",
       "grade_id": "4th",
       "belt": "Orange",
@@ -4486,7 +4478,7 @@ window.ATLAS_DATA = {
           "source_time": 13.2
         }
       ],
-      "order": 57,
+      "order": 36,
       "hero": 3,
       "views": 4769,
       "key_points": [
@@ -4550,7 +4542,7 @@ window.ATLAS_DATA = {
           "source_time": 36
         }
       ],
-      "order": 58,
+      "order": 60,
       "hero": 2,
       "views": 510,
       "key_points": [
@@ -4619,7 +4611,7 @@ window.ATLAS_DATA = {
           "source_time": 84
         }
       ],
-      "order": 59,
+      "order": 61,
       "hero": 2,
       "views": 23089,
       "key_points": [
@@ -4680,7 +4672,7 @@ window.ATLAS_DATA = {
           "phase": "Retract"
         }
       ],
-      "order": 60,
+      "order": 62,
       "hero": 2,
       "views": 2611,
       "key_points": [
@@ -4705,7 +4697,7 @@ window.ATLAS_DATA = {
         "Golpear con las puntas de los dedos o con la palma en vez del canto.",
         "Pasarse de la línea central y bajar la guardia."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "atemi.shuto-uchi",
@@ -4745,7 +4737,7 @@ window.ATLAS_DATA = {
           "phase": "Retract"
         }
       ],
-      "order": 61,
+      "order": 63,
       "hero": 2,
       "views": 851,
       "key_points": [
@@ -4770,7 +4762,7 @@ window.ATLAS_DATA = {
         "Balancear el brazo ampliamente como una bofetada.",
         "Dejar la otra mano baja y la guardia abierta."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "atemi.teisho-uchi",
@@ -4806,7 +4798,7 @@ window.ATLAS_DATA = {
           "phase": "Retract"
         }
       ],
-      "order": 62,
+      "order": 64,
       "hero": 2,
       "views": 260,
       "key_points": [
@@ -4831,7 +4823,7 @@ window.ATLAS_DATA = {
         "Dejar que la muñeca se hunda en el impacto.",
         "Golpear fuera de la línea central o estirarse demasiado."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "atemi.ushiro-geri",
@@ -4875,7 +4867,7 @@ window.ATLAS_DATA = {
           "source_time": 23
         }
       ],
-      "order": 63,
+      "order": 65,
       "hero": 2,
       "views": 25,
       "key_points": [
@@ -4904,11 +4896,11 @@ window.ATLAS_DATA = {
     },
     {
       "id": "atemi.kakato-geri",
-      "japanese": "Mae Kakato Geri",
+      "japanese": "Kakato Geri",
       "translation": "Front heel kick",
       "translation_es": "Patada frontal con el talón",
-      "literal": "mae (front) + kakato (heel) + geri (kick)",
-      "literal_es": "mae (frontal) + kakato (talón) + geri (patada)",
+      "literal": "kakato (heel) + geri (kick)",
+      "literal_es": "kakato (talón) + geri (patada)",
       "category": "atemi",
       "grade": "3rd kyu",
       "grade_id": "3rd",
@@ -4920,7 +4912,7 @@ window.ATLAS_DATA = {
         "title": "Mae Kakato Geri",
         "channel": "Cumbria Coast Karate",
         "url": "https://www.youtube.com/watch?v=yh5sK5T9FmU",
-        "start": 14
+        "start": 54.75
       },
       "frames": [
         {
@@ -4944,7 +4936,7 @@ window.ATLAS_DATA = {
           "source_time": 56.5
         }
       ],
-      "order": 64,
+      "order": 66,
       "hero": 2,
       "views": 10255,
       "key_points": [
@@ -5008,7 +5000,7 @@ window.ATLAS_DATA = {
           "source_time": 30
         }
       ],
-      "order": 65,
+      "order": 67,
       "hero": 2,
       "views": 301,
       "key_points": [
@@ -5033,7 +5025,7 @@ window.ATLAS_DATA = {
         "Echarte atrás en lugar de entrar a recibir el ataque.",
         "Bloquear con la mano en vez del antebrazo, y que el bloqueo se hunda."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "nage.ko-soto-gake",
@@ -5077,7 +5069,7 @@ window.ATLAS_DATA = {
           "source_time": 14
         }
       ],
-      "order": 66,
+      "order": 68,
       "hero": 2,
       "views": 1898,
       "key_points": [
@@ -5146,7 +5138,7 @@ window.ATLAS_DATA = {
           "source_time": 22
         }
       ],
-      "order": 67,
+      "order": 69,
       "hero": 2,
       "views": 587620,
       "key_points": [
@@ -5208,14 +5200,9 @@ window.ATLAS_DATA = {
           "src": "cards/nage.tai-otoshi/03.jpg",
           "phase": "Throw",
           "source_time": 60
-        },
-        {
-          "src": "cards/nage.tai-otoshi/04.jpg",
-          "phase": "Finish",
-          "source_time": 78
         }
       ],
-      "order": 68,
+      "order": 70,
       "hero": 2,
       "views": 38981,
       "key_points": [
@@ -5240,7 +5227,7 @@ window.ATLAS_DATA = {
         "Extender la pierna demasiado tarde y que uke la pase por encima.",
         "Tirar solo con los brazos y dejar las caderas altas."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "katame.sankyo",
@@ -5254,7 +5241,7 @@ window.ATLAS_DATA = {
       "grade_id": "4th",
       "belt": "Orange",
       "cue": "Grip uke's right hand with your left hand, turn the wrist outward toward the little finger and press it down to lock the shoulder.",
-      "cue_es": "Sujeta la mano derecha de uke con tu mano izquierda, gira la muñeca hacia fuera, hacia el dedo meñique, y presiónala hacia abajo para bloquear el hombro.",
+      "cue_es": "Sujeta la mano derecha de uke con tu mano izquierda, gira la muñeca hacia fuera, hacia el dedo meñique, y presiónala hacia abajo para luxar el hombro.",
       "common": 2,
       "source": {
         "title": "Sankyo",
@@ -5284,7 +5271,7 @@ window.ATLAS_DATA = {
           "source_time": 15
         }
       ],
-      "order": 69,
+      "order": 52,
       "hero": 2,
       "views": 276,
       "key_points": [
@@ -5345,7 +5332,7 @@ window.ATLAS_DATA = {
           "phase": "Pin"
         }
       ],
-      "order": 70,
+      "order": 53,
       "hero": 2,
       "views": 172,
       "key_points": [
@@ -5380,9 +5367,9 @@ window.ATLAS_DATA = {
       "literal": "kuzure (modified) + kesa (scarf) + gatame (hold)",
       "literal_es": "kuzure (modificada) + kesa (bufanda) + gatame (inmovilización)",
       "category": "osae",
-      "grade": "4th kyu",
-      "grade_id": "4th",
-      "belt": "Orange",
+      "grade": "3rd kyu",
+      "grade_id": "3rd",
+      "belt": "Green",
       "cue": "Sit at uke's right side, clamp their right arm under your left armpit and control their far arm with your right arm.",
       "cue_es": "Siéntate al lado derecho de uke, sujeta su brazo derecho bajo tu axila izquierda y controla su brazo más lejano con el brazo derecho.",
       "common": 2,
@@ -5414,7 +5401,7 @@ window.ATLAS_DATA = {
           "source_time": 15
         }
       ],
-      "order": 71,
+      "order": 75,
       "hero": 2,
       "views": 2092,
       "key_points": [
@@ -5445,13 +5432,13 @@ window.ATLAS_DATA = {
       "id": "osae.kuzure-kami-shiho-gatame",
       "japanese": "Kuzure Kami Shiho Gatame",
       "translation": "Modified upper four-corner hold",
-      "translation_es": "Inmovilización superior modificada de cuatro esquinas",
+      "translation_es": "Inmovilización superior modificada de cuatro direcciones",
       "literal": "kuzure (modified) + kami (upper) + shiho (four corners) + gatame (hold)",
       "literal_es": "kuzure (modificada) + kami (superior) + shiho (cuatro esquinas) + gatame (inmovilización)",
       "category": "osae",
-      "grade": "4th kyu",
-      "grade_id": "4th",
-      "belt": "Orange",
+      "grade": "3rd kyu",
+      "grade_id": "3rd",
+      "belt": "Green",
       "cue": "Kneel at uke's head, thread your arms under their shoulders to trap both arms and spread your legs wide over their chest.",
       "cue_es": "Arrodíllate junto a la cabeza de uke, pasa los brazos por debajo de sus hombros para atrapar ambos brazos y abre bien las piernas sobre su pecho.",
       "common": 2,
@@ -5483,7 +5470,7 @@ window.ATLAS_DATA = {
           "source_time": 32
         }
       ],
-      "order": 72,
+      "order": 76,
       "hero": 2,
       "views": 1592,
       "key_points": [
@@ -5522,7 +5509,7 @@ window.ATLAS_DATA = {
       "grade_id": "3rd",
       "belt": "Green",
       "cue": "From behind, slide your forearm around uke's neck with the palm up, put the other hand behind their head and close the choke with your chest and elbow.",
-      "cue_es": "Desde detrás, pasa el antebrazo alrededor del cuello de uke con la palma hacia arriba, coloca la otra mano detrás de su cabeza y cierra el estrangulamiento con el pecho y el codo.",
+      "cue_es": "Desde detrás, pasa el antebrazo alrededor del cuello de uke con la palma hacia arriba, coloca la otra mano detrás de su cabeza y cierra la estrangulación con el pecho y el codo.",
       "common": 2,
       "source": {
         "title": "Hadaka Jime",
@@ -5552,7 +5539,7 @@ window.ATLAS_DATA = {
           "source_time": 62
         }
       ],
-      "order": 73,
+      "order": 74,
       "hero": 2,
       "views": 242051,
       "key_points": [
@@ -5565,7 +5552,7 @@ window.ATLAS_DATA = {
         "Toma la espalda de uke, mete los ganchos o cierra las piernas por detrás y mantén tus caderas pegadas a las suyas.",
         "Desliza el antebrazo que estrangula alrededor del cuello con la palma hacia arriba y el hueco del codo bajo la barbilla.",
         "Apoya la otra mano plana detrás de la cabeza de uke y empuja la cabeza hacia el hueco del codo.",
-        "Cierra el estrangulamiento llevando el codo hacia atrás y abriendo el pecho, y suelta en cuanto uke dé la palmada."
+        "Cierra la estrangulación llevando el codo hacia atrás y abriendo el pecho, y suelta en cuanto uke dé la palmada."
       ],
       "mistakes": [
         "Squeezing with the arms only instead of the forearm and biceps.",
@@ -5574,7 +5561,7 @@ window.ATLAS_DATA = {
       ],
       "mistakes_es": [
         "Apretar solo con los brazos en lugar de con el antebrazo y el bíceps.",
-        "Dejar el cuello suelto y quedarse sin estrangulamiento.",
+        "Dejar el cuello suelto y quedarse sin estrangulación.",
         "Perder el control de la espalda y de la cabeza, y que uke se gire hacia ti."
       ],
       "frames_ok": "ok"
@@ -5631,7 +5618,7 @@ window.ATLAS_DATA = {
           "source_time": 92
         }
       ],
-      "order": 74,
+      "order": 78,
       "hero": 3,
       "views": 15324,
       "key_points": [
@@ -5656,7 +5643,7 @@ window.ATLAS_DATA = {
         "Bajar la guardia mientras la pierna viaja y dejar la cabeza descubierta.",
         "Perder el equilibrio sobre la pierna de apoyo y salirse de la línea."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "kata.katame-jitsu-no-kata",
@@ -5710,7 +5697,7 @@ window.ATLAS_DATA = {
           "source_time": 92
         }
       ],
-      "order": 75,
+      "order": 79,
       "hero": 3,
       "views": 16090,
       "key_points": [
@@ -5720,7 +5707,7 @@ window.ATLAS_DATA = {
         "Release cleanly, return to the opening posture and repeat the same set on the other side."
       ],
       "key_points_es": [
-        "Toma la posición inicial cara a cara, acércate y coge el agarre que pide la forma.",
+        "Toma la posición inicial cara a cara, acércate y toma el agarre que pide la forma.",
         "Uke aplica la primera inmovilización o luxación: mantén las caderas bajas y la base ancha, y escapa girándote hacia uke en lugar de empujar hacia atrás.",
         "Cuando estés libre, aplica tu propia luxación o inmovilización, controlando el codo, la cabeza o las caderas antes de añadir presión.",
         "Suelta con limpieza, vuelve a la posición inicial y repite la misma serie por el otro lado."
@@ -5735,7 +5722,7 @@ window.ATLAS_DATA = {
         "Quedarte demasiado alto y perder la base.",
         "Ir con prisa en las escapadas y saltarte las transiciones."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "kata.seme-kata",
@@ -5789,7 +5776,7 @@ window.ATLAS_DATA = {
           "source_time": 34
         }
       ],
-      "order": 76,
+      "order": 80,
       "hero": 3,
       "views": 4684,
       "key_points": [
@@ -5858,7 +5845,7 @@ window.ATLAS_DATA = {
           "source_time": 7
         }
       ],
-      "order": 77,
+      "order": 81,
       "hero": 2,
       "views": 4475,
       "key_points": [
@@ -5925,7 +5912,7 @@ window.ATLAS_DATA = {
           "source_time": 21
         }
       ],
-      "order": 78,
+      "order": 82,
       "hero": 2,
       "views": 513,
       "key_points": [
@@ -5992,7 +5979,7 @@ window.ATLAS_DATA = {
           "source_time": 11
         }
       ],
-      "order": 79,
+      "order": 83,
       "hero": 2,
       "views": 7256,
       "key_points": [
@@ -6054,7 +6041,7 @@ window.ATLAS_DATA = {
           "source_time": 5
         }
       ],
-      "order": 80,
+      "order": 84,
       "hero": 2,
       "views": 1290,
       "key_points": [
@@ -6121,7 +6108,7 @@ window.ATLAS_DATA = {
           "source_time": 11
         }
       ],
-      "order": 81,
+      "order": 86,
       "hero": 2,
       "views": 1667,
       "key_points": [
@@ -6159,8 +6146,8 @@ window.ATLAS_DATA = {
       "grade": "2nd kyu",
       "grade_id": "2nd",
       "belt": "Blue",
-      "cue": "Lift uke on the hip with a high collar grip and turn them over.",
-      "cue_es": "Eleva a uke sobre la cadera con un agarre alto de solapa y gíralo.",
+      "cue": "Take a high collar and sleeve grip, lift uke onto your hip and turn them over it, keeping their feet off the mat.",
+      "cue_es": "Agarra la solapa alta y la manga, eleva a uke sobre tu cadera y gíralo por encima, manteniendo sus pies fuera del tatami.",
       "common": 2,
       "source": {
         "title": "Tsuri Goshi",
@@ -6190,7 +6177,7 @@ window.ATLAS_DATA = {
           "source_time": 16
         }
       ],
-      "order": 82,
+      "order": 87,
       "hero": 2,
       "views": 2811,
       "key_points": [
@@ -6228,8 +6215,8 @@ window.ATLAS_DATA = {
       "grade": "2nd kyu",
       "grade_id": "2nd",
       "belt": "Blue",
-      "cue": "Pull uke tight and up, then wheel them over the hip.",
-      "cue_es": "Atrae a uke pegado y hacia arriba, y gíralo por encima de la cadera.",
+      "cue": "Take the high lapel and the sleeve, pull uke up onto the toes and tight to your back, then lift with the legs and wheel them over the hip.",
+      "cue_es": "Agarra la solapa alta y la manga, sube a uke a las puntas de los pies y pégalo a tu espalda; después eleva con las piernas y gíralo por encima de la cadera.",
       "common": 2,
       "source": {
         "title": "Tsuri Komi Goshi",
@@ -6259,7 +6246,7 @@ window.ATLAS_DATA = {
           "source_time": 9
         }
       ],
-      "order": 83,
+      "order": 88,
       "hero": 2,
       "views": 689,
       "key_points": [
@@ -6297,8 +6284,8 @@ window.ATLAS_DATA = {
       "grade": "2nd kyu",
       "grade_id": "2nd",
       "belt": "Blue",
-      "cue": "Sweep uke's leg with yours while turning under their centre.",
-      "cue_es": "Barre la pierna de uke con la tuya mientras giras bajo su centro.",
+      "cue": "Turn your back into uke, load them onto your hip and sweep their near leg away with the back of your thigh as you turn.",
+      "cue_es": "Gira la espalda hacia uke, cárgalo sobre la cadera y barre su pierna cercana con la parte posterior del muslo al girar.",
       "common": 2,
       "source": {
         "title": "Harai Goshi",
@@ -6328,7 +6315,7 @@ window.ATLAS_DATA = {
           "source_time": 10
         }
       ],
-      "order": 84,
+      "order": 89,
       "hero": 2,
       "views": 850,
       "key_points": [
@@ -6359,21 +6346,21 @@ window.ATLAS_DATA = {
       "id": "nage.sukui-nage",
       "japanese": "Sukui Nage",
       "translation": "Scooping throw",
-      "translation_es": "Proyección de cuchara",
+      "translation_es": "Proyección de recogida de piernas",
       "literal": "sukui (scoop) + nage (throw)",
       "literal_es": "sukui (cuchara) + nage (proyección)",
       "category": "nage",
       "grade": "2nd kyu",
       "grade_id": "2nd",
       "belt": "Blue",
-      "cue": "Scoop uke's legs from the front and tip them over.",
-      "cue_es": "Recoge las piernas de uke desde delante y voltéalo.",
+      "cue": "Step in, drive the shoulder into uke's midsection, slide both arms behind the knees and scoop the legs up as you sit back.",
+      "cue_es": "Entra, empuja con el hombro contra el torso de uke, desliza los dos brazos por detrás de las rodillas y recoge las piernas mientras te sientas hacia atrás.",
       "common": 2,
       "source": {
         "title": "Sukui Nage",
         "channel": "KODOKAN",
         "url": "https://www.youtube.com/watch?v=vU6aJ2kFxoI",
-        "start": 12
+        "start": 40
       },
       "frames": [
         {
@@ -6397,18 +6384,18 @@ window.ATLAS_DATA = {
           "source_time": 49
         }
       ],
-      "order": 85,
+      "order": 90,
       "hero": 2,
       "views": 402486,
       "key_points": [
-        "Kuzushi: close the distance and grip the belt or trunk with both hands, then drive your shoulder into uke's midsection to tip them backward.",
-        "Tsukuri: squat with the hips low and slide both arms behind uke's knees.",
+        "Kuzushi: close the distance, control the belt or trunk, and tip uke's weight back.",
+        "Tsukuri: squat with the hips low and slide both arms behind uke's knees, releasing the belt.",
         "Kake: scoop the legs up and lift with the legs while tipping uke backward.",
         "Follow uke down and keep the grip until the landing is controlled."
       ],
       "key_points_es": [
-        "Kuzushi (desequilibrio): acorta la distancia y agarra el cinturón o el tronco con las dos manos; después empuja con el hombro contra el torso de uke para volcarlo hacia atrás.",
-        "Tsukuri (entrada): baja en cuclillas con las caderas bajas y desliza los dos brazos por detrás de las rodillas de uke.",
+        "Kuzushi (desequilibrio): acorta la distancia, controla el cinturón o el tronco y vuelca el peso de uke hacia atrás.",
+        "Tsukuri (entrada): baja en cuclillas con las caderas bajas y desliza los dos brazos por detrás de las rodillas de uke, soltando el cinturón.",
         "Kake (remate): recoge las piernas y eleva con las piernas mientras vuelcas a uke hacia atrás.",
         "Acompaña a uke en la caída y mantén el agarre hasta controlar el aterrizaje."
       ],
@@ -6436,13 +6423,13 @@ window.ATLAS_DATA = {
       "grade_id": "2nd",
       "belt": "Blue",
       "cue": "Bend the arm and twist it into the body to lock the shoulder.",
-      "cue_es": "Flexiona el brazo y gíralo contra el cuerpo para bloquear el hombro.",
+      "cue_es": "Flexiona el brazo y gíralo contra el cuerpo para luxar el hombro.",
       "common": 2,
       "source": {
         "title": "Ude Garami",
         "channel": "KODOKAN",
         "url": "https://www.youtube.com/watch?v=AIlTvZb4RlE",
-        "start": 20
+        "start": 40
       },
       "frames": [
         {
@@ -6466,7 +6453,7 @@ window.ATLAS_DATA = {
           "source_time": 72
         }
       ],
-      "order": 86,
+      "order": 92,
       "hero": 2,
       "views": 250997,
       "key_points": [
@@ -6494,10 +6481,10 @@ window.ATLAS_DATA = {
     {
       "id": "shime.kata-juji-jime",
       "japanese": "Kata Juji Jime",
-      "translation": "Single cross choke",
-      "translation_es": "Estrangulación cruzada a un lado",
-      "literal": "kata (single) + juji (cross) + jime (choke)",
-      "literal_es": "kata (un lado) + juji (cruzada) + jime (estrangulación)",
+      "translation": "One-hand cross choke",
+      "translation_es": "Estrangulación en cruz a una mano",
+      "literal": "kata (one side) + juji (cross) + jime (choke)",
+      "literal_es": "kata (un lado) + juji (cruz) + jime (estrangulación)",
       "category": "shime",
       "grade": "2nd kyu",
       "grade_id": "2nd",
@@ -6533,7 +6520,7 @@ window.ATLAS_DATA = {
           "source_time": 27
         }
       ],
-      "order": 87,
+      "order": 95,
       "hero": 2,
       "views": 1736,
       "key_points": [
@@ -6569,8 +6556,8 @@ window.ATLAS_DATA = {
       "grade": "2nd kyu",
       "grade_id": "2nd",
       "belt": "Blue",
-      "cue": "Cross the hands on the collar with both palms facing up.",
-      "cue_es": "Cruza las manos en la solapa con las dos palmas hacia arriba.",
+      "cue": "Grip both lapels palms-up with the thumbs outside, cross the forearms and pull the elbows down to press the collar edges into both sides of the neck.",
+      "cue_es": "Agarra las dos solapas con las palmas hacia arriba y los pulgares por fuera, cruza los antebrazos y baja los codos para presionar los bordes contra los dos lados del cuello.",
       "common": 2,
       "source": {
         "title": "Gyaku Juji Jime",
@@ -6600,7 +6587,7 @@ window.ATLAS_DATA = {
           "source_time": 11
         }
       ],
-      "order": 88,
+      "order": 96,
       "hero": 2,
       "views": 22589,
       "key_points": [
@@ -6623,7 +6610,7 @@ window.ATLAS_DATA = {
         "Dejar que los antebrazos presionen la mandíbula en lugar de los lados del cuello.",
         "Empujar con los brazos en lugar de bajar los codos y usar el cuerpo."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "shime.nami-juji-jime",
@@ -6636,14 +6623,14 @@ window.ATLAS_DATA = {
       "grade": "2nd kyu",
       "grade_id": "2nd",
       "belt": "Blue",
-      "cue": "Cross the hands on the collar with both palms facing down.",
-      "cue_es": "Cruza las manos en la solapa con las dos palmas hacia abajo.",
+      "cue": "Grip both lapels palms-down with the thumbs inside, cross the forearms and press the collar edges into both sides of the neck before pulling the elbows to your chest.",
+      "cue_es": "Agarra las dos solapas con las palmas hacia abajo y los pulgares por dentro, cruza los antebrazos y presiona los bordes contra los dos lados del cuello antes de bajar los codos al pecho.",
       "common": 2,
       "source": {
         "title": "Nami Juji Jime",
         "channel": "KODOKAN",
         "url": "https://www.youtube.com/watch?v=k2cHry9HByQ",
-        "start": 10
+        "start": 27
       },
       "frames": [
         {
@@ -6667,7 +6654,7 @@ window.ATLAS_DATA = {
           "source_time": 53
         }
       ],
-      "order": 89,
+      "order": 97,
       "hero": 2,
       "views": 203064,
       "key_points": [
@@ -6710,7 +6697,7 @@ window.ATLAS_DATA = {
         "title": "Nage Jitsu no Kata",
         "channel": "Jiu-Jitsu (España)",
         "url": "https://www.youtube.com/watch?v=pYU2wEm6384",
-        "start": 20
+        "start": 31
       },
       "frames": [
         {
@@ -6744,7 +6731,7 @@ window.ATLAS_DATA = {
           "source_time": 141
         }
       ],
-      "order": 90,
+      "order": 98,
       "hero": 3,
       "views": 14259,
       "key_points": [
@@ -6775,15 +6762,15 @@ window.ATLAS_DATA = {
       "id": "atemi.ura-tsuki",
       "japanese": "Ura Tsuki",
       "translation": "Back punch",
-      "translation_es": "Puñetazo inverso",
+      "translation_es": "Puñetazo con la palma hacia arriba",
       "literal": "ura (back) + tsuki (punch)",
       "literal_es": "ura (revés) + tsuki (puñetazo)",
       "category": "atemi",
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Punch from the reverse side, rotating the fist palm-up.",
-      "cue_es": "Golpea desde el lado inverso, rotando el puño con la palma hacia arriba.",
+      "cue": "Chamber the rear fist palm-up at the ribs, drive off the back leg and turn hip and shoulder into a straight punch, palm up at impact.",
+      "cue_es": "Carga el puño trasero con la palma hacia arriba junto a las costillas, impulsa desde la pierna trasera y gira cadera y hombro en un puñetazo recto, con la palma arriba al impactar.",
       "common": 2,
       "source": {
         "title": "Ura Tsuki",
@@ -6806,14 +6793,9 @@ window.ATLAS_DATA = {
           "src": "cards/atemi.ura-tsuki/03.jpg",
           "phase": "Strike",
           "source_time": 14
-        },
-        {
-          "src": "cards/atemi.ura-tsuki/04.jpg",
-          "phase": "Retract",
-          "source_time": 15.5
         }
       ],
-      "order": 91,
+      "order": 99,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -6836,7 +6818,7 @@ window.ATLAS_DATA = {
         "Golpear solo con el brazo y no girar las caderas.",
         "Bloquear el codo o bajar la guardia después del golpe."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "atemi.age-tsuki",
@@ -6849,8 +6831,8 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Drive the fist upward from below, using the legs and hips.",
-      "cue_es": "Impulsa el puño hacia arriba desde abajo, usando piernas y caderas.",
+      "cue": "Chamber the fist low at the ribs palm-up, drive from the legs and hips and send it upward in a short arc, striking with the first two knuckles.",
+      "cue_es": "Carga el puño abajo, junto a las costillas y con la palma hacia arriba; impulsa con piernas y caderas y súbelo en un arco corto, golpeando con los dos primeros nudillos.",
       "common": 2,
       "source": {
         "title": "Age Tsuki",
@@ -6880,7 +6862,7 @@ window.ATLAS_DATA = {
           "source_time": 20
         }
       ],
-      "order": 92,
+      "order": 100,
       "hero": 2,
       "views": 1568,
       "key_points": [
@@ -6916,8 +6898,8 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Kick straight back with the heel, keeping the guard and balance.",
-      "cue_es": "Patea hacia atrás con el talón, manteniendo la guardia y el equilibrio.",
+      "cue": "Pivot on the support foot, swing the leg past the target and hook the heel back across it in a reverse roundhouse.",
+      "cue_es": "Gira sobre el pie de apoyo, pasa la pierna por fuera del objetivo y engancha el talón de vuelta en un redondo inverso.",
       "common": 2,
       "source": {
         "title": "Ura Geri",
@@ -6927,64 +6909,66 @@ window.ATLAS_DATA = {
       },
       "frames": [
         {
-          "src": "cards/atemi.ura-geri/01.jpg",
+          "src": "cards/atemi.ura-mawashi-geri/01.jpg",
           "phase": "Guard",
           "source_time": 48
         },
         {
-          "src": "cards/atemi.ura-geri/02.jpg",
+          "src": "cards/atemi.ura-mawashi-geri/02.jpg",
           "phase": "Chamber",
           "source_time": 54
         },
         {
-          "src": "cards/atemi.ura-geri/03.jpg",
+          "src": "cards/atemi.ura-mawashi-geri/03.jpg",
           "phase": "Strike",
           "source_time": 58
         },
         {
-          "src": "cards/atemi.ura-geri/04.jpg",
+          "src": "cards/atemi.ura-mawashi-geri/04.jpg",
           "phase": "Retract",
           "source_time": 60
         }
       ],
-      "order": 93,
+      "order": 101,
       "hero": 2,
       "views": 1477,
       "key_points": [
-        "Turn the head to look at the target and chamber the knee toward the chest.",
-        "Drive the heel straight back and extend the leg without locking the knee.",
-        "Keep the guard up and the torso slightly forward, then rechamber and recover to stance."
+        "Turn the head and pivot on the support foot before the kick leaves the floor.",
+        "Swing the leg past the target, keeping the knee soft and the guard up.",
+        "Hook the heel back across the target on the recoil, not on the extension.",
+        "Rechamber the leg and recover to stance under control."
       ],
       "key_points_es": [
-        "Gira la cabeza para mirar el objetivo y carga la rodilla hacia el pecho.",
-        "Impulsa el talón en línea recta hacia atrás y extiende la pierna sin bloquear la rodilla.",
-        "Mantén la guardia arriba y el torso ligeramente hacia delante; vuelve a cargar la pierna y recupérate a la posición."
+        "Gira la cabeza y pivota sobre el pie de apoyo antes de que la pierna salga del suelo.",
+        "Pasa la pierna por fuera del objetivo, con la rodilla flexible y la guardia arriba.",
+        "Engancha el talón de vuelta sobre el objetivo al recoger, no al extender.",
+        "Recoge la pierna y vuelve a la posición con control."
       ],
       "mistakes": [
-        "Turning the back too far and losing sight of the target.",
-        "Swinging the leg wide instead of driving straight back.",
-        "Leaning too far forward or dropping the guard."
+        "Driving the heel straight back; that is Ushiro Geri, not Ura Mawashi Geri.",
+        "Swinging the leg without pivoting, so the hip blocks the arc.",
+        "Dropping the guard or over-rotating and losing sight of the target."
       ],
       "mistakes_es": [
-        "Girar la espalda demasiado y perder de vista el objetivo.",
-        "Balancear la pierna hacia fuera en lugar de impulsarla en línea recta hacia atrás.",
-        "Inclinarse demasiado hacia delante o bajar la guardia."
+        "Impulsar el talón en línea recta hacia atrás; eso es Ushiro Geri, no Ura Mawashi Geri.",
+        "Balancear la pierna sin pivotar, de modo que la cadera bloquea el arco.",
+        "Bajar la guardia o girar de más y perder de vista el objetivo."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "uke.mikazuki-uke",
-      "japanese": "Mikazuki Uke",
-      "translation": "Crescent block",
-      "translation_es": "Bloqueo en media luna",
-      "literal": "mikazuki (crescent) + uke (block)",
-      "literal_es": "mikazuki (media luna) + uke (bloqueo)",
+      "japanese": "Mikazuki Geri Uke",
+      "translation": "Crescent-kick block",
+      "translation_es": "Bloqueo con patada en media luna",
+      "literal": "mikazuki (crescent) + geri (kick) + uke (block)",
+      "literal_es": "mikazuki (media luna) + geri (patada) + uke (bloqueo)",
       "category": "uke",
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Sweep the arm in a crescent to redirect the attack.",
-      "cue_es": "Barre el brazo en media luna para redirigir el ataque.",
+      "cue": "Sweep the leg in a crescent arc and use the sole or edge of the foot to deflect uke's incoming arm or kick.",
+      "cue_es": "Barre la pierna en un arco de media luna y usa la planta o el canto del pie para desviar el brazo o la patada de uke.",
       "common": 2,
       "source": {
         "title": "Mikazuki Uke",
@@ -7009,34 +6993,36 @@ window.ATLAS_DATA = {
           "source_time": 13.5
         }
       ],
-      "order": 94,
+      "order": 103,
       "hero": 2,
       "views": 0,
       "key_points": [
-        "From guard, sweep the blocking forearm across the centreline in a crescent arc.",
-        "Turn the hips and torso with the sweep so the attack is redirected past your body.",
-        "Keep the elbow slightly bent and the wrist firm, then return the arm to guard."
+        "Chamber the leg and open the hip.",
+        "Make a controlled crescent arc across the line of the attack.",
+        "Use the sole or edge, not the toes.",
+        "Recover the foot to guard."
       ],
       "key_points_es": [
-        "Desde la guardia, barre el antebrazo que bloquea a través de la línea central en un arco de media luna.",
-        "Gira las caderas y el torso con el barrido para que el ataque se redirija más allá de tu cuerpo.",
-        "Mantén el codo ligeramente flexionado y la muñeca firme; después vuelve a la guardia."
+        "Recoge la pierna y abre la cadera.",
+        "Haz un arco de media luna controlado sobre la línea del ataque.",
+        "Usa la planta o el canto, no los dedos.",
+        "Recupera el pie a la guardia."
       ],
       "mistakes": [
-        "Blocking with a straight, stiff arm.",
-        "Sweeping too wide and opening the centreline.",
-        "Leaning away from the attack or dropping the guard."
+        "Swinging the leg wide and losing balance.",
+        "Blocking with the toes.",
+        "Letting the foot drop after the block."
       ],
       "mistakes_es": [
-        "Bloquear con el brazo estirado y rígido.",
-        "Barrer demasiado abierto y abrir la línea central.",
-        "Inclinarse lejos del ataque o bajar la guardia."
+        "Abrir demasiado la pierna y perder el equilibrio.",
+        "Bloquear con los dedos.",
+        "Dejar caer el pie después del bloqueo."
       ],
       "frames_ok": "ok"
     },
     {
       "id": "uke.ashibo-uke",
-      "japanese": "Ashibo Uke",
+      "japanese": "Ashi Bo Uke",
       "translation": "Leg block",
       "translation_es": "Bloqueo con la pierna",
       "literal": "ashi (leg) + bo (rod) + uke (block)",
@@ -7045,14 +7031,14 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Use the leg or shin to stop or deflect a low attack.",
-      "cue_es": "Usa la pierna o la espinilla para detener o desviar un ataque bajo.",
+      "cue": "Chamber the knee, turn the shin into the path of the low kick and deflect it to the side while the support leg and the guard stay tall.",
+      "cue_es": "Carga la rodilla, gira la espinilla hacia la trayectoria de la patada baja y desvíala a un lado mientras la pierna de apoyo y la guardia se mantienen firmes.",
       "common": 2,
       "source": {
         "title": "Ashibo Uke",
         "channel": "Dan Djurdjevic - The Way of Least Resistance",
         "url": "https://www.youtube.com/watch?v=8QwgBE8pRW0",
-        "start": 5
+        "start": 17
       },
       "frames": [
         {
@@ -7071,7 +7057,7 @@ window.ATLAS_DATA = {
           "source_time": 25
         }
       ],
-      "order": 95,
+      "order": 104,
       "hero": 2,
       "views": 4862,
       "key_points": [
@@ -7094,7 +7080,7 @@ window.ATLAS_DATA = {
         "Levantar la pierna demasiado tarde o demasiado alto y no cubrir la línea baja.",
         "Perder el equilibrio sobre la pierna de apoyo."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "nage.de-ashi-harai",
@@ -7107,8 +7093,8 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Sweep uke's advancing foot as the weight leaves it.",
-      "cue_es": "Barre el pie adelantado de uke cuando el peso lo abandona.",
+      "cue": "Follow uke's advancing step, set the sole against the ankle the instant the weight lifts, and skim the foot sideways along the mat.",
+      "cue_es": "Acompaña el paso de uke, apoya la planta contra el tobillo justo cuando el peso se levanta y barre el pie de lado rozando el tatami.",
       "common": 2,
       "source": {
         "title": "De Ashi Harai",
@@ -7138,7 +7124,7 @@ window.ATLAS_DATA = {
           "source_time": 10
         }
       ],
-      "order": 96,
+      "order": 105,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -7176,8 +7162,8 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Sweep both of uke's feet together as they slide sideways.",
-      "cue_es": "Barre los dos pies de uke a la vez mientras se desliza de lado.",
+      "cue": "Shadow uke's sideways slide, set the sole against the outside of the near foot so both feet travel together, and sweep them sideways along the mat.",
+      "cue_es": "Acompaña el deslizamiento lateral de uke, apoya la planta contra el exterior del pie más cercano para que los dos pies vayan juntos y barre ambos de lado sobre el tatami.",
       "common": 2,
       "source": {
         "title": "Okuri Ashi Harai",
@@ -7203,7 +7189,7 @@ window.ATLAS_DATA = {
           "phase": "Landing"
         }
       ],
-      "order": 97,
+      "order": 106,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -7241,14 +7227,14 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Load uke on the hip and throw them over.",
-      "cue_es": "Carga a uke sobre la cadera y proyéctalo.",
+      "cue": "Grip the belt and sleeve, pull uke tight onto your hip, sit your hips under theirs and wheel them over the hip line.",
+      "cue_es": "Agarra cinturón y manga, atrae a uke pegado a tu cadera, sienta las caderas bajo las suyas y gíralo por encima de la línea de la cadera.",
       "common": 2,
       "source": {
         "title": "Koshi Nage",
         "channel": "Submissions101",
         "url": "https://www.youtube.com/watch?v=1pjbvVKKZuA",
-        "start": 8
+        "start": 55
       },
       "frames": [
         {
@@ -7272,7 +7258,7 @@ window.ATLAS_DATA = {
           "source_time": 58.5
         }
       ],
-      "order": 98,
+      "order": 107,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -7297,7 +7283,7 @@ window.ATLAS_DATA = {
         "Doblar la cintura en lugar de sentar las caderas debajo de uke.",
         "Intentar proyectar solo con los brazos."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "nage.irimi-nage",
@@ -7310,8 +7296,8 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "Enter past uke's attack and turn them down or over.",
-      "cue_es": "Entra pasando el ataque de uke y gíralo hacia abajo o hacia el otro lado.",
+      "cue": "Step past uke's attacking arm, control the back of the neck and the far arm, and turn their head down in a circle while your hips keep turning.",
+      "cue_es": "Entra por fuera del brazo que ataca, controla la nuca y el brazo contrario y baja la cabeza de uke en círculo mientras las caderas siguen girando.",
       "common": 2,
       "source": {
         "title": "Irimi Nage",
@@ -7341,7 +7327,7 @@ window.ATLAS_DATA = {
           "source_time": 8
         }
       ],
-      "order": 99,
+      "order": 108,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -7372,7 +7358,7 @@ window.ATLAS_DATA = {
       "id": "katame.hara-gatame",
       "japanese": "Hara Gatame",
       "translation": "Stomach lock",
-      "translation_es": "Luxación de estómago",
+      "translation_es": "Luxación de brazo contra el abdomen",
       "literal": "hara (stomach) + gatame (lock)",
       "literal_es": "hara (estómago) + gatame (luxación)",
       "category": "katame",
@@ -7410,7 +7396,7 @@ window.ATLAS_DATA = {
           "source_time": 9
         }
       ],
-      "order": 100,
+      "order": 109,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -7453,7 +7439,7 @@ window.ATLAS_DATA = {
         "title": "Okuri Eri Jime",
         "channel": "JudoFanatics",
         "url": "https://www.youtube.com/watch?v=TfZQs_Gi5rI",
-        "start": 10
+        "start": 5
       },
       "frames": [
         {
@@ -7477,7 +7463,7 @@ window.ATLAS_DATA = {
           "source_time": 13
         }
       ],
-      "order": 101,
+      "order": 110,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -7507,7 +7493,7 @@ window.ATLAS_DATA = {
       "japanese": "Kata Ha Jime",
       "translation": "Single-wing choke",
       "translation_es": "Estrangulación de un ala",
-      "literal": "kata (single) + ha (wing) + jime (choke)",
+      "literal": "kata (one side) + ha (wing) + jime (choke)",
       "literal_es": "kata (un) + ha (ala) + jime (estrangulación)",
       "category": "shime",
       "grade": "1st kyu",
@@ -7540,7 +7526,7 @@ window.ATLAS_DATA = {
           "phase": "Squeeze"
         }
       ],
-      "order": 102,
+      "order": 111,
       "hero": 2,
       "views": 0,
       "key_points": [
@@ -7583,7 +7569,7 @@ window.ATLAS_DATA = {
         "title": "Omote Jitsu no Kata",
         "channel": "Jiu-Jitsu (España)",
         "url": "https://www.youtube.com/watch?v=CWshM6kfYR0",
-        "start": 20
+        "start": 102
       },
       "frames": [
         {
@@ -7617,7 +7603,7 @@ window.ATLAS_DATA = {
           "source_time": 111
         }
       ],
-      "order": 103,
+      "order": 112,
       "hero": 3,
       "views": 0,
       "key_points": [
@@ -7642,7 +7628,7 @@ window.ATLAS_DATA = {
         "Bajar la guardia o perder la postura durante las luxaciones y estrangulaciones.",
         "Aplicar presión antes de controlar la posición o proyectar sin kuzushi."
       ],
-      "frames_ok": "ok"
+      "frames_ok": "review"
     },
     {
       "id": "atemi.mawashi-tsuki",
@@ -7670,7 +7656,7 @@ window.ATLAS_DATA = {
         "start": 13
       },
       "hero": 3,
-      "order": 104,
+      "order": 102,
       "frames": [
         {
           "src": "cards/atemi.mawashi-tsuki/01.jpg",
@@ -7697,7 +7683,7 @@ window.ATLAS_DATA = {
       "common": 0,
       "grade_id": "1st",
       "translation_es": "Puñetazo circular",
-      "literal_es": "mawashi (circular) + tsuki (estocada)",
+      "literal_es": "mawashi (circular) + tsuki (puñetazo)",
       "cue_es": "El puño describe un arco y llega al objetivo desde el lado, rodeando la guardia.",
       "key_points_es": [
         "El círculo nace del suelo: gira la cadera y el hombro hacia el golpe.",
@@ -7737,7 +7723,7 @@ window.ATLAS_DATA = {
         "start": 14
       },
       "hero": 2,
-      "order": 105,
+      "order": 85,
       "frames": [
         {
           "src": "cards/uke.juji-uke/01.jpg",
@@ -7800,7 +7786,7 @@ window.ATLAS_DATA = {
         "start": 15
       },
       "hero": 2,
-      "order": 106,
+      "order": 91,
       "frames": [
         {
           "src": "cards/nage.shiho-nage/01.jpg",
@@ -7845,7 +7831,7 @@ window.ATLAS_DATA = {
       "id": "katame.kata-ude-kansetsu",
       "japanese": "Kata Ude Kansetsu",
       "translation": "Single-arm joint lock",
-      "literal": "kata (single) + ude (arm) + kansetsu (joint)",
+      "literal": "kata (one side) + ude (arm) + kansetsu (joint)",
       "category": "katame",
       "grade": "2nd kyu",
       "belt": "Blue",
@@ -7867,7 +7853,7 @@ window.ATLAS_DATA = {
         "start": 40
       },
       "hero": 2,
-      "order": 107,
+      "order": 93,
       "frames": [
         {
           "src": "cards/katame.kata-ude-kansetsu/01.jpg",
@@ -7892,7 +7878,7 @@ window.ATLAS_DATA = {
       "literal_es": "kata (uno) + ude (brazo) + kansetsu (articulación)",
       "cue_es": "Atrapa un brazo flexionado contra tu cuerpo y bloquea el codo controlando la muñeca con una mano y el brazo con la otra.",
       "key_points_es": [
-        "Mantén el codo pegado a tus costillas; la llave nace del cuerpo, no de las manos.",
+        "Mantén el codo pegado a tus costillas; la luxación nace del cuerpo, no de las manos.",
         "Controla la muñeca con una mano y el antebrazo con la otra.",
         "Aplica presión despacio y detente ante la primera señal de abandono."
       ],
@@ -7929,7 +7915,7 @@ window.ATLAS_DATA = {
         "start": 14
       },
       "hero": 3,
-      "order": 108,
+      "order": 94,
       "frames": [
         {
           "src": "cards/katame.juji-gatame/01.jpg",
@@ -7991,7 +7977,7 @@ window.ATLAS_DATA = {
         "start": 14
       },
       "hero": 3,
-      "order": 109,
+      "order": 71,
       "frames": [
         {
           "src": "cards/nage.ushiro-kiri-otoshi/01.jpg",
@@ -8058,7 +8044,7 @@ window.ATLAS_DATA = {
         "start": 6
       },
       "hero": 3,
-      "order": 110,
+      "order": 72,
       "frames": [
         {
           "src": "cards/nage.ko-uchi-gari/01.jpg",
@@ -8084,7 +8070,7 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "3rd",
-      "translation_es": "Siega interior menor",
+      "translation_es": "Pequeña siega interior",
       "literal_es": "ko (menor) + uchi (interior) + gari (siega)",
       "cue_es": "Atrae el peso de uke hacia delante y después engancha el interior de su pierna cercana desde atrás y siega.",
       "key_points_es": [
@@ -8105,8 +8091,8 @@ window.ATLAS_DATA = {
       "translation": "Shoulder hold",
       "literal": "kata (shoulder) + gatame (hold)",
       "category": "osae",
-      "grade": "4th kyu",
-      "belt": "Orange",
+      "grade": "3rd kyu",
+      "belt": "Green",
       "cue": "From the side, trap uke's upper arm against your chest and clamp their head with your other arm, holding them flat.",
       "key_points": [
         "Tuck uke's arm under your armpit and pin it to your chest.",
@@ -8125,7 +8111,7 @@ window.ATLAS_DATA = {
         "start": 6
       },
       "hero": 4,
-      "order": 111,
+      "order": 77,
       "frames": [
         {
           "src": "cards/osae.kata-gatame/01.jpg",
@@ -8150,7 +8136,7 @@ window.ATLAS_DATA = {
       ],
       "views": 0,
       "common": 0,
-      "grade_id": "4th",
+      "grade_id": "3rd",
       "translation_es": "Inmovilización por el hombro",
       "literal_es": "kata (hombro) + gatame (control)",
       "cue_es": "Desde el costado, atrapa el brazo de uke contra tu pecho y sujeta su cabeza con el otro brazo, manteniéndolo plano.",
@@ -8192,7 +8178,7 @@ window.ATLAS_DATA = {
         "start": 11
       },
       "hero": 3,
-      "order": 112,
+      "order": 54,
       "frames": [
         {
           "src": "cards/katame.kuzure-kote-gaeshi/01.jpg",
@@ -8218,7 +8204,7 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "4th",
-      "translation_es": "Reversión de muñeca modificada",
+      "translation_es": "Inversión de muñeca modificada",
       "literal_es": "kuzure (modificada) + kote (muñeca) + gaeshi (reversión)",
       "cue_es": "Una variante de la reversión de muñeca en la que la mano entra desde otro ángulo, llevando a uke al suelo de costado.",
       "key_points_es": [
@@ -8237,7 +8223,7 @@ window.ATLAS_DATA = {
       "id": "katame.kannuki-gatame",
       "japanese": "Kannuki Gatame",
       "translation": "Barred arm-lock",
-      "translation_es": "Luxación de barra",
+      "translation_es": "Luxación con barra (cerrojo)",
       "literal": "kannuki (door bolt) + gatame (hold)",
       "literal_es": "kannuki (barra) + gatame (control)",
       "category": "katame",
@@ -8251,7 +8237,7 @@ window.ATLAS_DATA = {
         "Lever the joint slowly and stop the moment uke taps."
       ],
       "key_points_es": [
-        "Atrapa el brazo flexionado de uke pegado a tu pecho; la llave nace del cuerpo.",
+        "Atrapa el brazo flexionado de uke pegado a tu pecho; la luxación nace del cuerpo.",
         "Enlaza los antebrazos de modo que la «figura cuatro» cierre la barra sobre el codo.",
         "Haz palanca despacio y detente en cuanto uke abandone."
       ],
@@ -8272,7 +8258,7 @@ window.ATLAS_DATA = {
         "start": 40
       },
       "hero": 2,
-      "order": 113,
+      "order": 73,
       "frames": [
         {
           "src": "cards/katame.kannuki-gatame/01.jpg",
@@ -8305,10 +8291,10 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "From a guarded stance, chamber the rear leg and snap a low kick with the instep or ball of the foot into uke's thigh or knee, then recover the guard.",
       "key_points": [
-        "Keep the hands up and the support knee slightly bent.",
+        "Keep both hands up and the support knee slightly bent as the kick travels.",
         "Chamber the kicking leg before extending, so the kick is a snap rather than a push.",
         "Turn the hip into the low line and keep the toes back if you strike with the ball of the foot.",
-        "Recover the foot under the body before the next action."
+        "Recover the foot under your body and rebuild the guard before the next action."
       ],
       "mistakes": [
         "Leaning the torso back and losing balance.",
@@ -8322,7 +8308,7 @@ window.ATLAS_DATA = {
         "start": 3
       },
       "hero": 2,
-      "order": 114,
+      "order": 113,
       "frames": [
         {
           "src": "cards/atemi.gedan-geri/01.jpg",
@@ -8347,10 +8333,10 @@ window.ATLAS_DATA = {
       "literal_es": "gedan (nivel bajo) + geri (patada)",
       "cue_es": "Desde una guardia, recoge la pierna trasera y lanza una patada baja con el empeine o la base de los dedos a la pierna o la rodilla de uke; recupera la guardia.",
       "key_points_es": [
-        "Mantén las manos arriba y la rodilla de apoyo ligeramente flexionada.",
+        "Mantén las dos manos arriba y la rodilla de apoyo algo flexionada mientras viaja la patada.",
         "Recoge la pierna antes de extender, para que la patada sea un latigazo y no un empujón.",
-        "Gira la cadera hacia la línea baja y mantén los dedos hacia atrás si golpeas con la base de los dedos.",
-        "Recupera el pie bajo el cuerpo antes de la siguiente acción."
+        "Gira la cadera hacia la línea baja y mantén los dedos hacia atrás si golpeas con la base.",
+        "Recupera el pie bajo el cuerpo y rehaz la guardia antes de la siguiente acción."
       ],
       "mistakes_es": [
         "Echar el torso hacia atrás y perder el equilibrio.",
@@ -8373,15 +8359,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "In clinch range, hold uke's collar or arms, tuck your chin and drive the hard flat of your forehead forward with your legs and hips.",
       "key_points": [
-        "Close the distance and control uke's posture before the strike.",
-        "Tuck the chin and hit with the flat forehead, not the crown.",
-        "Drive from the legs and hips, not by swinging the neck.",
-        "Return to guard and keep the hands in front."
+        "Close the distance and control uke's posture with the collar and far arm before the strike.",
+        "Tuck your chin hard into your chest and hit with the flat forehead, not the crown.",
+        "Drive from the legs and hips, not by swinging the neck; the head travels with the body.",
+        "Return to guard with both hands in front and the chin still tucked."
       ],
       "mistakes": [
-        "Swinging the head from the neck.",
-        "Hitting with the top of the skull.",
-        "Closing the eyes and losing the guard."
+        "Swinging the head from the neck: you telegraph the strike and lose posture on impact.",
+        "Hitting with the top of the skull, which risks your own neck and cuts your vision.",
+        "Closing the eyes and dropping the guard, so uke can counter while you recover."
       ],
       "source": {
         "title": "ATAMA WAZA - JIU JITSU ATEMI WAZA - 1er dan",
@@ -8390,7 +8376,7 @@ window.ATLAS_DATA = {
         "start": 6
       },
       "hero": 2,
-      "order": 115,
+      "order": 114,
       "frames": [
         {
           "src": "cards/atemi.atama-waza/01.jpg",
@@ -8415,15 +8401,15 @@ window.ATLAS_DATA = {
       "literal_es": "atama (cabeza) + waza (técnica)",
       "cue_es": "En distancia de clinch, sujeta la solapa o los brazos de uke, mete la barbilla y lleva la frente plana hacia delante con las piernas y la cadera.",
       "key_points_es": [
-        "Cierra la distancia y controla la postura de uke antes del golpe.",
-        "Mete la barbilla y golpea con la frente plana, no con la coronilla.",
-        "Impulsa con las piernas y la cadera, no balanceando el cuello.",
-        "Vuelve a la guardia y mantén las manos delante."
+        "Cierra la distancia y controla la postura de uke con solapa y brazo lejano antes del golpe.",
+        "Mete la barbilla en el pecho y golpea con la frente plana, no con la coronilla.",
+        "Impulsa con piernas y cadera, no balanceando el cuello; la cabeza viaja con el cuerpo.",
+        "Vuelve a la guardia con las dos manos delante y la barbilla aún metida."
       ],
       "mistakes_es": [
-        "Balancear la cabeza desde el cuello.",
-        "Golpear con la parte superior del cráneo.",
-        "Cerrar los ojos y perder la guardia."
+        "Balancear la cabeza desde el cuello: avisas el golpe y pierdes la postura en el impacto.",
+        "Golpear con la parte superior del cráneo, que arriesga tu cuello y te quita visión.",
+        "Cerrar los ojos y bajar la guardia, con lo que uke contraataca mientras te recuperas."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -8441,15 +8427,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Spear the straight index finger into a soft target, with the finger aligned and the rest of the hand braced.",
       "key_points": [
-        "Keep the index finger straight and in line with the forearm.",
-        "Brace the finger with the thumb and the other fingers.",
-        "Drive from the shoulder and hips, not the finger alone.",
-        "Retract immediately and restore the guard."
+        "Keep the index finger straight and in line with the forearm, not bent at the joint.",
+        "Brace the finger with the thumb and the other fingers folded around it.",
+        "Drive from the shoulder and hips, not the finger alone, into a soft target.",
+        "Retract the hand immediately and restore the guard before the next action."
       ],
       "mistakes": [
-        "Bending the finger on impact.",
-        "Using the finger without bracing it.",
-        "Telegraphing by pulling the hand back."
+        "Bending the finger on impact, which jams the joint instead of driving into the target.",
+        "Using the finger without bracing it against the thumb, so it folds at the first resistance.",
+        "Telegraphing the strike by pulling the hand back before the thrust."
       ],
       "source": {
         "title": "IPPON NUKITE - JIU JITSU ATEMI WAZA - 1er Dan",
@@ -8458,7 +8444,7 @@ window.ATLAS_DATA = {
         "start": 4
       },
       "hero": 2,
-      "order": 116,
+      "order": 115,
       "frames": [
         {
           "src": "cards/atemi.ippon-nukite/01.jpg",
@@ -8483,15 +8469,15 @@ window.ATLAS_DATA = {
       "literal_es": "ippon (uno) + nukite (mano en lanza)",
       "cue_es": "Clava el dedo índice recto en un blanco blando, con el dedo alineado y el resto de la mano reforzándolo.",
       "key_points_es": [
-        "Mantén el índice recto y alineado con el antebrazo.",
-        "Refuerza el dedo con el pulgar y los demás dedos.",
-        "Impulsa desde el hombro y la cadera, no solo con el dedo.",
-        "Retira de inmediato y recupera la guardia."
+        "Mantén el índice recto y alineado con el antebrazo, sin doblar la articulación.",
+        "Refuerza el dedo con el pulgar y los demás dedos recogidos alrededor.",
+        "Impulsa desde el hombro y la cadera, no solo con el dedo, hacia un blanco blando.",
+        "Retira la mano de inmediato y recupera la guardia antes de la siguiente acción."
       ],
       "mistakes_es": [
-        "Doblar el dedo en el impacto.",
-        "Usar el dedo sin reforzarlo.",
-        "Avisar el golpe echando la mano atrás."
+        "Doblar el dedo en el impacto, que bloquea la articulación en vez de entrar en el blanco.",
+        "Usar el dedo sin reforzarlo contra el pulgar, con lo que cede ante la menor resistencia.",
+        "Avisar el golpe echando la mano atrás antes de clavar."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -8509,15 +8495,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Spear the straight index and middle fingers into a soft target, keeping both fingers together and the hand braced.",
       "key_points": [
-        "Keep the two fingers straight and together.",
-        "Brace them with the thumb and the little finger.",
-        "Strike from the shoulder and hips, not the fingers alone.",
-        "Retract and recover the guard."
+        "Keep the index and middle fingers straight and pressed together, in line with the forearm.",
+        "Fold the little finger and ring finger down and brace them with the thumb along the hand edge.",
+        "Drive from the shoulder and hips so the whole body follows the fingers into a soft target.",
+        "Retract the hand along the same line and bring it back to the guard before the next action."
       ],
       "mistakes": [
-        "Separating or bending the fingers.",
-        "Pushing with the fingers instead of the body.",
-        "Leaving the hand extended."
+        "Separating or bending the fingers on contact, so the hand folds instead of penetrating.",
+        "Pushing with the fingers alone instead of driving them from the shoulder and hips.",
+        "Leaving the hand extended after the strike, which invites uke to grab the wrist."
       ],
       "source": {
         "title": "NIHON NUKITE - JIU JITSU ATEMI WAZA - 1er dan",
@@ -8526,7 +8512,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 117,
+      "order": 116,
       "frames": [
         {
           "src": "cards/atemi.nihon-nukite/01.jpg",
@@ -8551,15 +8537,15 @@ window.ATLAS_DATA = {
       "literal_es": "nihon (dos) + nukite (mano en lanza)",
       "cue_es": "Clava los dedos índice y medio rectos en un blanco blando, manteniéndolos juntos y la mano reforzada.",
       "key_points_es": [
-        "Mantén los dos dedos rectos y juntos.",
-        "Refuérzalos con el pulgar y el meñique.",
-        "Golpea desde el hombro y la cadera, no solo con los dedos.",
-        "Retira y recupera la guardia."
+        "Mantén los dedos índice y medio rectos y pegados, alineados con el antebrazo.",
+        "Dobla el meñique y el anular y refuérzalos con el pulgar a lo largo del canto de la mano.",
+        "Impulsa desde el hombro y la cadera para que todo el cuerpo siga a los dedos hacia un blanco blando.",
+        "Retira la mano por la misma línea y vuelve a la guardia antes de la siguiente acción."
       ],
       "mistakes_es": [
-        "Separar o doblar los dedos.",
-        "Empujar con los dedos en vez de con el cuerpo.",
-        "Dejar la mano extendida."
+        "Separar o doblar los dedos al contacto, con lo que la mano se pliega en vez de entrar.",
+        "Empujar solo con los dedos en vez de llevarlos desde el hombro y la cadera.",
+        "Dejar la mano extendida tras el golpe, que invita a uke a agarrar la muñeca."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -8577,15 +8563,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Drive the four straight fingers into a soft target with the palm turned as the line requires, keeping the hand braced.",
       "key_points": [
-        "Keep the four fingers straight and together.",
-        "Brace the hand with the thumb.",
-        "Turn the palm so the fingers meet the target cleanly.",
-        "Drive from the shoulder and recover the hand."
+        "Keep the four fingers straight and pressed together, with the thumb folded across the palm.",
+        "Turn the palm so the fingertips meet the target square, not edge-on.",
+        "Brace the hand by locking the wrist straight and keeping the forearm behind the fingers.",
+        "Drive from the shoulder and hips, then retract the hand to the guard along the same line."
       ],
       "mistakes": [
-        "Bending the fingers on contact.",
-        "Using a loose hand.",
-        "Overextending and losing balance."
+        "Bending the fingers on contact, so the hand buckles against a hard surface.",
+        "Striking with a loose hand and no thumb brace, which leaves the fingers unsupported.",
+        "Overextending the arm and losing balance forward after the thrust."
       ],
       "source": {
         "title": "YONHON NUKITE - JIU JITSU ATEMI WAZA - 1er dan",
@@ -8594,7 +8580,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 118,
+      "order": 117,
       "frames": [
         {
           "src": "cards/atemi.yonhon-nukite/01.jpg",
@@ -8619,15 +8605,15 @@ window.ATLAS_DATA = {
       "literal_es": "yonhon (cuatro) + nukite (mano en lanza)",
       "cue_es": "Clava los cuatro dedos rectos en un blanco blando con la palma orientada según la línea, manteniendo la mano reforzada.",
       "key_points_es": [
-        "Mantén los cuatro dedos rectos y juntos.",
-        "Refuerza la mano con el pulgar.",
-        "Gira la palma para que los dedos lleguen limpios al blanco.",
-        "Impulsa desde el hombro y recupera la mano."
+        "Mantén los cuatro dedos rectos y pegados, con el pulgar doblado sobre la palma.",
+        "Gira la palma para que las puntas lleguen de frente al blanco, no de canto.",
+        "Refuerza la mano con la muñeca recta y el antebrazo alineado detrás de los dedos.",
+        "Impulsa desde el hombro y la cadera y retira la mano a la guardia por la misma línea."
       ],
       "mistakes_es": [
-        "Doblar los dedos al contacto.",
-        "Usar una mano floja.",
-        "Extender demasiado y perder el equilibrio."
+        "Doblar los dedos al contacto, con lo que la mano cede contra una superficie dura.",
+        "Golpear con la mano floja y sin el pulgar de refuerzo, dejando los dedos sin apoyo.",
+        "Extender demasiado el brazo y perder el equilibrio hacia delante tras el golpe."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -8645,15 +8631,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Make a flat fist and strike with the ridge of the first two knuckles, keeping the wrist straight.",
       "key_points": [
-        "Keep the fist flat, not rounded.",
-        "Strike with the first two knuckles.",
-        "Keep the wrist straight and the forearm behind the blow.",
-        "Recover the hand to the guard."
+        "Curl the fingers at the first joint so the hand forms a flat plate, not a knuckle fist.",
+        "Strike with the ridge of the first two knuckles and keep the other knuckles tucked back.",
+        "Keep the wrist straight and the forearm in line behind the knuckles when you land.",
+        "Recover the hand to the guard on the same path, chin down and the other hand up."
       ],
       "mistakes": [
-        "Hitting with the fingertips.",
-        "Bending the wrist on impact.",
-        "Using a loose fist."
+        "Hitting with the fingertips, which bend back instead of striking with the knuckle ridge.",
+        "Bending the wrist on impact, so the force leaks away and the joint takes the load.",
+        "Using a loose fist, which spreads the impact across the whole hand."
       ],
       "source": {
         "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 1º DAN, 2001",
@@ -8663,7 +8649,7 @@ window.ATLAS_DATA = {
         "note": "Frames sampled from this credited source; the execution is kept for review because the clip is a federation exam or a different jujitsu school."
       },
       "hero": 2,
-      "order": 119,
+      "order": 118,
       "frames": [
         {
           "src": "cards/atemi.hiraken/01.jpg",
@@ -8688,15 +8674,15 @@ window.ATLAS_DATA = {
       "literal_es": "hira (plano) + ken (puño)",
       "cue_es": "Forma un puño plano y golpea con la línea de los dos primeros nudillos, manteniendo la muñeca recta.",
       "key_points_es": [
-        "Mantén el puño plano, no redondeado.",
-        "Golpea con los dos primeros nudillos.",
-        "Mantén la muñeca recta y el antebrazo detrás del golpe.",
-        "Recupera la mano a la guardia."
+        "Dobla los dedos por la primera articulación para formar una placa plana, no un puño de nudillos.",
+        "Golpea con la línea de los dos primeros nudillos y mantén los demás recogidos.",
+        "Mantén la muñeca recta y el antebrazo alineado detrás de los nudillos al impactar.",
+        "Recupera la mano a la guardia por el mismo camino, con la barbilla baja y la otra mano arriba."
       ],
       "mistakes_es": [
-        "Golpear con las puntas de los dedos.",
-        "Doblar la muñeca en el impacto.",
-        "Usar un puño flojo."
+        "Golpear con las puntas de los dedos, que se doblan hacia atrás en vez de golpear con los nudillos.",
+        "Doblar la muñeca en el impacto, con lo que la fuerza se pierde y la articulación carga.",
+        "Usar un puño flojo, que reparte el impacto por toda la mano."
       ],
       "frames_ok": "review",
       "syllabusGroup": "atemi",
@@ -8714,15 +8700,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Make a fist with the index knuckle forward, brace it with the thumb and strike a soft target.",
       "key_points": [
-        "Put the index knuckle forward.",
-        "Brace the knuckle with the thumb and the rest of the fist.",
-        "Strike a soft target, not bone.",
-        "Keep the wrist straight and retract."
+        "Make a fist and push the index knuckle forward, with the thumb braced over the middle finger.",
+        "Keep the wrist straight and the forearm behind the knuckle so the line does not break.",
+        "Strike only a soft target such as the throat, the solar plexus or the ribs, never bone.",
+        "Retract the knuckle immediately and rebuild the guard before the next action."
       ],
       "mistakes": [
-        "Leaving the knuckle unsupported.",
-        "Hitting a hard target.",
-        "Bending the wrist."
+        "Leaving the knuckle unsupported, so the index joint bends sideways on impact.",
+        "Hitting a hard target such as the skull or the elbow, which jams the knuckle.",
+        "Bending the wrist at the moment of impact and losing the line of force."
       ],
       "source": {
         "title": "IPPON KEN",
@@ -8731,7 +8717,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 120,
+      "order": 119,
       "frames": [
         {
           "src": "cards/atemi.ippon-ken/01.jpg",
@@ -8756,15 +8742,15 @@ window.ATLAS_DATA = {
       "literal_es": "ippon (uno) + ken (puño)",
       "cue_es": "Forma un puño con el nudillo del índice adelante, refuérzalo con el pulgar y golpea un blanco blando.",
       "key_points_es": [
-        "Saca el nudillo del índice adelante.",
-        "Refuerza el nudillo con el pulgar y el resto del puño.",
-        "Golpea un blanco blando, no hueso.",
-        "Mantén la muñeca recta y retira."
+        "Forma el puño y adelanta el nudillo del índice, con el pulgar apoyado sobre el dedo medio.",
+        "Mantén la muñeca recta y el antebrazo detrás del nudillo para que la línea no se rompa.",
+        "Golpea solo un blanco blando como la garganta, el plexo o las costillas, nunca hueso.",
+        "Retira el nudillo de inmediato y rehaz la guardia antes de la siguiente acción."
       ],
       "mistakes_es": [
-        "Dejar el nudillo sin apoyo.",
-        "Golpear un blanco duro.",
-        "Doblar la muñeca."
+        "Dejar el nudillo sin apoyo, con lo que la articulación del índice se dobla de lado.",
+        "Golpear un blanco duro como el cráneo o el codo, que bloquea el nudillo.",
+        "Doblar la muñeca en el momento del impacto y perder la línea de fuerza."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -8775,22 +8761,22 @@ window.ATLAS_DATA = {
     {
       "id": "atemi.nakadaka-ippon-ken",
       "japanese": "Nakadaka Ippon Ken",
-      "translation": "Middle-knuckle one-finger fist",
+      "translation": "Middle-knuckle one-knuckle fist",
       "literal": "nakadaka (middle knuckle) + ippon (one) + ken (fist)",
       "category": "atemi",
       "grade": "1st dan",
       "belt": "Black",
       "cue": "Make a fist with the middle knuckle forward, brace it with the thumb and strike a soft target.",
       "key_points": [
-        "Put the middle knuckle forward.",
-        "Brace it with the thumb and the fist.",
-        "Use a short, precise strike.",
-        "Retract and recover the guard."
+        "Form the fist and push the middle-finger knuckle forward, with the thumb braced on the index finger.",
+        "Line the knuckle up with a soft target and keep the wrist straight, not bent.",
+        "Drive from the legs and hips with a short, precise thrust; the arm does not wind up.",
+        "Retract along the same line and recover the guard before the next action."
       ],
       "mistakes": [
-        "Using the knuckle without bracing.",
-        "Hitting a hard target.",
-        "Overextending the arm."
+        "Using the middle knuckle without bracing it, so the joint bends sideways.",
+        "Hitting a hard target such as the skull, which jams the knuckle.",
+        "Overextending the arm, so the elbow locks and you lose the guard."
       ],
       "source": {
         "title": "NAKADAKA IPPON KEN - JIU JITSU ATEMI WAZA - 1er dan",
@@ -8799,7 +8785,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 121,
+      "order": 120,
       "frames": [
         {
           "src": "cards/atemi.nakadaka-ippon-ken/01.jpg",
@@ -8824,15 +8810,15 @@ window.ATLAS_DATA = {
       "literal_es": "nakadaka (nudillo medio) + ippon (uno) + ken (puño)",
       "cue_es": "Forma un puño con el nudillo medio adelante, refuérzalo con el pulgar y golpea un blanco blando.",
       "key_points_es": [
-        "Saca el nudillo medio adelante.",
-        "Refuérzalo con el pulgar y el puño.",
-        "Usa un golpe corto y preciso.",
-        "Retira y recupera la guardia."
+        "Forma el puño y adelanta el nudillo del dedo medio, con el pulgar apoyado en el índice.",
+        "Alinea el nudillo con un blanco blando y mantén la muñeca recta, sin doblarla.",
+        "Impulsa con piernas y caderas en un empuje corto y preciso; el brazo no se enrolla.",
+        "Retira el puño por la misma línea y recupera la guardia antes de la siguiente acción."
       ],
       "mistakes_es": [
-        "Usar el nudillo sin apoyo.",
-        "Golpear un blanco duro.",
-        "Extender demasiado el brazo."
+        "Usar el nudillo medio sin apoyo, con lo que la articulación se dobla de lado.",
+        "Golpear un blanco duro como el cráneo, que bloquea el nudillo.",
+        "Extender demasiado el brazo, con lo que el codo se bloquea y pierdes la guardia."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -8850,15 +8836,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Lift the foot and press the sole against uke's low kick or thrust, using the leg to stop it while the hands keep the guard.",
       "key_points": [
-        "Read the low line early and lift the foot without leaning back.",
-        "Present the sole with the toes pulled back.",
-        "Press through the leg and keep the standing knee soft.",
-        "Set the foot down in guard, not behind you."
+        "Read the low line early and lift the foot without leaning your torso back.",
+        "Present the sole with the toes pulled back and the ankle locked, ready to absorb.",
+        "Press through the leg and keep the standing knee soft so the block springs, not crashes.",
+        "Set the foot down in guard under your body, not behind you or across the line."
       ],
       "mistakes": [
-        "Lifting the foot too late.",
-        "Leaning away and losing balance.",
-        "Turning the sole away from the attack."
+        "Lifting the foot too late, so the kick arrives before the sole is in place.",
+        "Leaning the torso away and losing balance on the standing leg.",
+        "Turning the sole away from the attack, which opens the line you meant to close."
       ],
       "source": {
         "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 1º DAN, 2001",
@@ -8868,7 +8854,7 @@ window.ATLAS_DATA = {
         "note": "Frames sampled from this credited source; the execution is kept for review because the clip is a federation exam or a different jujitsu school."
       },
       "hero": 2,
-      "order": 122,
+      "order": 121,
       "frames": [
         {
           "src": "cards/uke.sokutei-osae-uke/01.jpg",
@@ -8893,15 +8879,15 @@ window.ATLAS_DATA = {
       "literal_es": "sokutei (planta del pie) + osae (presión) + uke (bloqueo)",
       "cue_es": "Levanta el pie y presiona la planta contra la patada o el empuje bajo de uke, usando la pierna para detenerlo mientras las manos mantienen la guardia.",
       "key_points_es": [
-        "Lee la línea baja pronto y levanta el pie sin echarte atrás.",
-        "Presenta la planta con los dedos hacia atrás.",
-        "Presiona con la pierna y mantén la rodilla de apoyo flexible.",
-        "Apoya el pie en guardia, no detrás."
+        "Lee la línea baja pronto y levanta el pie sin echar el torso hacia atrás.",
+        "Presenta la planta con los dedos recogidos y el tobillo firme, listo para absorber.",
+        "Presiona con la pierna y mantén la rodilla de apoyo flexible para que el bloqueo amortigüe.",
+        "Apoya el pie en guardia bajo el cuerpo, no detrás de ti ni cruzado sobre la línea."
       ],
       "mistakes_es": [
-        "Levantar el pie demasiado tarde.",
-        "Inclinarse y perder el equilibrio.",
-        "Girar la planta fuera del ataque."
+        "Levantar el pie demasiado tarde, con lo que la patada llega antes de que la planta esté puesta.",
+        "Inclinar el torso hacia atrás y perder el equilibrio sobre la pierna de apoyo.",
+        "Girar la planta fuera del ataque, que abre la línea que querías cerrar."
       ],
       "frames_ok": "review",
       "syllabusGroup": "uke",
@@ -8919,15 +8905,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Turn the hip and press the blade of the foot against uke's low kick, keeping the standing leg stable.",
       "key_points": [
-        "Turn the hip so the foot edge faces the attack.",
-        "Press with the blade of the foot, not the toes.",
-        "Keep the standing leg stable and the guard up.",
-        "Recover the foot under the body."
+        "Turn the hip so the outer edge of the foot faces the incoming kick before you lift it.",
+        "Lift the knee to hip height and press with the blade of the foot, not with the toes.",
+        "Keep the standing leg slightly bent and the guard up so the block does not unbalance you.",
+        "Set the foot back under your body in guard, not behind you or across the line."
       ],
       "mistakes": [
-        "Using the toes instead of the edge.",
-        "Standing too tall.",
-        "Dropping the guard."
+        "Meeting the kick with the toes instead of the edge, which bends them back.",
+        "Standing too tall on the support leg, so the block pushes you off balance.",
+        "Dropping the guard to lift the leg, which leaves the head and centre open."
       ],
       "source": {
         "title": "JIU JITSU UKE WAZA SOKUTO OSAE UKE",
@@ -8936,7 +8922,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 123,
+      "order": 122,
       "frames": [
         {
           "src": "cards/uke.sokuto-osae-uke/01.jpg",
@@ -8961,15 +8947,15 @@ window.ATLAS_DATA = {
       "literal_es": "sokuto (canto del pie) + osae (presión) + uke (bloqueo)",
       "cue_es": "Gira la cadera y presiona el canto del pie contra la patada baja de uke, manteniendo estable la pierna de apoyo.",
       "key_points_es": [
-        "Gira la cadera para que el canto del pie mire al ataque.",
-        "Presiona con el canto, no con los dedos.",
-        "Mantén estable la pierna de apoyo y la guardia arriba.",
-        "Recupera el pie bajo el cuerpo."
+        "Gira la cadera para que el canto exterior del pie mire a la patada antes de levantarlo.",
+        "Sube la rodilla a la altura de la cadera y presiona con el canto, no con los dedos.",
+        "Mantén la pierna de apoyo algo flexionada y la guardia arriba para no desequilibrarte.",
+        "Devuelve el pie bajo el cuerpo en guardia, ni detrás ni cruzado sobre la línea."
       ],
       "mistakes_es": [
-        "Usar los dedos en vez del canto.",
-        "Quedarse demasiado alto.",
-        "Bajar la guardia."
+        "Recibir la patada con los dedos en vez del canto, que se doblan hacia atrás.",
+        "Quedarte demasiado alto sobre la pierna de apoyo, con lo que el bloqueo te desequilibra.",
+        "Bajar la guardia para subir la pierna, que deja la cabeza y el centro abiertos."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "uke",
@@ -8987,15 +8973,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Sweep the leg in a crescent arc and use the sole or edge of the foot to deflect uke's incoming arm or kick.",
       "key_points": [
-        "Chamber the leg and open the hip.",
-        "Make a controlled crescent arc across the line of the attack.",
-        "Use the sole or edge, not the toes.",
-        "Recover the foot to guard."
+        "Chamber the leg with the knee across the body and open the hip before the foot travels.",
+        "Sweep a controlled crescent from the inside out across the attack line, not a wide swing.",
+        "Deflect with the sole or the outer edge of the foot, toes pulled back and ankle firm.",
+        "Recover the foot under the body to guard and keep both hands up through the block."
       ],
       "mistakes": [
-        "Swinging the leg wide and losing balance.",
-        "Blocking with the toes.",
-        "Letting the foot drop after the block."
+        "Swinging the leg wide from the hip, which turns the block into a kick you cannot stop.",
+        "Blocking with the toes, so the foot folds back against the incoming line.",
+        "Letting the foot drop after the block instead of recovering it under the body."
       ],
       "source": {
         "title": "UKE WAZA JIUJITSU",
@@ -9005,7 +8991,7 @@ window.ATLAS_DATA = {
         "note": "Frames sampled from this credited source; the execution is kept for review because the clip is a federation exam or a different jujitsu school."
       },
       "hero": 2,
-      "order": 124,
+      "order": 123,
       "frames": [
         {
           "src": "cards/uke.mikazuki-geri-uke/01.jpg",
@@ -9026,19 +9012,19 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "dan1",
-      "translation_es": "Bloqueo con patada creciente",
+      "translation_es": "Bloqueo con patada en media luna",
       "literal_es": "mikazuki (media luna) + geri (patada) + uke (bloqueo)",
       "cue_es": "Barre la pierna en un arco de media luna y usa la planta o el canto del pie para desviar el brazo o la patada de uke.",
       "key_points_es": [
-        "Recoge la pierna y abre la cadera.",
-        "Haz un arco de media luna controlado sobre la línea del ataque.",
-        "Usa la planta o el canto, no los dedos.",
-        "Recupera el pie a la guardia."
+        "Recoge la pierna con la rodilla cruzada al cuerpo y abre la cadera antes de que viaje el pie.",
+        "Barre un arco de media luna controlado de dentro afuera sobre la línea del ataque, no un balanceo amplio.",
+        "Desvía con la planta o el canto exterior del pie, con los dedos recogidos y el tobillo firme.",
+        "Recupera el pie bajo el cuerpo en guardia y mantén las dos manos arriba durante el bloqueo."
       ],
       "mistakes_es": [
-        "Abrir demasiado la pierna y perder el equilibrio.",
-        "Bloquear con los dedos.",
-        "Dejar caer el pie después del bloqueo."
+        "Balancear la pierna desde la cadera, con lo que el bloqueo se vuelve una patada que no puedes frenar.",
+        "Bloquear con los dedos, con lo que el pie se dobla contra la línea que llega.",
+        "Dejar caer el pie tras el bloqueo en vez de recuperarlo bajo el cuerpo."
       ],
       "frames_ok": "review",
       "syllabusGroup": "uke",
@@ -9056,15 +9042,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Break uke's balance forward, step back and drop your body while pulling both sleeves down and forward; uke falls in front of you.",
       "key_points": [
-        "Break balance forward before you drop.",
-        "Keep the arms relaxed and pull down, not out.",
-        "Drop with the hips and knees, keeping the back straight.",
-        "Guide uke to the mat and keep control."
+        "Break uke forward onto the toes with both sleeve grips before your body starts to drop.",
+        "Step back with one foot and drop the hips straight down, keeping the back upright.",
+        "Pull both sleeves down and forward in a long arc, not out to the sides.",
+        "Keep the grips through the fall and settle uke on the mat in front of your feet."
       ],
       "mistakes": [
-        "Trying to lift uke.",
-        "Pulling with the arms only.",
-        "Dropping before kuzushi."
+        "Trying to lift uke instead of letting your body drop under their balance.",
+        "Pulling with the arms alone while the hips stay high and the legs straight.",
+        "Dropping before kuzushi, so uke steps off and the throw dies."
       ],
       "source": {
         "title": "浮落 / Uki-otoshi",
@@ -9073,7 +9059,7 @@ window.ATLAS_DATA = {
         "start": 12
       },
       "hero": 2,
-      "order": 125,
+      "order": 124,
       "frames": [
         {
           "src": "cards/nage.uki-otoshi/01.jpg",
@@ -9103,15 +9089,15 @@ window.ATLAS_DATA = {
       "literal_es": "uki (flotante) + otoshi (caída)",
       "cue_es": "Rompe el equilibrio de uke hacia delante, retrocede y baja el cuerpo mientras tiras de ambas mangas hacia abajo y adelante; uke cae delante de ti.",
       "key_points_es": [
-        "Rompe el equilibrio hacia delante antes de bajar.",
-        "Mantén los brazos relajados y tira hacia abajo, no hacia fuera.",
-        "Baja con caderas y rodillas, manteniendo la espalda recta.",
-        "Guía a uke al suelo y mantén el control."
+        "Rompe el equilibrio de uke hacia delante, sobre las puntas, con las dos mangas antes de bajar.",
+        "Retrocede un pie y baja la cadera en vertical, manteniendo la espalda erguida.",
+        "Tira de las dos mangas hacia abajo y adelante en un arco largo, no hacia los lados.",
+        "Mantén los agarres durante la caída y deja a uke en el tatami delante de tus pies."
       ],
       "mistakes_es": [
-        "Intentar levantar a uke.",
-        "Tirar solo con los brazos.",
-        "Bajar antes de crear el kuzushi."
+        "Intentar levantar a uke en vez de dejar caer tu cuerpo bajo su equilibrio.",
+        "Tirar solo con los brazos mientras la cadera sigue alta y las piernas rectas.",
+        "Bajar antes de crear el kuzushi, con lo que uke da un paso y la proyección muere."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9129,15 +9115,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Load uke across your shoulders, hold the inside of the thigh and the arm, turn and drop to throw.",
       "key_points": [
-        "Break balance forward and step in close.",
-        "Load uke on the shoulders, not the neck.",
-        "Keep the back straight and the hips under the load.",
-        "Turn and lower uke under control."
+        "Break uke forward, step in deep and take the inside of the far thigh with your free hand.",
+        "Load uke across both shoulders, not on the neck, and keep the back straight.",
+        "Keep your hips under the load and your knees bent before you start the turn.",
+        "Turn and lower uke to the mat under control; do not let go at the top."
       ],
       "mistakes": [
-        "Bending the back.",
-        "Loading uke on the neck.",
-        "Letting the legs drift away."
+        "Bending the back to lift instead of sitting under the load with the legs.",
+        "Loading uke on the neck, which risks both their spine and your balance.",
+        "Letting the legs drift away from under uke so the load pulls you forward."
       ],
       "source": {
         "title": "KATA GURUMA",
@@ -9146,7 +9132,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 126,
+      "order": 125,
       "frames": [
         {
           "src": "cards/nage.kata-guruma/01.jpg",
@@ -9176,15 +9162,15 @@ window.ATLAS_DATA = {
       "literal_es": "kata (hombro) + guruma (rueda)",
       "cue_es": "Carga a uke sobre los hombros, sujeta el interior del muslo y el brazo, gira y baja para proyectar.",
       "key_points_es": [
-        "Rompe el equilibrio hacia delante y entra cerca.",
-        "Carga a uke sobre los hombros, no sobre el cuello.",
-        "Mantén la espalda recta y la cadera bajo la carga.",
-        "Gira y baja a uke con control."
+        "Rompe el equilibrio hacia delante, entra a fondo y toma el interior del muslo lejano con la mano libre.",
+        "Carga a uke sobre los dos hombros, no sobre el cuello, y mantén la espalda recta.",
+        "Mantén la cadera bajo la carga y las rodillas flexionadas antes de girar.",
+        "Gira y baja a uke al tatami con control; no lo sueltes en lo alto de la proyección."
       ],
       "mistakes_es": [
-        "Doblar la espalda.",
-        "Cargar a uke sobre el cuello.",
-        "Dejar que las piernas se alejen."
+        "Doblar la espalda para levantar en vez de sentarte bajo la carga con las piernas.",
+        "Cargar a uke sobre el cuello, que arriesga su columna y tu equilibrio.",
+        "Dejar que las piernas se alejen de debajo de uke, con lo que la carga te arrastra."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9202,15 +9188,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Change level, drive into uke's legs, grip both thighs and lift while turning to the side.",
       "key_points": [
-        "Change level with the knees, not the back.",
-        "Keep the head inside and the back straight.",
-        "Drive through uke's centre.",
-        "Turn and finish with control."
+        "Change level by bending the knees, not the waist, and drive your head inside uke's chest.",
+        "Wrap both arms around the thighs with the hands locked and keep your back straight.",
+        "Drive through uke's centre with the legs and turn them sideways over your shoulder line.",
+        "Follow uke all the way to the mat and settle the pin before you release the legs."
       ],
       "mistakes": [
-        "Bending at the waist.",
-        "Dropping the head.",
-        "Stopping the drive on contact."
+        "Bending at the waist, which puts your head low and your back under the load.",
+        "Dropping your head outside uke's hip, so they can sprawl on your neck.",
+        "Stopping the drive on contact instead of running through the legs."
       ],
       "source": {
         "title": "MOROTE GARI",
@@ -9219,7 +9205,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 127,
+      "order": 126,
       "frames": [
         {
           "src": "cards/nage.morote-gari/01.jpg",
@@ -9249,15 +9235,15 @@ window.ATLAS_DATA = {
       "literal_es": "morote (ambas manos) + gari (siega)",
       "cue_es": "Cambia de nivel, entra en las piernas de uke, agarra ambos muslos y levanta girando hacia un lado.",
       "key_points_es": [
-        "Cambia de nivel con las rodillas, no con la espalda.",
-        "Mantén la cabeza dentro y la espalda recta.",
-        "Empuja a través del centro de uke.",
-        "Gira y termina con control."
+        "Cambia de nivel flexionando las rodillas, no la cintura, y mete la cabeza dentro del pecho de uke.",
+        "Abraza los dos muslos con las manos trabadas y mantén la espalda recta.",
+        "Empuja a través del centro de uke con las piernas y gíralo de lado, sobre la línea del hombro.",
+        "Acompaña a uke al tatami y asienta el control antes de soltar las piernas."
       ],
       "mistakes_es": [
-        "Doblarse por la cintura.",
-        "Bajar la cabeza.",
-        "Parar el empuje al contacto."
+        "Doblarte por la cintura, que baja tu cabeza y pone la espalda bajo la carga.",
+        "Bajar la cabeza fuera de la cadera de uke, que puede desplomarse sobre tu cuello.",
+        "Parar el empuje al contacto en vez de seguir a través de las piernas."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9268,22 +9254,22 @@ window.ATLAS_DATA = {
     {
       "id": "nage.sasae-tsurikomi-ashi",
       "japanese": "Sasae Tsurikomi Ashi",
-      "translation": "Blocking lifting-pulling foot",
-      "literal": "sasae (blocking) + tsuri (lifting) + komi (pulling in) + ashi (foot)",
+      "translation": "Supporting foot lift-pull throw",
+      "literal": "sasae (supporting) + tsuri (lifting) + komi (pulling in) + ashi (foot)",
       "category": "nage",
       "grade": "1st dan",
       "belt": "Black",
       "cue": "Break uke forward, block the advancing ankle with the sole of your foot and pull-lift the sleeve and collar to turn uke over.",
       "key_points": [
-        "Break balance forward first.",
-        "Block the ankle, not the knee.",
-        "Pull and lift with both hands.",
-        "Turn uke around the blocked foot."
+        "Break uke forward and onto the toes with the collar and sleeve before the foot blocks.",
+        "Place the sole of the blocking foot against the advancing ankle, not the knee or shin.",
+        "Pull and lift with both hands as the ankle stops, turning uke over the blocked foot.",
+        "Keep the support knee bent and your weight over it so the block does not push you back."
       ],
       "mistakes": [
-        "Blocking too high.",
-        "Pulling without kuzushi.",
-        "Losing balance on the support leg."
+        "Blocking too high at the knee, which lets uke step over the block.",
+        "Pulling without kuzushi, so uke keeps their balance and simply lifts the foot.",
+        "Losing your balance on the support leg as you reach for the ankle."
       ],
       "source": {
         "title": "SASAE TSURIKOMI ASHI",
@@ -9292,7 +9278,7 @@ window.ATLAS_DATA = {
         "start": 2
       },
       "hero": 2,
-      "order": 128,
+      "order": 127,
       "frames": [
         {
           "src": "cards/nage.sasae-tsurikomi-ashi/01.jpg",
@@ -9318,19 +9304,19 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "dan1",
-      "translation_es": "Bloqueo de pie con tracción",
-      "literal_es": "sasae (bloqueo) + tsuri (tirar hacia arriba) + komi (traer) + ashi (pie)",
+      "translation_es": "Proyección tirando y levantando sobre el pie de apoyo",
+      "literal_es": "sasae (apoyo) + tsuri (tirar hacia arriba) + komi (traer) + ashi (pie)",
       "cue_es": "Rompe el equilibrio de uke hacia delante, bloquea el tobillo que avanza con la planta del pie y tira-eleva de la manga y la solapa para girarlo.",
       "key_points_es": [
-        "Rompe el equilibrio hacia delante primero.",
-        "Bloquea el tobillo, no la rodilla.",
-        "Tira y eleva con ambas manos.",
-        "Gira a uke alrededor del pie bloqueado."
+        "Rompe el equilibrio de uke hacia delante y sobre las puntas con solapa y manga antes de bloquear.",
+        "Apoya la planta del pie que bloquea contra el tobillo que avanza, no contra la rodilla ni la espinilla.",
+        "Tira y eleva con las dos manos mientras el tobillo se detiene, girando a uke sobre el pie bloqueado.",
+        "Mantén la rodilla de apoyo flexionada y el peso sobre ella para que el bloqueo no te empuje."
       ],
       "mistakes_es": [
-        "Bloquear demasiado alto.",
-        "Tirar sin kuzushi.",
-        "Perder el equilibrio sobre la pierna de apoyo."
+        "Bloquear demasiado alto, en la rodilla, con lo que uke pasa por encima del bloqueo.",
+        "Tirar sin kuzushi, con lo que uke conserva el equilibrio y solo levanta el pie.",
+        "Perder el equilibrio sobre la pierna de apoyo al ir a por el tobillo."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9348,15 +9334,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "As uke drives forward, slip your hips under theirs, hold the waist and lift, then turn and throw backward.",
       "key_points": [
-        "Close the distance and get the hips under uke.",
-        "Hold the waist or belt, not the arms.",
-        "Lift with the legs and hips.",
-        "Turn and guide uke down."
+        "Close the distance as uke drives in and slip your hips below theirs before the lift.",
+        "Hold the waist or the belt with both arms and pull uke tight against your chest.",
+        "Lift with the legs and hips, keeping your back straight and uke's feet off the mat.",
+        "Turn uke over your hip and guide them down to the mat; do not fall backwards on them."
       ],
       "mistakes": [
-        "Standing too far away.",
-        "Trying to lift with the back.",
-        "Falling backward without control."
+        "Standing too far away, so the hips never get under uke's centre.",
+        "Trying to lift with the back instead of the legs, which jams your spine.",
+        "Falling backwards without control, so your weight lands on uke's chest."
       ],
       "source": {
         "title": "後腰 / Ushiro-goshi",
@@ -9365,7 +9351,7 @@ window.ATLAS_DATA = {
         "start": 12
       },
       "hero": 2,
-      "order": 129,
+      "order": 128,
       "frames": [
         {
           "src": "cards/nage.ushiro-goshi/01.jpg",
@@ -9395,15 +9381,15 @@ window.ATLAS_DATA = {
       "literal_es": "ushiro (detrás) + goshi (cadera)",
       "cue_es": "Cuando uke empuja hacia delante, mete la cadera bajo la suya, sujeta la cintura y levanta; después gira y proyecta hacia atrás.",
       "key_points_es": [
-        "Cierra la distancia y mete la cadera bajo uke.",
-        "Sujeta la cintura o el cinturón, no los brazos.",
-        "Levanta con piernas y cadera.",
-        "Gira y guía a uke al suelo."
+        "Cierra la distancia cuando uke entra y mete la cadera por debajo de la suya antes de levantar.",
+        "Abraza la cintura o el cinturón con los dos brazos y pega a uke contra tu pecho.",
+        "Levanta con piernas y cadera, con la espalda recta y los pies de uke fuera del tatami.",
+        "Gira a uke sobre tu cadera y guíalo al tatami; no caigas hacia atrás sobre él."
       ],
       "mistakes_es": [
-        "Quedarse demasiado lejos.",
-        "Intentar levantar con la espalda.",
-        "Caer hacia atrás sin control."
+        "Quedarte demasiado lejos, con lo que la cadera nunca llega bajo el centro de uke.",
+        "Intentar levantar con la espalda en vez de con las piernas, que bloquea tu columna.",
+        "Caer hacia atrás sin control, con lo que tu peso aterriza sobre el pecho de uke."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9421,15 +9407,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Break uke forward, place the sole of your foot on the hip, roll back and guide uke over in a circle.",
       "key_points": [
-        "Break balance forward before sitting.",
-        "Place the foot on the hip, not the belly.",
-        "Roll back with the hips and keep the leg loaded.",
-        "Guide uke over and follow to the ground."
+        "Break uke forward onto the toes before you sit, so their weight is already past your centre.",
+        "Place the sole of the foot on the hip or the lower belly, never on the knee.",
+        "Sit back and roll onto your back with the hips, keeping the leg loaded like a spring.",
+        "Guide uke over your head in a circle and follow them to the mat with the grip."
       ],
       "mistakes": [
-        "Sitting before kuzushi.",
-        "Letting the foot slip.",
-        "Throwing uke without control."
+        "Sitting before kuzushi, so uke simply steps back and looks down at you.",
+        "Letting the foot slip off the hip, which removes the fulcrum of the throw.",
+        "Throwing uke over without control and letting them land on their head."
       ],
       "source": {
         "title": "TOMOE NAGE",
@@ -9438,7 +9424,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 130,
+      "order": 129,
       "frames": [
         {
           "src": "cards/nage.tomoe-nage/01.jpg",
@@ -9473,15 +9459,15 @@ window.ATLAS_DATA = {
       "literal_es": "tomoe (círculo) + nage (proyección)",
       "cue_es": "Rompe el equilibrio de uke hacia delante, coloca la planta del pie en la cadera, rueda hacia atrás y guía a uke en círculo.",
       "key_points_es": [
-        "Rompe el equilibrio hacia delante antes de sentarte.",
-        "Coloca el pie en la cadera, no en el vientre.",
-        "Rueda hacia atrás con la cadera y mantén la pierna cargada.",
-        "Guía a uke por encima y acompáñalo al suelo."
+        "Rompe el equilibrio de uke hacia delante, sobre las puntas, antes de sentarte.",
+        "Coloca la planta del pie en la cadera o el bajo vientre, nunca en la rodilla.",
+        "Siéntate y rueda sobre la espalda con la cadera, manteniendo la pierna cargada como un resorte.",
+        "Guía a uke por encima de tu cabeza en círculo y acompáñalo al tatami con el agarre."
       ],
       "mistakes_es": [
-        "Sentarte antes del kuzushi.",
-        "Dejar que el pie resbale.",
-        "Proyectar a uke sin control."
+        "Sentarte antes del kuzushi, con lo que uke da un paso atrás y te mira desde arriba.",
+        "Dejar que el pie resbale de la cadera, que elimina el punto de apoyo de la proyección.",
+        "Proyectar a uke sin control y dejar que caiga sobre la cabeza."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9493,21 +9479,21 @@ window.ATLAS_DATA = {
       "id": "shime.kata-te-jime",
       "japanese": "Kata Te Jime",
       "translation": "Single-hand choke",
-      "literal": "kata (single) + te (hand) + jime (choke)",
+      "literal": "kata (one side) + te (hand) + jime (choke)",
       "category": "shime",
       "grade": "1st dan",
       "belt": "Black",
       "cue": "From behind or the side, slide one hand deep into the collar and use the other hand on the head to close the choke.",
       "key_points": [
-        "Get the collar grip deep, knuckles in.",
-        "Control the head with the free hand.",
-        "Close the elbows and use the body, not the arms.",
-        "Release immediately when uke taps."
+        "Slide four fingers deep into the collar with the knuckles in and the palm on the neck.",
+        "Control the head with the free hand so uke cannot turn their chin into your forearm.",
+        "Close the elbow of the collar hand to your ribs and use body weight, not the arm.",
+        "Release the grip the instant uke taps or goes quiet; never hold to the count."
       ],
       "mistakes": [
-        "Shallow grip.",
-        "Squeezing with the arms only.",
-        "No head control."
+        "Taking a shallow grip on the collar, which leaves the forearm outside the neck.",
+        "Squeezing with the arms only while the body stays upright and away.",
+        "Ignoring the head, so uke turns their chin into the gap and breathes."
       ],
       "source": {
         "title": "KATATE JIME",
@@ -9546,15 +9532,15 @@ window.ATLAS_DATA = {
       "literal_es": "kata (uno) + te (mano) + jime (estrangulación)",
       "cue_es": "Desde detrás o de lado, desliza una mano a fondo en la solapa y usa la otra en la cabeza para cerrar la estrangulación.",
       "key_points_es": [
-        "Mete la mano a fondo en la solapa, con los nudillos hacia dentro.",
-        "Controla la cabeza con la mano libre.",
-        "Cierra los codos y usa el cuerpo, no los brazos.",
-        "Suelta de inmediato cuando uke palmeé."
+        "Mete cuatro dedos a fondo en la solapa con los nudillos dentro y la palma en el cuello.",
+        "Controla la cabeza con la mano libre para que uke no gire la barbilla hacia tu antebrazo.",
+        "Cierra el codo de la mano que agarra contra tus costillas y usa el peso del cuerpo, no el brazo.",
+        "Suelta en el instante en que uke palmeé o se quede quieto; nunca aguantes la cuenta."
       ],
       "mistakes_es": [
-        "Agarre superficial.",
-        "Apretar solo con los brazos.",
-        "No controlar la cabeza."
+        "Agarra la solapa superficialmente, con lo que el antebrazo queda fuera del cuello.",
+        "Apretar solo con los brazos mientras el cuerpo sigue erguido y lejos.",
+        "Descuidar la cabeza, con lo que uke gira la barbilla hacia el hueco y respira."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -9572,15 +9558,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Place the knee on uke's chest or shoulder, keep the base wide and control the near arm.",
       "key_points": [
-        "Place the knee on the chest or shoulder, not the throat.",
-        "Keep the other foot wide for balance.",
-        "Control the near arm and head.",
-        "Adjust your weight, not your knee."
+        "Place the knee on uke's chest or near shoulder, never on the throat or the face.",
+        "Spread the other foot wide and keep the toes on the mat for a stable base.",
+        "Trap the near arm against your thigh and control the head with your free hand.",
+        "Adjust the pressure with your weight over the knee, not by driving the knee down."
       ],
       "mistakes": [
-        "Knee too high.",
-        "Narrow base.",
-        "Too much weight and no control."
+        "Placing the knee too high, on the throat, which is dangerous and easy to escape.",
+        "Keeping a narrow base, so uke rolls you over the knee.",
+        "Loading too much weight and losing the arm control."
       ],
       "source": {
         "title": "HIZA GATAME",
@@ -9614,15 +9600,15 @@ window.ATLAS_DATA = {
       "literal_es": "hiza (rodilla) + gatame (control)",
       "cue_es": "Coloca la rodilla en el pecho o el hombro de uke, mantén la base ancha y controla el brazo cercano.",
       "key_points_es": [
-        "Coloca la rodilla en el pecho o el hombro, no en la garganta.",
-        "Mantén el otro pie ancho para el equilibrio.",
-        "Controla el brazo cercano y la cabeza.",
-        "Ajusta el peso, no la rodilla."
+        "Coloca la rodilla en el pecho o el hombro cercano de uke, nunca en la garganta ni en la cara.",
+        "Abre bien el otro pie y mantén los dedos en el tatami para una base estable.",
+        "Atrapa el brazo cercano contra tu muslo y controla la cabeza con la mano libre.",
+        "Ajusta la presión con tu peso sobre la rodilla, no empujando la rodilla hacia abajo."
       ],
       "mistakes_es": [
-        "Rodilla demasiado alta.",
-        "Base estrecha.",
-        "Demasiado peso y poco control."
+        "Colocar la rodilla demasiado alta, en la garganta, que es peligroso y fácil de escapar.",
+        "Mantener una base estrecha, con lo que uke te voltea por encima de la rodilla.",
+        "Cargar demasiado peso y perder el control del brazo."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -9640,15 +9626,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Chest-to-chest, keep the hips low, control the head and near arm and settle your weight.",
       "key_points": [
-        "Chest contact, hips low.",
-        "Control the head with the shoulder or hand.",
-        "Keep the near arm tight.",
-        "Base wide and toes active."
+        "Lie chest to chest with your hips low and your weight over uke's sternum, not on your knees.",
+        "Control the head with your shoulder or near hand so uke cannot turn away.",
+        "Trap the near arm against your side and keep your elbow tight to the ribs.",
+        "Spread the knees wide and stay on the balls of the feet so uke cannot roll you."
       ],
       "mistakes": [
-        "Hips too high.",
-        "No head control.",
-        "Crossing the arm too far."
+        "Lying with the hips too high, which lets uke bridge and turn into you.",
+        "Leaving the head free, so uke turns their face away and starts the escape.",
+        "Crossing the near arm too far over the chest, which opens the space under you."
       ],
       "source": {
         "title": "MUNE GATAME",
@@ -9682,15 +9668,15 @@ window.ATLAS_DATA = {
       "literal_es": "mune (pecho) + gatame (control)",
       "cue_es": "Pecho contra pecho, mantén la cadera baja, controla la cabeza y el brazo cercano y asienta el peso.",
       "key_points_es": [
-        "Contacto de pecho, cadera baja.",
-        "Controla la cabeza con el hombro o la mano.",
-        "Mantén el brazo cercano ajustado.",
-        "Base ancha y dedos activos."
+        "Túmbate pecho contra pecho con las caderas bajas y el peso sobre el esternón de uke, no sobre las rodillas.",
+        "Controla la cabeza con el hombro o la mano cercana para que uke no pueda girarse.",
+        "Atrapa el brazo cercano contra tu costado y mantén el codo pegado a las costillas.",
+        "Abre las rodillas y mantente sobre las puntas de los pies para que uke no pueda voltearte."
       ],
       "mistakes_es": [
-        "Cadera demasiado alta.",
-        "Sin control de la cabeza.",
-        "Cruzar demasiado el brazo."
+        "Tumbarte con la cadera demasiado alta, con lo que uke hace puente y gira hacia ti.",
+        "Dejar la cabeza libre, con lo que uke gira la cara y empieza la fuga.",
+        "Cruzar demasiado el brazo cercano sobre el pecho, que abre el hueco bajo tu cuerpo."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -9708,15 +9694,15 @@ window.ATLAS_DATA = {
       "belt": "Black",
       "cue": "Control the wrist with one hand and press the forearm into the radial nerve just above the wrist, applying gradually.",
       "key_points": [
-        "Grip the wrist and keep the arm close.",
-        "Find the pressure point on the inside of the forearm.",
-        "Use the forearm as a lever, not the thumb.",
-        "Apply slowly and watch for the tap."
+        "Grip uke's wrist with one hand and take the forearm with the other, keeping both close.",
+        "Find the radial nerve inside the forearm, a thumb's width above the wrist crease.",
+        "Press with the ridge of your forearm, not the thumb tip, and keep the wrist controlled.",
+        "Apply slowly and watch uke's free hand; release the moment they tap."
       ],
       "mistakes": [
-        "Too much force too soon.",
-        "Wrong point.",
-        "No control of the arm."
+        "Too much force too soon, which makes uke tense and rip the arm away.",
+        "Pressing the wrong point, on the bone instead of the nerve line.",
+        "Losing control of the arm, so uke bends the elbow and escapes."
       ],
       "source": {
         "title": "YONKYO",
@@ -9725,7 +9711,7 @@ window.ATLAS_DATA = {
         "start": 7
       },
       "hero": 2,
-      "order": 134,
+      "order": 130,
       "frames": [
         {
           "src": "cards/katame.yonkyo/01.jpg",
@@ -9755,15 +9741,15 @@ window.ATLAS_DATA = {
       "literal_es": "yon (cuatro) + kyo (enseñanza)",
       "cue_es": "Controla la muñeca con una mano y presiona con el antebrazo sobre el nervio radial justo por encima de la muñeca, aplicando poco a poco.",
       "key_points_es": [
-        "Agarra la muñeca y mantén el brazo cerca.",
-        "Localiza el punto de presión en la parte interna del antebrazo.",
-        "Usa el antebrazo como palanca, no el pulgar.",
-        "Aplica despacio y vigila la palmada."
+        "Agarra la muñeca de uke con una mano y toma el antebrazo con la otra, ambos cerca.",
+        "Localiza el nervio radial en la cara interna del antebrazo, un pulgar por encima del pliegue.",
+        "Presiona con el canto del antebrazo, no con la punta del pulgar, y controla la muñeca.",
+        "Aplica despacio y vigila la mano libre de uke; suelta en el momento en que palmee."
       ],
       "mistakes_es": [
-        "Demasiada fuerza demasiado pronto.",
-        "Punto equivocado.",
-        "Sin control del brazo."
+        "Demasiada fuerza demasiado pronto, que tensa a uke y le hace arrancar el brazo.",
+        "Presionar el punto equivocado, sobre el hueso en vez de la línea del nervio.",
+        "Perder el control del brazo, con lo que uke dobla el codo y escapa."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -9782,15 +9768,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Grip collar and sleeve, step in and turn your back, drive your inner thigh up between uke's legs while the collar hand pulls across. Uke turns over the thigh.",
       "key_points": [
-        "Collar and sleeve grip, uke's balance forward.",
-        "Back close to uke; do not bend at the waist.",
-        "The thigh is the fulcrum, not a kick.",
-        "Finish with control, not a drop."
+        "Take the collar and the sleeve, pull uke onto the toes and turn your back into their chest.",
+        "Keep your back close to uke and your knees bent; do not bend at the waist.",
+        "Drive the inner thigh up between uke's legs as a fulcrum, not as a kick.",
+        "Keep the collar hand pulling across and finish uke over the thigh under control."
       ],
       "mistakes": [
-        "Turning away without off-balancing.",
-        "Keeping the thigh too low.",
-        "Dropping the head and losing posture."
+        "Turning away without off-balancing uke, so they step over your thigh.",
+        "Keeping the thigh too low, which turns the throw into a leg lift.",
+        "Dropping your head and losing posture as the thigh comes up."
       ],
       "source": {
         "title": "内股 / Uchi-mata",
@@ -9799,7 +9785,7 @@ window.ATLAS_DATA = {
         "start": 18
       },
       "hero": 2,
-      "order": 135,
+      "order": 134,
       "frames": [
         {
           "src": "cards/nage.uchi-mata/01.jpg",
@@ -9829,15 +9815,15 @@ window.ATLAS_DATA = {
       "literal_es": "uchi (dentro) + mata (muslo)",
       "cue_es": "Agarra solapa y manga, entra girando la espalda y sube el muslo interior entre las piernas de uke mientras la mano de la solapa tira en diagonal. Uke gira sobre el muslo.",
       "key_points_es": [
-        "Agarre de solapa y manga, con el equilibrio de uke hacia delante.",
-        "La espalda cerca de uke; no dobles la cintura.",
-        "El muslo es el punto de apoyo, no una patada.",
-        "Termina controlando, no dejando caer."
+        "Agarra solapa y manga, tira de uke sobre las puntas y gira la espalda hacia su pecho.",
+        "Mantén la espalda cerca de uke y las rodillas flexionadas; no dobles la cintura.",
+        "Sube el muslo interior entre las piernas de uke como punto de apoyo, no como patada.",
+        "Sigue tirando de la solapa en diagonal y termina a uke sobre el muslo con control."
       ],
       "mistakes_es": [
-        "Girar sin desequilibrar.",
-        "Mantener el muslo demasiado bajo.",
-        "Bajar la cabeza y perder la postura."
+        "Girar sin desequilibrar a uke, con lo que pasa por encima de tu muslo.",
+        "Mantener el muslo demasiado bajo, que convierte la proyección en un levantamiento.",
+        "Bajar la cabeza y perder la postura cuando sube el muslo."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9856,15 +9842,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Grip collar and sleeve, turn in and load uke on your hip, then snap the near leg up like a spring while the hands turn uke over.",
       "key_points": [
-        "Load the hip before the leg moves.",
-        "The snapping leg is the spring, not a swing.",
-        "Keep uke tight to the body.",
-        "Control the landing."
+        "Load uke on your hip with the collar and sleeve before the leg moves at all.",
+        "Snap the near leg up from the hip so the thigh springs against uke's inner thigh.",
+        "Keep uke tight to your body and your support knee bent under the load.",
+        "Turn the hands over and guide uke down to the mat instead of dropping them."
       ],
       "mistakes": [
-        "Swinging the leg from the hip without loading.",
-        "Losing the collar grip.",
-        "Turning too far ahead of uke."
+        "Swinging the leg from the hip without loading uke first.",
+        "Losing the collar grip as you turn, so uke can step back.",
+        "Turning too far ahead of uke, so they stay behind your back."
       ],
       "source": {
         "title": "HANE GOSHI",
@@ -9873,7 +9859,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 136,
+      "order": 135,
       "frames": [
         {
           "src": "cards/nage.hane-goshi/01.jpg",
@@ -9908,15 +9894,15 @@ window.ATLAS_DATA = {
       "literal_es": "hane (resorte) + goshi (cadera)",
       "cue_es": "Agarra solapa y manga, gira y carga a uke en la cadera; después lanza la pierna cercana hacia arriba como un resorte mientras las manos giran a uke.",
       "key_points_es": [
-        "Carga la cadera antes de mover la pierna.",
-        "La pierna que salta es el resorte, no un balanceo.",
-        "Mantén a uke pegado al cuerpo.",
-        "Controla la caída."
+        "Carga a uke en tu cadera con solapa y manga antes de que la pierna se mueva.",
+        "Lanza la pierna cercana desde la cadera para que el muslo golpee como un resorte.",
+        "Mantén a uke pegado al cuerpo y la rodilla de apoyo flexionada bajo la carga.",
+        "Gira las manos al final y guía a uke hasta el tatami en vez de dejarlo caer."
       ],
       "mistakes_es": [
-        "Balancear la pierna sin cargar.",
-        "Soltar el agarre de la solapa.",
-        "Girar demasiado antes que uke."
+        "Balancear la pierna desde la cadera sin cargar antes a uke.",
+        "Soltar el agarre de la solapa al girar, con lo que uke puede echarse atrás.",
+        "Girar demasiado antes que uke, con lo que se queda detrás de tu espalda."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -9935,15 +9921,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "From a body lock or rear grip, drop your hips under uke and lift with the legs, throwing them backwards over your chest while keeping the grip.",
       "key_points": [
-        "Hips lower than uke's before the lift.",
-        "Lift with the legs, not the back.",
-        "Keep uke tight and controlled.",
-        "Turn to finish safely."
+        "Take a body lock or a rear belt grip and pull uke tight against your chest.",
+        "Drop your hips below uke's and bend your knees before the lift starts.",
+        "Lift with the legs and drive your hips forward and up, arching uke over your chest.",
+        "Turn uke to the side as they fall and keep the grip until they land safely."
       ],
       "mistakes": [
-        "Lifting with a rounded back.",
-        "Letting uke slip around the hips.",
-        "Falling backwards onto uke."
+        "Lifting with a rounded back instead of dropping the hips and using the legs.",
+        "Letting uke slip around your hips because the body lock is loose.",
+        "Falling backwards onto uke instead of turning them to the side."
       ],
       "source": {
         "title": "裏投 / Ura-nage",
@@ -9952,7 +9938,7 @@ window.ATLAS_DATA = {
         "start": 18
       },
       "hero": 2,
-      "order": 137,
+      "order": 136,
       "frames": [
         {
           "src": "cards/nage.ura-nage/01.jpg",
@@ -9987,15 +9973,15 @@ window.ATLAS_DATA = {
       "literal_es": "ura (revés / detrás) + nage (proyección)",
       "cue_es": "Desde un abrazo o agarre trasero, baja la cadera bajo uke y levanta con las piernas, proyectándolo hacia atrás sobre tu pecho sin soltar el agarre.",
       "key_points_es": [
-        "Cadera más baja que la de uke antes de levantar.",
-        "Levanta con las piernas, no con la espalda.",
-        "Mantén a uke pegado y controlado.",
-        "Gira para terminar con seguridad."
+        "Toma un abrazo o un agarre trasero del cinturón y pega a uke contra tu pecho.",
+        "Baja la cadera por debajo de la de uke y flexiona las rodillas antes de levantar.",
+        "Levanta con las piernas y lleva la cadera adelante y arriba, arqueando a uke sobre tu pecho.",
+        "Gira a uke de lado cuando cae y mantén el agarre hasta que aterrice con seguridad."
       ],
       "mistakes_es": [
-        "Levantar con la espalda redondeada.",
-        "Dejar que uke resbale por la cadera.",
-        "Caer hacia atrás sobre uke."
+        "Levantar con la espalda redondeada en vez de bajar la cadera y usar las piernas.",
+        "Dejar que uke resbale por tu cadera porque el abrazo está flojo.",
+        "Caer hacia atrás sobre uke en vez de girarlo de lado."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -10014,15 +10000,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Grip and turn in, then drop onto your side and pull uke over your body in a wheel, keeping the sleeve and collar control.",
       "key_points": [
-        "Off-balance uke before you drop.",
-        "Land on your side, not flat on your back.",
-        "Keep uke close to the body.",
-        "Finish facing uke."
+        "Break uke's balance forward and turn in with the collar and sleeve still tight.",
+        "Drop onto your side, not flat on your back, with the near leg threading across.",
+        "Pull uke over your body in a wheel, keeping them close to your chest.",
+        "Finish facing uke with the grip still held and your hips free to move."
       ],
       "mistakes": [
-        "Sitting down before the off-balance.",
-        "Falling onto the back.",
-        "Letting go at the top of the throw."
+        "Sitting down before the off-balance, so uke simply steps around you.",
+        "Falling flat onto your back, which kills the wheel and lets uke land on you.",
+        "Letting go at the top of the throw and losing the landing."
       ],
       "source": {
         "title": "Yoko Guruma - Kyushin Ryu Jujitsu",
@@ -10031,7 +10017,7 @@ window.ATLAS_DATA = {
         "start": 15
       },
       "hero": 2,
-      "order": 138,
+      "order": 137,
       "frames": [
         {
           "src": "cards/nage.yoko-guruma/01.jpg",
@@ -10061,15 +10047,15 @@ window.ATLAS_DATA = {
       "literal_es": "yoko (lado) + guruma (rueda)",
       "cue_es": "Agarra y gira, después déjate caer de lado y tira de uke sobre tu cuerpo en rueda, manteniendo el control de manga y solapa.",
       "key_points_es": [
-        "Desequilibra a uke antes de caer.",
-        "Cae de lado, no plano sobre la espalda.",
-        "Mantén a uke cerca del cuerpo.",
-        "Termina mirando a uke."
+        "Rompe el equilibrio de uke hacia delante y gira con solapa y manga bien ajustadas.",
+        "Déjate caer de lado, no plano sobre la espalda, con la pierna cercana cruzando.",
+        "Tira de uke sobre tu cuerpo en rueda, manteniéndolo pegado a tu pecho.",
+        "Termina mirando a uke, con el agarre mantenido y la cadera libre para moverse."
       ],
       "mistakes_es": [
-        "Sentarse antes de desequilibrar.",
-        "Caer sobre la espalda.",
-        "Soltar en lo alto de la proyección."
+        "Sentarte antes de desequilibrar, con lo que uke rodea tu cuerpo.",
+        "Caer plano sobre la espalda, que mata la rueda y deja que uke caiga sobre ti.",
+        "Soltar en lo alto de la proyección y perder el control de la caída."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -10088,15 +10074,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Put your foot in uke's hip or inner thigh, sit back and pull uke over you, turning them into the corner.",
       "key_points": [
-        "Foot planted in the hip or thigh.",
-        "Sit under uke, not away from them.",
-        "Pull with the collar and sleeve together.",
-        "Control the landing."
+        "Place the sole of the foot in uke's hip or inner thigh, with the knee bent.",
+        "Sit back and down under uke's centre instead of falling away from them.",
+        "Pull the collar and sleeve together as you roll, turning uke into the corner.",
+        "Keep the foot loaded and follow uke over, then come up into the pin."
       ],
       "mistakes": [
-        "No foot placement.",
-        "Falling straight back.",
-        "Releasing the grip early."
+        "No foot placement, so there is nothing to lever uke over.",
+        "Falling straight back and away, which pulls uke down on top of you.",
+        "Releasing the grip early and letting uke land on their feet."
       ],
       "source": {
         "title": "隅返 / Sumi-gaeshi",
@@ -10105,7 +10091,7 @@ window.ATLAS_DATA = {
         "start": 6
       },
       "hero": 2,
-      "order": 139,
+      "order": 138,
       "frames": [
         {
           "src": "cards/nage.sumi-gaeshi/01.jpg",
@@ -10135,15 +10121,15 @@ window.ATLAS_DATA = {
       "literal_es": "sumi (esquina) + gaeshi (inversión)",
       "cue_es": "Coloca el pie en la cadera o el muslo interno de uke, siéntate atrás y tira de uke sobre ti, girándolo hacia la esquina.",
       "key_points_es": [
-        "Pie plantado en la cadera o el muslo.",
-        "Siéntate bajo uke, no hacia atrás.",
-        "Tira de solapa y manga a la vez.",
-        "Controla la caída."
+        "Coloca la planta del pie en la cadera o el muslo interno de uke, con la rodilla flexionada.",
+        "Siéntate atrás y abajo, bajo el centro de uke, en vez de caer alejándote.",
+        "Tira de solapa y manga a la vez mientras ruedas, girando a uke hacia la esquina.",
+        "Mantén el pie cargado y acompaña a uke por encima; después sube al control."
       ],
       "mistakes_es": [
-        "No colocar el pie.",
-        "Caer recto hacia atrás.",
-        "Soltar el agarre pronto."
+        "No colocar el pie, con lo que no hay palanca para girar a uke.",
+        "Caer recto hacia atrás y lejos, que arrastra a uke encima de ti.",
+        "Soltar el agarre pronto y dejar que uke aterrice de pie."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -10162,15 +10148,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Grip collar and sleeve, step behind uke's near leg, drop your hips low and pull uke backwards and across into the space behind them.",
       "key_points": [
-        "Step behind, not across the knee.",
-        "Drop low before pulling.",
-        "Pull across, not straight down.",
-        "Keep your own base."
+        "Grip collar and sleeve and step behind uke's near leg with your near leg.",
+        "Drop your hips low and sit down beside uke's leg, not across the knee.",
+        "Pull uke backwards and across into the space behind them, not straight down.",
+        "Keep your own base wide and your weight over your hips as uke falls."
       ],
       "mistakes": [
-        "Blocking the knee with the leg.",
-        "Pulling down instead of across.",
-        "Falling on top of uke."
+        "Blocking the knee with the leg instead of placing it behind as a barrier.",
+        "Pulling straight down instead of across, so uke sits back on you.",
+        "Falling on top of uke because your hips land on their leg."
       ],
       "source": {
         "title": "谷落 / Tani-otoshi",
@@ -10179,7 +10165,7 @@ window.ATLAS_DATA = {
         "start": 20
       },
       "hero": 2,
-      "order": 140,
+      "order": 139,
       "frames": [
         {
           "src": "cards/nage.tani-otoshi/01.jpg",
@@ -10209,15 +10195,15 @@ window.ATLAS_DATA = {
       "literal_es": "tani (valle) + otoshi (caída)",
       "cue_es": "Agarra solapa y manga, pasa la pierna por detrás de la pierna cercana de uke, baja la cadera y tira de uke hacia atrás y en diagonal al espacio libre.",
       "key_points_es": [
-        "Paso por detrás, no contra la rodilla.",
-        "Baja antes de tirar.",
-        "Tira en diagonal, no recto abajo.",
-        "Mantén tu propia base."
+        "Agarra solapa y manga y pasa tu pierna cercana por detrás de la pierna de uke.",
+        "Baja la cadera y siéntate al lado de la pierna de uke, no contra la rodilla.",
+        "Tira de uke hacia atrás y en diagonal al espacio libre, no recto hacia abajo.",
+        "Mantén tu base ancha y el peso sobre tus propias caderas mientras uke cae."
       ],
       "mistakes_es": [
-        "Bloquear la rodilla con la pierna.",
-        "Tirar abajo en vez de en diagonal.",
-        "Caer encima de uke."
+        "Bloquear la rodilla con la pierna en vez de colocarla detrás como barrera.",
+        "Tirar recto hacia abajo en vez de en diagonal, con lo que uke se sienta sobre ti.",
+        "Caer encima de uke porque tu cadera aterriza sobre su pierna."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -10236,15 +10222,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "A family of wrapping sacrifice throws. Grip the sleeve, turn in and wrap your arm around uke's body, then drop and roll them over the wrapped arm. Soto-makikomi is the reference shape.",
       "key_points": [
-        "Wrap the arm before you drop.",
-        "Keep uke tight to your side.",
-        "Land on your side, not on uke.",
-        "This is a family card, not one fixed technique."
+        "Grip the sleeve and turn in, then wrap your arm around uke's body before you drop.",
+        "Keep uke tight against your side all the way down so the wrapped arm stays loaded.",
+        "Drop onto your side, not on top of uke, and roll them over the wrapped arm.",
+        "This card covers the family: soto, uchi and other makikomi share the same shape."
       ],
       "mistakes": [
-        "Dropping without the wrap.",
-        "Landing on uke's ribs.",
-        "Letting the sleeve go."
+        "Dropping without the wrap, which turns it into a plain sacrifice fall.",
+        "Landing on uke's ribs with your whole weight instead of on your side.",
+        "Letting the sleeve go as you turn, so uke can step clear."
       ],
       "source": {
         "title": "外巻込 / Soto-makikomi",
@@ -10255,7 +10241,7 @@ window.ATLAS_DATA = {
         "status": "review"
       },
       "hero": 2,
-      "order": 141,
+      "order": 140,
       "frames": [
         {
           "src": "cards/nage.makikomi/01.jpg",
@@ -10285,15 +10271,15 @@ window.ATLAS_DATA = {
       "literal_es": "makikomi (proyección envolvente)",
       "cue_es": "Una familia de proyecciones de sacrificio envolventes. Agarra la manga, gira y envuelve el cuerpo de uke con el brazo; después cae y gíralo sobre el brazo que envuelve. Soto-makikomi es la forma de referencia.",
       "key_points_es": [
-        "Envuelve el brazo antes de caer.",
-        "Mantén a uke pegado a tu costado.",
-        "Cae de lado, no sobre uke.",
-        "Es una ficha de familia, no una técnica única."
+        "Agarra la manga y gira, después envuelve el cuerpo de uke con el brazo antes de caer.",
+        "Mantén a uke pegado a tu costado para que el brazo que envuelve siga cargado.",
+        "Cae de lado, no sobre uke, y gíralo por encima del brazo que envuelve.",
+        "Esta ficha cubre la familia: soto, uchi y otros makikomi comparten la misma forma."
       ],
       "mistakes_es": [
-        "Caer sin envolver.",
-        "Aterrizar sobre las costillas de uke.",
-        "Soltar la manga."
+        "Caer sin envolver, con lo que se convierte en una caída de sacrificio simple.",
+        "Aterrizar sobre las costillas de uke con todo el peso en vez de sobre tu costado.",
+        "Soltar la manga al girar, con lo que uke puede salir."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -10312,15 +10298,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "The fifth wrist lock: grip uke's wrist, reverse the ikkyo roll, take the arm down and control the wrist with the thumb near the pulse point. It is an arm-stretch control, not the Gokyo throw sets.",
       "key_points": [
-        "Resolve the homonym: this is the lock, not the throw sets.",
-        "Take the wrist and forearm together.",
-        "Thumb at the pulse point, fingers underneath.",
-        "Apply slowly and release on the tap."
+        "Resolve the homonym: this is the fifth wrist lock, not the Gokyo throw sets.",
+        "Take uke's wrist with one hand and the forearm with the other, both close to you.",
+        "Turn the wrist against the ikkyo line and press with the thumb near the pulse point.",
+        "Apply slowly, keep the elbow controlled and release the moment uke taps."
       ],
       "mistakes": [
-        "Forcing the wrist with the thumb.",
-        "Losing the forearm control.",
-        "Holding after the tap."
+        "Forcing the wrist with the thumb instead of turning the whole forearm.",
+        "Losing the forearm control, so uke bends the elbow and pulls free.",
+        "Holding after the tap, which turns a control into an injury."
       ],
       "source": {
         "title": "How to Do Gokyo | Aikido Lessons",
@@ -10331,7 +10317,7 @@ window.ATLAS_DATA = {
         "status": "review"
       },
       "hero": 2,
-      "order": 142,
+      "order": 141,
       "frames": [
         {
           "src": "cards/katame.gokyo/01.jpg",
@@ -10361,15 +10347,15 @@ window.ATLAS_DATA = {
       "literal_es": "go (cinco) + kyo (enseñanza)",
       "cue_es": "La quinta luxación de muñeca: agarra la muñeca de uke, invierte el giro de ikkyo, baja el brazo y controla la muñeca con el pulgar cerca del pulso. Es un control de estiramiento del brazo, no los conjuntos de proyecciones Gokyo.",
       "key_points_es": [
-        "Resuelve el homónimo: es la luxación, no los conjuntos de proyecciones.",
-        "Toma muñeca y antebrazo juntos.",
-        "Pulgar en el pulso, dedos por debajo.",
-        "Aplica despacio y suelta con la palmada."
+        "Resuelve el homónimo: es la quinta luxación de muñeca, no los conjuntos de proyecciones Gokyo.",
+        "Toma la muñeca de uke con una mano y el antebrazo con la otra, ambos cerca de ti.",
+        "Gira la muñeca contra la línea de ikkyo y presiona con el pulgar cerca del pulso.",
+        "Aplica despacio, controla el codo y suelta en el momento en que uke palmee."
       ],
       "mistakes_es": [
-        "Forzar la muñeca con el pulgar.",
-        "Perder el control del antebrazo.",
-        "Mantener después de la palmada."
+        "Forzar la muñeca con el pulgar en vez de girar todo el antebrazo.",
+        "Perder el control del antebrazo, con lo que uke dobla el codo y se libera.",
+        "Mantener después de la palmada, que convierte un control en una lesión."
       ],
       "frames_ok": "review",
       "syllabusGroup": "katame",
@@ -10379,24 +10365,24 @@ window.ATLAS_DATA = {
     },
     {
       "id": "shime.tsukomi-jime",
-      "japanese": "Tsukomi Jime",
+      "japanese": "Tsukkomi Jime",
       "translation": "Thrust choke",
-      "literal": "tsukomi (thrust) + jime (choke)",
+      "literal": "tsukkomi (thrust) + jime (choke)",
       "category": "shime",
       "grade": "2nd dan",
       "belt": "Black",
       "kind": "technique",
       "cue": "From the front or side, thrust the collar hand into uke's neck and close the other hand behind, then bring the elbows down and your weight forward.",
       "key_points": [
-        "Four fingers inside the collar.",
-        "Elbows down, not wide.",
-        "Weight forward through the chest.",
-        "Never crush the windpipe; work the sides."
+        "Thrust four fingers into the near collar with the knuckles in and the palm on the neck.",
+        "Bring the other hand behind the neck or collar and close both elbows to your chest.",
+        "Drive your weight forward through the chest and control uke's hips with your legs.",
+        "Work the sides of the neck, never the windpipe, and release the instant uke taps."
       ],
       "mistakes": [
-        "Squeezing the throat instead of the sides.",
-        "Elbows flaring out.",
-        "No control of uke's hips."
+        "Squeezing the throat instead of the sides, which crushes the windpipe.",
+        "Elbows flaring out, which spends the pressure on your own shoulders.",
+        "No control of uke's hips, so they turn into you and relieve the choke."
       ],
       "source": {
         "title": "突込絞 / Tsukkomi-jime",
@@ -10432,18 +10418,18 @@ window.ATLAS_DATA = {
       "common": 0,
       "grade_id": "dan2",
       "translation_es": "Estrangulación de empuje",
-      "literal_es": "tsukomi (empuje) + jime (estrangulación)",
+      "literal_es": "tsukkomi (empuje) + jime (estrangulación)",
       "cue_es": "Desde delante o de lado, mete la mano del cuello en el cuello de uke y cierra la otra mano por detrás; después baja los codos y lleva el peso adelante.",
       "key_points_es": [
-        "Cuatro dedos dentro de la solapa.",
-        "Codos abajo, no abiertos.",
-        "Peso adelante a través del pecho.",
-        "No aplastes la tráquea; trabaja los lados."
+        "Mete cuatro dedos en la solapa cercana con los nudillos dentro y la palma en el cuello.",
+        "Lleva la otra mano detrás del cuello o a la solapa y cierra los dos codos al pecho.",
+        "Empuja el peso adelante a través del pecho y controla la cadera de uke con las piernas.",
+        "Trabaja los lados del cuello, nunca la tráquea, y suelta en el instante en que palmee."
       ],
       "mistakes_es": [
-        "Apretar la garganta en vez de los lados.",
-        "Codos abiertos.",
-        "Sin control de la cadera de uke."
+        "Apretar la garganta en vez de los lados, que aplasta la tráquea.",
+        "Abrir los codos, con lo que la presión se gasta en tus propios hombros.",
+        "Sin control de la cadera de uke, que gira hacia ti y alivia la estrangulación."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "shime",
@@ -10465,15 +10451,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "A family of leg-joint controls: trap the leg, isolate the knee or ankle against your body, and apply pressure slowly. The reference clip shows a straight foot lock; the syllabus treats the whole family.",
       "key_points": [
-        "Control the leg before the lock.",
-        "Keep the joint against your body.",
-        "Increase pressure slowly.",
-        "Release completely on the tap."
+        "Trap the leg first: pin the ankle or knee against your body before any pressure.",
+        "Isolate one joint, knee or ankle, and keep it tight to your ribs or hip.",
+        "Extend or twist slowly with your whole body, never with a jerk of the arms.",
+        "Release completely the moment uke taps; this family locks knees and ankles."
       ],
       "mistakes": [
-        "Jerking the ankle.",
-        "No control of the knee.",
-        "Holding after the tap."
+        "Jerking the ankle instead of loading it gradually.",
+        "No control of the knee, so the lock lands on the ankle alone.",
+        "Holding after the tap, which is how knees and ankles get damaged."
       ],
       "source": {
         "title": "Old-School Jujutsu Foot Lock || Ashi Hishigi",
@@ -10484,7 +10470,7 @@ window.ATLAS_DATA = {
         "status": "review"
       },
       "hero": 2,
-      "order": 144,
+      "order": 142,
       "frames": [
         {
           "src": "cards/katame.ashi-kansetsu-gatame/01.jpg",
@@ -10514,15 +10500,15 @@ window.ATLAS_DATA = {
       "literal_es": "ashi (pierna) + kansetsu (articulación) + gatame (control)",
       "cue_es": "Una familia de controles de la articulación de la pierna: atrapa la pierna, aísla la rodilla o el tobillo contra tu cuerpo y aplica presión despacio. El vídeo muestra una luxación recta de tobillo; el programa trata toda la familia.",
       "key_points_es": [
-        "Controla la pierna antes de la luxación.",
-        "Mantén la articulación contra tu cuerpo.",
-        "Aumenta la presión despacio.",
-        "Suelta del todo con la palmada."
+        "Atrapa la pierna primero: fija el tobillo o la rodilla contra tu cuerpo antes de presionar.",
+        "Aísla una articulación, rodilla o tobillo, y mantenla pegada a tus costillas o cadera.",
+        "Estira o gira despacio con todo el cuerpo, nunca con un tirón de brazos.",
+        "Suelta del todo en el momento en que uke palmee; esta familia luxa rodillas y tobillos."
       ],
       "mistakes_es": [
-        "Dar tirones al tobillo.",
-        "Sin control de la rodilla.",
-        "Mantener después de la palmada."
+        "Dar tirones al tobillo en vez de cargarlo poco a poco.",
+        "Sin control de la rodilla, con lo que la luxación cae solo en el tobillo.",
+        "Mantener después de la palmada, que es como se dañan rodillas y tobillos."
       ],
       "frames_ok": "review",
       "syllabusGroup": "katame",
@@ -10541,15 +10527,15 @@ window.ATLAS_DATA = {
       "kind": "form",
       "cue": "Eight defences against arm strikes. Uke attacks with a hand strike; tori evades and throws. The tribunal asks for this form or Ashi Ate Jitsu no Kata.",
       "key_points": [
-        "Eight steps, one attack and one throw each.",
-        "Tori and uke return to guard between steps.",
-        "The throws are the atlas names linked on each step.",
-        "The form is one of two at the exam."
+        "Eight steps, each one attack and one throw, at the same rhythm from first to last.",
+        "Tori evades the strike first and only then enters for the throw; do not skip the evasion.",
+        "Return with uke to guard between steps and reset the distance before the next attack.",
+        "Practise under a qualified instructor; the throws are the atlas names linked on each step."
       ],
       "mistakes": [
-        "Rushing the attack and losing the distance.",
-        "Throwing without off-balancing.",
-        "Forgetting the guard reset between steps."
+        "Rushing the attack and losing the distance before tori has evaded.",
+        "Throwing without off-balancing, so uke lands on their feet.",
+        "Forgetting to reset the guard between steps and starting the next attack early."
       ],
       "source": {
         "title": "Ude Ate Jitsu No Kata",
@@ -10558,7 +10544,7 @@ window.ATLAS_DATA = {
         "start": 21
       },
       "hero": 2,
-      "order": 145,
+      "order": 144,
       "frames": [
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/01.jpg",
@@ -10616,17 +10602,17 @@ window.ATLAS_DATA = {
       "literal_es": "ude (brazo) + ate (golpe) + jitsu (arte) + no (de) + kata (forma)",
       "cue_es": "Ocho defensas contra golpes de brazo. Uke ataca con un golpe de mano; tori esquiva y proyecta. El tribunal pide esta kata o Ashi Ate Jitsu no Kata.",
       "key_points_es": [
-        "Ocho pasos, un ataque y una proyección en cada uno.",
-        "Tori y uke vuelven a la guardia entre pasos.",
-        "Las proyecciones son los nombres del atlas enlazados en cada paso.",
-        "La kata es una de dos en el examen."
+        "Ocho pasos, con un ataque y una proyección en cada uno, al mismo ritmo de principio a fin.",
+        "Tori esquiva el golpe primero y solo después entra a proyectar; no te saltes la esquiva.",
+        "Vuelve con uke a la guardia entre pasos y reajusta la distancia antes del siguiente ataque.",
+        "Practica con un instructor cualificado; las proyecciones son los nombres del atlas enlazados."
       ],
       "mistakes_es": [
-        "Correr el ataque y perder la distancia.",
-        "Proyectar sin desequilibrar.",
-        "Olvidar volver a la guardia entre pasos."
+        "Correr el ataque y perder la distancia antes de que tori haya esquivado.",
+        "Proyectar sin desequilibrar, con lo que uke aterriza de pie.",
+        "Olvidar volver a la guardia entre pasos y empezar antes el siguiente ataque."
       ],
-      "frames_ok": "ok",
+      "frames_ok": "review",
       "syllabusGroup": "kata",
       "examinedAt": [
         "dan2"
@@ -10635,50 +10621,67 @@ window.ATLAS_DATA = {
         {
           "n": 1,
           "attack": "Migi Oi Tsuki",
+          "attack_es": "Migi Oi Tsuki",
           "defence": "Migi O Soto Otoshi",
+          "defence_es": "Migi O Soto Otoshi",
           "techId": "nage.o-soto-otoshi"
         },
         {
           "n": 2,
           "attack": "Migi Gyaku Tsuki",
+          "attack_es": "Migi Gyaku Tsuki",
           "defence": "Migi O Uchi Gari",
+          "defence_es": "Migi O Uchi Gari",
           "techId": "nage.o-uchi-gari"
         },
         {
           "n": 3,
-          "attack": "Migi Mawashi Tsuki (avanzando)",
+          "attack": "Migi Mawashi Tsuki (advancing)",
+          "attack_es": "Migi Mawashi Tsuki (avanzando)",
           "defence": "Migi Tai Otoshi",
+          "defence_es": "Migi Tai Otoshi",
           "techId": "nage.tai-otoshi"
         },
         {
           "n": 4,
           "attack": "Hidari Mawashi Tsuki (tsugi ashi)",
+          "attack_es": "Hidari Mawashi Tsuki (tsugi ashi)",
           "defence": "Migi Harai Goshi",
+          "defence_es": "Migi Harai Goshi",
           "techId": "nage.harai-goshi"
         },
         {
           "n": 5,
-          "attack": "Migi Tettsui Uchi (avanzando)",
+          "attack": "Migi Tettsui Uchi (advancing)",
+          "attack_es": "Migi Tettsui Uchi (avanzando)",
           "defence": "Migi Ushiro Kiri Otoshi",
+          "defence_es": "Migi Ushiro Kiri Otoshi",
           "techId": "nage.ushiro-kiri-otoshi"
         },
         {
           "n": 6,
-          "attack": "Migi Shuto Uchi (avanzando)",
+          "attack": "Migi Shuto Uchi (advancing)",
+          "attack_es": "Migi Shuto Uchi (avanzando)",
           "defence": "Migi Ippon Seoi Nage",
-          "relatedTechId": "nage.seoi-nage",
-          "note": "Ippon Seoi Nage is a variant of the atlas Seoi Nage."
+          "defence_es": "Migi Ippon Seoi Nage",
+          "note": "Ippon Seoi Nage is a variant of the atlas Seoi Nage.",
+          "note_es": "Ippon Seoi Nage es una variante del Seoi Nage del atlas.",
+          "relatedTechId": "nage.seoi-nage"
         },
         {
           "n": 7,
-          "attack": "Migi Uraken (avanzando)",
+          "attack": "Migi Uraken (advancing)",
+          "attack_es": "Migi Uraken (avanzando)",
           "defence": "Hidari Ko Soto Gari",
+          "defence_es": "Hidari Ko Soto Gari",
           "techId": "nage.ko-soto-gari"
         },
         {
           "n": 8,
           "attack": "Migi Age Tsuki (tsugi ashi)",
+          "attack_es": "Migi Age Tsuki (tsugi ashi)",
           "defence": "Migi Koshi Guruma",
+          "defence_es": "Migi Koshi Guruma",
           "techId": "nage.koshi-guruma"
         }
       ],
@@ -10696,15 +10699,15 @@ window.ATLAS_DATA = {
       "kind": "form",
       "cue": "Eight defences against leg strikes. Uke kicks; tori absorbs or evades and throws. The tribunal asks for this form or Ude Ate Jitsu no Kata.",
       "key_points": [
-        "Eight steps, one kick and one throw each.",
-        "Absorb or evade before entering.",
-        "The listed throws are variants where the atlas name differs.",
-        "The form is one of two at the exam."
+        "Eight steps, one kick and one throw each, at the same pace from start to finish.",
+        "Absorb or evade the kick before you enter; catching it late puts you in the line.",
+        "Enter after the kick is spent and use the listed throw, which may be an atlas variant.",
+        "Practise under a qualified instructor and reset the distance after every step."
       ],
       "mistakes": [
-        "Catching the kick too late.",
-        "Entering without the off-balance.",
-        "Dropping the guard after the throw."
+        "Catching the kick too late, when the leg is already accelerating.",
+        "Entering without the off-balance, so the throw has no kuzushi.",
+        "Dropping the guard after the throw and before the next attack."
       ],
       "source": {
         "title": "Ashi Ate Jitsu No Kata",
@@ -10713,7 +10716,7 @@ window.ATLAS_DATA = {
         "start": 24
       },
       "hero": 2,
-      "order": 146,
+      "order": 145,
       "frames": [
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/01.jpg",
@@ -10771,15 +10774,15 @@ window.ATLAS_DATA = {
       "literal_es": "ashi (pierna) + ate (golpe) + jitsu (arte) + no (de) + kata (forma)",
       "cue_es": "Ocho defensas contra golpes de pierna. Uke patea; tori absorbe o esquiva y proyecta. El tribunal pide esta kata o Ude Ate Jitsu no Kata.",
       "key_points_es": [
-        "Ocho pasos, una patada y una proyección en cada uno.",
-        "Absorbe o esquiva antes de entrar.",
-        "Las proyecciones son variantes cuando el nombre del atlas difiere.",
-        "La kata es una de dos en el examen."
+        "Ocho pasos, una patada y una proyección en cada uno, al mismo ritmo de principio a fin.",
+        "Absorbe o esquiva la patada antes de entrar; atraparla tarde te deja en la línea.",
+        "Entra cuando la patada ya se ha gastado y usa la proyección indicada, quizá una variante.",
+        "Practica con un instructor cualificado y reajusta la distancia después de cada paso."
       ],
       "mistakes_es": [
-        "Atrapar la patada demasiado tarde.",
-        "Entrar sin desequilibrar.",
-        "Bajar la guardia tras la proyección."
+        "Atrapar la patada demasiado tarde, cuando la pierna ya acelera.",
+        "Entrar sin desequilibrar, con lo que la proyección no tiene kuzushi.",
+        "Bajar la guardia después de la proyección y antes del siguiente ataque."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "kata",
@@ -10790,52 +10793,70 @@ window.ATLAS_DATA = {
         {
           "n": 1,
           "attack": "Migi Oi Geri",
+          "attack_es": "Migi Oi Geri",
           "defence": "Ushiro Morote Gari",
-          "relatedTechId": "nage.morote-gari",
-          "note": "Morote Gari variant."
+          "defence_es": "Ushiro Morote Gari",
+          "note": "Morote Gari variant.",
+          "note_es": "Variante de Morote Gari.",
+          "relatedTechId": "nage.morote-gari"
         },
         {
           "n": 2,
           "attack": "Hidari Mae Geri",
-          "defence": "Ko Soto Gake (por fuera)",
+          "attack_es": "Hidari Mae Geri",
+          "defence": "Ko Soto Gake (from outside)",
+          "defence_es": "Ko Soto Gake (por fuera)",
           "techId": "nage.ko-soto-gake"
         },
         {
           "n": 3,
           "attack": "Migi Mawashi Geri",
+          "attack_es": "Migi Mawashi Geri",
           "defence": "Migi O Uchi Gari",
+          "defence_es": "Migi O Uchi Gari",
           "techId": "nage.o-uchi-gari"
         },
         {
           "n": 4,
           "attack": "Hidari Mae Mawashi Geri",
+          "attack_es": "Hidari Mae Mawashi Geri",
           "defence": "Migi Uchi Mata",
+          "defence_es": "Migi Uchi Mata",
           "techId": "nage.uchi-mata"
         },
         {
           "n": 5,
           "attack": "Migi Yoko Geri",
+          "attack_es": "Migi Yoko Geri",
           "defence": "Ushiro Kiri Otoshi",
+          "defence_es": "Ushiro Kiri Otoshi",
           "techId": "nage.ushiro-kiri-otoshi"
         },
         {
           "n": 6,
           "attack": "Hidari Mae Yoko Geri",
+          "attack_es": "Hidari Mae Yoko Geri",
           "defence": "Hidari Ko Soto Gari",
+          "defence_es": "Hidari Ko Soto Gari",
           "techId": "nage.ko-soto-gari"
         },
         {
           "n": 7,
           "attack": "Migi Mae Ura Mawashi Geri",
+          "attack_es": "Migi Mae Ura Mawashi Geri",
           "defence": "Migi Ushiro Goshi",
+          "defence_es": "Migi Ushiro Goshi",
           "techId": "nage.ushiro-goshi"
         },
         {
           "n": 8,
           "attack": "Migi Ushiro Geri",
+          "attack_es": "Migi Ushiro Geri",
           "defence": "Ushiro Hidari O Uchi Gari",
-          "relatedTechId": "nage.o-uchi-gari",
-          "note": "O Uchi Gari from behind."
+          "defence_es": "Ushiro Hidari O Uchi Gari",
+          "note": "O Uchi Gari from behind.",
+          "note_es": "O Uchi Gari desde detrás.",
+          "relatedTechId": "nage.o-uchi-gari"
         }
       ],
       "examChoiceGroup": "dan2-kata",
@@ -10852,15 +10873,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Step in and thrust both hands into uke's centre line, driving from the legs and hips and keeping the guard up.",
       "key_points": [
-        "Both hands arrive together.",
-        "Drive from the legs, not the arms.",
-        "Keep the chin down and the guard up.",
-        "Recover the guard."
+        "Step in and drive both hands into uke's centre line at the same moment.",
+        "Turn the hips and push from the back leg so the hands travel with the body.",
+        "Keep the chin down, the elbows soft and the guard up around the shoulders.",
+        "Recover both hands to the guard on the same line before the next action."
       ],
       "mistakes": [
-        "Leaning forward and losing balance.",
-        "Separating the hands.",
-        "Dropping the guard."
+        "Leaning forward and losing balance as the hands go out.",
+        "Separating the hands in time, so the strike arrives as two pushes.",
+        "Dropping the guard and leaving the head open after the thrust."
       ],
       "source": {
         "title": "MOROTE TSUKI",
@@ -10869,7 +10890,7 @@ window.ATLAS_DATA = {
         "start": 7
       },
       "hero": 2,
-      "order": 147,
+      "order": 146,
       "frames": [
         {
           "src": "cards/atemi.morote-tsuki/01.jpg",
@@ -10890,19 +10911,19 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "dan3",
-      "translation_es": "Empuje con las dos manos",
-      "literal_es": "morote (ambas manos) + tsuki (empuje)",
+      "translation_es": "Golpe con las dos manos",
+      "literal_es": "morote (ambas manos) + tsuki (golpe)",
       "cue_es": "Entra y empuja con las dos manos a la línea central de uke, impulsando con piernas y cadera y manteniendo la guardia.",
       "key_points_es": [
-        "Las dos manos llegan juntas.",
-        "Impulsa con las piernas, no con los brazos.",
-        "Barbilla abajo y guardia arriba.",
-        "Recupera la guardia."
+        "Entra y lleva las dos manos a la línea central de uke en el mismo momento.",
+        "Gira la cadera y empuja desde la pierna trasera para que las manos viajen con el cuerpo.",
+        "Mantén la barbilla baja, los codos flexibles y la guardia arriba con los hombros.",
+        "Recupera las dos manos a la guardia por la misma línea antes de la siguiente acción."
       ],
       "mistakes_es": [
-        "Echarse adelante y perder el equilibrio.",
-        "Separar las manos.",
-        "Bajar la guardia."
+        "Echarte adelante y perder el equilibrio cuando salen las manos.",
+        "Separar las manos en el tiempo, con lo que el golpe llega como dos empujes.",
+        "Bajar la guardia y dejar la cabeza abierta tras el golpe."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -10924,15 +10945,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Step and jump, drive the front kick with the ball of the foot while airborne, then land in guard with the hands up.",
       "key_points": [
-        "Jump from the back leg.",
-        "Kick with the ball of the foot.",
-        "Keep the hands in guard.",
-        "Land on the balls of the feet."
+        "Take a short step and jump from the back leg, driving the knee up first.",
+        "Snap the kick with the ball of the foot while airborne, toes pulled back.",
+        "Keep both hands in guard and your chin down throughout the jump and the landing.",
+        "Land on the balls of both feet with the knees bent and stay ready to move."
       ],
       "mistakes": [
-        "Jumping too high and losing the target.",
-        "Kicking with the toes.",
-        "Landing flat-footed and off balance."
+        "Jumping too high and losing sight of the target.",
+        "Kicking with the toes instead of the ball of the foot.",
+        "Landing flat-footed and off balance, with the guard down."
       ],
       "source": {
         "title": "7. Curso técnico de Jiu-Jitsu, 2016: Atemis",
@@ -10941,7 +10962,7 @@ window.ATLAS_DATA = {
         "start": 13
       },
       "hero": 2,
-      "order": 148,
+      "order": 147,
       "frames": [
         {
           "src": "cards/atemi.mae-tobi-geri/01.jpg",
@@ -10971,15 +10992,15 @@ window.ATLAS_DATA = {
       "literal_es": "mae (delante) + tobi (salto) + geri (patada)",
       "cue_es": "Da un paso y salta, lanza la patada frontal con la base de los dedos en el aire y aterriza en guardia con las manos arriba.",
       "key_points_es": [
-        "Salta desde la pierna trasera.",
-        "Patea con la base de los dedos.",
-        "Mantén las manos en guardia.",
-        "Aterriza sobre la base de los pies."
+        "Da un paso corto y salta desde la pierna trasera, subiendo primero la rodilla.",
+        "Lanza la patada con la base de los dedos en el aire, con los dedos recogidos.",
+        "Mantén las dos manos en guardia y la barbilla baja durante todo el salto.",
+        "Aterriza sobre la base de los dos pies con las rodillas flexionadas, listo para moverte."
       ],
       "mistakes_es": [
-        "Saltar demasiado alto y perder el objetivo.",
-        "Patear con los dedos.",
-        "Aterrizar con el pie plano y desequilibrado."
+        "Saltar demasiado alto y perder de vista el objetivo.",
+        "Patear con los dedos en vez de con la base del pie.",
+        "Aterrizar con el pie plano y desequilibrado, con la guardia baja."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "atemi",
@@ -10998,15 +11019,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Turn your back, look over the shoulder to find the target, then whip the heel in a hooking arc and recover facing uke.",
       "key_points": [
-        "Look before you kick.",
-        "The heel leads, the knee follows.",
-        "Keep the support knee soft.",
-        "Recover the guard."
+        "Turn your back and look over the shoulder to fix the target before the leg travels.",
+        "Chamber the knee, then whip the heel in a hooking arc past the target and back across it.",
+        "Keep the support knee soft and both hands up while you spin to find the target.",
+        "Recover facing uke with the kicking foot under your body and the hands high."
       ],
       "mistakes": [
-        "Kicking blind.",
-        "Straightening the support leg.",
-        "Spinning past the target."
+        "Kicking blind, with the head turned away from the target.",
+        "Straightening the support leg, which throws your weight off the arc.",
+        "Spinning past the target and finishing with your back to uke."
       ],
       "source": {
         "title": "Ura Mawashi Geri • Basic Dexterity / Flow Drill",
@@ -11017,7 +11038,7 @@ window.ATLAS_DATA = {
         "status": "review"
       },
       "hero": 2,
-      "order": 149,
+      "order": 148,
       "frames": [
         {
           "src": "cards/atemi.ushiro-ura-mawashi-geri/01.jpg",
@@ -11047,15 +11068,15 @@ window.ATLAS_DATA = {
       "literal_es": "ushiro (detrás) + ura (revés) + mawashi (giro) + geri (patada)",
       "cue_es": "Gira la espalda, mira por encima del hombro para encontrar el objetivo, lanza el talón en un arco de gancho y recupérate mirando a uke.",
       "key_points_es": [
-        "Mira antes de patear.",
-        "El talón guía, la rodilla acompaña.",
-        "Mantén la rodilla de apoyo flexible.",
-        "Recupera la guardia."
+        "Gira la espalda y mira por encima del hombro para fijar el objetivo antes de mover la pierna.",
+        "Recoge la rodilla y lanza el talón en un arco de gancho que pasa el objetivo y vuelve sobre él.",
+        "Mantén la rodilla de apoyo flexible y la guardia arriba mientras giras.",
+        "Recupérate mirando a uke, con el pie bajo el cuerpo y las manos altas."
       ],
       "mistakes_es": [
-        "Patear a ciegas.",
-        "Estirar la pierna de apoyo.",
-        "Girar más allá del objetivo."
+        "Patear a ciegas, con la cabeza girada lejos del objetivo.",
+        "Estirar la pierna de apoyo, que lanza tu peso fuera del arco.",
+        "Girar más allá del objetivo y acabar de espaldas a uke."
       ],
       "frames_ok": "review",
       "syllabusGroup": "atemi",
@@ -11074,15 +11095,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Receive the attack with the bottom of the fist, forearm vertical, and turn the wrist just enough to deflect it away from the centre line.",
       "key_points": [
-        "The bottom of the fist is the contact point.",
-        "Forearm vertical, elbow close.",
-        "Deflect, do not stop the attack dead.",
-        "Return to guard."
+        "Meet the attack with the bottom of the fist, forearm vertical and elbow close to the ribs.",
+        "Turn the wrist just enough to deflect the line past your centre, not to stop it dead.",
+        "Keep the other hand in guard and your weight centred over both feet.",
+        "Return the fist to the guard along the same line once the attack is past."
       ],
       "mistakes": [
-        "Blocking with the knuckles.",
-        "Elbow wide and disconnected.",
-        "Leaning into the block."
+        "Blocking with the knuckles instead of the bottom of the fist.",
+        "Elbow wide and disconnected, which leaves the block without a frame.",
+        "Leaning into the block and losing the base behind it."
       ],
       "source": {
         "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 3º DAN, 2001",
@@ -11091,7 +11112,7 @@ window.ATLAS_DATA = {
         "start": 209
       },
       "hero": 2,
-      "order": 150,
+      "order": 149,
       "frames": [
         {
           "src": "cards/uke.tetsui-uke/01.jpg",
@@ -11116,15 +11137,15 @@ window.ATLAS_DATA = {
       "literal_es": "tetsui (puño martillo) + uke (bloqueo)",
       "cue_es": "Recibe el ataque con la base del puño, antebrazo vertical, y gira la muñeca lo justo para desviarlo de la línea central.",
       "key_points_es": [
-        "La base del puño es el punto de contacto.",
-        "Antebrazo vertical, codo cerca.",
-        "Desvía, no pares el ataque en seco.",
-        "Vuelve a la guardia."
+        "Recibe el ataque con la base del puño, el antebrazo vertical y el codo cerca de las costillas.",
+        "Gira la muñeca lo justo para desviar la línea fuera de tu centro, no para pararla en seco.",
+        "Mantén la otra mano en guardia y el peso centrado sobre los dos pies.",
+        "Vuelve con el puño a la guardia por la misma línea cuando el ataque ha pasado."
       ],
       "mistakes_es": [
-        "Bloquear con los nudillos.",
-        "Codo abierto y desconectado.",
-        "Echarse sobre el bloqueo."
+        "Bloquear con los nudillos en vez de con la base del puño.",
+        "Codo abierto y desconectado, que deja el bloqueo sin estructura.",
+        "Echarte sobre el bloqueo y perder la base que lo sostiene."
       ],
       "frames_ok": "review",
       "syllabusGroup": "uke",
@@ -11146,15 +11167,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Drop the forearm and fist downwards across the attack, letting your body sink so the block lands with weight, not with the arm alone.",
       "key_points": [
-        "Sink the body with the arm.",
-        "Contact with the forearm, not the wrist.",
-        "Keep the other hand in guard.",
-        "Return to guard."
+        "Drop the forearm and fist diagonally across the attack, leading with the forearm edge.",
+        "Sink your body with the arm so the block lands with weight, not with the arm alone.",
+        "Keep the other hand in guard and your chin tucked behind the blocking arm.",
+        "Return to guard along the same line and reset your stance behind the block."
       ],
       "mistakes": [
-        "Blocking with a straight arm.",
-        "Dropping the other hand.",
-        "Bending at the waist."
+        "Blocking with a straight arm, which has no structure behind it.",
+        "Dropping the other hand and opening the guard as you sink.",
+        "Bending at the waist instead of sinking with the knees."
       ],
       "source": {
         "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 3º DAN, 2001",
@@ -11163,7 +11184,7 @@ window.ATLAS_DATA = {
         "start": 227
       },
       "hero": 2,
-      "order": 151,
+      "order": 150,
       "frames": [
         {
           "src": "cards/uke.otoshi-uke/01.jpg",
@@ -11188,15 +11209,15 @@ window.ATLAS_DATA = {
       "literal_es": "otoshi (caída) + uke (bloqueo)",
       "cue_es": "Baja el antebrazo y el puño en diagonal sobre el ataque, hundiendo el cuerpo para que el bloqueo llegue con peso, no solo con el brazo.",
       "key_points_es": [
-        "Hunde el cuerpo con el brazo.",
-        "Contacto con el antebrazo, no con la muñeca.",
-        "Mantén la otra mano en guardia.",
-        "Vuelve a la guardia."
+        "Baja el antebrazo y el puño en diagonal sobre el ataque, guiando con el canto del antebrazo.",
+        "Hunde el cuerpo con el brazo para que el bloqueo llegue con peso, no solo con el brazo.",
+        "Mantén la otra mano en guardia y la barbilla recogida tras el brazo que bloquea.",
+        "Vuelve a la guardia por la misma línea y reajusta la postura detrás del bloqueo."
       ],
       "mistakes_es": [
-        "Bloquear con el brazo recto.",
-        "Bajar la otra mano.",
-        "Doblar la cintura."
+        "Bloquear con el brazo recto, que no tiene estructura detrás.",
+        "Bajar la otra mano y abrir la guardia al hundirte.",
+        "Doblar la cintura en vez de hundirte con las rodillas."
       ],
       "frames_ok": "review",
       "syllabusGroup": "uke",
@@ -11215,15 +11236,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Turn in and drop low under uke's centre, pulling the sleeve and collar over your shoulder without lifting them.",
       "key_points": [
-        "Drop, do not lift.",
-        "Keep uke's arm tight to your shoulder.",
-        "Turn your head to clear the space.",
-        "Control the landing."
+        "Turn in and drop your hips below uke's centre; this throw drops, it does not lift.",
+        "Keep uke's arm tight across your shoulder with the sleeve grip pulling down.",
+        "Turn your head to the free side so uke's body clears your neck on the way down.",
+        "Guide uke down in front of you and keep the sleeve until the landing."
       ],
       "mistakes": [
-        "Trying to lift with the back.",
-        "Losing the sleeve grip.",
-        "Turning too far."
+        "Trying to lift with the back instead of dropping under uke's centre.",
+        "Losing the sleeve grip on the turn, so uke steps away.",
+        "Turning too far and putting your back square to uke's chest."
       ],
       "source": {
         "title": "背負落 / Seoi-otoshi",
@@ -11232,7 +11253,7 @@ window.ATLAS_DATA = {
         "start": 11
       },
       "hero": 2,
-      "order": 152,
+      "order": 151,
       "frames": [
         {
           "src": "cards/nage.seoi-otoshi/01.jpg",
@@ -11262,15 +11283,15 @@ window.ATLAS_DATA = {
       "literal_es": "seoi (hombro) + otoshi (caída)",
       "cue_es": "Gira y baja bajo el centro de uke, tirando de manga y solapa sobre tu hombro sin levantarlo.",
       "key_points_es": [
-        "Baja, no levantes.",
-        "Mantén el brazo de uke pegado a tu hombro.",
-        "Gira la cabeza para dejar espacio.",
-        "Controla la caída."
+        "Gira y baja la cadera por debajo del centro de uke; esta proyección baja, no levanta.",
+        "Mantén el brazo de uke pegado a tu hombro con la manga tirando hacia abajo.",
+        "Gira la cabeza al lado libre para que el cuerpo de uke pase por tu cuello.",
+        "Guía a uke al suelo delante de ti y mantén la manga hasta el aterrizaje."
       ],
       "mistakes_es": [
-        "Intentar levantar con la espalda.",
-        "Soltar la manga.",
-        "Girar demasiado."
+        "Intentar levantar con la espalda en vez de bajar bajo el centro de uke.",
+        "Soltar la manga al girar, con lo que uke se aparta.",
+        "Girar demasiado y poner la espalda de frente al pecho de uke."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -11289,15 +11310,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Grip the trouser leg and collar, pull uke's balance forward, scoop the leg and topple them straight down.",
       "key_points": [
-        "Pull the balance forward first.",
-        "Scoop the leg, do not kick it.",
-        "Drop your hips as you topple.",
-        "Keep control of the leg."
+        "Grip the trouser leg at the knee and the collar, and pull uke's balance forward.",
+        "Scoop the leg with your forearm as you drop your hips, not with a kick.",
+        "Topple uke straight down over the trapped leg, keeping the leg controlled.",
+        "Follow uke to the mat and settle your weight before releasing the leg."
       ],
       "mistakes": [
-        "Pulling up instead of forward.",
-        "Kicking the leg.",
-        "Falling on top of uke."
+        "Pulling up instead of forward, which leaves uke standing.",
+        "Kicking the leg instead of scooping it, so uke steps out.",
+        "Falling on top of uke with your full weight."
       ],
       "source": {
         "title": "朽木倒 / Kuchiki-taoshi",
@@ -11306,7 +11327,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 153,
+      "order": 152,
       "frames": [
         {
           "src": "cards/nage.kuchiki-taoshi/01.jpg",
@@ -11336,15 +11357,15 @@ window.ATLAS_DATA = {
       "literal_es": "kuchiki (árbol seco) + taoshi (derribo)",
       "cue_es": "Agarra el pantalón y la solapa, tira del equilibrio de uke hacia delante, recoge la pierna y derríbalo recto.",
       "key_points_es": [
-        "Tira del equilibrio primero.",
-        "Recoge la pierna, no la patees.",
-        "Baja la cadera al derribar.",
-        "Mantén el control de la pierna."
+        "Agarra el pantalón a la altura de la rodilla y la solapa, y tira del equilibrio de uke.",
+        "Recoge la pierna con el antebrazo mientras bajas la cadera, no con una patada.",
+        "Derriba a uke recto sobre la pierna atrapada, manteniendo el control de la pierna.",
+        "Acompaña a uke al tatami y asienta tu peso antes de soltar la pierna."
       ],
       "mistakes_es": [
-        "Tirar hacia arriba en vez de adelante.",
-        "Patear la pierna.",
-        "Caer encima de uke."
+        "Tirar hacia arriba en vez de adelante, con lo que uke sigue de pie.",
+        "Patear la pierna en vez de recogerla, con lo que uke sale.",
+        "Caer encima de uke con todo tu peso."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -11363,15 +11384,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Turn in, wrap your leg around uke's legs and wheel them over your hip while the hands turn the collar and sleeve.",
       "key_points": [
-        "Wrap the leg before turning.",
-        "Keep uke close.",
-        "Wheel, do not lift.",
-        "Control the landing."
+        "Turn in and wrap your near leg around uke's legs before the hips start to turn.",
+        "Keep uke close with the collar and sleeve so they cannot step out of the wrap.",
+        "Wheel uke over your hip with the whole body; the leg blocks, it does not kick.",
+        "Keep the grip through the landing and settle uke flat on the mat beside you."
       ],
       "mistakes": [
-        "Kicking the leg instead of wrapping.",
-        "Turning without kuzushi.",
-        "Letting uke step out."
+        "Kicking the leg instead of wrapping it around uke's legs.",
+        "Turning without kuzushi, so uke keeps their feet and stands you up.",
+        "Letting uke step out of the wrap before the wheel starts."
       ],
       "source": {
         "title": "足車 / Ashi-guruma",
@@ -11380,7 +11401,7 @@ window.ATLAS_DATA = {
         "start": 8
       },
       "hero": 2,
-      "order": 154,
+      "order": 153,
       "frames": [
         {
           "src": "cards/nage.ashi-guruma/01.jpg",
@@ -11410,15 +11431,15 @@ window.ATLAS_DATA = {
       "literal_es": "ashi (pierna) + guruma (rueda)",
       "cue_es": "Gira, envuelve las piernas de uke con tu pierna y gíralo sobre tu cadera mientras las manos giran solapa y manga.",
       "key_points_es": [
-        "Envuelve la pierna antes de girar.",
-        "Mantén a uke cerca.",
-        "Gira, no levantes.",
-        "Controla la caída."
+        "Gira y envuelve las piernas de uke con tu pierna cercana antes de que giren las caderas.",
+        "Mantén a uke cerca con solapa y manga para que no pueda salir del envoltorio.",
+        "Gira a uke sobre tu cadera con todo el cuerpo; la pierna bloquea, no patea.",
+        "Mantén el agarre durante la caída y deja a uke plano en el tatami junto a ti."
       ],
       "mistakes_es": [
-        "Patear la pierna en vez de envolverla.",
-        "Girar sin kuzushi.",
-        "Dejar que uke salga."
+        "Patear la pierna en vez de envolver con ella las piernas de uke.",
+        "Girar sin kuzushi, con lo que uke conserva los pies y te levanta.",
+        "Dejar que uke salga del envoltorio antes de que empiece la rueda."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -11437,15 +11458,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "When uke blocks your first hip, switch your hip to the other side and throw from the new position without losing the grip.",
       "key_points": [
-        "Feel the block before switching.",
-        "Move the hip, not the hands.",
-        "Keep uke loaded.",
-        "Finish with control."
+        "Feel the block on the first hip before you change sides.",
+        "Switch the hip under uke while the hands keep the collar and sleeve loaded.",
+        "Keep uke's weight on your hips through the change; do not let them settle.",
+        "Finish with the same hip rotation and control the landing."
       ],
       "mistakes": [
-        "Switching too late.",
-        "Releasing the grip.",
-        "Losing the balance during the change."
+        "Switching too late, when uke has already settled their weight on the first hip.",
+        "Releasing the grip as you change sides, which lets uke step away.",
+        "Losing your balance during the change and pulling uke over on top of you."
       ],
       "source": {
         "title": "移腰 / Utsuri-goshi",
@@ -11454,7 +11475,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 155,
+      "order": 154,
       "frames": [
         {
           "src": "cards/nage.utsuri-goshi/01.jpg",
@@ -11484,15 +11505,15 @@ window.ATLAS_DATA = {
       "literal_es": "utsuri (cambio) + goshi (cadera)",
       "cue_es": "Cuando uke bloquea tu primera cadera, cambia la cadera al otro lado y proyecta desde la nueva posición sin soltar el agarre.",
       "key_points_es": [
-        "Siente el bloqueo antes de cambiar.",
-        "Mueve la cadera, no las manos.",
-        "Mantén a uke cargado.",
-        "Termina controlando."
+        "Siente el bloqueo en la primera cadera antes de cambiar de lado.",
+        "Cambia la cadera debajo de uke mientras las manos mantienen solapa y manga cargadas.",
+        "Mantén el peso de uke sobre tus caderas durante el cambio; no lo dejes asentarse.",
+        "Remata con el mismo giro de cadera y controla la caída."
       ],
       "mistakes_es": [
-        "Cambiar demasiado tarde.",
-        "Soltar el agarre.",
-        "Perder el equilibrio durante el cambio."
+        "Cambiar demasiado tarde, cuando uke ya ha asentado el peso en la primera cadera.",
+        "Soltar el agarre al cambiar de lado, con lo que uke se aparta.",
+        "Perder el equilibrio durante el cambio y arrastrar a uke encima de ti."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -11511,15 +11532,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Control the arm and turn uke's body over in a rotation, using the grip and your own turn rather than strength.",
       "key_points": [
-        "Control the arm before turning.",
-        "Turn under uke's centre.",
-        "Keep the grip through the rotation.",
-        "Control the landing."
+        "Control the arm at the wrist and elbow before your body starts to turn.",
+        "Turn under uke's centre and let your whole body rotate the arm, not your hands.",
+        "Keep the grip through the rotation and uke's arm close to your chest.",
+        "Guide uke down in the direction of the turn and stay balanced on your feet."
       ],
       "mistakes": [
-        "Pulling with the arm alone.",
-        "Turning away from uke.",
-        "Releasing at the top."
+        "Pulling with the arm alone instead of turning the body under uke.",
+        "Turning away from uke, which opens the space instead of closing it.",
+        "Releasing at the top of the rotation and letting uke fall."
       ],
       "source": {
         "title": "KAITEN NAGE",
@@ -11528,7 +11549,7 @@ window.ATLAS_DATA = {
         "start": 6
       },
       "hero": 2,
-      "order": 156,
+      "order": 155,
       "frames": [
         {
           "src": "cards/nage.kaiten-nage/01.jpg",
@@ -11544,11 +11565,6 @@ window.ATLAS_DATA = {
           "src": "cards/nage.kaiten-nage/03.jpg",
           "phase": "Throw",
           "source_time": 19
-        },
-        {
-          "src": "cards/nage.kaiten-nage/04.jpg",
-          "phase": "Landing",
-          "source_time": 26
         }
       ],
       "views": 0,
@@ -11558,17 +11574,17 @@ window.ATLAS_DATA = {
       "literal_es": "kaiten (rotación) + nage (proyección)",
       "cue_es": "Controla el brazo y gira el cuerpo de uke en rotación, usando el agarre y tu propio giro en vez de la fuerza.",
       "key_points_es": [
-        "Controla el brazo antes de girar.",
-        "Gira bajo el centro de uke.",
-        "Mantén el agarre durante la rotación.",
-        "Controla la caída."
+        "Controla el brazo en la muñeca y el codo antes de que tu cuerpo empiece a girar.",
+        "Gira bajo el centro de uke y deja que todo tu cuerpo rote el brazo, no las manos.",
+        "Mantén el agarre durante la rotación y el brazo de uke cerca de tu pecho.",
+        "Guía a uke en la dirección del giro y mantente de pie, sin seguirlo al suelo."
       ],
       "mistakes_es": [
-        "Tirar solo con el brazo.",
-        "Girar alejándote de uke.",
-        "Soltar en lo alto."
+        "Tirar solo con el brazo en vez de girar el cuerpo bajo uke.",
+        "Girar alejándote de uke, que abre el espacio en vez de cerrarlo.",
+        "Soltar en lo alto de la rotación y dejar caer a uke."
       ],
-      "frames_ok": "ok",
+      "frames_ok": "review",
       "syllabusGroup": "nage",
       "examinedAt": [
         "dan3"
@@ -11585,15 +11601,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Jump or step in and scissor the legs around uke's body to take them down. High injury risk: controlled dojo practice only, never on a hard surface.",
       "key_points": [
-        "This is a high-risk throw; practise only under supervision.",
-        "Scissor around the body, not the knee.",
-        "Control uke's fall with the hands.",
-        "Release the legs on landing."
+        "This is a high-risk throw: practise it only under supervision and never on a hard surface.",
+        "Scissor around uke's body at hip level, never across the knee or the shin.",
+        "Control uke's fall with the hands on the collar and sleeve as they go over.",
+        "Release the legs as soon as uke lands and move straight up into the pin."
       ],
       "mistakes": [
-        "Scissoring the knee.",
-        "Landing on uke's leg.",
-        "Trying it at speed before the shape is safe."
+        "Scissoring the knee, which is how this throw breaks legs.",
+        "Landing on uke's leg with your body weight.",
+        "Trying it at speed before the shape is safe and supervised."
       ],
       "source": {
         "title": "KANI BASAMI",
@@ -11602,7 +11618,7 @@ window.ATLAS_DATA = {
         "start": 7
       },
       "hero": 2,
-      "order": 157,
+      "order": 156,
       "frames": [
         {
           "src": "cards/nage.kani-basami/01.jpg",
@@ -11632,15 +11648,15 @@ window.ATLAS_DATA = {
       "literal_es": "kani (cangrejo) + basami (tijeras)",
       "cue_es": "Salta o entra y tijera las piernas alrededor del cuerpo de uke para derribarlo. Alto riesgo de lesión: solo en el dojo y con control, nunca en superficie dura.",
       "key_points_es": [
-        "Proyección de alto riesgo; practica solo bajo supervisión.",
-        "Tijera alrededor del cuerpo, no de la rodilla.",
-        "Controla la caída de uke con las manos.",
-        "Suelta las piernas al aterrizar."
+        "Es una proyección de alto riesgo: practícala solo bajo supervisión y nunca en superficie dura.",
+        "Tijera alrededor del cuerpo de uke a la altura de la cadera, nunca sobre la rodilla.",
+        "Controla la caída de uke con las manos en la solapa y la manga mientras gira.",
+        "Suelta las piernas en cuanto uke aterrice y sube directo al control encima."
       ],
       "mistakes_es": [
-        "Tijerar la rodilla.",
-        "Caer sobre la pierna de uke.",
-        "Probarlo a velocidad antes de que la forma sea segura."
+        "Tijerar la rodilla, que es como esta proyección rompe piernas.",
+        "Aterrizar sobre la pierna de uke con el peso del cuerpo.",
+        "Probarlo a velocidad antes de que la forma sea segura y esté supervisada."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -11659,15 +11675,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Trap uke's arm with your leg, keep the elbow isolated and extend it slowly. This is the Kodokan ude-hishigi-ashi-gatame, not the osaekomi pin.",
       "key_points": [
-        "Trap the arm before extending.",
-        "Keep the elbow against the leg.",
-        "Apply slowly.",
-        "Release on the tap."
+        "Trap uke's arm between your legs and pinch the knee before you extend anything.",
+        "Keep the elbow against your leg and the wrist controlled with both hands.",
+        "Extend the elbow slowly with your hips and thighs, not with a jerk of the arms.",
+        "Release on the first tap; the elbow is a hinge and does not bend backwards."
       ],
       "mistakes": [
-        "Jerking the elbow.",
-        "Losing the leg trap.",
-        "Holding after the tap."
+        "Jerking the elbow instead of extending it with the hips.",
+        "Losing the leg trap, so uke pulls the arm free.",
+        "Holding after the tap, which damages the joint."
       ],
       "source": {
         "title": "腕挫脚固 / Ude-hishigi-ashi-gatame",
@@ -11676,7 +11692,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 158,
+      "order": 157,
       "frames": [
         {
           "src": "cards/katame.ashi-gatame/01.jpg",
@@ -11706,15 +11722,15 @@ window.ATLAS_DATA = {
       "literal_es": "ashi (pierna) + gatame (control)",
       "cue_es": "Atrapa el brazo de uke con la pierna, aísla el codo y estíralo despacio. Es el ude-hishigi-ashi-gatame del Kodokan, no la inmovilización ashi-gatame.",
       "key_points_es": [
-        "Atrapa el brazo antes de estirar.",
-        "Mantén el codo contra la pierna.",
-        "Aplica despacio.",
-        "Suelta con la palmada."
+        "Atrapa el brazo de uke entre tus piernas y cierra la rodilla antes de estirar nada.",
+        "Mantén el codo contra tu pierna y la muñeca controlada con las dos manos.",
+        "Estira el codo despacio con cadera y muslos, no con un tirón de brazos.",
+        "Suelta con la primera palmada; el codo es una bisagra y no dobla hacia atrás."
       ],
       "mistakes_es": [
-        "Dar tirones al codo.",
-        "Perder la trampa de la pierna.",
-        "Mantener después de la palmada."
+        "Dar tirones al codo en vez de estirarlo con la cadera.",
+        "Perder la trampa de la pierna, con lo que uke saca el brazo.",
+        "Mantener después de la palmada, que daña la articulación."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -11733,15 +11749,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Isolate one finger, control the hand and bend or twist the joint slowly. It is a small joint: a little pressure goes a long way.",
       "key_points": [
-        "Isolate one finger at a time.",
-        "Control the hand, not just the finger.",
-        "Apply very slowly.",
-        "Release on the tap."
+        "Isolate one finger at a time and control the whole hand before you bend anything.",
+        "Bend or twist the joint along its natural line, slowly and with two fingers.",
+        "Keep the pressure light: a finger joint takes very little force to lock.",
+        "Release the moment uke taps; never test how far the finger joint will go."
       ],
       "mistakes": [
-        "Bending several fingers at once.",
-        "Jerking the joint.",
-        "No hand control."
+        "Bending several fingers at once, so the load spreads and one joint jams.",
+        "Jerking the joint instead of loading it slowly.",
+        "Losing the hand control, so uke twists out and the finger takes the force."
       ],
       "source": {
         "title": "Kata Guruma & Yubi Kansetsu • Jujitsu Self Defense",
@@ -11750,7 +11766,7 @@ window.ATLAS_DATA = {
         "start": 58
       },
       "hero": 2,
-      "order": 159,
+      "order": 158,
       "frames": [
         {
           "src": "cards/katame.yubi-kansetsu/01.jpg",
@@ -11780,15 +11796,15 @@ window.ATLAS_DATA = {
       "literal_es": "yubi (dedo) + kansetsu (articulación)",
       "cue_es": "Aísla un dedo, controla la mano y dobla o gira la articulación despacio. Es una articulación pequeña: poca presión basta.",
       "key_points_es": [
-        "Aísla un dedo cada vez.",
-        "Controla la mano, no solo el dedo.",
-        "Aplica muy despacio.",
-        "Suelta con la palmada."
+        "Aísla un dedo cada vez y controla toda la mano antes de doblar nada.",
+        "Dobla o gira la articulación en su línea natural, despacio y con dos dedos.",
+        "Mantén la presión ligera: una articulación pequeña necesita muy poca fuerza.",
+        "Suelta en el momento en que uke palmee; nunca pruebes hasta dónde llega el dedo."
       ],
       "mistakes_es": [
-        "Doblar varios dedos a la vez.",
-        "Dar tirones a la articulación.",
-        "Sin control de la mano."
+        "Doblar varios dedos a la vez, con lo que una articulación se bloquea.",
+        "Dar tirones a la articulación en vez de cargarla despacio.",
+        "Perder el control de la mano, con lo que uke gira y el dedo se lleva la fuerza."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -11807,26 +11823,26 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Control the neck and apply slow pressure. The neck is the highest-risk joint in the programme: no cranking, no jerking, and release on the first signal.",
       "key_points": [
-        "Control before pressure.",
-        "No cranking or twisting.",
-        "Watch for the tap at all times.",
-        "Release completely."
+        "Control the head and neck with both hands before any pressure is applied.",
+        "Apply slow pressure only, with no cranking, twisting or sudden changes.",
+        "Watch uke's hands and face at all times for the tap or any sign of pain.",
+        "Release completely on the first signal; the neck is the highest-risk joint here."
       ],
       "mistakes": [
-        "Applying pressure before control.",
-        "Cranking the neck.",
-        "Holding after the tap."
+        "Applying pressure before control, so the neck takes a sudden load.",
+        "Cranking or twisting the neck to force a reaction.",
+        "Holding after the tap, which risks the spinal cord."
       ],
       "source": {
         "title": "7 Kansetsu-waza - Kubi-hishigi",
         "channel": "FMT Budo",
         "url": "https://www.youtube.com/watch?v=WC-8iykvkWo",
-        "start": 5,
+        "start": 11.4,
         "note": "Kubi Kansetsu is a federation/Aikido-shaped neck control with no Kodokan equivalent. The clip shows a jujutsu neck lock; an instructor must sign off the RFEJYDA detail.",
         "status": "review"
       },
       "hero": 2,
-      "order": 160,
+      "order": 159,
       "frames": [
         {
           "src": "cards/katame.kubi-kansetsu/01.jpg",
@@ -11851,15 +11867,15 @@ window.ATLAS_DATA = {
       "literal_es": "kubi (cuello) + kansetsu (articulación)",
       "cue_es": "Controla el cuello y aplica presión despacio. El cuello es la articulación de mayor riesgo del programa: sin tirones, sin giros bruscos y suelta a la primera señal.",
       "key_points_es": [
-        "Controla antes de presionar.",
-        "Sin giros ni tirones.",
-        "Vigila la palmada en todo momento.",
-        "Suelta del todo."
+        "Controla la cabeza y el cuello con las dos manos antes de aplicar presión.",
+        "Aplica solo presión lenta, sin giros, tirones ni cambios bruscos de dirección.",
+        "Vigila las manos y la cara de uke para ver la palmada o cualquier señal de dolor.",
+        "Suelta del todo a la primera señal; el cuello es la articulación de mayor riesgo."
       ],
       "mistakes_es": [
-        "Presionar antes de controlar.",
-        "Girar el cuello con fuerza.",
-        "Mantener después de la palmada."
+        "Presionar antes de controlar, con lo que el cuello recibe una carga súbita.",
+        "Girar o forzar el cuello para provocar una reacción.",
+        "Mantener después de la palmada, que arriesga la médula."
       ],
       "frames_ok": "review",
       "syllabusGroup": "katame",
@@ -11878,15 +11894,15 @@ window.ATLAS_DATA = {
       "kind": "form",
       "cue": "Eight defences with a short wooden stick. Uke grabs or attacks; tori controls the arm and, where the form asks, ends with a throw. The tribunal asks for this form or Tanto Jitsu no Kata.",
       "key_points": [
-        "Wooden replica only; the work is simulated.",
-        "Step 2 has a follow-up sequence, kept as a note.",
-        "The stick is a control, not a club.",
-        "The form is one of two at the exam."
+        "Wooden replica only; every strike and lock is simulated with a qualified instructor.",
+        "Grip the stick lightly and control the arm that holds it, not the stick itself.",
+        "Step 2 has a follow-up sequence; keep its rhythm instead of rushing the second part.",
+        "Finish each defence under control and return to guard before the next attack."
       ],
       "mistakes": [
-        "Gripping the stick too tight.",
-        "Losing the arm control.",
-        "Rushing the follow-up."
+        "Gripping the stick so tight that your forearm locks and you lose the arm control.",
+        "Chasing the stick instead of controlling the arm that holds it.",
+        "Rushing the follow-up in step 2 and losing the rhythm of the form."
       ],
       "source": {
         "title": "Tambo Jitsu No Kata",
@@ -11895,7 +11911,7 @@ window.ATLAS_DATA = {
         "start": 24
       },
       "hero": 2,
-      "order": 161,
+      "order": 160,
       "frames": [
         {
           "src": "cards/kata.tambo-jitsu-no-kata/01.jpg",
@@ -11953,17 +11969,17 @@ window.ATLAS_DATA = {
       "literal_es": "tambo (bastón corto) + jitsu (arte) + no (de) + kata (forma)",
       "cue_es": "Ocho defensas con un bastón corto de madera. Uke agarra o ataca; tori controla el brazo y, cuando la kata lo pide, termina con proyección. El tribunal pide esta kata o Tanto Jitsu no Kata.",
       "key_points_es": [
-        "Solo réplica de madera; el trabajo es simulado.",
-        "El paso 2 tiene una secuencia posterior, conservada como nota.",
-        "El bastón es un control, no un garrote.",
-        "La kata es una de dos en el examen."
+        "Solo réplica de madera; cada golpe y luxación es simulado con un instructor cualificado.",
+        "Agarra el bastón con suavidad y controla el brazo que lo sostiene, no el bastón.",
+        "El paso 2 tiene una secuencia posterior; mantén su ritmo en vez de correr la segunda parte.",
+        "Termina cada defensa con control y vuelve a la guardia antes del siguiente ataque."
       ],
       "mistakes_es": [
-        "Agarra el bastón demasiado fuerte.",
-        "Perder el control del brazo.",
-        "Correr la secuencia posterior."
+        "Agarra el bastón tan fuerte que el antebrazo se bloquea y pierdes el control.",
+        "Ir a por el bastón en vez de controlar el brazo que lo sostiene.",
+        "Correr la secuencia posterior del paso 2 y perder el ritmo de la forma."
       ],
-      "frames_ok": "ok",
+      "frames_ok": "review",
       "syllabusGroup": "kata",
       "examinedAt": [
         "dan3"
@@ -11971,48 +11987,65 @@ window.ATLAS_DATA = {
       "sequence": [
         {
           "n": 1,
-          "attack": "Grip right hand / right wrist",
-          "defence": "Nikyo with tambo"
+          "attack": "Grip of the right hand / right wrist",
+          "attack_es": "Agarre de la mano derecha / muñeca derecha",
+          "defence": "Nikyo with tambo",
+          "defence_es": "Nikyo con tambo"
         },
         {
           "n": 2,
           "attack": "Migi Oi Tsuki",
+          "attack_es": "Migi Oi Tsuki",
           "defence": "Migi Shuto Uke with tambo",
-          "note": "Follow-up in the official text: mawashi geri, yoko geri to the knee, nami juji jime with tambo from behind."
+          "defence_es": "Migi Shuto Uke con tambo",
+          "note": "Follow-up in the official text: mawashi geri, yoko geri to the knee, nami juji jime with tambo from behind.",
+          "note_es": "Continuación en el texto oficial: mawashi geri, yoko geri a la rodilla y nami juji jime con tambo por detrás."
         },
         {
           "n": 3,
-          "attack": "Attack from above downward",
-          "defence": "Sankyo"
+          "attack": "Downward attack from above",
+          "attack_es": "Ataque descendente desde arriba",
+          "defence": "Sankyo",
+          "defence_es": "Sankyo"
         },
         {
           "n": 4,
-          "attack": "Attack from above downward",
+          "attack": "Downward attack from above",
+          "attack_es": "Ataque descendente desde arriba",
           "defence": "Migi Ippon Seoi Nage",
+          "defence_es": "Migi Ippon Seoi Nage",
           "relatedTechId": "nage.seoi-nage"
         },
         {
           "n": 5,
           "attack": "Oblique attack",
+          "attack_es": "Ataque oblicuo",
           "defence": "Shiho Nage",
+          "defence_es": "Shiho Nage",
           "techId": "nage.shiho-nage"
         },
         {
           "n": 6,
           "attack": "Oblique attack",
+          "attack_es": "Ataque oblicuo",
           "defence": "Hidari Kata Ude Kansetsu, Migi Koshi Nage",
-          "relatedTechId": "nage.koshi-guruma"
+          "defence_es": "Hidari Kata Ude Kansetsu, Migi Koshi Nage",
+          "relatedTechId": "nage.koshi-nage"
         },
         {
           "n": 7,
           "attack": "Zig-zag attack",
+          "attack_es": "Ataque en zigzag",
           "defence": "Morote Uke, Migi O Soto Otoshi",
+          "defence_es": "Morote Uke, Migi O Soto Otoshi",
           "techId": "nage.o-soto-otoshi"
         },
         {
           "n": 8,
           "attack": "Reverse attack",
+          "attack_es": "Ataque inverso",
           "defence": "Waki Gatame, Migi Kote Gaeshi",
+          "defence_es": "Waki Gatame, Migi Kote Gaeshi",
           "techId": "katame.waki-gatame"
         }
       ],
@@ -12030,15 +12063,15 @@ window.ATLAS_DATA = {
       "kind": "form",
       "cue": "Eight knife defences, practised with a wooden replica and a qualified instructor. Tori controls the blade arm and finishes with a lock or a throw. The tribunal asks for this form or Tambo Jitsu no Kata.",
       "key_points": [
-        "Wooden replica only; never a live blade.",
-        "Control the blade arm, not the knife.",
-        "Step 4 uses the fifth wrist lock, Gokyo.",
-        "The form is one of two at the exam."
+        "Wooden replica only, with a qualified instructor: never a live blade, even a dull one.",
+        "Control the blade arm at the wrist and elbow; do not reach for the knife.",
+        "Step 4 uses the fifth wrist lock, Gokyo, applied slowly and released on the tap.",
+        "Move off the line of the blade before you take the arm, and reset after each defence."
       ],
       "mistakes": [
-        "Reaching for the blade.",
-        "Losing the arm control.",
-        "Practising without an instructor."
+        "Reaching for the blade instead of controlling the arm that holds it.",
+        "Losing the arm control halfway, so the replica ends up pointing at you.",
+        "Practising without an instructor or with anything other than a wooden replica."
       ],
       "source": {
         "title": "Tanto Jitsu No Kata",
@@ -12047,7 +12080,7 @@ window.ATLAS_DATA = {
         "start": 28
       },
       "hero": 2,
-      "order": 162,
+      "order": 161,
       "frames": [
         {
           "src": "cards/kata.tanto-jitsu-no-kata/01.jpg",
@@ -12105,17 +12138,17 @@ window.ATLAS_DATA = {
       "literal_es": "tanto (cuchillo) + jitsu (arte) + no (de) + kata (forma)",
       "cue_es": "Ocho defensas contra cuchillo, practicadas con réplica de madera y un instructor cualificado. Tori controla el brazo del arma y termina con luxación o proyección. El tribunal pide esta kata o Tambo Jitsu no Kata.",
       "key_points_es": [
-        "Solo réplica de madera; nunca una hoja real.",
-        "Controla el brazo del arma, no el cuchillo.",
-        "El paso 4 usa la quinta luxación, Gokyo.",
-        "La kata es una de dos en el examen."
+        "Solo réplica de madera y con un instructor cualificado: nunca una hoja real, ni sin filo.",
+        "Controla el brazo del arma en muñeca y codo; no vayas a por el cuchillo.",
+        "El paso 4 usa la quinta luxación de muñeca, Gokyo, aplicada despacio y soltada con la palmada.",
+        "Sal de la línea de la hoja antes de tomar el brazo y reajusta tras cada defensa."
       ],
       "mistakes_es": [
-        "Ir a por la hoja.",
-        "Perder el control del brazo.",
-        "Practicar sin instructor."
+        "Ir a por la hoja en vez de controlar el brazo que la sostiene.",
+        "Perder el control del brazo a medio camino, con la réplica apuntándote.",
+        "Practicar sin instructor o con algo que no sea una réplica de madera."
       ],
-      "frames_ok": "ok",
+      "frames_ok": "review",
       "syllabusGroup": "kata",
       "examinedAt": [
         "dan3"
@@ -12123,51 +12156,68 @@ window.ATLAS_DATA = {
       "sequence": [
         {
           "n": 1,
-          "attack": "Collar grip, blade at left neck",
+          "attack": "Collar grip, blade at the left neck",
+          "attack_es": "Agarre de solapa, hoja al cuello izquierdo",
           "defence": "Waki Gatame",
+          "defence_es": "Waki Gatame",
           "techId": "katame.waki-gatame"
         },
         {
           "n": 2,
-          "attack": "Grip, blade forward at right side",
+          "attack": "Grip, blade forward at the right side",
+          "attack_es": "Agarre, hoja adelante al costado derecho",
           "defence": "Migi Harai Goshi",
+          "defence_es": "Migi Harai Goshi",
           "techId": "nage.harai-goshi"
         },
         {
           "n": 3,
           "attack": "Circular attack, blade forward",
+          "attack_es": "Ataque circular, hoja adelante",
           "defence": "Ude Gatame",
+          "defence_es": "Ude Gatame",
           "techId": "katame.ude-gatame"
         },
         {
           "n": 4,
           "attack": "Circular attack, blade forward",
+          "attack_es": "Ataque circular, hoja adelante",
           "defence": "Hidari Gokyo",
-          "techId": "katame.gokyo",
-          "note": "Gokyo is the fifth wrist lock."
+          "defence_es": "Hidari Gokyo",
+          "note": "Gokyo is the fifth wrist lock.",
+          "note_es": "Gokyo es la quinta luxación de muñeca.",
+          "techId": "katame.gokyo"
         },
         {
           "n": 5,
           "attack": "Downward attack, blade forward",
+          "attack_es": "Ataque descendente, hoja adelante",
           "defence": "Migi Ippon Seoi Nage",
+          "defence_es": "Migi Ippon Seoi Nage",
           "relatedTechId": "nage.seoi-nage"
         },
         {
           "n": 6,
           "attack": "Downward attack, blade forward",
+          "attack_es": "Ataque descendente, hoja adelante",
           "defence": "Migi O Soto Otoshi",
+          "defence_es": "Migi O Soto Otoshi",
           "techId": "nage.o-soto-otoshi"
         },
         {
           "n": 7,
           "attack": "Upward attack, blade forward",
+          "attack_es": "Ataque ascendente, hoja adelante",
           "defence": "Ude Garami",
+          "defence_es": "Ude Garami",
           "techId": "katame.ude-garami"
         },
         {
           "n": 8,
           "attack": "Zig-zag attack, blade back",
+          "attack_es": "Ataque en zigzag, hoja atrás",
           "defence": "Morote Uke, Mune Gatame, Ko Soto Gari",
+          "defence_es": "Morote Uke, Mune Gatame, Ko Soto Gari",
           "techId": "nage.ko-soto-gari"
         }
       ],
@@ -12185,15 +12235,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Lift the knee to the side, drive the foot down and across into uke's knee or body like a stomp, and recover the guard.",
       "key_points": [
-        "Knee high before the stomp.",
-        "Contact with the edge or sole of the foot.",
-        "Drive down, not out.",
-        "Recover the guard."
+        "Lift the knee to the side at hip height before the foot travels down.",
+        "Strike with the edge or the sole of the foot, toes pulled back and ankle firm.",
+        "Drive the foot down and across into uke's knee or thigh, not out to the side.",
+        "Recover the leg to guard with both hands up before you commit to the next action."
       ],
       "mistakes": [
-        "Stomping with the toes.",
-        "Leaning away from the target.",
-        "Dropping the guard."
+        "Stomping with the toes instead of the sole or the edge.",
+        "Leaning away from the target, which takes the weight out of the stomp.",
+        "Dropping the guard as the leg comes down."
       ],
       "source": {
         "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 4º DAN, 2001",
@@ -12202,7 +12252,7 @@ window.ATLAS_DATA = {
         "start": 91
       },
       "hero": 2,
-      "order": 163,
+      "order": 162,
       "frames": [
         {
           "src": "cards/atemi.yoko-fumikomi/01.jpg",
@@ -12232,15 +12282,15 @@ window.ATLAS_DATA = {
       "literal_es": "yoko (lado) + fumikomi (pisotón)",
       "cue_es": "Sube la rodilla al lado, lleva el pie abajo y en diagonal a la rodilla o el cuerpo de uke como un pisotón, y recupera la guardia.",
       "key_points_es": [
-        "Rodilla alta antes del pisotón.",
-        "Contacto con el borde o la planta del pie.",
-        "Impulsa abajo, no afuera.",
-        "Recupera la guardia."
+        "Sube la rodilla al lado a la altura de la cadera antes de que el pie baje.",
+        "Golpea con el canto o la planta del pie, con los dedos recogidos y el tobillo firme.",
+        "Lleva el pie abajo y en diagonal a la rodilla o el muslo de uke, no hacia fuera.",
+        "Recupera la pierna a la guardia con las manos arriba antes de la siguiente acción."
       ],
       "mistakes_es": [
-        "Pisotear con los dedos.",
-        "Inclinarse lejos del objetivo.",
-        "Bajar la guardia."
+        "Pisotear con los dedos en vez de con la planta o el canto.",
+        "Inclinarte lejos del objetivo, que quita el peso al pisotón.",
+        "Bajar la guardia cuando la pierna cae."
       ],
       "frames_ok": "review",
       "syllabusGroup": "atemi",
@@ -12259,15 +12309,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Whip the leg across from the side with the edge of the foot, cutting through the target, then recover the guard.",
       "key_points": [
-        "Hip leads the cut.",
-        "Edge of the foot is the blade.",
-        "Keep the support leg soft.",
-        "Recover the guard."
+        "Turn the hip over first; the leg follows the hip, not the other way round.",
+        "Strike with the outer edge of the foot, toes pulled back and ankle locked.",
+        "Keep the support leg slightly bent and the guard up while the kick travels.",
+        "Cut through the target and recover the leg to stance without dropping the hands."
       ],
       "mistakes": [
-        "Kicking with the toes.",
-        "Straightening the support leg.",
-        "Swinging past the target."
+        "Kicking with the toes instead of the outer edge of the foot.",
+        "Straightening the support leg, so the cut loses its base.",
+        "Swinging past the target and finishing with your back turned."
       ],
       "source": {
         "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 4º DAN, 2001",
@@ -12276,7 +12326,7 @@ window.ATLAS_DATA = {
         "start": 106
       },
       "hero": 2,
-      "order": 164,
+      "order": 163,
       "frames": [
         {
           "src": "cards/atemi.yoko-fumikiri/01.jpg",
@@ -12306,15 +12356,15 @@ window.ATLAS_DATA = {
       "literal_es": "yoko (lado) + fumikiri (patada de corte)",
       "cue_es": "Lanza la pierna en diagonal desde el lado con el borde del pie, cortando el objetivo, y recupera la guardia.",
       "key_points_es": [
-        "La cadera guía el corte.",
-        "El borde del pie es la hoja.",
-        "Mantén la pierna de apoyo flexible.",
-        "Recupera la guardia."
+        "Gira la cadera primero: la pierna sigue a la cadera, no al revés.",
+        "Golpea con el canto exterior del pie, con los dedos recogidos y el tobillo firme.",
+        "Mantén la pierna de apoyo ligeramente flexionada y la guardia arriba mientras la patada viaja.",
+        "Corta el objetivo y recupera la pierna a la posición sin bajar las manos."
       ],
       "mistakes_es": [
-        "Patear con los dedos.",
-        "Estirar la pierna de apoyo.",
-        "Balancear más allá del objetivo."
+        "Patear con los dedos en vez de con el canto exterior del pie.",
+        "Estirar la pierna de apoyo, con lo que el corte pierde la base.",
+        "Balancear más allá del objetivo y acabar de espaldas."
       ],
       "frames_ok": "review",
       "syllabusGroup": "atemi",
@@ -12333,15 +12383,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Open both arms from the centre like a wedge, splitting the attack and creating space to counter.",
       "key_points": [
-        "Start from the centre.",
-        "Wedge outward, not downward.",
-        "Keep the elbows connected.",
-        "Counter from the space you made."
+        "Start both hands at the centre line, in front of your chest, elbows bent.",
+        "Open the arms outward like a wedge to split the attack, not downward.",
+        "Keep both elbows connected to your ribs so the wedge keeps its structure.",
+        "Counter from the gap you have opened before the arms come back to guard."
       ],
       "mistakes": [
-        "Pushing with straight arms.",
-        "Opening too wide.",
-        "Losing the counter window."
+        "Pushing with straight arms, which gives uke a lever.",
+        "Opening too wide, so the arms leave your centre undefended.",
+        "Losing the counter window by opening and closing with no purpose."
       ],
       "source": {
         "title": "KAKIWAKE UKE",
@@ -12350,7 +12400,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 165,
+      "order": 164,
       "frames": [
         {
           "src": "cards/uke.kakiwake-uke/01.jpg",
@@ -12375,15 +12425,15 @@ window.ATLAS_DATA = {
       "literal_es": "kakiwake (abrir en cuña) + uke (bloqueo)",
       "cue_es": "Abre los dos brazos desde el centro como una cuña, separando el ataque y creando espacio para contraatacar.",
       "key_points_es": [
-        "Empieza desde el centro.",
-        "Abre hacia fuera, no hacia abajo.",
-        "Mantén los codos conectados.",
-        "Contraataca desde el espacio que creaste."
+        "Empieza con las dos manos en la línea central, delante del pecho y codos flexionados.",
+        "Abre los brazos hacia fuera como una cuña para partir el ataque, no hacia abajo.",
+        "Mantén los codos conectados a las costillas para que la cuña tenga estructura.",
+        "Contraataca desde el hueco que has abierto antes de volver a la guardia."
       ],
       "mistakes_es": [
-        "Empujar con los brazos rectos.",
-        "Abrir demasiado.",
-        "Perder la ventana de contraataque."
+        "Empujar con los brazos rectos, que le da una palanca a uke.",
+        "Abrir demasiado, con lo que los brazos dejan tu centro sin defender.",
+        "Perder la ventana de contraataque al abrir y cerrar sin propósito."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "uke",
@@ -12402,15 +12452,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Scoop upward and under the attack with the palm or forearm, lifting it out of line rather than stopping it.",
       "key_points": [
-        "Scoop under, not over.",
-        "Use the whole arm.",
-        "Lift the attack out of line.",
-        "Return to guard."
+        "Scoop upward and under the attack with the palm or the whole forearm.",
+        "Use the whole arm and the body, not just the hand, to lift the attack.",
+        "Lift the attack out of line and to the side instead of stopping it head-on.",
+        "Return the arm to guard on the same path once the attack has gone past."
       ],
       "mistakes": [
-        "Blocking with the hand only.",
-        "Scooping too late.",
-        "Dropping the other hand."
+        "Blocking with the hand only, which lets the attack bend the wrist.",
+        "Scooping too late, when the attack is already past your centre.",
+        "Dropping the other hand and opening the guard as you scoop."
       ],
       "source": {
         "title": "Sukui Uke - Kyushin Ryu Jujitsu",
@@ -12419,7 +12469,7 @@ window.ATLAS_DATA = {
         "start": 5
       },
       "hero": 2,
-      "order": 166,
+      "order": 165,
       "frames": [
         {
           "src": "cards/uke.sukui-uke/01.jpg",
@@ -12440,19 +12490,19 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "dan4",
-      "translation_es": "Bloqueo de cuchara",
+      "translation_es": "Bloqueo de recogida",
       "literal_es": "sukui (cuchara) + uke (bloqueo)",
       "cue_es": "Recoge hacia arriba y por debajo del ataque con la palma o el antebrazo, levantándolo de la línea en vez de pararlo.",
       "key_points_es": [
-        "Recoge por debajo, no por encima.",
-        "Usa todo el brazo.",
-        "Levanta el ataque de la línea.",
-        "Vuelve a la guardia."
+        "Recoge hacia arriba y por debajo del ataque con la palma o todo el antebrazo.",
+        "Usa todo el brazo y el cuerpo, no solo la mano, para levantar el ataque.",
+        "Levanta el ataque fuera de la línea y hacia un lado en vez de pararlo de frente.",
+        "Vuelve con el brazo a la guardia por el mismo camino cuando el ataque ha pasado."
       ],
       "mistakes_es": [
-        "Bloquear solo con la mano.",
-        "Recoger demasiado tarde.",
-        "Bajar la otra mano."
+        "Bloquear solo con la mano, con lo que el ataque dobla la muñeca.",
+        "Recoger demasiado tarde, cuando el ataque ya pasó tu centro.",
+        "Bajar la otra mano y abrir la guardia al recoger."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "uke",
@@ -12469,17 +12519,18 @@ window.ATLAS_DATA = {
       "grade": "4th dan",
       "belt": "Black",
       "kind": "technique",
-      "cue": "Grip collar and sleeve, turn in, wrap your leg outside uke's legs and wheel them over the hip.",
+      "cue": "Grip collar and sleeve, break uke's balance to their back corner, place your right leg behind both of their legs and wheel them back over it.",
       "key_points": [
-        "Turn in before the leg wraps.",
-        "Keep uke close.",
-        "Wheel, do not kick.",
-        "Control the landing."
+        "Break uke's balance backwards and to their back corner, not forward.",
+        "Stay facing uke throughout: there is no turn-in and no hip entry in this throw.",
+        "Place your right leg behind both of uke's legs as the axle of the wheel.",
+        "Wheel uke back over the blocking leg and control the landing with the grips."
       ],
       "mistakes": [
-        "Kicking the leg.",
-        "Turning too far.",
-        "Losing the collar grip."
+        "Turning your back as in Ashi Guruma, which changes the throw.",
+        "Reaping only the near leg, which is O Soto Gari.",
+        "Kicking the blocking leg instead of wheeling uke over it.",
+        "Losing the collar grip, so uke can step back off the leg."
       ],
       "source": {
         "title": "大外車 / O-soto-guruma",
@@ -12488,7 +12539,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 167,
+      "order": 166,
       "frames": [
         {
           "src": "cards/nage.o-soto-guruma/01.jpg",
@@ -12515,18 +12566,19 @@ window.ATLAS_DATA = {
       "common": 0,
       "grade_id": "dan4",
       "translation_es": "Gran rueda exterior",
-      "literal_es": "o (grande) + soto (fuera) + guruma (rueda)",
-      "cue_es": "Agarra solapa y manga, gira, envuelve las piernas de uke por fuera y gíralo sobre la cadera.",
+      "literal_es": "o (grande) + soto (exterior) + guruma (rueda)",
+      "cue_es": "Agarra solapa y manga, rompe el equilibrio de uke hacia atrás, coloca la pierna derecha detrás de las dos piernas de uke y gíralo hacia atrás sobre ella.",
       "key_points_es": [
-        "Gira antes de envolver la pierna.",
-        "Mantén a uke cerca.",
-        "Gira, no patees.",
-        "Controla la caída."
+        "Rompe el equilibrio de uke hacia atrás y a su esquina trasera, no hacia delante.",
+        "Sigue mirando a uke en todo momento: en esta proyección no hay giro de espaldas.",
+        "Coloca la pierna derecha detrás de las dos piernas de uke como eje de la rueda.",
+        "Gira a uke hacia atrás sobre la pierna de bloqueo y controla la caída con los agarres."
       ],
       "mistakes_es": [
-        "Patear la pierna.",
-        "Girar demasiado.",
-        "Soltar la solapa."
+        "Girar la espalda como en Ashi Guruma, que cambia la proyección.",
+        "Segar solo la pierna cercana, que es O Soto Gari.",
+        "Patear la pierna de bloqueo en lugar de girar a uke sobre ella.",
+        "Soltar la solapa, con lo que uke puede echar el pie atrás."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -12536,24 +12588,24 @@ window.ATLAS_DATA = {
     },
     {
       "id": "nage.kibishu-gaeshi",
-      "japanese": "Kibishu Gaeshi",
+      "japanese": "Kibisu Gaeshi",
       "translation": "Heel reversal",
-      "literal": "kibishu (heel) + gaeshi (reversal)",
+      "literal": "kibisu (heel) + gaeshi (reversal)",
       "category": "nage",
       "grade": "4th dan",
       "belt": "Black",
       "kind": "technique",
       "cue": "Grab uke's heel or ankle from the side and turn it over, using their own step to take them down.",
       "key_points": [
-        "Catch the heel as it steps.",
-        "Turn the heel, not the whole leg.",
-        "Keep your base.",
-        "Control the landing."
+        "Catch uke's heel or ankle from the side as the foot lifts to take the step.",
+        "Turn the heel over and across, using uke's own step for the off-balance.",
+        "Keep your base wide and your weight over your own hips as you turn the heel.",
+        "Follow uke all the way down and settle the pin before you release the ankle."
       ],
       "mistakes": [
-        "Grabbing too high on the leg.",
-        "Pulling instead of turning.",
-        "Losing balance forward."
+        "Grabbing too high on the leg, where uke can shake the grip off.",
+        "Pulling instead of turning the heel, so uke keeps their balance.",
+        "Losing balance forward because your weight follows the turn."
       ],
       "source": {
         "title": "踵返 / Kibisu-gaeshi",
@@ -12562,7 +12614,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 168,
+      "order": 167,
       "frames": [
         {
           "src": "cards/nage.kibishu-gaeshi/01.jpg",
@@ -12589,18 +12641,18 @@ window.ATLAS_DATA = {
       "common": 0,
       "grade_id": "dan4",
       "translation_es": "Inversión del talón",
-      "literal_es": "kibishu (talón) + gaeshi (inversión)",
+      "literal_es": "kibisu (talón) + gaeshi (inversión)",
       "cue_es": "Agarra el talón o el tobillo de uke de lado y gíralo, usando su propio paso para derribarlo.",
       "key_points_es": [
-        "Atrapa el talón cuando da el paso.",
-        "Gira el talón, no toda la pierna.",
-        "Mantén tu base.",
-        "Controla la caída."
+        "Atrapa el talón o el tobillo de uke de lado cuando el pie se levanta para dar el paso.",
+        "Gira el talón hacia dentro y de través, usando el propio paso de uke para desequilibrarlo.",
+        "Mantén la base ancha y el peso sobre tus propias caderas mientras giras el talón.",
+        "Acompaña a uke al suelo y asienta el control antes de soltar el tobillo."
       ],
       "mistakes_es": [
-        "Agarrar demasiado arriba en la pierna.",
-        "Tirar en vez de girar.",
-        "Perder el equilibrio adelante."
+        "Agarrar demasiado arriba en la pierna, donde uke puede sacudir el agarre.",
+        "Tirar en vez de girar el talón, con lo que uke conserva el equilibrio.",
+        "Perder el equilibrio adelante porque tu peso sigue el giro."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -12622,15 +12674,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "From a body lock, sit down and roll backwards, pulling uke over you like a rice bale, then turn into the pin.",
       "key_points": [
-        "Keep uke tight to the chest.",
-        "Sit under their centre.",
-        "Roll, do not fall.",
-        "Turn into the pin."
+        "Take a body lock with both arms and pull uke tight against your chest.",
+        "Sit down under uke's centre and roll backwards, keeping the lock closed.",
+        "Pull uke over you like a rice bale, with their weight rolling over your chest.",
+        "Turn into the pin as uke lands and keep your hips underneath theirs."
       ],
       "mistakes": [
-        "Falling straight back.",
-        "Losing the body lock.",
-        "Landing on uke."
+        "Falling straight back instead of sitting under uke's centre.",
+        "Losing the body lock on the roll, so uke lands on their feet.",
+        "Landing on uke with your weight instead of rolling them over."
       ],
       "source": {
         "title": "俵返 / Tawara-gaeshi",
@@ -12639,7 +12691,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 169,
+      "order": 168,
       "frames": [
         {
           "src": "cards/nage.tawara-gaeshi/01.jpg",
@@ -12665,19 +12717,19 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "dan4",
-      "translation_es": "Inversión de la bala de arroz",
-      "literal_es": "tawara (bala de arroz) + gaeshi (inversión)",
-      "cue_es": "Desde un abrazo, siéntate y rueda hacia atrás, tirando de uke sobre ti como una bala de arroz, y gira al control.",
+      "translation_es": "Inversión del fardo de arroz",
+      "literal_es": "tawara (fardo de arroz) + gaeshi (inversión)",
+      "cue_es": "Desde un abrazo, siéntate y rueda hacia atrás, tirando de uke sobre ti como un fardo de arroz, y gira al control.",
       "key_points_es": [
-        "Mantén a uke pegado al pecho.",
-        "Siéntate bajo su centro.",
-        "Rueda, no caigas.",
-        "Gira al control."
+        "Toma un abrazo con los dos brazos y pega a uke bien contra tu pecho.",
+        "Siéntate bajo el centro de uke y rueda hacia atrás sin abrir el abrazo.",
+        "Tira de uke sobre ti como un fardo de arroz, con su peso rodando por tu pecho.",
+        "Gira al control cuando uke aterrice y mantén tu cadera bajo la suya."
       ],
       "mistakes_es": [
-        "Caer recto atrás.",
-        "Soltar el abrazo.",
-        "Caer sobre uke."
+        "Caer recto hacia atrás en vez de sentarte bajo el centro de uke.",
+        "Soltar el abrazo durante la rueda, con lo que uke aterriza de pie.",
+        "Caer sobre uke con tu peso en vez de girarlo por encima."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -12696,15 +12748,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Control the arm, lock the elbow and project uke over the locked arm, keeping the pressure slow and the grip secure.",
       "key_points": [
-        "Control the arm before the lock.",
-        "The lock is the throw, not a separate finish.",
-        "Apply slowly.",
-        "Release on the tap."
+        "Control uke's wrist and elbow and pin the arm to your chest before the lock.",
+        "Turn the elbow against its natural line and let the lock carry uke into the throw.",
+        "Apply the pressure slowly and keep the wrist pinned through the projection.",
+        "Release on the first tap and follow uke down; never crank to finish."
       ],
       "mistakes": [
-        "Jerking the elbow.",
-        "Losing the wrist control.",
-        "Forcing the throw."
+        "Jerking the elbow instead of turning it slowly against the line.",
+        "Losing the wrist control halfway through the projection.",
+        "Forcing the throw with the arms when the lock is already set."
       ],
       "source": {
         "title": "Mushin ryu Ju jitsu: Katate dori, Ude kime nage",
@@ -12715,7 +12767,7 @@ window.ATLAS_DATA = {
         "status": "review"
       },
       "hero": 2,
-      "order": 170,
+      "order": 169,
       "frames": [
         {
           "src": "cards/nage.ude-kime-nage/01.jpg",
@@ -12740,15 +12792,15 @@ window.ATLAS_DATA = {
       "literal_es": "ude (brazo) + kime (decisión / luxación) + nage (proyección)",
       "cue_es": "Controla el brazo, bloquea el codo y proyecta a uke sobre el brazo bloqueado, manteniendo la presión despacio y el agarre seguro.",
       "key_points_es": [
-        "Controla el brazo antes de la luxación.",
-        "La luxación es la proyección, no un final aparte.",
-        "Aplica despacio.",
-        "Suelta con la palmada."
+        "Controla la muñeca y el codo de uke y fija el brazo contra tu pecho antes de la luxación.",
+        "Gira el codo contra su línea natural y deja que la luxación lleve a uke a la proyección.",
+        "Aplica la presión despacio y mantén la muñeca fijada durante toda la proyección.",
+        "Suelta con la primera palmada y acompaña a uke al suelo; nunca fuerces para rematar."
       ],
       "mistakes_es": [
-        "Dar tirones al codo.",
-        "Perder el control de la muñeca.",
-        "Forzar la proyección."
+        "Dar tirones al codo en vez de girarlo despacio contra la línea.",
+        "Perder el control de la muñeca a mitad de la proyección.",
+        "Forzar la proyección con los brazos cuando la luxación ya está puesta."
       ],
       "frames_ok": "review",
       "syllabusGroup": "nage",
@@ -12767,15 +12819,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Trap uke's arm across the body and entangle it, turning them over the crossed arm. It is not the Kodokan Juji Gatame already in the atlas.",
       "key_points": [
-        "Cross the arm, then entangle.",
-        "Keep uke's shoulder controlled.",
-        "Turn, do not crank.",
-        "Release on the tap."
+        "Cross uke's arm over your chest and trap it with your head or shoulder.",
+        "Entangle the arm with both hands so the shoulder is locked, not the elbow.",
+        "Turn uke over the crossed arm with your body; do not crank the shoulder.",
+        "Release on the tap; this is a shoulder entanglement, not the juji gatame armbar."
       ],
       "mistakes": [
-        "Confusing it with Juji Gatame.",
-        "Cranking the shoulder.",
-        "Losing the cross."
+        "Confusing it with Juji Gatame, which attacks the elbow from the other side.",
+        "Cranking the shoulder instead of turning uke over the crossed arm.",
+        "Losing the cross, so uke pulls the arm back to their chest."
       ],
       "source": {
         "title": "JUJI GARAMI",
@@ -12784,7 +12836,7 @@ window.ATLAS_DATA = {
         "start": 6
       },
       "hero": 2,
-      "order": 171,
+      "order": 170,
       "frames": [
         {
           "src": "cards/nage.juji-garami/01.jpg",
@@ -12814,15 +12866,15 @@ window.ATLAS_DATA = {
       "literal_es": "juji (cruz) + garami (enredo)",
       "cue_es": "Atrapa el brazo de uke cruzado sobre el cuerpo y enrédalo, girándolo sobre el brazo cruzado. No es el Juji Gatame del Kodokan que ya está en el atlas.",
       "key_points_es": [
-        "Cruza el brazo y después enrébalo.",
-        "Mantén el hombro de uke controlado.",
-        "Gira, no fuerces.",
-        "Suelta con la palmada."
+        "Cruza el brazo de uke sobre tu pecho y atrápalo con la cabeza o el hombro.",
+        "Enreda el brazo con las dos manos para cargar el hombro y no el codo.",
+        "Gira a uke sobre el brazo cruzado con el cuerpo; no fuerces el hombro.",
+        "Suelta con la palmada; esto no es la luxación de brazo juji gatame del Kodokan."
       ],
       "mistakes_es": [
-        "Confundirlo con Juji Gatame.",
-        "Forzar el hombro.",
-        "Perder la cruz."
+        "Confundirlo con Juji Gatame, que ataca el codo desde el otro lado.",
+        "Forzar el hombro en vez de girar a uke sobre el brazo cruzado.",
+        "Perder la cruz, con lo que uke devuelve el brazo a su pecho."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -12841,15 +12893,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Feed uke's sleeve across the neck, grip it with the other hand and spin behind, closing the sleeve like a wheel.",
       "key_points": [
-        "Sleeve across the side of the neck.",
-        "Spin behind uke.",
-        "Elbows tight.",
-        "Release on the tap."
+        "Feed uke's sleeve across the side of the neck, palm up, with the edge on the artery.",
+        "Grip the sleeve with the other hand behind uke's neck and spin behind them.",
+        "Close the elbows to your chest and let your back and hips tighten the sleeve.",
+        "Release the instant uke taps and keep the sleeve off the windpipe at all times."
       ],
       "mistakes": [
-        "Sleeve over the windpipe.",
-        "No spin.",
-        "Loose elbows."
+        "Sleeve over the windpipe instead of the sides of the neck.",
+        "No spin behind uke, so the sleeve never closes.",
+        "Loose elbows, which leave the sleeve slack and the choke ineffective."
       ],
       "source": {
         "title": "袖車絞 / Sode-guruma-jime",
@@ -12858,7 +12910,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 172,
+      "order": 171,
       "frames": [
         {
           "src": "cards/shime.sode-guruma-jime/01.jpg",
@@ -12888,15 +12940,15 @@ window.ATLAS_DATA = {
       "literal_es": "sode (manga) + guruma (rueda) + jime (estrangulación)",
       "cue_es": "Pasa la manga de uke por el cuello, agárrala con la otra mano y gira por detrás, cerrando la manga como una rueda.",
       "key_points_es": [
-        "Manga al lado del cuello.",
-        "Gira por detrás de uke.",
-        "Codos cerrados.",
-        "Suelta con la palmada."
+        "Pasa la manga de uke por el lado del cuello, con la palma arriba y el borde en la arteria.",
+        "Agarra la manga con la otra mano detrás del cuello de uke y gira por detrás.",
+        "Cierra los codos al pecho y deja que espalda y cadera aprieten la manga.",
+        "Suelta en el instante en que uke palmee; mantén la manga fuera de la tráquea."
       ],
       "mistakes_es": [
-        "Manga sobre la tráquea.",
-        "Sin giro.",
-        "Codos sueltos."
+        "Manga sobre la tráquea en vez de a los lados del cuello.",
+        "Sin girar por detrás de uke, con lo que la manga nunca cierra.",
+        "Codos sueltos, que dejan la manga floja y la estrangulación sin efecto."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "shime",
@@ -12915,15 +12967,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "From the front, take both collars with the hands and close the choke by bringing the elbows down and the weight forward.",
       "key_points": [
-        "Both hands inside the collar.",
-        "Elbows down.",
-        "Weight forward.",
-        "Release on the tap."
+        "Take both collars with the hands, four fingers inside and the palms facing you.",
+        "Bring both elbows down to your ribs and drive your weight forward through the chest.",
+        "Keep uke's hips controlled with your legs so they cannot turn into you.",
+        "Release on the tap and never press the windpipe; work both sides of the neck."
       ],
       "mistakes": [
-        "Pressing the windpipe.",
-        "Elbows wide.",
-        "No control of uke's hips."
+        "Pressing the windpipe instead of closing the sides of the neck.",
+        "Elbows wide, which spends the pressure on your own shoulders.",
+        "No control of uke's hips, so they turn in and relieve the choke."
       ],
       "source": {
         "title": "Ryote Jime || Two Hand Choke",
@@ -12932,7 +12984,7 @@ window.ATLAS_DATA = {
         "start": 8
       },
       "hero": 2,
-      "order": 173,
+      "order": 172,
       "frames": [
         {
           "src": "cards/shime.ryote-jime/01.jpg",
@@ -12962,15 +13014,15 @@ window.ATLAS_DATA = {
       "literal_es": "ryote (ambas manos) + jime (estrangulación)",
       "cue_es": "Desde delante, toma las dos solapas con las manos y cierra la estrangulación bajando los codos y llevando el peso adelante.",
       "key_points_es": [
-        "Las dos manos dentro de la solapa.",
-        "Codos abajo.",
-        "Peso adelante.",
-        "Suelta con la palmada."
+        "Toma las dos solapas con las manos, cuatro dedos dentro y las palmas hacia ti.",
+        "Baja los dos codos a las costillas y lleva el peso adelante a través del pecho.",
+        "Controla la cadera de uke con las piernas para que no gire hacia ti.",
+        "Suelta con la palmada y nunca presiones la tráquea; trabaja los dos lados del cuello."
       ],
       "mistakes_es": [
-        "Presionar la tráquea.",
-        "Codos abiertos.",
-        "Sin control de la cadera de uke."
+        "Presionar la tráquea en vez de cerrar los lados del cuello.",
+        "Codos abiertos, con lo que la presión se gasta en tus hombros.",
+        "Sin control de la cadera de uke, que gira y alivia la estrangulación."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "shime",
@@ -12989,15 +13041,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Lock one leg over the other around uke's neck and one arm, close the triangle and tighten with the hips.",
       "key_points": [
-        "One arm in, one arm out.",
-        "Lock the ankle behind the knee.",
-        "Tighten with the hips.",
-        "Release on the tap."
+        "Lock one leg over the other around uke's neck with one arm inside the triangle.",
+        "Cross the ankles behind the knee and squeeze the knees together, not the feet.",
+        "Tighten with the hips and pull uke's head down, keeping the trapped arm across.",
+        "Release on the tap; check the neck is between the legs, not the windpipe alone."
       ],
       "mistakes": [
-        "Both arms inside.",
-        "Loose ankle lock.",
-        "Pulling with the legs only."
+        "Both arms inside the triangle, which leaves no neck to squeeze.",
+        "A loose ankle lock, so the triangle opens under pressure.",
+        "Pulling with the legs only and leaving the hips flat."
       ],
       "source": {
         "title": "三角絞 / Sankaku-jime",
@@ -13006,7 +13058,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 174,
+      "order": 173,
       "frames": [
         {
           "src": "cards/shime.sankaku-jime/01.jpg",
@@ -13036,15 +13088,15 @@ window.ATLAS_DATA = {
       "literal_es": "sankaku (triángulo) + jime (estrangulación)",
       "cue_es": "Cierra una pierna sobre la otra alrededor del cuello y un brazo de uke, cierra el triángulo y aprieta con la cadera.",
       "key_points_es": [
-        "Un brazo dentro, otro fuera.",
-        "Cierra el tobillo tras la rodilla.",
-        "Aprieta con la cadera.",
-        "Suelta con la palmada."
+        "Cierra una pierna sobre la otra alrededor del cuello de uke, con un brazo dentro.",
+        "Cruza los tobillos detrás de la rodilla y aprieta las rodillas entre sí, no los pies.",
+        "Aprieta con la cadera y baja la cabeza de uke, manteniendo el brazo atrapado cruzado.",
+        "Suelta con la palmada; comprueba que el cuello está entre las piernas, no solo la tráquea."
       ],
       "mistakes_es": [
-        "Los dos brazos dentro.",
-        "Tobillo mal cerrado.",
-        "Tirar solo con las piernas."
+        "Los dos brazos dentro del triángulo, con lo que no queda cuello que apretar.",
+        "Tobillo mal cerrado, con lo que el triángulo se abre bajo presión.",
+        "Tirar solo con las piernas y dejar la cadera plana."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "shime",
@@ -13063,15 +13115,15 @@ window.ATLAS_DATA = {
       "kind": "form",
       "cue": "The fourth-dan ground form. The 2022 PDF names it but does not enumerate its steps, so the sequence below is transcribed from the credited RFEJYDA demonstration by María Merino and Francisco Javier García.",
       "key_points": [
-        "Ground work: turns, pins, locks and chokes.",
-        "The sequence is a transcription, not a PDF list.",
-        "Practise with a qualified instructor.",
-        "Release on the tap."
+        "Ground work: turns, pins, locks and chokes, linked without a pause between them.",
+        "The sequence is a transcription of the credited demonstration, not a PDF list.",
+        "Practise with a qualified instructor and keep every lock and choke controlled.",
+        "Release on the first tap and reset your position before the next turn."
       ],
       "mistakes": [
-        "Treating the transcription as the only official order.",
-        "Rushing the turns.",
-        "Holding a lock after the tap."
+        "Treating the transcription as the only official order of the form.",
+        "Rushing the turns, so the pins and locks land without control.",
+        "Holding a lock or choke after the tap."
       ],
       "source": {
         "title": "Ne Jitsu No Kata",
@@ -13080,7 +13132,7 @@ window.ATLAS_DATA = {
         "start": 50
       },
       "hero": 2,
-      "order": 175,
+      "order": 174,
       "frames": [
         {
           "src": "cards/kata.ne-jitsu-no-kata/01.jpg",
@@ -13138,15 +13190,15 @@ window.ATLAS_DATA = {
       "literal_es": "ne (suelo) + jitsu (arte) + no (de) + kata (forma)",
       "cue_es": "La kata de suelo del cuarto dan. El PDF de 2022 la nombra pero no enumera sus pasos, así que la secuencia siguiente está transcrita de la demostración acreditada de la RFEJYDA por María Merino y Francisco Javier García.",
       "key_points_es": [
-        "Trabajo de suelo: giros, controles, luxaciones y estrangulaciones.",
-        "La secuencia es una transcripción, no una lista del PDF.",
-        "Practica con un instructor cualificado.",
-        "Suelta con la palmada."
+        "Trabajo de suelo: giros, controles, luxaciones y estrangulaciones, enlazados sin pausa.",
+        "La secuencia es una transcripción de la demostración acreditada, no una lista del PDF.",
+        "Practica con un instructor cualificado y mantén controladas todas las luxaciones.",
+        "Suelta con la primera palmada y reajusta la posición antes del siguiente giro."
       ],
       "mistakes_es": [
-        "Tomar la transcripción como el único orden oficial.",
-        "Correr los giros.",
-        "Mantener una luxación tras la palmada."
+        "Tomar la transcripción como el único orden oficial de la forma.",
+        "Correr los giros, con lo que controles y luxaciones llegan sin dominio.",
+        "Mantener una luxación o estrangulación después de la palmada."
       ],
       "frames_ok": "review",
       "syllabusGroup": "kata",
@@ -13157,42 +13209,58 @@ window.ATLAS_DATA = {
         {
           "n": 1,
           "attack": "Uke face down",
-          "defence": "Tori takes the back and controls the collar"
+          "attack_es": "Uke boca abajo",
+          "defence": "Tori takes the back and controls the collar",
+          "defence_es": "Tori toma la espalda y controla la solapa"
         },
         {
           "n": 2,
           "attack": "Uke turns to the side",
-          "defence": "Tori follows and takes the arm"
+          "attack_es": "Uke gira de lado",
+          "defence": "Tori follows and takes the arm",
+          "defence_es": "Tori le sigue y le toma el brazo"
         },
         {
           "n": 3,
           "attack": "Uke defends the arm",
-          "defence": "Tori switches to the choke"
+          "attack_es": "Uke defiende el brazo",
+          "defence": "Tori switches to the choke",
+          "defence_es": "Tori cambia a la estrangulación"
         },
         {
           "n": 4,
           "attack": "Uke rolls away",
-          "defence": "Tori takes the pin"
+          "attack_es": "Uke rueda para escapar",
+          "defence": "Tori takes the pin",
+          "defence_es": "Tori toma la inmovilización"
         },
         {
           "n": 5,
           "attack": "Uke bridges",
-          "defence": "Tori changes the pin"
+          "attack_es": "Uke hace puente",
+          "defence": "Tori changes the pin",
+          "defence_es": "Tori cambia la inmovilización"
         },
         {
           "n": 6,
           "attack": "Uke sits up",
-          "defence": "Tori takes the back again"
+          "attack_es": "Uke se incorpora",
+          "defence": "Tori takes the back again",
+          "defence_es": "Tori vuelve a tomar la espalda"
         },
         {
           "n": 7,
           "attack": "Uke stands",
-          "defence": "Tori takes the leg and turns them down"
+          "attack_es": "Uke se pone de pie",
+          "defence": "Tori takes the leg and turns them down",
+          "defence_es": "Tori le toma la pierna y lo derriba"
         },
         {
           "n": 8,
           "attack": "Uke face down again",
-          "defence": "Tori closes the final control"
+          "attack_es": "Uke boca abajo de nuevo",
+          "defence": "Tori closes the final control",
+          "defence_es": "Tori cierra el control final"
         }
       ],
       "parts": []
@@ -13208,15 +13276,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "A two-level thrust: one hand high, one hand low, shaped like a mountain, driven into uke's centre inside free work.",
       "key_points": [
-        "One high, one low.",
-        "Both hands arrive together.",
-        "Drive from the legs.",
-        "Recover the guard."
+        "Shape the strike like a mountain: one hand high at the face, one low at the ribs.",
+        "Drive both hands from the legs and hips so they land at the same moment.",
+        "Keep the chin down and the shoulders over your centre as you step in.",
+        "Recover both hands to guard on the same line before the next action."
       ],
       "mistakes": [
-        "Separating the hands in time.",
-        "Leaning in.",
-        "Dropping the guard."
+        "Separating the hands in time, so the high and low strikes arrive one after the other.",
+        "Leaning the torso in and putting your weight past your feet.",
+        "Dropping the guard as the hands extend."
       ],
       "source": {
         "title": "04 - Examenes Judo y Jiu-Jitsu Julio 2017 - Manolo Ruiz 5º Dan",
@@ -13225,7 +13293,7 @@ window.ATLAS_DATA = {
         "start": 177
       },
       "hero": 2,
-      "order": 176,
+      "order": 175,
       "frames": [
         {
           "src": "cards/atemi.yama-tsuki/01.jpg",
@@ -13246,19 +13314,19 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "dan5",
-      "translation_es": "Empuje de montaña",
-      "literal_es": "yama (montaña) + tsuki (empuje)",
+      "translation_es": "Golpe de montaña",
+      "literal_es": "yama (montaña) + tsuki (golpe)",
       "cue_es": "Un empuje a dos niveles: una mano arriba y otra abajo, en forma de montaña, clavado en el centro de uke dentro del trabajo libre.",
       "key_points_es": [
-        "Una arriba, otra abajo.",
-        "Las dos manos llegan juntas.",
-        "Impulsa con las piernas.",
-        "Recupera la guardia."
+        "Forma el golpe como una montaña: una mano alta a la cara y otra baja a las costillas.",
+        "Impulsa las dos manos desde piernas y cadera para que lleguen al mismo tiempo.",
+        "Mantén la barbilla baja y los hombros alineados sobre tu centro al entrar.",
+        "Recupera las dos manos a la guardia por la misma línea antes de la siguiente acción."
       ],
       "mistakes_es": [
-        "Separar las manos en el tiempo.",
-        "Echarse adelante.",
-        "Bajar la guardia."
+        "Separar las manos en el tiempo, con lo que los golpes alto y bajo llegan uno tras otro.",
+        "Echar el torso adelante y pasar el peso más allá de los pies.",
+        "Bajar la guardia cuando las manos se extienden."
       ],
       "frames_ok": "review",
       "syllabusGroup": "atemi",
@@ -13277,15 +13345,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Hook the attacking arm or leg with the hand and redirect it, rather than meeting it head-on.",
       "key_points": [
-        "Hook, do not block.",
-        "Keep the elbow close.",
-        "Redirect the attack.",
-        "Return to guard."
+        "Hook the attacking arm or leg with the hand and draw it across your centre.",
+        "Keep the elbow close to your ribs so the hook has a frame behind it.",
+        "Redirect the attack to one side instead of meeting it head-on with force.",
+        "Return the hand to guard and reset your stance after the redirection."
       ],
       "mistakes": [
-        "Reaching for the attack.",
-        "Straight arm.",
-        "Losing the hook."
+        "Reaching for the attack with a straight arm, which lets uke grab it.",
+        "Losing the hook halfway, so the attack continues through your centre.",
+        "Keeping a straight arm and no elbow frame behind the hook."
       ],
       "source": {
         "title": "04 - Examenes Judo y Jiu-Jitsu Julio 2017 - Manolo Ruiz 5º Dan",
@@ -13294,7 +13362,7 @@ window.ATLAS_DATA = {
         "start": 212
       },
       "hero": 2,
-      "order": 177,
+      "order": 176,
       "frames": [
         {
           "src": "cards/uke.kakete/01.jpg",
@@ -13319,15 +13387,15 @@ window.ATLAS_DATA = {
       "literal_es": "kakete (mano que engancha)",
       "cue_es": "Engancha el brazo o la pierna que ataca con la mano y redirígelo, en vez de recibirlo de frente.",
       "key_points_es": [
-        "Engancha, no bloquees.",
-        "Mantén el codo cerca.",
-        "Redirige el ataque.",
-        "Vuelve a la guardia."
+        "Engancha el brazo o la pierna que ataca con la mano y llévalo a través de tu centro.",
+        "Mantén el codo cerca de las costillas para que el gancho tenga estructura detrás.",
+        "Redirige el ataque hacia un lado en vez de recibirlo de frente con fuerza.",
+        "Vuelve con la mano a la guardia y reajusta la postura tras la redirección."
       ],
       "mistakes_es": [
-        "Ir a por el ataque.",
-        "Brazo recto.",
-        "Perder el gancho."
+        "Ir a por el ataque con el brazo recto, que permite a uke agarrarlo.",
+        "Perder el gancho a medio camino, con lo que el ataque sigue por tu centro.",
+        "Mantener el brazo recto y sin estructura de codo detrás del gancho."
       ],
       "frames_ok": "review",
       "syllabusGroup": "uke",
@@ -13337,7 +13405,7 @@ window.ATLAS_DATA = {
     },
     {
       "id": "uke.kuzure-ashi-bo-uke",
-      "japanese": "Kuzure Ashi Bo Uke",
+      "japanese": "Kuzure Ashibo Uke",
       "translation": "Modified leg-staff block",
       "literal": "kuzure (modified) + ashi (leg) + bo (staff) + uke (block)",
       "category": "uke",
@@ -13346,15 +13414,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "The modified version of Ashi Bo Uke: the shin is the bar, but the angle and the receiving line change. Compare it with the kyu Ashi Bo Uke.",
       "key_points": [
-        "The shin is the bar.",
-        "The angle is modified, not the principle.",
-        "Keep the standing base.",
-        "Return to guard."
+        "Keep the shin as the bar of the block, with the knee bent and the foot flexed.",
+        "Change the angle of the shin to the receiving line; only the angle is modified.",
+        "Keep the standing leg strong and the hands in guard as the shin takes the attack.",
+        "Return the leg to your stance and recover the guard once the block is done."
       ],
       "mistakes": [
-        "Using the knee instead of the shin.",
-        "Losing the base.",
-        "Confusing it with the kyu version."
+        "Using the knee instead of the shin as the blocking bar.",
+        "Losing the base on the standing leg as the shin lifts.",
+        "Confusing it with the kyu Ashi Bo Uke and blocking on the same line."
       ],
       "source": {
         "title": "04 - Examenes Judo y Jiu-Jitsu Julio 2017 - Manolo Ruiz 5º Dan",
@@ -13363,7 +13431,7 @@ window.ATLAS_DATA = {
         "start": 246
       },
       "hero": 2,
-      "order": 178,
+      "order": 177,
       "frames": [
         {
           "src": "cards/uke.kuzure-ashi-bo-uke/01.jpg",
@@ -13388,15 +13456,15 @@ window.ATLAS_DATA = {
       "literal_es": "kuzure (modificado) + ashi (pierna) + bo (barra) + uke (bloqueo)",
       "cue_es": "La versión modificada de Ashi Bo Uke: la espinilla es la barra, pero cambian el ángulo y la línea de recepción. Compárala con el Ashi Bo Uke de kyu.",
       "key_points_es": [
-        "La espinilla es la barra.",
-        "Se modifica el ángulo, no el principio.",
-        "Mantén la base de pie.",
-        "Vuelve a la guardia."
+        "Mantén la espinilla como barra del bloqueo, con la rodilla flexionada y el pie flexado.",
+        "Cambia el ángulo de la espinilla a la línea de recepción; solo se modifica el ángulo.",
+        "Mantén firme la pierna de apoyo y las manos en guardia mientras la espinilla recibe.",
+        "Devuelve la pierna a la postura y recupera la guardia tras el bloqueo."
       ],
       "mistakes_es": [
-        "Usar la rodilla en vez de la espinilla.",
-        "Perder la base.",
-        "Confundirlo con la versión de kyu."
+        "Usar la rodilla en vez de la espinilla como barra de bloqueo.",
+        "Perder la base de la pierna de apoyo al levantar la espinilla.",
+        "Confundirlo con el Ashi Bo Uke de kyu y bloquear en la misma línea."
       ],
       "frames_ok": "review",
       "syllabusGroup": "uke",
@@ -13415,15 +13483,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "High collar and sleeve grip, pull uke onto the toes and sweep both legs from under them like a storm.",
       "key_points": [
-        "High grip, uke on the toes.",
-        "Sweep both legs.",
-        "Keep uke close.",
-        "Control the landing."
+        "Take a high collar and sleeve grip and pull uke up onto their toes.",
+        "Turn in and sweep both of uke's legs from under them with your near leg.",
+        "Keep uke close to your body and your knees bent all through the sweep.",
+        "Control the landing with the grips and stay balanced over your own feet."
       ],
       "mistakes": [
-        "Sweeping one leg only.",
-        "Pulling down instead of up.",
-        "Losing the high grip."
+        "Sweeping one leg only, which leaves uke standing on the other.",
+        "Pulling down instead of up, so uke's weight never leaves the mat.",
+        "Losing the high grip on the turn, which kills the sweep."
       ],
       "source": {
         "title": "山嵐 / Yama-arashi",
@@ -13432,7 +13500,7 @@ window.ATLAS_DATA = {
         "start": 10
       },
       "hero": 2,
-      "order": 179,
+      "order": 178,
       "frames": [
         {
           "src": "cards/nage.yama-arashi/01.jpg",
@@ -13462,15 +13530,15 @@ window.ATLAS_DATA = {
       "literal_es": "yama (montaña) + arashi (tormenta)",
       "cue_es": "Agarre alto de solapa y manga, tira de uke sobre las puntas de los pies y barre ambas piernas bajo él como una tormenta.",
       "key_points_es": [
-        "Agarre alto, uke sobre las puntas.",
-        "Barre las dos piernas.",
-        "Mantén a uke cerca.",
-        "Controla la caída."
+        "Agarra alto solapa y manga y tira de uke hacia arriba, sobre las puntas de los pies.",
+        "Gira y barre las dos piernas de uke con tu pierna cercana a ras de tatami.",
+        "Mantén a uke cerca de tu cuerpo y las rodillas flexionadas durante el barrido.",
+        "Controla la caída con los agarres y mantén el equilibrio sobre tus pies."
       ],
       "mistakes_es": [
-        "Barrer solo una pierna.",
-        "Tirar abajo en vez de arriba.",
-        "Soltar el agarre alto."
+        "Barrer solo una pierna, con lo que uke se queda de pie sobre la otra.",
+        "Tirar hacia abajo en vez de hacia arriba, con lo que el peso no deja el tatami.",
+        "Soltar el agarre alto al girar, que mata el barrido."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -13489,15 +13557,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "From a bear hug, lift uke and throw them away from you, separating the embrace as they land.",
       "key_points": [
-        "Break the grip before the lift.",
-        "Lift with the legs.",
-        "Throw away, not down.",
-        "Control the landing."
+        "From the bear hug, break uke's grip on your arms before you start the lift.",
+        "Lift with the legs and hips, pulling uke up and tight into your chest.",
+        "Throw uke away from you, not straight down, so their body clears yours.",
+        "Control the landing with the grip you keep and step back to your guard."
       ],
       "mistakes": [
-        "Lifting with the back.",
-        "Throwing straight down.",
-        "Losing the grip too early."
+        "Lifting with the back instead of the legs and hips.",
+        "Throwing straight down, so uke lands on your feet.",
+        "Losing the grip too early and letting uke land on their head."
       ],
       "source": {
         "title": "抱分 / Daki-wakare",
@@ -13506,7 +13574,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 180,
+      "order": 179,
       "frames": [
         {
           "src": "cards/nage.daki-wakare/01.jpg",
@@ -13536,15 +13604,15 @@ window.ATLAS_DATA = {
       "literal_es": "daki (abrazo) + wakare (separación)",
       "cue_es": "Desde un abrazo, levanta a uke y proyéctalo lejos, separando el abrazo al aterrizar.",
       "key_points_es": [
-        "Rompe el agarre antes de levantar.",
-        "Levanta con las piernas.",
-        "Proyecta lejos, no abajo.",
-        "Controla la caída."
+        "Desde el abrazo, rompe el agarre de uke en tus brazos antes de levantar.",
+        "Levanta con piernas y cadera, atrayendo a uke arriba y contra tu pecho.",
+        "Proyecta a uke lejos de ti, no recto hacia abajo, para que su cuerpo pase el tuyo.",
+        "Controla la caída con el agarre que conservas y retrocede a la guardia."
       ],
       "mistakes_es": [
-        "Levantar con la espalda.",
-        "Proyectar recto abajo.",
-        "Soltar demasiado pronto."
+        "Levantar con la espalda en vez de con piernas y cadera.",
+        "Proyectar recto hacia abajo, con lo que uke cae sobre tus pies.",
+        "Soltar demasiado pronto y dejar que uke caiga sobre la cabeza."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -13563,15 +13631,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Pull uke down and into you, sit back and roll them over as they follow, turning the pull into a reversal.",
       "key_points": [
-        "Pull uke's weight onto you first.",
-        "Sit under the centre.",
-        "Roll, do not fall.",
-        "Control the landing."
+        "Pull uke's weight down and onto you with the collar and sleeve before you sit.",
+        "Sit back and down under uke's centre while you keep both grips tight.",
+        "Roll backwards and turn uke over you as they follow the pull down.",
+        "Come up into the pin and keep control of uke's hips through the landing."
       ],
       "mistakes": [
-        "Sitting before the pull.",
-        "Falling straight back.",
-        "Letting uke post."
+        "Sitting before the pull, so uke stays upright and steps away.",
+        "Falling straight back instead of rolling under uke's centre.",
+        "Letting uke post a hand and stop the reversal."
       ],
       "source": {
         "title": "引込返 / Hikikomi-gaeshi",
@@ -13580,7 +13648,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 181,
+      "order": 180,
       "frames": [
         {
           "src": "cards/nage.hikikomi-gaeshi/01.jpg",
@@ -13610,15 +13678,15 @@ window.ATLAS_DATA = {
       "literal_es": "hikikomi (atraer) + gaeshi (inversión)",
       "cue_es": "Tira de uke hacia abajo y hacia ti, siéntate atrás y gíralo cuando te siga, convirtiendo el tirón en inversión.",
       "key_points_es": [
-        "Tira del peso de uke hacia ti primero.",
-        "Siéntate bajo el centro.",
-        "Rueda, no caigas.",
-        "Controla la caída."
+        "Tira del peso de uke hacia abajo y hacia ti con solapa y manga antes de sentarte.",
+        "Siéntate atrás y abajo bajo el centro de uke, manteniendo los agarres firmes.",
+        "Rueda hacia atrás y gira a uke por encima de ti cuando sigue el tirón.",
+        "Sube al control y mantén el dominio de la cadera de uke en el aterrizaje."
       ],
       "mistakes_es": [
-        "Sentarse antes de tirar.",
-        "Caer recto atrás.",
-        "Dejar que uke se apoye."
+        "Sentarte antes de tirar, con lo que uke sigue erguido y se aparta.",
+        "Caer recto hacia atrás en vez de rodar bajo el centro de uke.",
+        "Dejar que uke apoye una mano y frene la inversión."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "nage",
@@ -13637,15 +13705,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Control the hand and wrist, isolate the joint and bend it slowly against its natural line.",
       "key_points": [
-        "Control the forearm first.",
-        "Bend, do not twist.",
-        "Apply slowly.",
-        "Release on the tap."
+        "Control the forearm and wrist with both hands before you bend the hand.",
+        "Bend the hand against its natural line, slowly, with the wrist isolated.",
+        "Use your body weight, not a jerk, to load the small joints of the hand.",
+        "Release on the tap; the hand is fragile and takes very little pressure."
       ],
       "mistakes": [
-        "Jerking the wrist.",
-        "No forearm control.",
-        "Holding after the tap."
+        "Jerking the wrist instead of loading it with body weight.",
+        "No forearm control, so uke pulls the hand free.",
+        "Holding after the tap, which damages the small joints."
       ],
       "source": {
         "title": "腕挫手固 / Ude-hishigi-te-gatame",
@@ -13654,7 +13722,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 182,
+      "order": 181,
       "frames": [
         {
           "src": "cards/katame.te-gatame/01.jpg",
@@ -13684,15 +13752,15 @@ window.ATLAS_DATA = {
       "literal_es": "te (mano) + gatame (control)",
       "cue_es": "Controla la mano y la muñeca, aísla la articulación y délobala despacio contra su línea natural.",
       "key_points_es": [
-        "Controla el antebrazo primero.",
-        "Dobla, no gires.",
-        "Aplica despacio.",
-        "Suelta con la palmada."
+        "Controla el antebrazo y la muñeca con las dos manos antes de doblar la mano.",
+        "Dobla la mano contra su línea natural, despacio y con la muñeca aislada.",
+        "Usa el peso del cuerpo, no un tirón, para cargar las articulaciones de la mano.",
+        "Suelta con la palmada; la mano es frágil y aguanta muy poca presión."
       ],
       "mistakes_es": [
-        "Dar tirones a la muñeca.",
-        "Sin control del antebrazo.",
-        "Mantener después de la palmada."
+        "Dar tirones a la muñeca en vez de cargarla con el peso del cuerpo.",
+        "Sin control del antebrazo, con lo que uke saca la mano.",
+        "Mantener después de la palmada, que daña las articulaciones pequeñas."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -13711,15 +13779,15 @@ window.ATLAS_DATA = {
       "kind": "technique",
       "cue": "Triangle the arm and body, isolate the shoulder or elbow and control it with slow pressure.",
       "key_points": [
-        "Triangle the arm first.",
-        "Control the shoulder.",
-        "Apply slowly.",
-        "Release on the tap."
+        "Triangle uke's arm and your body so the elbow or shoulder is isolated.",
+        "Keep uke's shoulder controlled with your legs before you add pressure.",
+        "Apply slow pressure with the hips and legs, not with a crank of the arms.",
+        "Release on the tap; check which joint you are loading before you push."
       ],
       "mistakes": [
-        "Cranking the shoulder.",
-        "Losing the triangle.",
-        "Holding after the tap."
+        "Cranking the shoulder instead of loading it with the legs.",
+        "Losing the triangle, so uke pulls the arm out.",
+        "Holding after the tap, which risks the shoulder joint."
       ],
       "source": {
         "title": "腕挫三角固 / Ude-hishigi-sankaku-gatame",
@@ -13728,7 +13796,7 @@ window.ATLAS_DATA = {
         "start": 9
       },
       "hero": 2,
-      "order": 183,
+      "order": 182,
       "frames": [
         {
           "src": "cards/katame.sankaku-gatame/01.jpg",
@@ -13758,15 +13826,15 @@ window.ATLAS_DATA = {
       "literal_es": "sankaku (triángulo) + gatame (control)",
       "cue_es": "Forma un triángulo con el brazo y el cuerpo, aísla el hombro o el codo y contrólalo con presión lenta.",
       "key_points_es": [
-        "Forma el triángulo con el brazo primero.",
-        "Controla el hombro.",
-        "Aplica despacio.",
-        "Suelta con la palmada."
+        "Forma un triángulo con el brazo de uke y tu cuerpo para aislar el codo o el hombro.",
+        "Controla el hombro de uke con las piernas antes de añadir cualquier presión.",
+        "Aplica presión lenta con cadera y piernas, no con un tirón de brazos.",
+        "Suelta con la palmada; comprueba qué articulación cargas antes de empujar."
       ],
       "mistakes_es": [
-        "Forzar el hombro.",
-        "Perder el triángulo.",
-        "Mantener después de la palmada."
+        "Forzar el hombro en vez de cargarlo con las piernas.",
+        "Perder el triángulo, con lo que uke saca el brazo.",
+        "Mantener después de la palmada, que arriesga la articulación del hombro."
       ],
       "frames_ok": "ok",
       "syllabusGroup": "katame",
@@ -13785,24 +13853,25 @@ window.ATLAS_DATA = {
       "kind": "form",
       "cue": "The complete Kodokan Kime no Kata: eight idori and twelve tachiai, required entire at 5th dan. It is not a choice and not a selection.",
       "key_points": [
-        "Eight kneeling techniques, twelve standing.",
-        "Required complete, not one of a choice.",
-        "Includes dagger and sword attacks.",
-        "Practise only with a qualified instructor."
+        "Eight kneeling techniques and twelve standing ones, performed entire and in order.",
+        "It is required complete at 5th dan, so there is no selection and no substitution.",
+        "Includes dagger and sword attacks, always with wooden replicas and an instructor.",
+        "Keep the etiquette and the distance between steps; the form is judged as a whole."
       ],
       "mistakes": [
-        "Treating it as a selection.",
-        "Skipping the weapon steps.",
-        "Rushing the etiquette."
+        "Treating it as a selection and leaving steps out.",
+        "Skipping the weapon steps because the replica feels awkward.",
+        "Rushing the etiquette and the spacing between techniques."
       ],
       "source": {
         "title": "Kime-no-Kata (English ver.)",
         "channel": "KODOKAN",
         "url": "https://www.youtube.com/watch?v=1-YAOozPQNU",
-        "start": 985
+        "start": 985,
+        "noEmbed": true
       },
       "hero": 2,
-      "order": 184,
+      "order": 183,
       "frames": [
         {
           "src": "cards/kata.kime-no-kata/01.jpg",
@@ -13884,17 +13953,17 @@ window.ATLAS_DATA = {
       "literal_es": "kime (decisión) + no (de) + kata (forma)",
       "cue_es": "La Kodokan Kime no Kata completa: ocho idori y doce tachiai, obligatoria entera en 5º dan. No es una elección ni una selección.",
       "key_points_es": [
-        "Ocho técnicas de rodillas, doce de pie.",
-        "Se pide completa, no una de varias.",
-        "Incluye ataques de daga y espada.",
-        "Practica solo con un instructor cualificado."
+        "Ocho técnicas de rodillas y doce de pie, ejecutadas enteras y en orden.",
+        "Se pide completa en 5º dan, así que no hay selección ni sustitución.",
+        "Incluye ataques de daga y espada, siempre con réplicas de madera y un instructor.",
+        "Cuida el protocolo y la distancia entre pasos; la forma se juzga entera."
       ],
       "mistakes_es": [
-        "Tratarla como una selección.",
-        "Saltarse los pasos con arma.",
-        "Correr el protocolo."
+        "Tratarla como una selección y dejar pasos fuera.",
+        "Saltarse los pasos con arma porque la réplica resulta incómoda.",
+        "Correr el protocolo y las distancias entre técnicas."
       ],
-      "frames_ok": "ok",
+      "frames_ok": "review",
       "syllabusGroup": "kata",
       "examinedAt": [
         "dan5"
@@ -13903,102 +13972,142 @@ window.ATLAS_DATA = {
         {
           "n": 1,
           "attack": "Ryote-dori (idori)",
-          "defence": "Two-hand hold"
+          "attack_es": "Ryote-dori (idori)",
+          "defence": "Two-hand hold",
+          "defence_es": "Presa a dos manos"
         },
         {
           "n": 2,
           "attack": "Tsukkake (idori)",
-          "defence": "Stomach punch"
+          "attack_es": "Tsukkake (idori)",
+          "defence": "Stomach punch",
+          "defence_es": "Puñetazo al estómago"
         },
         {
           "n": 3,
           "attack": "Suri-age (idori)",
-          "defence": "Forehead thrust"
+          "attack_es": "Suri-age (idori)",
+          "defence": "Forehead thrust",
+          "defence_es": "Empuje a la frente"
         },
         {
           "n": 4,
           "attack": "Yoko-uchi (idori)",
-          "defence": "Side blow"
+          "attack_es": "Yoko-uchi (idori)",
+          "defence": "Side blow",
+          "defence_es": "Golpe lateral"
         },
         {
           "n": 5,
           "attack": "Ushiro-dori (idori)",
-          "defence": "Hold from behind"
+          "attack_es": "Ushiro-dori (idori)",
+          "defence": "Hold from behind",
+          "defence_es": "Presa por detrás"
         },
         {
           "n": 6,
           "attack": "Tsukkomi (idori)",
-          "defence": "Dagger thrust to stomach"
+          "attack_es": "Tsukkomi (idori)",
+          "defence": "Dagger thrust to stomach",
+          "defence_es": "Estocada de daga al estómago"
         },
         {
           "n": 7,
           "attack": "Kiri-komi (idori)",
-          "defence": "Downward slash"
+          "attack_es": "Kiri-komi (idori)",
+          "defence": "Downward slash",
+          "defence_es": "Corte descendente"
         },
         {
           "n": 8,
           "attack": "Yoko-tsuki (idori)",
-          "defence": "Dagger thrust to side"
+          "attack_es": "Yoko-tsuki (idori)",
+          "defence": "Dagger thrust to side",
+          "defence_es": "Estocada de daga al costado"
         },
         {
           "n": 9,
           "attack": "Ryote-dori (tachiai)",
-          "defence": "Two-hand hold"
+          "attack_es": "Ryote-dori (tachiai)",
+          "defence": "Two-hand hold",
+          "defence_es": "Presa a dos manos"
         },
         {
           "n": 10,
           "attack": "Sode-tori (tachiai)",
-          "defence": "Sleeve grab"
+          "attack_es": "Sode-tori (tachiai)",
+          "defence": "Sleeve grab",
+          "defence_es": "Agarre de manga"
         },
         {
           "n": 11,
           "attack": "Tsukkake (tachiai)",
-          "defence": "Punch to face"
+          "attack_es": "Tsukkake (tachiai)",
+          "defence": "Punch to face",
+          "defence_es": "Puñetazo a la cara"
         },
         {
           "n": 12,
           "attack": "Tsuki-age (tachiai)",
-          "defence": "Uppercut"
+          "attack_es": "Tsuki-age (tachiai)",
+          "defence": "Uppercut",
+          "defence_es": "Gancho ascendente"
         },
         {
           "n": 13,
           "attack": "Suri-age (tachiai)",
-          "defence": "Forehead thrust"
+          "attack_es": "Suri-age (tachiai)",
+          "defence": "Forehead thrust",
+          "defence_es": "Empuje a la frente"
         },
         {
           "n": 14,
           "attack": "Yoko-uchi (tachiai)",
-          "defence": "Side blow"
+          "attack_es": "Yoko-uchi (tachiai)",
+          "defence": "Side blow",
+          "defence_es": "Golpe lateral"
         },
         {
           "n": 15,
           "attack": "Ke-age (tachiai)",
-          "defence": "Groin kick"
+          "attack_es": "Ke-age (tachiai)",
+          "defence": "Groin kick",
+          "defence_es": "Patada a la ingle"
         },
         {
           "n": 16,
           "attack": "Ushiro-dori (tachiai)",
-          "defence": "Hold from behind"
+          "attack_es": "Ushiro-dori (tachiai)",
+          "defence": "Hold from behind",
+          "defence_es": "Presa por detrás"
         },
         {
           "n": 17,
           "attack": "Tsukkomi (tachiai)",
-          "defence": "Dagger thrust to stomach"
+          "attack_es": "Tsukkomi (tachiai)",
+          "defence": "Dagger thrust to stomach",
+          "defence_es": "Estocada de daga al estómago"
         },
         {
           "n": 18,
           "attack": "Kiri-komi (tachiai)",
-          "defence": "Downward slash"
+          "attack_es": "Kiri-komi (tachiai)",
+          "defence": "Downward slash",
+          "defence_es": "Corte descendente"
         },
         {
           "n": 19,
           "attack": "Nuki-kake (tachiai)",
-          "defence": "Sword unsheathing"
+          "attack_es": "Nuki-kake (tachiai)",
+          "defence": "Sword unsheathing",
+          "defence_es": "Desenvainar la espada"
         },
         {
           "n": 20,
           "attack": "Kiri-oroshi (tachiai)",
-          "defence": "Downward cut"
+          "attack_es": "Kiri-oroshi (tachiai)",
+          "defence": "Downward cut",
+          "defence_es": "Corte descendente"
         }
       ],
       "parts": []
@@ -14010,7 +14119,7 @@ window.ATLAS_DATA = {
       "literal": "Kodokan (the Kodokan) + goshin (self-defence) + jutsu (art) + no (of) + kata (form)",
       "category": "kata",
       "grade": "6th dan",
-      "belt": "Black",
+      "belt": "Red and white",
       "kind": "form",
       "cue": "The complete Kodokan Goshin Jutsu no Kata: twelve unarmed techniques and nine weapon techniques, required entire at 6th dan. There are no new names at this grade.",
       "key_points": [
@@ -14031,7 +14140,7 @@ window.ATLAS_DATA = {
         "start": 53
       },
       "hero": 2,
-      "order": 185,
+      "order": 184,
       "frames": [
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/01.jpg",
@@ -14132,107 +14241,149 @@ window.ATLAS_DATA = {
         {
           "n": 1,
           "attack": "Ryote-dori",
-          "defence": "Two-hand hold"
+          "attack_es": "Ryote-dori",
+          "defence": "Two-hand hold",
+          "defence_es": "Presa a dos manos"
         },
         {
           "n": 2,
           "attack": "Hidari-eri-dori",
-          "defence": "Left-lapel hold"
+          "attack_es": "Hidari-eri-dori",
+          "defence": "Left-lapel hold",
+          "defence_es": "Presa de solapa izquierda"
         },
         {
           "n": 3,
           "attack": "Migi-eri-dori",
-          "defence": "Right-lapel hold"
+          "attack_es": "Migi-eri-dori",
+          "defence": "Right-lapel hold",
+          "defence_es": "Presa de solapa derecha"
         },
         {
           "n": 4,
           "attack": "Kataude-dori",
-          "defence": "Single-arm hold"
+          "attack_es": "Kataude-dori",
+          "defence": "Single-arm hold",
+          "defence_es": "Presa de un brazo"
         },
         {
           "n": 5,
           "attack": "Ushiro-eri-dori",
-          "defence": "Collar hold from behind"
+          "attack_es": "Ushiro-eri-dori",
+          "defence": "Collar hold from behind",
+          "defence_es": "Presa de cuello por detrás"
         },
         {
           "n": 6,
           "attack": "Ushiro-jime",
-          "defence": "Choke from behind"
+          "attack_es": "Ushiro-jime",
+          "defence": "Choke from behind",
+          "defence_es": "Estrangulación por detrás"
         },
         {
           "n": 7,
           "attack": "Kakae-dori",
-          "defence": "Seize and hold from behind"
+          "attack_es": "Kakae-dori",
+          "defence": "Seize and hold from behind",
+          "defence_es": "Agarre y control por detrás"
         },
         {
           "n": 8,
           "attack": "Naname-uchi",
-          "defence": "Slanting strike"
+          "attack_es": "Naname-uchi",
+          "defence": "Slanting strike",
+          "defence_es": "Golpe oblicuo"
         },
         {
           "n": 9,
           "attack": "Ago-tsuki",
-          "defence": "Uppercut"
+          "attack_es": "Ago-tsuki",
+          "defence": "Uppercut",
+          "defence_es": "Gancho ascendente"
         },
         {
           "n": 10,
           "attack": "Ganmen-tsuki",
-          "defence": "Thrust punch to face"
+          "attack_es": "Ganmen-tsuki",
+          "defence": "Thrust punch to face",
+          "defence_es": "Puñetazo directo a la cara"
         },
         {
           "n": 11,
           "attack": "Mae-geri",
-          "defence": "Front kick"
+          "attack_es": "Mae-geri",
+          "defence": "Front kick",
+          "defence_es": "Patada frontal"
         },
         {
           "n": 12,
           "attack": "Yoko-geri",
-          "defence": "Side kick"
+          "attack_es": "Yoko-geri",
+          "defence": "Side kick",
+          "defence_es": "Patada lateral"
         },
         {
           "n": 13,
           "attack": "Tsukkake",
-          "defence": "Dagger thrust"
+          "attack_es": "Tsukkake",
+          "defence": "Dagger thrust",
+          "defence_es": "Estocada de daga"
         },
         {
           "n": 14,
           "attack": "Choku-tsuki",
-          "defence": "Straight dagger thrust"
+          "attack_es": "Choku-tsuki",
+          "defence": "Straight dagger thrust",
+          "defence_es": "Estocada recta de daga"
         },
         {
           "n": 15,
           "attack": "Naname-tsuki",
-          "defence": "Slanting dagger stab"
+          "attack_es": "Naname-tsuki",
+          "defence": "Slanting dagger stab",
+          "defence_es": "Puñalada oblicua"
         },
         {
           "n": 16,
           "attack": "Furi-age",
-          "defence": "Stick upswing"
+          "attack_es": "Furi-age",
+          "defence": "Stick upswing",
+          "defence_es": "Golpe ascendente con bastón"
         },
         {
           "n": 17,
           "attack": "Furi-oroshi",
-          "defence": "Stick downswing"
+          "attack_es": "Furi-oroshi",
+          "defence": "Stick downswing",
+          "defence_es": "Golpe descendente con bastón"
         },
         {
           "n": 18,
           "attack": "Morote-tsuki",
-          "defence": "Two-hand stick thrust"
+          "attack_es": "Morote-tsuki",
+          "defence": "Two-hand stick thrust",
+          "defence_es": "Estocada de bastón a dos manos"
         },
         {
           "n": 19,
           "attack": "Shomen-zuke",
-          "defence": "Pistol at the abdomen"
+          "attack_es": "Shomen-zuke",
+          "defence": "Pistol at the abdomen",
+          "defence_es": "Pistola en el abdomen"
         },
         {
           "n": 20,
           "attack": "Koshi-gamae",
-          "defence": "Pistol at the side"
+          "attack_es": "Koshi-gamae",
+          "defence": "Pistol at the side",
+          "defence_es": "Pistola en el costado"
         },
         {
           "n": 21,
           "attack": "Haimen-zuke",
-          "defence": "Pistol against the back"
+          "attack_es": "Haimen-zuke",
+          "defence": "Pistol against the back",
+          "defence_es": "Pistola en la espalda"
         }
       ],
       "parts": []
@@ -14396,9 +14547,9 @@ window.ATLAS_DATA = {
       "term": "No",
       "reading": "の",
       "group": "basics",
-      "meaning": "Possessive particle: joins two nouns as “A of B”.",
+      "meaning": "Linking particle (genitive): joins two nouns as “A of B”.",
       "note": "Grammar, not vocabulary. Tsuki Jitsu no Kata is “the form of the striking art”. It never carries meaning on its own.",
-      "meaning_es": "Partícula posesiva: une dos sustantivos como “A de B”.",
+      "meaning_es": "Partícula de enlace (genitivo): une dos sustantivos como “A de B”.",
       "note_es": "Es gramática, no vocabulario. Tsuki Jitsu no Kata es «la forma del arte de golpear». Por sí sola no significa nada."
     },
     {
@@ -14478,9 +14629,9 @@ window.ATLAS_DATA = {
       "reading": "上段",
       "group": "name-parts",
       "meaning": "Upper level.",
-      "note": "Jyodan Uke blocks at the upper level, around the head.",
+      "note": "Jodan Uke blocks at the upper level, around the head.",
       "meaning_es": "Nivel alto.",
-      "note_es": "Jyodan Uke bloquea a nivel alto, a la altura de la cabeza."
+      "note_es": "Jodan Uke bloquea a nivel alto, a la altura de la cabeza."
     },
     {
       "term": "Nagashi",
@@ -14516,7 +14667,7 @@ window.ATLAS_DATA = {
       "meaning": "Naked, bare, without a gi.",
       "note": "Hadaka Jime is the bare choke: no lapel and no gi needed.",
       "meaning_es": "Desnudo, sin gi.",
-      "note_es": "Hadaka Jime es el estrangulamiento a mano desnuda: no necesita solapa."
+      "note_es": "Hadaka Jime es la estrangulación a mano desnuda: no necesita solapa."
     },
     {
       "term": "Nami",
@@ -14525,7 +14676,7 @@ window.ATLAS_DATA = {
       "meaning": "Normal, ordinary, regular.",
       "note": "Nami Juji Jime is the normal cross choke, palm against palm.",
       "meaning_es": "Normal, corriente.",
-      "note_es": "Nami Juji Jime es el estrangulamiento cruzado normal, palma contra palma."
+      "note_es": "Nami Juji Jime es la estrangulación cruzado normal, palma contra palma."
     },
     {
       "term": "Garami",
@@ -14633,7 +14784,7 @@ window.ATLAS_DATA = {
       "meaning": "Control / locking techniques.",
       "note": "Holds, locks and ground control.",
       "meaning_es": "Técnicas de control / luxación.",
-      "note_es": "Inmovilizaciones, luxaciones y agarres."
+      "note_es": "Inmovilizaciones, luxaciones y control en el suelo."
     },
     {
       "term": "Osae Waza",
@@ -14741,7 +14892,7 @@ window.ATLAS_DATA = {
       "meaning": "Reap.",
       "note": "O soto gari, o uchi gari.",
       "meaning_es": "Siega.",
-      "note_es": "O soto gari, ko soto gari."
+      "note_es": "O soto gari, o uchi gari."
     },
     {
       "term": "Harai",
@@ -14804,7 +14955,7 @@ window.ATLAS_DATA = {
       "meaning": "Art, technique, method.",
       "note": "Jiu-jitsu and Tsuki Jitsu no Kata both use it.",
       "meaning_es": "Arte, técnica.",
-      "note_es": "Jiu-jitsu y los nombres de las katas lo usan."
+      "note_es": "Jiu-Jitsu y Tsuki Jitsu no Kata lo usan."
     },
     {
       "term": "Dachi",
@@ -14858,7 +15009,7 @@ window.ATLAS_DATA = {
       "meaning": "Four directions.",
       "note": "The shiho gatame family controls four corners.",
       "meaning_es": "Cuatro direcciones.",
-      "note_es": "La familia shiho gatame controla las cuatro esquinas."
+      "note_es": "La familia shiho gatame controla las cuatro direcciones."
     },
     {
       "term": "Soto",
@@ -14893,8 +15044,8 @@ window.ATLAS_DATA = {
       "group": "name-parts",
       "meaning": "First teaching.",
       "note": "The first control in the ikkyo / nikyo / sankyo series.",
-      "meaning_es": "Primer control.",
-      "note_es": "El primero de la serie de controles."
+      "meaning_es": "Primera enseñanza.",
+      "note_es": "La primera de la serie ikkyo, nikyo, sankyo; la serie sigue hasta gokyo."
     },
     {
       "term": "Kesa",
@@ -14956,7 +15107,7 @@ window.ATLAS_DATA = {
       "group": "name-parts",
       "meaning": "Forward bend.",
       "note": "Zenkutsu dachi is the long front stance.",
-      "meaning_es": "Adelante.",
+      "meaning_es": "Flexión hacia adelante.",
       "note_es": "Zenkutsu dachi es la postura adelantada larga."
     },
     {
@@ -15119,7 +15270,7 @@ window.ATLAS_DATA = {
       "meaning": "Armpit, side.",
       "note": "Waki gatame locks the arm in the armpit.",
       "meaning_es": "Axila, costado.",
-      "note_es": "Waki gatame bloquea el brazo en la axila."
+      "note_es": "Waki gatame luxa el brazo en la axila."
     },
     {
       "term": "Hon",
@@ -15316,7 +15467,7 @@ window.ATLAS_DATA = {
       "group": "name-parts",
       "meaning": "Scooping.",
       "note": "Sukui nage scoops the legs.",
-      "meaning_es": "Cuchara, recoger.",
+      "meaning_es": "Recogida, cuchara.",
       "note_es": "Sukui nage recoge las piernas."
     },
     {
@@ -15626,13 +15777,13 @@ window.ATLAS_DATA = {
       "note_es": "El cangrejo de kani basami, donde las piernas tijerean alrededor del cuerpo."
     },
     {
-      "term": "Kibishu",
+      "term": "Kibisu",
       "reading": "踵",
       "group": "name-parts",
       "meaning": "Heel",
-      "note": "The heel, as in kibishu gaeshi. The Kodokan spelling is kibisu; the programme writes kibishu. Same technique, not a correction.",
+      "note": "The heel, as in kibisu gaeshi. The same sound also appears in kibisu, the back of the heel.",
       "meaning_es": "Talón",
-      "note_es": "El talón, como en kibishu gaeshi. El Kodokan escribe kibisu; el programa escribe kibishu. Es la misma técnica, no una corrección."
+      "note_es": "El talón, como en kibisu gaeshi. El mismo sonido aparece en kibisu, la parte posterior del talón."
     },
     {
       "term": "Kime",
@@ -15757,8 +15908,8 @@ window.ATLAS_DATA = {
       "group": "name-parts",
       "meaning": "Rice bale",
       "note": "A rice bale, as in tawara gaeshi: uke is rolled over like a bale.",
-      "meaning_es": "Bala de arroz",
-      "note_es": "Una bala de arroz, como en tawara gaeshi: uke rueda como una bala."
+      "meaning_es": "Fardo de arroz",
+      "note_es": "Un fardo de arroz, como en tawara gaeshi: uke rueda como un fardo."
     },
     {
       "term": "Tobi",
@@ -15770,13 +15921,13 @@ window.ATLAS_DATA = {
       "note_es": "Un salto, como en mae tobi geri: la patada se lanza en el aire."
     },
     {
-      "term": "Tsukomi",
+      "term": "Tsukkomi",
       "reading": "突込",
       "group": "name-parts",
       "meaning": "Thrust in",
-      "note": "A thrust in, as in tsukomi jime. The Kodokan writes tsukkomi; the programme writes tsukomi. Same choke.",
+      "note": "A thrust in, as in tsukkomi jime: the collar hand drives into the neck.",
       "meaning_es": "Empuje hacia dentro",
-      "note_es": "Un empuje hacia dentro, como en tsukomi jime. El Kodokan escribe tsukkomi; el programa escribe tsukomi. Es la misma estrangulación."
+      "note_es": "Un empuje hacia dentro, como en tsukkomi jime: la mano de la solapa entra en el cuello."
     },
     {
       "term": "Utsuri",

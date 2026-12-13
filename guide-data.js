@@ -14,7 +14,7 @@ window.ATLAS_GUIDE = {
       en: "Green is levels and distance. Attacks and defences at three heights, the first free practice, and combinations that move in every direction. The throws become bigger and the groundwork starts to connect standing to ground."
     },
     "2nd": {
-      es: "El azul trae armas y combinaciones: armas blancas, objetos contundentes, las armas naturales y las bases de los estrangulamientos. Llegan las proyecciones grandes, y los estrangulamientos y luxaciones empiezan a formar un sistema, no técnicas sueltas.",
+      es: "El azul trae armas y combinaciones: armas blancas, objetos contundentes, las armas naturales y las bases de los estrangulaciones. Llegan las proyecciones grandes, y los estrangulaciones y luxaciones empiezan a formar un sistema, no técnicas sueltas.",
       en: "Blue brings weapons and combinations: edged weapons, blunt objects, the natural weapons, and the bases of the chokes. The big throws arrive, and the chokes and arm locks become a system rather than isolated techniques."
     },
     "1st": {
@@ -34,7 +34,7 @@ window.ATLAS_GUIDE = {
       en: "The third dan is the weapon grade. Tambo and Tanto are complete forms, always with wooden replicas and a qualified instructor; the exam asks one of the two. Empty-hand work turns to white-weapon defence and Go-no-sen. The list adds three atemi, two blocks, six throws and three controls, including Kaiten Nage, Kani Basami, Yubi Kansetsu and Kubi Kansetsu. Ne-waza becomes Tokui Waza: the candidate chooses one technique and writes its name on the sheet. It is the first grade with a free-choice technique."
     },
     "dan4": {
-      es: "El cuarto dan ensancha la defensa. Yoko Fumikomi y Yoko Fumikiri se suman a los atemis; Kakiwake y Sukui, a los bloqueos; cinco proyecciones y tres estrangulamientos completan la lista. El ne-waza es defensa libre ante atemis, agarres, abrazos, estrangulaciones y armas, y el trabajo libre se hace con varios ukes. Ne Jitsu no Kata es la forma del grado. El PDF de 2022 no enumera sus pasos: la secuencia que ves sale de la demostración acreditada de la RFEJYDA, no de una invención.",
+      es: "El cuarto dan ensancha la defensa. Yoko Fumikomi y Yoko Fumikiri se suman a los atemis; Kakiwake y Sukui, a los bloqueos; cinco proyecciones y tres estrangulaciones completan la lista. El ne-waza es defensa libre ante atemis, agarres, abrazos, estrangulaciones y armas, y el trabajo libre se hace con varios ukes. Ne Jitsu no Kata es la forma del grado. El PDF de 2022 no enumera sus pasos: la secuencia que ves sale de la demostración acreditada de la RFEJYDA, no de una invención.",
       en: "The fourth dan widens the defence. Yoko Fumikomi and Yoko Fumikiri join the atemi; Kakiwake and Sukui join the blocks; five throws and three chokes complete the list. Ne-waza is free defence against atemi, grips, embraces, chokes and weapons, and the free work is done with several ukes. Ne Jitsu no Kata is the grade's form. The 2022 PDF does not enumerate its steps: the sequence shown comes from the credited RFEJYDA demonstration, not from invention."
     },
     "dan5": {

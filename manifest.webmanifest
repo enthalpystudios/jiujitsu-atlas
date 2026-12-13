@@ -1,7 +1,7 @@
 {
-  "name": "Jiu-Jitsu Name Atlas",
+  "name": "Atlas de Nombres de Jiu-Jitsu",
   "short_name": "Jiu-Jitsu",
-  "description": "RFEJYDA kyu syllabus: techniques, names and the words inside them.",
+  "description": "Programa de kyus y dan de la RFEJYDA: técnicas, nombres y las palabras que los forman.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

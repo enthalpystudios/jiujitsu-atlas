@@ -33,6 +33,7 @@
 
   /* accent — muted clay */
   --accent: #b86f3e;
+  --accent-strong: #8f4e22;
   --accent-2: #9d5a30;
   --accent-ink: #fff8ee;
   --accent-soft: rgba(184, 111, 62, 0.12);
@@ -96,6 +97,7 @@
   --line-strong: rgba(236, 228, 214, 0.18);
 
   --accent: #d7a46a;
+  --accent-strong: #d7a46a;
   --accent-2: #e0b884;
   --accent-ink: #221a12;
   --accent-soft: rgba(215, 164, 106, 0.14);
@@ -144,6 +146,7 @@
     --line: rgba(236, 228, 214, 0.1);
     --line-strong: rgba(236, 228, 214, 0.18);
     --accent: #d7a46a;
+    --accent-strong: #d7a46a;
     --accent-2: #e0b884;
     --accent-ink: #221a12;
     --accent-soft: rgba(215, 164, 106, 0.14);
@@ -308,7 +311,7 @@ a { color: inherit; }
 
 .topbar .icon-btn,
 .topbar .mode-btn,
-.topbar .scope-chip,
+.topbar .belt-trigger,
 .topbar .theme-toggle {
   background: var(--header-control);
   border-color: var(--header-line);
@@ -317,7 +320,7 @@ a { color: inherit; }
 
 .topbar .icon-btn:hover,
 .topbar .mode-btn:hover,
-.topbar .scope-chip:hover,
+.topbar .belt-trigger:hover,
 .topbar .theme-toggle:hover {
   border-color: var(--header-active);
   color: var(--header-text);
@@ -329,7 +332,7 @@ a { color: inherit; }
   color: var(--header-active-ink);
 }
 
-.topbar .scope-dot { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); }
+.topbar .belt-trigger[aria-expanded="true"] { border-color: var(--header-active); }
 
 .topbar .lang-toggle {
   background: var(--header-control);
@@ -497,86 +500,91 @@ a { color: inherit; }
 
 /* ---------- 6. Belt bar ---------- */
 
+/* The grade is a global scope, so it keeps one quiet row under the header.
+   The control says what is in force; the picker behind it holds the ladder. */
 .belt-bar {
-  max-width: none;
-  margin: 0;
-  padding: 12px max(14px, calc((100vw - 1440px) / 2 + 14px)) 14px;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px max(14px, calc((100vw - 1440px) / 2 + 14px)) 12px;
   background: var(--bg);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-.belt-bar::-webkit-scrollbar { display: none; }
-
-.belt-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--muted);
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 560;
-  cursor: pointer;
-  white-space: nowrap;
-  min-height: 32px;
-  scroll-snap-align: start;
-  transition: color 150ms var(--ease), border-color 150ms var(--ease), background 150ms var(--ease);
 }
 
-.belt-chip::after {
-  content: "";
-  position: absolute;
-  inset: -6px -2px;
-  border-radius: 999px;
-}
-
-.belt-chip:hover {
-  color: var(--text);
-  border-color: var(--line-strong);
-}
-
-.belt-chip.active {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-  font-weight: 650;
-}
-
-.belt-chip-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--belt-color, var(--accent));
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-  flex: 0 0 auto;
-}
-
-.belt-chip .chip-count {
-  margin-left: 2px;
-  opacity: 0.55;
-  font-variant-numeric: tabular-nums;
-}
-
-.belt-group-label {
-  flex: 0 0 auto;
-  align-self: center;
-  padding: 0 4px 0 8px;
+.belt-bar-label {
   color: var(--muted);
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.belt-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease);
+}
+
+.belt-bar .belt-trigger { min-height: 40px; }
+.belt-trigger .belt-swatch { width: 18px; height: 8px; }
+.belt-trigger:hover { border-color: var(--line-strong); }
+.belt-trigger[aria-expanded="true"] { border-color: var(--line-strong); background: var(--bg-2); }
+
+.belt-trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The rail has room for the belt name; the phone chip gives that line to the
+   picker and keeps only the rung, next to the colour swatch. */
+.belt-trigger-short { display: none; }
+
+.belt-trigger-count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.belt-chevron {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  opacity: 0.55;
+  transition: transform 160ms var(--ease);
+}
+
+.belt-trigger[aria-expanded="true"] .belt-chevron { transform: rotate(180deg); }
+
+/* A belt reads as a small horizontal bar, not an abstract dot. The coloured
+   label always names the colour, so the swatch is never the only cue. */
+.belt-swatch {
+  width: 22px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--belt-color, var(--accent));
+  /* One mid-grey hairline holds a yellow belt on cream and a black belt on
+     dusk; neither theme can rely on a black-only or white-only ring. */
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(128, 128, 128, 0.35);
 }
 
 .belt-stripes {
@@ -621,7 +629,7 @@ a { color: inherit; }
 
 .eyebrow {
   margin: 0 0 7px;
-  color: var(--accent);
+  color: var(--accent-strong);
   font-size: 0.68rem;
   font-weight: 680;
   letter-spacing: 0.16em;
@@ -3370,13 +3378,13 @@ h2 {
   margin: 0 auto;
   padding: 22px 14px 40px;
   border-top: 1px solid var(--line);
-  color: var(--faint);
+  color: var(--muted);
   font-size: 0.72rem;
   line-height: 1.55;
 }
 
 .footer p { margin: 4px 0; }
-.footer-meta { opacity: 0.8; }
+.footer-meta { opacity: 0.95; }
 
 /* The grammar panel: the rules the examples above are instances of. */
 .builder-rules {
@@ -3468,10 +3476,10 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 18. Phone shell: scope chip, icon buttons, sheets ---------- */
+/* ---------- 18. Phone shell: belt trigger, icon buttons, sheets ---------- */
 
-/* The scope chip and the filter button are the phone counterparts of the
-   inline belt rail and the category chips, so they only exist below the phone
+/* The belt trigger and the filter button are the phone counterparts of the
+   belt row and the category chips, so they only exist below the phone
    breakpoint. Settings stays on every size: the sheet holds the learning
    preferences (text size, sound, export, reset), which have no other home. */
 #scope-btn,
@@ -3479,47 +3487,6 @@ h2 {
 
 /* The tab bar is text-only on desktop; the icons belong to the phone bar. */
 .tab-icon { display: none; }
-
-.scope-chip {
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 13px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: color 150ms var(--ease), border-color 150ms var(--ease);
-}
-
-.scope-chip:hover { border-color: var(--line-strong); }
-
-.scope-dot {
-  width: 9px;
-  height: 9px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--belt-color, var(--accent));
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-}
-
-.scope-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.scope-chevron {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  opacity: 0.55;
-}
 
 .icon-btn {
   position: relative;
@@ -3564,6 +3531,10 @@ h2 {
   align-items: flex-end;
   justify-content: center;
 }
+
+/* The sheet is modal: the page behind it stays where it was put. */
+html.sheet-open,
+html.sheet-open body { overflow: hidden; }
 
 .sheet-backdrop {
   position: absolute;
@@ -3617,10 +3588,28 @@ h2 {
   margin-bottom: 6px;
 }
 
+/* A long list scrolls under its title, so the title and the close button
+   stay put while the belt rows move. */
+#sheet-belt .sheet-panel > .sheet-head {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
 .sheet-title {
   margin: 0;
   font-size: 1.1rem;
   letter-spacing: -0.02em;
+}
+
+.sheet-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
 }
 
 .sheet-close {
@@ -3647,23 +3636,102 @@ h2 {
   text-transform: uppercase;
 }
 
-/* Belt rows: full-width targets, not a horizontal scroll rail. */
-.belt-list { display: grid; gap: 6px; }
-
-.belt-list .belt-chip {
-  display: flex;
-  width: 100%;
-  min-height: 54px;
-  justify-content: flex-start;
-  gap: 12px;
-  padding: 0 15px;
-  border-radius: 15px;
-  font-size: 0.94rem;
+/* Belt picker: one row per rung of the ladder. Belt colour first, the label
+   names the colour, the count says what the rung teaches. */
+.belt-list {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0 4px;
 }
 
-.belt-list .belt-chip .belt-chip-dot { width: 12px; height: 12px; }
-.belt-list .belt-chip .chip-count { margin-left: auto; }
-.belt-list .belt-group-label { margin: 8px 0 0; padding-left: 4px; }
+.belt-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: var(--text);
+  font-size: 0.94rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.belt-option:hover { background: var(--panel); }
+.belt-option.active { background: var(--panel); }
+.belt-option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.belt-option .belt-swatch { width: 24px; height: 10px; }
+
+.belt-option-text {
+  display: grid;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.belt-option-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 560;
+}
+
+.belt-option-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.belt-option-check {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--accent);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.belt-option.active .belt-option-check { opacity: 1; transform: none; }
+
+/* "All belts" is a scope, not a rung: it sits alone above a hairline. */
+.belt-option-all { margin-bottom: 14px; }
+.belt-option-all::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -8px;
+  height: 1px;
+  background: var(--line);
+}
+
+.belt-group { display: grid; gap: 2px; }
+.belt-group + .belt-group { margin-top: 10px; }
+
+.belt-group-label {
+  margin: 8px 0 4px;
+  padding-left: 12px;
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.belt-note {
+  margin: 12px 12px 2px;
+  color: var(--faint);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
 
 .sheet-chips { gap: 8px; }
 
@@ -3705,6 +3773,42 @@ h2 {
 .seg-wide button { justify-content: center; min-height: 46px; }
 #lang-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+/* The belt picker is the one sheet with its own row rhythm: rows carry colour,
+   so the panel trims its side padding to give them room. */
+#sheet-belt .sheet-panel {
+  padding: 6px 8px calc(16px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+}
+
+/* On a screen with room the picker is a popover under its trigger; on a phone
+   it is a sheet. Same markup, same list, two presentations. */
+@media (min-width: 720px) {
+  #sheet-belt { align-items: flex-start; justify-content: flex-start; }
+  #sheet-belt .sheet-backdrop {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  #sheet-belt .sheet-panel {
+    position: fixed;
+    top: var(--belt-panel-top, 120px);
+    left: var(--belt-panel-left, 32px);
+    width: 360px;
+    max-height: calc(100vh - var(--belt-panel-top, 120px) - 24px);
+    padding: 4px 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    animation: belt-pop 160ms var(--ease);
+  }
+  #sheet-belt .sheet-grip { display: none; }
+  #sheet-belt .sheet-panel > .sheet-head { padding-top: 10px; }
+}
+
+@keyframes belt-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ---------- 19. Responsive ---------- */
 
 @media (max-width: 559px) {
@@ -3721,7 +3825,7 @@ h2 {
 @media (min-width: 560px) {
   .topbar-inner { padding: 12px 20px 10px; }
   .page { padding: 30px 20px 72px; }
-  .belt-bar { padding: 12px max(20px, calc((100vw - 1440px) / 2 + 20px)) 14px; }
+  .belt-bar { padding: 11px max(20px, calc((100vw - 1440px) / 2 + 20px)) 12px; }
   .footer { padding: 24px 20px 44px; }
 
   .brand-mark { width: 38px; height: 38px; }
@@ -3768,7 +3872,7 @@ h2 {
   .theme-toggle-label { display: inline; }
 
   .page { padding: 36px 28px 80px; }
-  .belt-bar { padding: 12px max(28px, calc((100vw - 1440px) / 2 + 28px)) 14px; }
+  .belt-bar { padding: 11px max(28px, calc((100vw - 1440px) / 2 + 28px)) 12px; }
   .footer { padding: 26px 28px 48px; }
 
   .section-head {
@@ -3859,7 +3963,20 @@ h2 {
 
   .desktop-only { display: none !important; }
 
-  #scope-btn { display: inline-flex; }
+  #scope-btn {
+    display: inline-flex;
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0 9px;
+    gap: 8px;
+  }
+  /* On the phone the rung and its colour are the whole reading; the belt name
+     and the count wait in the picker. */
+  #scope-btn .belt-trigger-full,
+  #scope-btn .belt-trigger-count { display: none; }
+  #scope-btn .belt-trigger-short { display: inline; }
   #filters-btn { display: grid; }
 
   .topbar-inner {
@@ -3884,8 +4001,6 @@ h2 {
   }
 
   .header-controls { order: 0; margin-left: 0; gap: 6px; flex: 0 0 auto; }
-
-  .scope-chip { order: 0; flex: 1 1 auto; min-width: 0; max-width: none; }
 
   /* Bottom tab bar. */
   .tabs {
@@ -4260,6 +4375,12 @@ h1, h2, h3, h4 {
   cursor: pointer;
 }
 .learn-grade-reqs { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.86rem; }
+
+@media (max-width: 359px) {
+  .tab { font-size: 0.58rem; padding: 4px 0; gap: 2px; }
+  .tab-icon { width: 20px; height: 20px; }
+  .tab-label { letter-spacing: -0.01em; }
+}
 
 @media (max-width: 719px) {
   .tabs { grid-auto-columns: minmax(0, 1fr); }

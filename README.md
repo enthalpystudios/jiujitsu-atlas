@@ -3,9 +3,9 @@
 A small, offline-friendly web app for learning the names in the RFEJYDA
 Jiu-Jitsu syllabus. It covers all five kyu belts (5th yellow → 1st brown) and
 all six dan grades (1st–6th black): **184 rows** across 8 categories: **177 named techniques and 7 kata
-sequences**, **728 phase frames**, each with a card and a credited source, plus
+sequences**, **724 phase frames**, each with a card and a credited source, plus
 a **178-term glossary**. The interface is bilingual
-(Spanish from Spain by default, English toggle); Japanese names stay Japanese.
+(neutral Spanish by default, English toggle); Japanese names stay Japanese.
 
 It is also a small **learning tutor**: it teaches the Japanese words as
 building blocks, then the techniques those blocks assemble, in short sessions
@@ -35,14 +35,6 @@ The whole app is static: no build step, no server, no dependencies. Open
 - **Browse** — search, filter by category, sort by syllabus order, teaching
   order or source-video view count, and open a technique for a large stage with
   selectable phase thumbnails, key points, mistakes and the source video.
-- **Teach** — a page at `/teach` (linked from Learn and Settings): create a class,
-  view/edit/delete the lessons on the device, and return to Learn. Students can
-  use it too. It is a route, not a sixth tab.
-- **Guía / Guide** — a short read-before-you-train book at `guide.html` (or
-  `/guide`): the room, the foundation, how names work, the core words, the five
-  kyus and the six dan grades. It is a reading page, not a sixth tab; its term and
-  technique links open the real glossary/card in the app, with a **Back to the
-  guide** return, while the share pages remain for sending to someone else.
 - **Flashcards** — name → technique and technique → name, with shuffle and a
   saved "known" list.
 - **Ronda** — two modes. *Quick round*: 60 seconds, name → picture or picture →
@@ -55,6 +47,15 @@ The whole app is static: no build step, no server, no dependencies. Open
   with its kanji and its kana reading, and the techniques it builds. *Guide*
   holds the technique families, how a name is read, and the five kyus and six dan grades as a tickable **exam checklist** — each grade shows what you have signed
   off.
+- **Clase / Class** — the sixth tab (`data-view="teach"`, `teach.nav`, also at
+  `/teach`): create a class, view/edit/delete the lessons on the device, share
+  their links, and return to Learn. Students can use it too.
+- **Guía / Guide** — a short read-before-you-train book at `guide.html` (or
+  `/guide`): the room, the foundation, how names work, the core words, the five
+  kyus and the six dan grades. It is a reading page, not one of the six tabs; its
+  term and technique links open the real glossary/card in the app, with a **Back
+  to the guide** return, while the share pages remain for sending to someone
+  else.
 
 The grade scope filters every view. **All belts** includes the dan grades; the
 labels narrow it to one kyu or one dan. A lesson started from **All belts**
@@ -72,7 +73,8 @@ reduced and the controls move to where a thumb can reach them:
 - **One row of chrome.** The header is a single 60 px bar: the mark, a scope
   chip showing the active belt, and two icon buttons. On desktop the belt rail
   and the theme/language controls stay inline; on a phone they move into sheets.
-- **Bottom tab bar.** The five views live in the thumb zone, with 54 px targets
+- **Bottom tab bar.** The six tabs — Learn, Browse, Flashcards, Ronda,
+  Glossary and Clase — live in the thumb zone, with 54 px targets
   and safe-area padding, instead of a rail under the chin.
 - **Scope chip → belt sheet.** Tapping the chip opens a sheet of full-width belt
   rows with colour dots and counts. Picking one closes the sheet and rescopes
@@ -124,7 +126,7 @@ Served over http(s) the view is a real path — `/learn`, `/browse`,
 back to the app, so reloads and shared links work on a static host. Opened
 straight from disk (`file://`) the same places are hashes: `#learn`, `#card/<id>`.
 
-- `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st|dan1`
+- `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st|dan1|dan2|dan3|dan4|dan5|dan6`
 - `?theme=light|dark|auto` — Light is **Sand Smooth**; Dark is **Dusk**.
 - `?l=<code>` opens a shared lesson (adds it to the local library and selects it)
 - `/teach` (or `?teach=1`) opens the lesson picker directly, for a teacher’s bookmark
@@ -148,6 +150,18 @@ Spanish, `t/<slug>/en/` and `w/<slug>/en/` in English — because a link preview
 read by a crawler with no JavaScript and no language switch: the URL itself has
 to commit to a tongue. The app shares the page matching the language being read.
 
+Each tree has one hub per language as well: `t/index.html` and `w/index.html`
+list everything in Spanish, `t/en/index.html` and `w/en/index.html` the same in
+English (English titles, translations and group names). Every page links to the
+hub of the language it is written in, so a reader never drops from an English
+word page onto a Spanish front door.
+
+The **ES/EN** control is not a repaint: it goes to the sibling page
+(`t/<slug>/` ↔ `t/<slug>/en/`, and the same for `w/<slug>/` and the hubs), so
+the URL, the canonical and the text of a copied link always match the language
+on screen. `?lang=en|es` still picks a language; it does it by sending the
+reader to the page that commits to it.
+
 The card in the modal has a **Compartir** button (the glossary cards carry the
 same glyph). It uses the native share sheet where there is one
 (`navigator.share`) and otherwise opens the landing page, which carries its own
@@ -160,8 +174,10 @@ is read by a crawler that **does not run JavaScript**. This app renders in the
 browser, so a shared link would otherwise preview as a blank URL. A crawler also
 needs a real image file, not one a recipient's browser would draw. Since the app
 has no server, the only way to give each technique its own title, description
-and image is one static file per technique. The generator writes them; the pages
-are plain HTML and can be edited like any other template.
+and image is one static file per technique. The generator writes them:
+`t/` and `w/` are output, not source. Change `scripts/build-share.js` (or
+`data.js`) and regenerate; do not hand-edit a generated page, because the next
+build overwrites it.
 
 ### Build them
 
@@ -171,12 +187,14 @@ node scripts/build-share.js --only=o-soto-gari
 node scripts/build-share.js --only-word=gari
 node scripts/build-share.js --no-images       # pages only, no Chrome
 node scripts/build-share.js --force-images    # redraw cards after a design change
+node scripts/build-share.js --grade=dan2      # one grade (dan2 … dan6, or a kyu)
 ```
 
 - **Static output, no runtime dependencies.** `scripts/build-share.js` reads
   `data.js` and writes `t/<slug>/index.html` and `w/<slug>/index.html` (each with
-  an `en/` twin) plus a 1200×630 `og.jpg` share card per page, and the two hub
-  pages `t/index.html` and `w/index.html`. The kana map and the Spanish phase
+  an `en/` twin) plus a 1200×630 `og.jpg` share card per page, and a hub per
+  language: `t/index.html` and `t/en/index.html`, `w/index.html` and
+  `w/en/index.html`. The kana map and the Spanish phase
   names are read straight out of `app.js`, so the pages and the app agree.
 - **Incremental.** A card is only redrawn when `data.js` is newer than the
   existing image; otherwise the build is instant. Chrome is used only to rasterise
@@ -220,8 +238,11 @@ i18n.js         English/Spanish interface strings
 data.js         all technique, category and glossary content
 cards/<id>/     technique frame images (01.jpg … 05.jpg)
 t/<slug>/       technique share page + og.jpg card (generated, see below)
+t/en/           English technique hub (generated)
 w/<slug>/       glossary word share page + og.jpg card (generated, see below)
-scripts/        Node-only: build-share.js, validate-learn.js, test-learn.js, validate-guide.js
+w/en/           English glossary hub (generated)
+scripts/        Node-only: build-share.js, build-audio.js, validate-learn.js,
+                test-learn.js, validate-guide.js, audit-frames.js
 sw.js           service worker: offline shell, cached frames
 manifest.webmanifest   installable web app
 favicon.png     app icon, from the RFEJYDA Jiu-Jitsu patch (64 px)
@@ -355,18 +376,20 @@ node scripts/audit-frames.js     # missing/duplicate frames, repeated phases, so
 
 Every Japanese name and word chip has a speaker button. It plays a committed
 clip from `audio/<lang>/<word>.mp3`, so every device hears the same voice
-instead of whatever `speechSynthesis` happens to have installed. English clips
-are ElevenLabs (Sarah); Spanish clips are Google Translate TTS, whose Spanish
-phonetics suit the romaji vowels (GA-ke, GE-ri) — J words (`jime`, `jitsu`)
-get a Spanish flavour in exchange. If a clip is missing or blocked the
-browser's Japanese voice is the fallback.
+instead of whatever `speechSynthesis` happens to have installed. Both
+languages use Google Translate TTS, keyless: the Spanish voice reads the
+romaji vowels correctly (GA-ke, GE-ri) and English gets the same provider, so
+the folder never mixes voices. J words (`jime`, `jitsu`) carry the voice's own
+accent in exchange. If a clip is missing or blocked the browser's Japanese
+voice is the fallback.
 
 Regenerate only when the voice or the word list changes (existing clips are
 kept):
 
 ```sh
-node scripts/build-audio.js            # key from ELEVENLABS_API_KEY or ~/.elevenlabs_key
+node scripts/build-audio.js            # missing clips, both languages (Google, keyless)
 node scripts/build-audio.js --check    # what is missing
+node scripts/build-audio.js --elevenlabs   # optional: ElevenLabs for both (needs key)
 ```
 
 ## Sources and scope
@@ -382,6 +405,5 @@ school and are marked `review`; the card and `DAN_SOURCES.md` say so. A form is
 a row with `kind: "form"`: it has no learned atoms and never enters the name,
 proof or speed queues.
 
-English audio for the new dan words uses the keyless Google TTS fallback
-(`node scripts/build-audio.js --lang=en --google-fallback`) after the
-ElevenLabs key was rejected; existing English clips are untouched.
+English audio uses the same keyless Google path as Spanish, so both folders
+carry one provider; `--elevenlabs` is available if a key is added later.

@@ -338,7 +338,11 @@ group("Session queue", () => {
   if (grade) {
     const scoped = Core.buildQueue(Core.PACK, store, { minutes: 10, grade: grade, rng: rng, today: "2026-01-01" });
     const allowed = new Set(Core.PACK.techniques.filter((t) => t.gradeId === grade).map((t) => t.id));
-    const clean = scoped.items.every((item) => !item.techId || allowed.has(item.techId));
+    /* Term items carry a context technique (the example the word appears in);
+       only technique items must stay inside the grade. */
+    const clean = scoped.items.every(
+      (item) => !item.techId || item.senseId || allowed.has(item.techId)
+    );
     ok("scoped queue only touches in-scope techniques", clean);
   }
 });

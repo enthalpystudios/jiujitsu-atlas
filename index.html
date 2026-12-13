@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atlas de Nombres de Jiu-Jitsu · todos los cinturones</title>
-  <meta name="description" content="Entrenador visual de nombres para el programa de kyus de Jiu-Jitsu de la RFEJYDA.">
+  <meta name="description" content="Entrenador visual de nombres para el programa de kyus y dan de Jiu-Jitsu de la RFEJYDA.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Atlas de Nombres de Jiu-Jitsu">
+  <meta property="og:description" content="Entrenador visual de nombres para el programa de kyus y dan de Jiu-Jitsu de la RFEJYDA.">
+  <meta property="og:image" content="https://enthalpystudios.github.io/jiujitsu-atlas/icon-512.png">
+  <meta property="og:image:alt" content="Atlas de Nombres de Jiu-Jitsu">
+  <meta property="og:url" content="https://enthalpystudios.github.io/jiujitsu-atlas/">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -53,10 +59,14 @@
         </div>
       </div>
 
-      <button type="button" class="scope-chip" id="scope-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Elegir cinturón" data-i18n-aria="scope.open">
-        <span class="scope-dot" id="scope-dot" aria-hidden="true"></span>
-        <span class="scope-label" id="scope-label">Todos los cinturones</span>
-        <svg class="scope-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+      <button type="button" class="belt-trigger" id="scope-btn" data-belt-trigger aria-haspopup="dialog" aria-expanded="false">
+        <span class="belt-swatch" aria-hidden="true"></span>
+        <span class="belt-trigger-label">
+          <span class="belt-trigger-full">Todos los cinturones</span>
+          <span class="belt-trigger-short">Todos</span>
+        </span>
+        <span class="belt-trigger-count" aria-hidden="true">184</span>
+        <svg class="belt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
       </button>
 
       <nav class="tabs" role="tablist" aria-label="Secciones" data-i18n-aria="sections">
@@ -117,7 +127,18 @@
         </div>
       </div>
     </div>
-    <div class="belt-bar desktop-only" id="belt-bar" data-belt-host role="group" aria-label="Cinturón" data-i18n-aria="belt.selector"></div>
+    <div class="belt-bar desktop-only">
+      <span class="belt-bar-label" data-i18n="belt.title">Cinturón</span>
+      <button type="button" class="belt-trigger" id="belt-trigger" data-belt-trigger aria-haspopup="dialog" aria-expanded="false">
+        <span class="belt-swatch" aria-hidden="true"></span>
+        <span class="belt-trigger-label">
+          <span class="belt-trigger-full">Todos los cinturones</span>
+          <span class="belt-trigger-short">Todos</span>
+        </span>
+        <span class="belt-trigger-count" aria-hidden="true">184</span>
+        <svg class="belt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+      </button>
+    </div>
   </header>
 
   <main class="page">
@@ -146,7 +167,7 @@
     </section>
 
     <!-- TEACH -->
-    <section id="view-teach" class="view" role="region" aria-label="Teach" hidden>
+    <section id="view-teach" class="view" role="region" aria-label="Clase" data-i18n-aria="teach.nav" hidden>
       <div id="teach-dash"></div>
     </section>
 
@@ -295,25 +316,25 @@
             <div class="rounds-row">
               <span data-i18n="rounds.rounds">Rondas</span>
               <span class="stepper">
-                <button type="button" data-cfg="rounds" data-delta="-1" aria-label="Quitar una ronda">−</button>
+                <button type="button" data-cfg="rounds" data-delta="-1" aria-label="Quitar una ronda" data-i18n-aria="rounds.remove">−</button>
                 <b id="cfg-rounds">4</b>
-                <button type="button" data-cfg="rounds" data-delta="1" aria-label="Añadir una ronda">+</button>
+                <button type="button" data-cfg="rounds" data-delta="1" aria-label="Añadir una ronda" data-i18n-aria="rounds.add">+</button>
               </span>
             </div>
             <div class="rounds-row">
               <span data-i18n="rounds.work">Trabajo</span>
               <span class="stepper">
-                <button type="button" data-cfg="work" data-delta="-15" aria-label="Menos trabajo">−</button>
+                <button type="button" data-cfg="work" data-delta="-15" aria-label="Menos trabajo" data-i18n-aria="rounds.workLess">−</button>
                 <b id="cfg-work">30s</b>
-                <button type="button" data-cfg="work" data-delta="15" aria-label="Más trabajo">+</button>
+                <button type="button" data-cfg="work" data-delta="15" aria-label="Más trabajo" data-i18n-aria="rounds.workMore">+</button>
               </span>
             </div>
             <div class="rounds-row">
               <span data-i18n="rounds.rest">Descanso</span>
               <span class="stepper">
-                <button type="button" data-cfg="rest" data-delta="-5" aria-label="Menos descanso">−</button>
+                <button type="button" data-cfg="rest" data-delta="-5" aria-label="Menos descanso" data-i18n-aria="rounds.restLess">−</button>
                 <b id="cfg-rest">10s</b>
-                <button type="button" data-cfg="rest" data-delta="5" aria-label="Más descanso">+</button>
+                <button type="button" data-cfg="rest" data-delta="5" aria-label="Más descanso" data-i18n-aria="rounds.restMore">+</button>
               </span>
             </div>
             <label class="checkline rounds-pairs"><input type="checkbox" id="cfg-pairs"> <span data-i18n="rounds.pairs">En pareja (Tori / Uke)</span></label>
@@ -446,10 +467,14 @@
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-belt-title">
       <span class="sheet-grip" aria-hidden="true"></span>
       <div class="sheet-head">
-        <h2 class="sheet-title" id="sheet-belt-title" data-i18n="belt.selector">Cinturón</h2>
+        <div>
+          <h2 class="sheet-title" id="sheet-belt-title" data-i18n="belt.title">Cinturón</h2>
+          <p class="sheet-sub" data-i18n="belt.subtitle">Elige el cinturón que estudias</p>
+        </div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Cerrar" data-i18n-aria="sheet.close">×</button>
       </div>
-      <div class="belt-list" id="belt-list" data-belt-host role="group" aria-label="Cinturón" data-i18n-aria="belt.selector"></div>
+      <div class="belt-list" id="belt-list" role="listbox" aria-labelledby="sheet-belt-title"></div>
+      <p class="belt-note" data-i18n="belt.note">Las técnicas y las formas se cuentan por separado.</p>
     </div>
   </div>
 
@@ -517,14 +542,14 @@
         <p class="sheet-label" data-i18n="teach.settingsLabel">Teaching</p>
         <button type="button" class="ghost sheet-reset" data-learn-teach-page data-i18n="teach.open">Share a class</button>
         <a class="ghost sheet-reset" href="./guide.html" data-i18n="guide.readBook">Read the book first</a>
-        <p class="learn-setting-note" data-i18n="teach.students">Students can share a class they remember too.</p>
+        <p class="learn-setting-note" data-i18n="teach.students">Los alumnos también pueden compartir una clase que recuerden.</p>
         <p class="learn-setting-label" data-i18n="learn.dataLabel">Mis datos</p>
         <p class="learn-setting-note" data-i18n="learn.moveNote">Cambia de móvil o de navegador sin empezar de cero.</p>
         <div class="learn-data-actions">
           <button type="button" class="ghost" id="learn-backup" data-i18n="learn.backup">Copiar copia de seguridad</button>
           <button type="button" class="ghost" id="learn-restore" data-i18n="learn.restore">Restaurar</button>
         </div>
-        <textarea id="learn-backup-text" class="learn-backup-text" readonly hidden aria-label="copia de seguridad"></textarea>
+        <textarea id="learn-backup-text" class="learn-backup-text" readonly hidden aria-label="Copia de seguridad" data-i18n-aria="learn.backupAria"></textarea>
         <div class="learn-data-actions">
           <button type="button" class="ghost" id="learn-export" data-i18n="learn.export">Exportar progreso</button>
           <button type="button" class="ghost" id="learn-import-btn" data-i18n="learn.import">Importar</button>
@@ -605,7 +630,7 @@
   <div id="modal" class="modal" hidden>
     <div class="modal-backdrop" data-close="modal"></div>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <a class="modal-guide-back" id="modal-guide-back" href="./guide.html" hidden>← Guide</a>
+      <a class="modal-guide-back" id="modal-guide-back" href="./guide.html" hidden>← Guía</a>
       <button class="modal-close" data-close="modal" aria-label="Cerrar ficha" data-i18n-aria="modal.closeAria">×</button>
       <div id="modal-content" class="modal-content"></div>
     </div>
@@ -615,7 +640,7 @@
   <div id="learn-session" class="learn-session" role="dialog" aria-modal="true" aria-label="Sesión de aprendizaje" data-i18n-aria="learn.sessionAria" hidden>
     <div class="learn-top">
       <div class="learn-phases" id="learn-phases" role="group" aria-label="Lección" data-i18n-aria="learn.lessonAria"></div>
-      <button type="button" class="learn-close" id="learn-exit" aria-label="Salir de la lección" data-i18n-aria="learn.exitAria" title="Salir">✕</button>
+      <button type="button" class="learn-close" id="learn-exit" aria-label="Salir de la lección" data-i18n-aria="learn.exitAria" data-i18n-title="learn.exitTitle" title="Salir">✕</button>
     </div>
     <div class="learn-bar" aria-hidden="true"><i id="learn-bar-fill"></i></div>
     <p class="learn-counter">

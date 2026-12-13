@@ -290,6 +290,20 @@
     );
   }
 
+  function beltLabel(belt) {
+    if (lang === "en") return belt;
+    const map = {
+      Yellow: "Amarillo",
+      Orange: "Naranja",
+      Green: "Verde",
+      Blue: "Azul",
+      Brown: "Marrón",
+      Black: "Negro",
+      "Red and white": "Rojo y blanco"
+    };
+    return map[belt] || belt;
+  }
+
   function ladderTable() {
     const grades = (DATA.grades || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
     let total = 0;
@@ -301,7 +315,7 @@
           "<tr><td>" +
           esc(gradeLabel(grade)) +
           "</td><td>" +
-          esc(grade.kind === "dan" ? grade.stripes + " · " + grade.belt : grade.belt) +
+          esc(grade.kind === "dan" ? grade.stripes + " · " + beltLabel(grade.belt) : beltLabel(grade.belt)) +
           "</td><td>" +
           count +
           "</td><td>" +
@@ -466,6 +480,12 @@
       print.title = t("guide.print");
       print.setAttribute("aria-label", t("guide.print"));
     }
+    const brand = document.querySelector(".guide-mark span");
+    if (brand) brand.textContent = lang === "en" ? "Jiu-Jitsu Name Atlas" : "Atlas de Nombres de Jiu-Jitsu";
+    const langGroup = document.querySelector(".guide-lang-group");
+    if (langGroup) langGroup.setAttribute("aria-label", lang === "en" ? "Language" : "Idioma");
+    const toc = document.querySelector(".guide-toc");
+    if (toc) toc.setAttribute("aria-label", lang === "en" ? "Contents" : "Contenido");
     const back = document.getElementById("guide-back");
     if (back) back.textContent = "← Atlas";
     const foot = document.getElementById("guide-foot-back");

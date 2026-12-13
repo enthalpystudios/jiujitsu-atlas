@@ -15,10 +15,16 @@ tongue):
 t/<slug>/index.html      technique page, Spanish (og: meta + the lesson)
 t/<slug>/en/index.html   the same page in English
 t/<slug>/og.jpg          1200x630 share card (and t/<slug>/en/og.jpg)
-t/index.html             hub, listing every technique
+t/index.html             hub, listing every technique (Spanish)
+t/en/index.html          the same hub in English
 w/<slug>/                the same layout for every glossary term
-w/index.html             glossary hub
+w/index.html             glossary hub (Spanish)
+w/en/index.html          the same hub in English
 ```
+
+Every page links to the hub of its own language, and its **ES/EN** control goes
+to the sibling page (`../` / `en/`), so the URL commits to the language being
+read.
 
 The app's **Compartir** button — on a technique card, the Explorer cards, and
 every glossary card — links here, so a technique or term without a generated

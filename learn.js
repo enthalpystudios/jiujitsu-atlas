@@ -6570,6 +6570,14 @@
         if (!confirm(t("learn.resetConfirm"))) return;
         store = resetProgress(store);
         saveStore(store);
+        /* The ✓ marks live in the legacy known store; if it survives, the next
+           fresh session migrates them back and the reset appears undone. */
+        try {
+          localStorage.removeItem("jj_atlas_known");
+        } catch (_) {
+          /* private mode */
+        }
+        window.dispatchEvent(new CustomEvent("atlas:reset"));
         applySettings();
         renderDashboard();
         syncSettingsUI();

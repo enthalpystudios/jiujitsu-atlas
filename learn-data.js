@@ -552,10 +552,10 @@ window.ATLAS_LEARN_DATA = {
       definition: { en: "A crab. Kani basami scissors the legs around the body.", es: "Un cangrejo. Kani basami tijerea las piernas alrededor del cuerpo." },
       confusedWith: ["basami"]
     },
-    "kibishu": {
-      kana: "きびしゅ",
+    "kibisu": {
+      kana: "きびす",
       mnemonic: { en: "The heel.", es: "El talón." },
-      definition: { en: "The heel. The Kodokan spells it kibisu; the programme writes kibishu. Alias, not a correction.", es: "El talón. El Kodokan escribe kibisu; el programa escribe kibishu. Es un alias, no una corrección." },
+      definition: { en: "The heel. Kibisu gaeshi turns the heel to take uke down.", es: "El talón. Kibisu gaeshi gira el talón para derribar a uke." },
       confusedWith: ["kakato"]
     },
     "kime": {
@@ -648,10 +648,10 @@ window.ATLAS_LEARN_DATA = {
       definition: { en: "A jump. Mae tobi geri kicks while airborne.", es: "Un salto. Mae tobi geri patea en el aire." },
       confusedWith: ["geri"]
     },
-    "tsukomi": {
-      kana: "つこみ",
+    "tsukkomi": {
+      kana: "つっこみ",
       mnemonic: { en: "A thrust in.", es: "Un empuje hacia dentro." },
-      definition: { en: "A thrust in. The Kodokan writes tsukkomi; the programme writes tsukomi.", es: "Un empuje hacia dentro. El Kodokan escribe tsukkomi; el programa escribe tsukomi." },
+      definition: { en: "A thrust in. Tsukkomi jime drives the collar hand into the neck.", es: "Un empuje hacia dentro. Tsukkomi jime mete la mano de la solapa en el cuello." },
       confusedWith: ["tsuki"]
     },
     "utsuri": {
@@ -705,7 +705,7 @@ window.ATLAS_LEARN_DATA = {
     "uchi-strike": { en: "Strike", es: "Golpe" },
     "kata-form": { en: "Form", es: "Forma" },
     "kata-shoulder": { en: "Shoulder", es: "Hombro" },
-    "kata-single": { en: "Single / one side", es: "Simple / un lado" },
+    "kata-single": { en: "One side / one-hand", es: "Un lado / a una mano" },
     "uke-receive": { en: "Receive / block", es: "Recibir / bloquear" }
   },
 
