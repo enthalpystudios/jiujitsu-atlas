@@ -2104,3 +2104,78 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 /* Dan grading: requirements are not machine-graded. */
 .learn-grade-reqs { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.86rem; }
 .learn-grade-reqs b { font-weight: 700; }
+
+/* The guide is the map; keep it visible above the lesson. */
+.learn-guide-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.learn-guide-banner-eyebrow {
+  margin: 0 0 3px;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.learn-guide-banner h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+}
+
+.learn-guide-banner p {
+  margin: 4px 0 0;
+  max-width: 68ch;
+  color: var(--text-soft);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.learn-guide-banner-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.learn-guide-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.learn-guide-banner-meta {
+  color: var(--muted);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .learn-guide-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .learn-guide-banner-action {
+    align-items: flex-start;
+  }
+}

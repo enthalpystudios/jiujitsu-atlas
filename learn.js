@@ -3057,6 +3057,36 @@
     return context;
   }
 
+  /* The guide is the map; the dashboard is the drill. Keep the map visible
+     instead of burying it among secondary links. */
+  function renderGuideBanner() {
+    return (
+      '<section class="learn-guide-banner">' +
+      '<div class="learn-guide-banner-copy">' +
+      '<p class="learn-guide-banner-eyebrow">' +
+      esc(t("guide.footer")) +
+      "</p>" +
+      "<h3>" +
+      esc(t("guide.bannerTitle")) +
+      "</h3>" +
+      "<p>" +
+      esc(t("guide.bannerBody")) +
+      "</p>" +
+      "</div>" +
+      '<div class="learn-guide-banner-action">' +
+      '<a class="primary learn-guide-banner-cta" href="./guide.html?lang=' +
+      encodeURIComponent(lang()) +
+      '">' +
+      esc(t("guide.bannerCta")) +
+      " →</a>" +
+      '<span class="learn-guide-banner-meta">' +
+      esc(t("guide.bannerMeta")) +
+      "</span>" +
+      "</div>" +
+      "</section>"
+    );
+  }
+
   /* The dashboard is a lesson plan, not a menu. It builds the next lesson
      first and shows exactly what it will cover, so Start holds no surprises. */
   function renderDashboard() {
@@ -3202,9 +3232,6 @@
       '<button type="button" class="learn-link learn-link-strong" data-learn-teach-page>' +
       esc(t("teach.nav")) +
       "</button>" +
-      '<a class="learn-link" href="./guide.html">' +
-      esc(t("guide.title")) +
-      "</a>" +
       '<button type="button" class="learn-link" data-learn-primer>' +
       esc(t("learn.howNames")) +
       "</button>" +
@@ -3214,7 +3241,7 @@
       heroVisual +
       "</section>";
 
-    host.innerHTML = hero + renderTally(stats, due) + renderGrading();
+    host.innerHTML = renderGuideBanner() + hero + renderTally(stats, due) + renderGrading();
   }
 
   /* Progress as one quiet line, and only once there is something to show. */

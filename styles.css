@@ -4271,3 +4271,10 @@ h1, h2, h3, h4 {
     white-space: nowrap;
   }
 }
+
+.footer-guide a {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: none;
+}
+.footer-guide a:hover { text-decoration: underline; }
