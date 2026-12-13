@@ -604,6 +604,55 @@ window.ATLAS_DATA = {
           ]
         }
       ]
+    },
+    {
+      "id": "dan6",
+      "label": "6th dan",
+      "belt": "Black",
+      "color": "#1c1c1c",
+      "order": 11,
+      "kind": "dan",
+      "stripes": 6,
+      "cumulative": true,
+      "syllabus": "RFEJYDA Jiu-Jitsu 2022",
+      "source": {
+        "title": "Programa Oficial de Jiu-Jitsu — Cinturones Negros y Hojas de Examen",
+        "url": "https://www.rfejudo.com/documentos/efn/programas/Programa-cinto-negro-1%C2%BA-a-6%C2%BA-Dan-de-Jiu-Jitsu.pdf",
+        "page": 12,
+        "programmePage": 5
+      },
+      "requirements": [
+        {
+          "id": "free-work",
+          "kind": "practice",
+          "label": "20-minute free work",
+          "label_es": "Trabajo libre de 20 minutos",
+          "minutes": 20,
+          "items": [
+            {
+              "es": "Competición",
+              "en": "Competition"
+            },
+            {
+              "es": "Defensa personal",
+              "en": "Self-defence"
+            },
+            {
+              "es": "Desarrollo técnico sobre un bloque del programa",
+              "en": "Technical development on a programme block"
+            }
+          ]
+        },
+        {
+          "id": "kata",
+          "kind": "forms",
+          "label": "Kata — complete",
+          "label_es": "Kata — completa",
+          "techIds": [
+            "kata.kodokan-goshin-jutsu-no-kata"
+          ]
+        }
+      ]
     }
   ],
   "categories": [
@@ -13960,6 +14009,240 @@ window.ATLAS_DATA = {
           "n": 20,
           "attack": "Kiri-oroshi (tachiai)",
           "defence": "Downward cut"
+        }
+      ],
+      "parts": []
+    },
+    {
+      "id": "kata.kodokan-goshin-jutsu-no-kata",
+      "japanese": "Kodokan Goshin Jutsu no Kata",
+      "translation": "Kodokan form of self-defence",
+      "literal": "Kodokan (the Kodokan) + goshin (self-defence) + jutsu (art) + no (of) + kata (form)",
+      "category": "kata",
+      "grade": "6th dan",
+      "belt": "Black",
+      "kind": "form",
+      "cue": "The complete Kodokan Goshin Jutsu no Kata: twelve unarmed techniques and nine weapon techniques, required entire at 6th dan. There are no new names at this grade.",
+      "key_points": [
+        "Twelve unarmed, nine weapon techniques.",
+        "Required complete.",
+        "Weapons are wooden replicas only.",
+        "The grade has no new name cards."
+      ],
+      "mistakes": [
+        "Treating the grade as a name list.",
+        "Skipping the weapon section.",
+        "Practising without an instructor."
+      ],
+      "source": {
+        "title": "Kodokan Goshin jutsu - Kangeiko Kodokan 2024",
+        "channel": "Secrets de Judokas",
+        "url": "https://www.youtube.com/watch?v=2QGJ2d46HRE",
+        "start": 53
+      },
+      "hero": 2,
+      "order": 185,
+      "frames": [
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/01.jpg",
+          "phase": "1 · Ryote-dori → Two-hand hold",
+          "source_time": 53,
+          "step": 1
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/02.jpg",
+          "phase": "3 · Migi-eri-dori → Right-lapel hold",
+          "source_time": 84,
+          "step": 3
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/03.jpg",
+          "phase": "5 · Ushiro-eri-dori → Collar hold from behind",
+          "source_time": 116,
+          "step": 5
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/04.jpg",
+          "phase": "7 · Kakae-dori → Seize and hold from behind",
+          "source_time": 147,
+          "step": 7
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/05.jpg",
+          "phase": "8 · Naname-uchi → Slanting strike",
+          "source_time": 162,
+          "step": 8
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/06.jpg",
+          "phase": "10 · Ganmen-tsuki → Thrust punch to face",
+          "source_time": 192,
+          "step": 10
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/07.jpg",
+          "phase": "12 · Yoko-geri → Side kick",
+          "source_time": 222,
+          "step": 12
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/08.jpg",
+          "phase": "13 · Tsukkake → Dagger thrust",
+          "source_time": 241,
+          "step": 13
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/09.jpg",
+          "phase": "15 · Naname-tsuki → Slanting dagger stab",
+          "source_time": 291,
+          "step": 15
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/10.jpg",
+          "phase": "16 · Furi-age → Stick upswing",
+          "source_time": 315,
+          "step": 16
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/11.jpg",
+          "phase": "18 · Morote-tsuki → Two-hand stick thrust",
+          "source_time": 363,
+          "step": 18
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/12.jpg",
+          "phase": "21 · Haimen-zuke → Pistol against the back",
+          "source_time": 435,
+          "step": 21
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan6",
+      "translation_es": "Kata de autodefensa del Kodokan",
+      "literal_es": "Kodokan (el Kodokan) + goshin (autodefensa) + jutsu (arte) + no (de) + kata (forma)",
+      "cue_es": "La Kodokan Goshin Jutsu no Kata completa: doce técnicas sin armas y nueve con armas, obligatoria entera en 6º dan. No hay nombres nuevos en este grado.",
+      "key_points_es": [
+        "Doce sin armas, nueve con armas.",
+        "Se pide completa.",
+        "Las armas son solo réplicas de madera.",
+        "El grado no tiene fichas de nombres nuevos."
+      ],
+      "mistakes_es": [
+        "Tratar el grado como una lista de nombres.",
+        "Saltarse la sección de armas.",
+        "Practicar sin instructor."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "kata",
+      "examinedAt": [
+        "dan6"
+      ],
+      "sequence": [
+        {
+          "n": 1,
+          "attack": "Ryote-dori",
+          "defence": "Two-hand hold"
+        },
+        {
+          "n": 2,
+          "attack": "Hidari-eri-dori",
+          "defence": "Left-lapel hold"
+        },
+        {
+          "n": 3,
+          "attack": "Migi-eri-dori",
+          "defence": "Right-lapel hold"
+        },
+        {
+          "n": 4,
+          "attack": "Kataude-dori",
+          "defence": "Single-arm hold"
+        },
+        {
+          "n": 5,
+          "attack": "Ushiro-eri-dori",
+          "defence": "Collar hold from behind"
+        },
+        {
+          "n": 6,
+          "attack": "Ushiro-jime",
+          "defence": "Choke from behind"
+        },
+        {
+          "n": 7,
+          "attack": "Kakae-dori",
+          "defence": "Seize and hold from behind"
+        },
+        {
+          "n": 8,
+          "attack": "Naname-uchi",
+          "defence": "Slanting strike"
+        },
+        {
+          "n": 9,
+          "attack": "Ago-tsuki",
+          "defence": "Uppercut"
+        },
+        {
+          "n": 10,
+          "attack": "Ganmen-tsuki",
+          "defence": "Thrust punch to face"
+        },
+        {
+          "n": 11,
+          "attack": "Mae-geri",
+          "defence": "Front kick"
+        },
+        {
+          "n": 12,
+          "attack": "Yoko-geri",
+          "defence": "Side kick"
+        },
+        {
+          "n": 13,
+          "attack": "Tsukkake",
+          "defence": "Dagger thrust"
+        },
+        {
+          "n": 14,
+          "attack": "Choku-tsuki",
+          "defence": "Straight dagger thrust"
+        },
+        {
+          "n": 15,
+          "attack": "Naname-tsuki",
+          "defence": "Slanting dagger stab"
+        },
+        {
+          "n": 16,
+          "attack": "Furi-age",
+          "defence": "Stick upswing"
+        },
+        {
+          "n": 17,
+          "attack": "Furi-oroshi",
+          "defence": "Stick downswing"
+        },
+        {
+          "n": 18,
+          "attack": "Morote-tsuki",
+          "defence": "Two-hand stick thrust"
+        },
+        {
+          "n": 19,
+          "attack": "Shomen-zuke",
+          "defence": "Pistol at the abdomen"
+        },
+        {
+          "n": 20,
+          "attack": "Koshi-gamae",
+          "defence": "Pistol at the side"
+        },
+        {
+          "n": 21,
+          "attack": "Haimen-zuke",
+          "defence": "Pistol against the back"
         }
       ],
       "parts": []
