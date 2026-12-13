@@ -362,6 +362,138 @@ window.ATLAS_DATA = {
           ]
         }
       ]
+    },
+    {
+      "id": "dan4",
+      "label": "4th dan",
+      "belt": "Black",
+      "color": "#1c1c1c",
+      "order": 9,
+      "kind": "dan",
+      "stripes": 4,
+      "cumulative": true,
+      "syllabus": "RFEJYDA Jiu-Jitsu 2022",
+      "source": {
+        "title": "Programa Oficial de Jiu-Jitsu — Cinturones Negros y Hojas de Examen",
+        "url": "https://www.rfejudo.com/documentos/efn/programas/Programa-cinto-negro-1%C2%BA-a-6%C2%BA-Dan-de-Jiu-Jitsu.pdf",
+        "page": 10,
+        "programmePage": 5
+      },
+      "requirements": [
+        {
+          "id": "kihon",
+          "kind": "practice",
+          "label": "Kihon",
+          "label_es": "Kihon",
+          "items": [
+            {
+              "es": "Renko-ho",
+              "en": "Renko-ho"
+            },
+            {
+              "es": "Hanmi-gamae",
+              "en": "Hanmi-gamae"
+            }
+          ]
+        },
+        {
+          "id": "atemi",
+          "kind": "techniques",
+          "label": "Atemi Waza",
+          "label_es": "Atemi Waza",
+          "techIds": [
+            "atemi.yoko-fumikomi",
+            "atemi.yoko-fumikiri"
+          ]
+        },
+        {
+          "id": "uke",
+          "kind": "techniques",
+          "label": "Uke Waza",
+          "label_es": "Uke Waza",
+          "techIds": [
+            "uke.kakiwake-uke",
+            "uke.sukui-uke"
+          ]
+        },
+        {
+          "id": "nage",
+          "kind": "techniques",
+          "label": "Nage Waza",
+          "label_es": "Nage Waza",
+          "techIds": [
+            "nage.o-soto-guruma",
+            "nage.kibishu-gaeshi",
+            "nage.tawara-gaeshi",
+            "nage.ude-kime-nage",
+            "nage.juji-garami"
+          ]
+        },
+        {
+          "id": "katame",
+          "kind": "techniques",
+          "label": "Katame Waza",
+          "label_es": "Katame Waza",
+          "techIds": [
+            "shime.sode-guruma-jime",
+            "shime.ryote-jime",
+            "shime.sankaku-jime"
+          ]
+        },
+        {
+          "id": "ne-waza",
+          "kind": "practice",
+          "label": "Ne Waza — free defence",
+          "label_es": "Ne Waza — defensa libre",
+          "items": [
+            {
+              "es": "Atemis",
+              "en": "Atemi"
+            },
+            {
+              "es": "Agarres",
+              "en": "Grips"
+            },
+            {
+              "es": "Abrazos",
+              "en": "Embraces"
+            },
+            {
+              "es": "Estrangulaciones",
+              "en": "Chokes"
+            },
+            {
+              "es": "Armas",
+              "en": "Weapons"
+            }
+          ]
+        },
+        {
+          "id": "free-work",
+          "kind": "practice",
+          "label": "Free work with several ukes",
+          "label_es": "Trabajo libre con varios ukes",
+          "items": [
+            {
+              "es": "Contra armas blancas",
+              "en": "Against white weapons"
+            },
+            {
+              "es": "Contra objetos contundentes",
+              "en": "Against blunt objects"
+            }
+          ]
+        },
+        {
+          "id": "kata",
+          "kind": "forms",
+          "label": "Kata",
+          "label_es": "Kata",
+          "techIds": [
+            "kata.ne-jitsu-no-kata"
+          ]
+        }
+      ]
     }
   ],
   "categories": [
@@ -11886,6 +12018,1034 @@ window.ATLAS_DATA = {
         }
       ],
       "examChoiceGroup": "dan3-kata",
+      "parts": []
+    },
+    {
+      "id": "atemi.yoko-fumikomi",
+      "japanese": "Yoko Fumikomi",
+      "translation": "Side stomp kick",
+      "literal": "yoko (side) + fumikomi (stomp)",
+      "category": "atemi",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Lift the knee to the side, drive the foot down and across into uke's knee or body like a stomp, and recover the guard.",
+      "key_points": [
+        "Knee high before the stomp.",
+        "Contact with the edge or sole of the foot.",
+        "Drive down, not out.",
+        "Recover the guard."
+      ],
+      "mistakes": [
+        "Stomping with the toes.",
+        "Leaning away from the target.",
+        "Dropping the guard."
+      ],
+      "source": {
+        "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 4º DAN, 2001",
+        "channel": "Jiu-Jitsu (España)",
+        "url": "https://www.youtube.com/watch?v=Usg1-vyKZ_Y",
+        "start": 91
+      },
+      "hero": 2,
+      "order": 163,
+      "frames": [
+        {
+          "src": "cards/atemi.yoko-fumikomi/01.jpg",
+          "phase": "Guard",
+          "source_time": 91
+        },
+        {
+          "src": "cards/atemi.yoko-fumikomi/02.jpg",
+          "phase": "Kick",
+          "source_time": 95
+        },
+        {
+          "src": "cards/atemi.yoko-fumikomi/03.jpg",
+          "phase": "Throw",
+          "source_time": 98
+        },
+        {
+          "src": "cards/atemi.yoko-fumikomi/04.jpg",
+          "phase": "Landing",
+          "source_time": 101
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Patada lateral de pisotón",
+      "literal_es": "yoko (lado) + fumikomi (pisotón)",
+      "cue_es": "Sube la rodilla al lado, lleva el pie abajo y en diagonal a la rodilla o el cuerpo de uke como un pisotón, y recupera la guardia.",
+      "key_points_es": [
+        "Rodilla alta antes del pisotón.",
+        "Contacto con el borde o la planta del pie.",
+        "Impulsa abajo, no afuera.",
+        "Recupera la guardia."
+      ],
+      "mistakes_es": [
+        "Pisotear con los dedos.",
+        "Inclinarse lejos del objetivo.",
+        "Bajar la guardia."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "atemi",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "atemi.yoko-fumikiri",
+      "japanese": "Yoko Fumikiri",
+      "translation": "Side cutting kick",
+      "literal": "yoko (side) + fumikiri (cutting kick)",
+      "category": "atemi",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Whip the leg across from the side with the edge of the foot, cutting through the target, then recover the guard.",
+      "key_points": [
+        "Hip leads the cut.",
+        "Edge of the foot is the blade.",
+        "Keep the support leg soft.",
+        "Recover the guard."
+      ],
+      "mistakes": [
+        "Kicking with the toes.",
+        "Straightening the support leg.",
+        "Swinging past the target."
+      ],
+      "source": {
+        "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 4º DAN, 2001",
+        "channel": "Jiu-Jitsu (España)",
+        "url": "https://www.youtube.com/watch?v=Usg1-vyKZ_Y",
+        "start": 106
+      },
+      "hero": 2,
+      "order": 164,
+      "frames": [
+        {
+          "src": "cards/atemi.yoko-fumikiri/01.jpg",
+          "phase": "Guard",
+          "source_time": 106
+        },
+        {
+          "src": "cards/atemi.yoko-fumikiri/02.jpg",
+          "phase": "Kick",
+          "source_time": 110
+        },
+        {
+          "src": "cards/atemi.yoko-fumikiri/03.jpg",
+          "phase": "Throw",
+          "source_time": 114
+        },
+        {
+          "src": "cards/atemi.yoko-fumikiri/04.jpg",
+          "phase": "Return",
+          "source_time": 118
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Patada lateral de corte",
+      "literal_es": "yoko (lado) + fumikiri (patada de corte)",
+      "cue_es": "Lanza la pierna en diagonal desde el lado con el borde del pie, cortando el objetivo, y recupera la guardia.",
+      "key_points_es": [
+        "La cadera guía el corte.",
+        "El borde del pie es la hoja.",
+        "Mantén la pierna de apoyo flexible.",
+        "Recupera la guardia."
+      ],
+      "mistakes_es": [
+        "Patear con los dedos.",
+        "Estirar la pierna de apoyo.",
+        "Balancear más allá del objetivo."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "atemi",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "uke.kakiwake-uke",
+      "japanese": "Kakiwake Uke",
+      "translation": "Wedge block",
+      "literal": "kakiwake (to wedge apart) + uke (block)",
+      "category": "uke",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Open both arms from the centre like a wedge, splitting the attack and creating space to counter.",
+      "key_points": [
+        "Start from the centre.",
+        "Wedge outward, not downward.",
+        "Keep the elbows connected.",
+        "Counter from the space you made."
+      ],
+      "mistakes": [
+        "Pushing with straight arms.",
+        "Opening too wide.",
+        "Losing the counter window."
+      ],
+      "source": {
+        "title": "KAKIWAKE UKE",
+        "channel": "MARIA MERINO FERNÁNDEZ",
+        "url": "https://www.youtube.com/watch?v=Qk5TGs6D2QY",
+        "start": 5
+      },
+      "hero": 2,
+      "order": 165,
+      "frames": [
+        {
+          "src": "cards/uke.kakiwake-uke/01.jpg",
+          "phase": "Attack",
+          "source_time": 5
+        },
+        {
+          "src": "cards/uke.kakiwake-uke/02.jpg",
+          "phase": "Block",
+          "source_time": 11
+        },
+        {
+          "src": "cards/uke.kakiwake-uke/03.jpg",
+          "phase": "Return",
+          "source_time": 19
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Bloqueo de cuña",
+      "literal_es": "kakiwake (abrir en cuña) + uke (bloqueo)",
+      "cue_es": "Abre los dos brazos desde el centro como una cuña, separando el ataque y creando espacio para contraatacar.",
+      "key_points_es": [
+        "Empieza desde el centro.",
+        "Abre hacia fuera, no hacia abajo.",
+        "Mantén los codos conectados.",
+        "Contraataca desde el espacio que creaste."
+      ],
+      "mistakes_es": [
+        "Empujar con los brazos rectos.",
+        "Abrir demasiado.",
+        "Perder la ventana de contraataque."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "uke",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "uke.sukui-uke",
+      "japanese": "Sukui Uke",
+      "translation": "Scooping block",
+      "literal": "sukui (scoop) + uke (block)",
+      "category": "uke",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Scoop upward and under the attack with the palm or forearm, lifting it out of line rather than stopping it.",
+      "key_points": [
+        "Scoop under, not over.",
+        "Use the whole arm.",
+        "Lift the attack out of line.",
+        "Return to guard."
+      ],
+      "mistakes": [
+        "Blocking with the hand only.",
+        "Scooping too late.",
+        "Dropping the other hand."
+      ],
+      "source": {
+        "title": "Sukui Uke - Kyushin Ryu Jujitsu",
+        "channel": "Kyushin Ryu School of Jujitsu",
+        "url": "https://www.youtube.com/watch?v=b9ZLHJ84Qww",
+        "start": 5
+      },
+      "hero": 2,
+      "order": 166,
+      "frames": [
+        {
+          "src": "cards/uke.sukui-uke/01.jpg",
+          "phase": "Attack",
+          "source_time": 5
+        },
+        {
+          "src": "cards/uke.sukui-uke/02.jpg",
+          "phase": "Block",
+          "source_time": 12
+        },
+        {
+          "src": "cards/uke.sukui-uke/03.jpg",
+          "phase": "Return",
+          "source_time": 22
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Bloqueo de cuchara",
+      "literal_es": "sukui (cuchara) + uke (bloqueo)",
+      "cue_es": "Recoge hacia arriba y por debajo del ataque con la palma o el antebrazo, levantándolo de la línea en vez de pararlo.",
+      "key_points_es": [
+        "Recoge por debajo, no por encima.",
+        "Usa todo el brazo.",
+        "Levanta el ataque de la línea.",
+        "Vuelve a la guardia."
+      ],
+      "mistakes_es": [
+        "Bloquear solo con la mano.",
+        "Recoger demasiado tarde.",
+        "Bajar la otra mano."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "uke",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "nage.o-soto-guruma",
+      "japanese": "O Soto Guruma",
+      "translation": "Major outer wheel",
+      "literal": "o (major) + soto (outside) + guruma (wheel)",
+      "category": "nage",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Grip collar and sleeve, turn in, wrap your leg outside uke's legs and wheel them over the hip.",
+      "key_points": [
+        "Turn in before the leg wraps.",
+        "Keep uke close.",
+        "Wheel, do not kick.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Kicking the leg.",
+        "Turning too far.",
+        "Losing the collar grip."
+      ],
+      "source": {
+        "title": "大外車 / O-soto-guruma",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=92KbCm6pQeI",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 167,
+      "frames": [
+        {
+          "src": "cards/nage.o-soto-guruma/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/nage.o-soto-guruma/02.jpg",
+          "phase": "Wrap",
+          "source_time": 20
+        },
+        {
+          "src": "cards/nage.o-soto-guruma/03.jpg",
+          "phase": "Throw",
+          "source_time": 33
+        },
+        {
+          "src": "cards/nage.o-soto-guruma/04.jpg",
+          "phase": "Landing",
+          "source_time": 48
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Gran rueda exterior",
+      "literal_es": "o (grande) + soto (fuera) + guruma (rueda)",
+      "cue_es": "Agarra solapa y manga, gira, envuelve las piernas de uke por fuera y gíralo sobre la cadera.",
+      "key_points_es": [
+        "Gira antes de envolver la pierna.",
+        "Mantén a uke cerca.",
+        "Gira, no patees.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Patear la pierna.",
+        "Girar demasiado.",
+        "Soltar la solapa."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "nage.kibishu-gaeshi",
+      "japanese": "Kibishu Gaeshi",
+      "translation": "Heel reversal",
+      "literal": "kibishu (heel) + gaeshi (reversal)",
+      "category": "nage",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Grab uke's heel or ankle from the side and turn it over, using their own step to take them down.",
+      "key_points": [
+        "Catch the heel as it steps.",
+        "Turn the heel, not the whole leg.",
+        "Keep your base.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Grabbing too high on the leg.",
+        "Pulling instead of turning.",
+        "Losing balance forward."
+      ],
+      "source": {
+        "title": "踵返 / Kibisu-gaeshi",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=tJylJYfBliA",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 168,
+      "frames": [
+        {
+          "src": "cards/nage.kibishu-gaeshi/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/nage.kibishu-gaeshi/02.jpg",
+          "phase": "Catch heel",
+          "source_time": 21
+        },
+        {
+          "src": "cards/nage.kibishu-gaeshi/03.jpg",
+          "phase": "Turn",
+          "source_time": 36
+        },
+        {
+          "src": "cards/nage.kibishu-gaeshi/04.jpg",
+          "phase": "Landing",
+          "source_time": 51
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Inversión del talón",
+      "literal_es": "kibishu (talón) + gaeshi (inversión)",
+      "cue_es": "Agarra el talón o el tobillo de uke de lado y gíralo, usando su propio paso para derribarlo.",
+      "key_points_es": [
+        "Atrapa el talón cuando da el paso.",
+        "Gira el talón, no toda la pierna.",
+        "Mantén tu base.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Agarrar demasiado arriba en la pierna.",
+        "Tirar en vez de girar.",
+        "Perder el equilibrio adelante."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan4"
+      ],
+      "aliases": [
+        "Kibisu Gaeshi"
+      ]
+    },
+    {
+      "id": "nage.tawara-gaeshi",
+      "japanese": "Tawara Gaeshi",
+      "translation": "Rice-bale reversal",
+      "literal": "tawara (rice bale) + gaeshi (reversal)",
+      "category": "nage",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "From a body lock, sit down and roll backwards, pulling uke over you like a rice bale, then turn into the pin.",
+      "key_points": [
+        "Keep uke tight to the chest.",
+        "Sit under their centre.",
+        "Roll, do not fall.",
+        "Turn into the pin."
+      ],
+      "mistakes": [
+        "Falling straight back.",
+        "Losing the body lock.",
+        "Landing on uke."
+      ],
+      "source": {
+        "title": "俵返 / Tawara-gaeshi",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=TmTWgrmViZc",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 169,
+      "frames": [
+        {
+          "src": "cards/nage.tawara-gaeshi/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/nage.tawara-gaeshi/02.jpg",
+          "phase": "Sit",
+          "source_time": 20
+        },
+        {
+          "src": "cards/nage.tawara-gaeshi/03.jpg",
+          "phase": "Roll",
+          "source_time": 33
+        },
+        {
+          "src": "cards/nage.tawara-gaeshi/04.jpg",
+          "phase": "Landing",
+          "source_time": 50
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Inversión de la bala de arroz",
+      "literal_es": "tawara (bala de arroz) + gaeshi (inversión)",
+      "cue_es": "Desde un abrazo, siéntate y rueda hacia atrás, tirando de uke sobre ti como una bala de arroz, y gira al control.",
+      "key_points_es": [
+        "Mantén a uke pegado al pecho.",
+        "Siéntate bajo su centro.",
+        "Rueda, no caigas.",
+        "Gira al control."
+      ],
+      "mistakes_es": [
+        "Caer recto atrás.",
+        "Soltar el abrazo.",
+        "Caer sobre uke."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "nage.ude-kime-nage",
+      "japanese": "Ude Kime Nage",
+      "translation": "Arm-locking throw",
+      "literal": "ude (arm) + kime (decision / lock) + nage (throw)",
+      "category": "nage",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Control the arm, lock the elbow and project uke over the locked arm, keeping the pressure slow and the grip secure.",
+      "key_points": [
+        "Control the arm before the lock.",
+        "The lock is the throw, not a separate finish.",
+        "Apply slowly.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Jerking the elbow.",
+        "Losing the wrist control.",
+        "Forcing the throw."
+      ],
+      "source": {
+        "title": "Mushin ryu Ju jitsu: Katate dori, Ude kime nage",
+        "channel": "Dojo Online, apprendre le ju jitsu",
+        "url": "https://www.youtube.com/watch?v=q1Qrdsewj08",
+        "start": 40,
+        "note": "Mushin ryu Ju Jitsu demonstration. The throw is Aikido-shaped; the RFEJYDA execution needs an instructor's sign-off.",
+        "status": "review"
+      },
+      "hero": 2,
+      "order": 170,
+      "frames": [
+        {
+          "src": "cards/nage.ude-kime-nage/01.jpg",
+          "phase": "Grip",
+          "source_time": 40
+        },
+        {
+          "src": "cards/nage.ude-kime-nage/02.jpg",
+          "phase": "Control",
+          "source_time": 70
+        },
+        {
+          "src": "cards/nage.ude-kime-nage/03.jpg",
+          "phase": "Lock",
+          "source_time": 105
+        },
+        {
+          "src": "cards/nage.ude-kime-nage/04.jpg",
+          "phase": "Throw",
+          "source_time": 145
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Proyección con luxación de brazo",
+      "literal_es": "ude (brazo) + kime (decisión / luxación) + nage (proyección)",
+      "cue_es": "Controla el brazo, bloquea el codo y proyecta a uke sobre el brazo bloqueado, manteniendo la presión despacio y el agarre seguro.",
+      "key_points_es": [
+        "Controla el brazo antes de la luxación.",
+        "La luxación es la proyección, no un final aparte.",
+        "Aplica despacio.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Dar tirones al codo.",
+        "Perder el control de la muñeca.",
+        "Forzar la proyección."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "nage.juji-garami",
+      "japanese": "Juji Garami",
+      "translation": "Cross entanglement",
+      "literal": "juji (cross) + garami (entanglement)",
+      "category": "nage",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Trap uke's arm across the body and entangle it, turning them over the crossed arm. It is not the Kodokan Juji Gatame already in the atlas.",
+      "key_points": [
+        "Cross the arm, then entangle.",
+        "Keep uke's shoulder controlled.",
+        "Turn, do not crank.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Confusing it with Juji Gatame.",
+        "Cranking the shoulder.",
+        "Losing the cross."
+      ],
+      "source": {
+        "title": "JUJI GARAMI",
+        "channel": "MARIA MERINO FERNÁNDEZ",
+        "url": "https://www.youtube.com/watch?v=f5f_aiL2w3c",
+        "start": 6
+      },
+      "hero": 2,
+      "order": 171,
+      "frames": [
+        {
+          "src": "cards/nage.juji-garami/01.jpg",
+          "phase": "Grip",
+          "source_time": 6
+        },
+        {
+          "src": "cards/nage.juji-garami/02.jpg",
+          "phase": "Cross",
+          "source_time": 13
+        },
+        {
+          "src": "cards/nage.juji-garami/03.jpg",
+          "phase": "Turn",
+          "source_time": 21
+        },
+        {
+          "src": "cards/nage.juji-garami/04.jpg",
+          "phase": "Control",
+          "source_time": 29
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Enredo en cruz",
+      "literal_es": "juji (cruz) + garami (enredo)",
+      "cue_es": "Atrapa el brazo de uke cruzado sobre el cuerpo y enrédalo, girándolo sobre el brazo cruzado. No es el Juji Gatame del Kodokan que ya está en el atlas.",
+      "key_points_es": [
+        "Cruza el brazo y después enrébalo.",
+        "Mantén el hombro de uke controlado.",
+        "Gira, no fuerces.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Confundirlo con Juji Gatame.",
+        "Forzar el hombro.",
+        "Perder la cruz."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "shime.sode-guruma-jime",
+      "japanese": "Sode Guruma Jime",
+      "translation": "Sleeve wheel choke",
+      "literal": "sode (sleeve) + guruma (wheel) + jime (choke)",
+      "category": "shime",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Feed uke's sleeve across the neck, grip it with the other hand and spin behind, closing the sleeve like a wheel.",
+      "key_points": [
+        "Sleeve across the side of the neck.",
+        "Spin behind uke.",
+        "Elbows tight.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Sleeve over the windpipe.",
+        "No spin.",
+        "Loose elbows."
+      ],
+      "source": {
+        "title": "袖車絞 / Sode-guruma-jime",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=E3nvQzClcAU",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 172,
+      "frames": [
+        {
+          "src": "cards/shime.sode-guruma-jime/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/shime.sode-guruma-jime/02.jpg",
+          "phase": "Feed sleeve",
+          "source_time": 22
+        },
+        {
+          "src": "cards/shime.sode-guruma-jime/03.jpg",
+          "phase": "Choke",
+          "source_time": 38
+        },
+        {
+          "src": "cards/shime.sode-guruma-jime/04.jpg",
+          "phase": "Release",
+          "source_time": 58
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Estrangulación de rueda con manga",
+      "literal_es": "sode (manga) + guruma (rueda) + jime (estrangulación)",
+      "cue_es": "Pasa la manga de uke por el cuello, agárrala con la otra mano y gira por detrás, cerrando la manga como una rueda.",
+      "key_points_es": [
+        "Manga al lado del cuello.",
+        "Gira por detrás de uke.",
+        "Codos cerrados.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Manga sobre la tráquea.",
+        "Sin giro.",
+        "Codos sueltos."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "shime",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "shime.ryote-jime",
+      "japanese": "Ryote Jime",
+      "translation": "Two-hand choke",
+      "literal": "ryote (both hands) + jime (choke)",
+      "category": "shime",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "From the front, take both collars with the hands and close the choke by bringing the elbows down and the weight forward.",
+      "key_points": [
+        "Both hands inside the collar.",
+        "Elbows down.",
+        "Weight forward.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Pressing the windpipe.",
+        "Elbows wide.",
+        "No control of uke's hips."
+      ],
+      "source": {
+        "title": "Ryote Jime || Two Hand Choke",
+        "channel": "The Judo Way of Life",
+        "url": "https://www.youtube.com/watch?v=0a1Q4Vp37QA",
+        "start": 8
+      },
+      "hero": 2,
+      "order": 173,
+      "frames": [
+        {
+          "src": "cards/shime.ryote-jime/01.jpg",
+          "phase": "Grip",
+          "source_time": 8
+        },
+        {
+          "src": "cards/shime.ryote-jime/02.jpg",
+          "phase": "Set",
+          "source_time": 20
+        },
+        {
+          "src": "cards/shime.ryote-jime/03.jpg",
+          "phase": "Choke",
+          "source_time": 35
+        },
+        {
+          "src": "cards/shime.ryote-jime/04.jpg",
+          "phase": "Release",
+          "source_time": 55
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Estrangulación con las dos manos",
+      "literal_es": "ryote (ambas manos) + jime (estrangulación)",
+      "cue_es": "Desde delante, toma las dos solapas con las manos y cierra la estrangulación bajando los codos y llevando el peso adelante.",
+      "key_points_es": [
+        "Las dos manos dentro de la solapa.",
+        "Codos abajo.",
+        "Peso adelante.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Presionar la tráquea.",
+        "Codos abiertos.",
+        "Sin control de la cadera de uke."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "shime",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "shime.sankaku-jime",
+      "japanese": "Sankaku Jime",
+      "translation": "Triangle choke",
+      "literal": "sankaku (triangle) + jime (choke)",
+      "category": "shime",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Lock one leg over the other around uke's neck and one arm, close the triangle and tighten with the hips.",
+      "key_points": [
+        "One arm in, one arm out.",
+        "Lock the ankle behind the knee.",
+        "Tighten with the hips.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Both arms inside.",
+        "Loose ankle lock.",
+        "Pulling with the legs only."
+      ],
+      "source": {
+        "title": "三角絞 / Sankaku-jime",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=lq1CUBRAm7s",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 174,
+      "frames": [
+        {
+          "src": "cards/shime.sankaku-jime/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/shime.sankaku-jime/02.jpg",
+          "phase": "Triangle",
+          "source_time": 22
+        },
+        {
+          "src": "cards/shime.sankaku-jime/03.jpg",
+          "phase": "Choke",
+          "source_time": 36
+        },
+        {
+          "src": "cards/shime.sankaku-jime/04.jpg",
+          "phase": "Release",
+          "source_time": 50
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Estrangulación en triángulo",
+      "literal_es": "sankaku (triángulo) + jime (estrangulación)",
+      "cue_es": "Cierra una pierna sobre la otra alrededor del cuello y un brazo de uke, cierra el triángulo y aprieta con la cadera.",
+      "key_points_es": [
+        "Un brazo dentro, otro fuera.",
+        "Cierra el tobillo tras la rodilla.",
+        "Aprieta con la cadera.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Los dos brazos dentro.",
+        "Tobillo mal cerrado.",
+        "Tirar solo con las piernas."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "shime",
+      "examinedAt": [
+        "dan4"
+      ]
+    },
+    {
+      "id": "kata.ne-jitsu-no-kata",
+      "japanese": "Ne Jitsu no Kata",
+      "translation": "Form of ground work",
+      "literal": "ne (ground) + jitsu (art) + no (of) + kata (form)",
+      "category": "kata",
+      "grade": "4th dan",
+      "belt": "Black",
+      "kind": "form",
+      "cue": "The fourth-dan ground form. The 2022 PDF names it but does not enumerate its steps, so the sequence below is transcribed from the credited RFEJYDA demonstration by María Merino and Francisco Javier García.",
+      "key_points": [
+        "Ground work: turns, pins, locks and chokes.",
+        "The sequence is a transcription, not a PDF list.",
+        "Practise with a qualified instructor.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Treating the transcription as the only official order.",
+        "Rushing the turns.",
+        "Holding a lock after the tap."
+      ],
+      "source": {
+        "title": "Ne Jitsu No Kata",
+        "channel": "Jiu-Jitsu (España)",
+        "url": "https://www.youtube.com/watch?v=EpmofTnAXxE",
+        "start": 50
+      },
+      "hero": 2,
+      "order": 175,
+      "frames": [
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/01.jpg",
+          "phase": "1 · Uke face down → Tori takes the back",
+          "source_time": 50,
+          "step": 1
+        },
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/02.jpg",
+          "phase": "2 · Uke turns → Tori follows the arm",
+          "source_time": 95,
+          "step": 2
+        },
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/03.jpg",
+          "phase": "3 · Uke defends → Tori switches to the choke",
+          "source_time": 145,
+          "step": 3
+        },
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/04.jpg",
+          "phase": "4 · Uke rolls → Tori takes the pin",
+          "source_time": 195,
+          "step": 4
+        },
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/05.jpg",
+          "phase": "5 · Uke bridges → Tori changes the pin",
+          "source_time": 240,
+          "step": 5
+        },
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/06.jpg",
+          "phase": "6 · Uke sits up → Tori takes the back",
+          "source_time": 290,
+          "step": 6
+        },
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/07.jpg",
+          "phase": "7 · Uke stands → Tori turns them down",
+          "source_time": 345,
+          "step": 7
+        },
+        {
+          "src": "cards/kata.ne-jitsu-no-kata/08.jpg",
+          "phase": "8 · Uke face down → Tori closes the control",
+          "source_time": 405,
+          "step": 8
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan4",
+      "translation_es": "Kata de trabajo en el suelo",
+      "literal_es": "ne (suelo) + jitsu (arte) + no (de) + kata (forma)",
+      "cue_es": "La kata de suelo del cuarto dan. El PDF de 2022 la nombra pero no enumera sus pasos, así que la secuencia siguiente está transcrita de la demostración acreditada de la RFEJYDA por María Merino y Francisco Javier García.",
+      "key_points_es": [
+        "Trabajo de suelo: giros, controles, luxaciones y estrangulaciones.",
+        "La secuencia es una transcripción, no una lista del PDF.",
+        "Practica con un instructor cualificado.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Tomar la transcripción como el único orden oficial.",
+        "Correr los giros.",
+        "Mantener una luxación tras la palmada."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "kata",
+      "examinedAt": [
+        "dan4"
+      ],
+      "sequence": [
+        {
+          "n": 1,
+          "attack": "Uke face down",
+          "defence": "Tori takes the back and controls the collar"
+        },
+        {
+          "n": 2,
+          "attack": "Uke turns to the side",
+          "defence": "Tori follows and takes the arm"
+        },
+        {
+          "n": 3,
+          "attack": "Uke defends the arm",
+          "defence": "Tori switches to the choke"
+        },
+        {
+          "n": 4,
+          "attack": "Uke rolls away",
+          "defence": "Tori takes the pin"
+        },
+        {
+          "n": 5,
+          "attack": "Uke bridges",
+          "defence": "Tori changes the pin"
+        },
+        {
+          "n": 6,
+          "attack": "Uke sits up",
+          "defence": "Tori takes the back again"
+        },
+        {
+          "n": 7,
+          "attack": "Uke stands",
+          "defence": "Tori takes the leg and turns them down"
+        },
+        {
+          "n": 8,
+          "attack": "Uke face down again",
+          "defence": "Tori closes the final control"
+        }
+      ],
       "parts": []
     }
   ],
