@@ -1,7 +1,7 @@
 /* Offline for the mat: the shell is served fresh when online and from the
    cache when not; the card images are cache-first, since they never change
    once a technique's frames are set. */
-const CACHE = "jj-atlas-v59";
+const CACHE = "jj-atlas-v66";
 const CORE = [
   "./",
   "./index.html",
@@ -82,7 +82,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")));
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => (response && response.ok ? cachePut(response) : shell()))
         .catch(() => shell())
     );
@@ -91,7 +91,7 @@ self.addEventListener("fetch", (event) => {
 
   // The shell and the data: fresh when online, cached when not.
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })
       .then((response) => cachePut(response))
       .catch(() => caches.match(request).then((hit) => hit || caches.match("./index.html")))
   );

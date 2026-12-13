@@ -1261,3 +1261,541 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   transition: background 150ms var(--ease), border-color 150ms var(--ease);
 }
 .learn-share:hover { border-color: var(--accent); background: var(--panel-2); }
+
+/* ---------- lesson source, shared lessons, steps ---------- */
+
+.learn-source-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.learn-source-label {
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.learn-source-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.learn-source-btn b { font-size: 0.88rem; font-weight: 650; }
+.learn-source-btn span { color: var(--muted); font-size: 0.8rem; }
+.learn-source-btn i { color: var(--accent); font-size: 0.78rem; font-style: normal; font-weight: 600; }
+.learn-source-btn:hover { border-color: var(--accent); }
+
+.learn-plan-focus {
+  display: grid;
+  gap: 1px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.learn-plan-focus-title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.learn-plan-focus-names { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.learn-plan-focus-more { margin: 0; color: var(--muted); font-size: 0.8rem; }
+
+.learn-steps,
+.learn-mistakes {
+  margin: 6px 0 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.learn-steps li,
+.learn-mistakes li { margin: 4px 0; }
+
+.learn-mistakes { list-style: none; padding-left: 0; }
+.learn-mistakes li { position: relative; padding-left: 1.1rem; }
+.learn-mistakes li::before {
+  position: absolute;
+  left: 0;
+  color: #d0604f;
+  content: "×";
+  font-weight: 700;
+}
+
+.learn-steps-feedback li.is-next { color: var(--text); font-weight: 650; }
+
+.learn-step-prompt {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.learn-step-count { margin: 0; color: var(--faint); font-size: 0.78rem; }
+
+.learn-source-options { display: grid; gap: 8px; margin-bottom: 14px; }
+
+.learn-source-option {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.learn-source-option.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.learn-source-option b { font-size: 0.92rem; }
+.learn-source-option span { color: var(--muted); font-size: 0.82rem; }
+
+.learn-lesson-list { display: grid; gap: 8px; margin: 8px 0 14px; }
+
+.learn-lesson-card {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.learn-lesson-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+
+.learn-lesson-select {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.learn-lesson-check,
+.learn-pick-check {
+  display: grid;
+  flex: 0 0 22px;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.learn-lesson-card.is-selected .learn-lesson-check,
+.learn-pick-row.is-picked .learn-pick-check {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.learn-lesson-text { display: grid; gap: 2px; }
+.learn-lesson-text b { font-size: 0.9rem; }
+.learn-lesson-text i { color: var(--muted); font-size: 0.8rem; font-style: normal; }
+
+.learn-lesson-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  padding-left: 34px;
+}
+
+.learn-sheet-label {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.learn-sheet-note { margin: 8px 0; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+
+.learn-sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.learn-sheet-actions .primary { flex: 1 1 160px; }
+
+.learn-pick-count { margin: 0 0 8px; color: var(--muted); font-size: 0.82rem; }
+
+.learn-pick-list {
+  display: grid;
+  gap: 6px;
+  max-height: 52vh;
+  padding-right: 2px;
+  overflow: auto;
+}
+
+.learn-pick-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+}
+
+.learn-pick-row.is-picked { border-color: var(--accent); background: var(--accent-soft); }
+
+.learn-pick-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.learn-pick-text { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.learn-pick-text b { font-size: 0.88rem; }
+.learn-pick-text i { color: var(--muted); font-size: 0.78rem; font-style: normal; }
+.learn-pick-row em { margin-left: auto; color: var(--faint); font-size: 0.72rem; font-style: normal; text-align: right; }
+
+.learn-pick-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; }
+
+.learn-pick-open {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.learn-pick-open:hover { border-color: var(--line-strong); color: var(--text); }
+
+@media (max-width: 719px) {
+  .learn-pick-row em { display: none; }
+  .learn-source-btn span { display: none; }
+}
+
+.learn-notice {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+/* ---------- grading: belt evidence + class coverage ---------- */
+
+.learn-grading {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.learn-grade-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.learn-grade-summary::-webkit-details-marker { display: none; }
+
+.learn-grade-target {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.learn-grade-hint {
+  margin: 0;
+  padding: 0 16px 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.learn-grade-grid { display: grid; gap: 10px; padding: 0 16px 16px; }
+
+.learn-grade-card {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+.learn-grade-kicker {
+  margin: 0 0 4px;
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.learn-grade-score { margin: 0; font-size: 0.95rem; }
+.learn-grade-score b { color: var(--accent); font-size: 1.35rem; }
+
+.learn-grade-bar {
+  height: 6px;
+  margin: 8px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.learn-grade-bar i { display: block; height: 100%; background: var(--accent); }
+
+.learn-grade-note {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.learn-grade-next { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.4; }
+
+@media (min-width: 720px) {
+  .learn-grade-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- mobile sheets and long lists ---------- */
+
+@media (max-width: 719px) {
+  .sheet-backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--backdrop);
+  }
+
+  .sheet-panel { max-height: 92vh; }
+  .learn-pick-list { max-height: 46vh; }
+}
+
+/* Offscreen cards should not cost layout/paint until they are near the view. */
+.tech-card,
+.glossary-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
+
+.learn-source-option,
+.learn-lesson-select,
+.learn-pick-row,
+.learn-grade-summary {
+  min-height: 44px;
+}
+
+.learn-grade-summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 0.8rem;
+}
+
+.learn-grading[open] .learn-grade-summary::after { content: "▴"; }
+
+.learn-join {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.learn-join-row { display: flex; align-items: stretch; gap: 8px; }
+.learn-join-row .learn-input { flex: 1; min-width: 0; }
+.learn-join-row .ghost { min-height: 44px; white-space: nowrap; }
+
+@media (max-width: 719px) {
+  .learn-join-row { flex-direction: column; }
+}
+
+.learn-lesson-actions { flex-wrap: wrap; }
+
+.learn-pick-row { content-visibility: auto; contain-intrinsic-size: auto 56px; }
+
+/* ---------- shared lesson import + desktop dialogs ---------- */
+
+.learn-import-title { margin: 0 0 4px; font-size: 1.15rem; letter-spacing: -0.01em; }
+
+.learn-import-list {
+  display: grid;
+  gap: 6px;
+  max-height: 34vh;
+  margin: 10px 0;
+  overflow: auto;
+}
+
+.learn-import-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  font-size: 0.86rem;
+}
+
+.learn-import-item b { font-weight: 650; }
+.learn-import-item span { color: var(--muted); text-align: right; }
+
+/* On a desktop a bottom sheet looks like it is falling out of the window.
+   Use a centred dialog there; the phone keeps the bottom sheet. */
+@media (min-width: 720px) {
+  .sheet {
+    align-items: center;
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  .sheet-panel {
+    max-height: 85vh;
+    margin: auto;
+    border-radius: 22px;
+    animation: sheet-pop 180ms var(--ease);
+  }
+
+  .sheet-grip { display: none; }
+
+  @keyframes sheet-pop {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+.learn-source-option { position: relative; padding-right: 44px; }
+
+.learn-source-current {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* The blur is pretty but expensive, and it fights the softer themes. */
+.sheet-backdrop,
+.modal-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+
+/* The lesson sheet has a fixed header and footer; only the body scrolls. */
+#sheet-lesson .sheet-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+#sheet-lesson .sheet-head { flex: 0 0 auto; }
+
+#sheet-lesson .sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#lesson-sheet-footer {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 10px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+#lesson-sheet-footer .primary { flex: 1 1 auto; min-height: 48px; }
+#lesson-sheet-footer .ghost { flex: 0 0 auto; min-height: 48px; }
+
+/* ---------- /teach page ---------- */
+
+.teach-head { max-width: 720px; margin: 0 auto 18px; }
+.teach-head h2 { margin: 0; font-size: 1.8rem; letter-spacing: -0.02em; }
+.teach-head .lede { margin: 8px 0 0; color: var(--muted); }
+
+.teach-card {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.teach-who { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.teach-card .primary { width: 100%; min-height: 52px; }
+.teach-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.teach-library { max-width: 720px; margin: 22px auto 0; }
+.teach-lessons { display: grid; gap: 8px; }
+
+.teach-lesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.teach-lesson-text { display: grid; gap: 2px; min-width: 0; }
+.teach-lesson-text b { font-size: 0.95rem; }
+.teach-lesson-text i { color: var(--muted); font-size: 0.8rem; font-style: normal; }
+.teach-lesson-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 719px) {
+  .teach-head h2 { font-size: 1.45rem; }
+  .teach-card { padding: 16px; }
+  .teach-lesson { align-items: flex-start; flex-direction: column; }
+}

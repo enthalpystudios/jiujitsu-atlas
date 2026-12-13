@@ -11,6 +11,10 @@
       (function () {
         var views = ["learn", "browse", "flashcards", "glossary", "speed"];
         var seg = location.pathname.replace(/\/+$/, "").split("/").pop() || "";
+        if (seg === "teach") {
+          location.replace("./index.html?teach=1");
+          return;
+        }
         location.replace("./index.html" + (views.indexOf(seg) >= 0 ? "#" + seg : ""));
       })();
     </script>

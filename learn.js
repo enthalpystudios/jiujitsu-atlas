@@ -129,6 +129,23 @@
     return { en: value.en || value.es || "", es: value.es || value.en || "" };
   }
 
+  /* Lists of steps and mistakes: keep them as arrays in both languages. */
+  function normList(value) {
+    if (value == null) return { en: [], es: [] };
+    if (Array.isArray(value)) {
+      return {
+        en: value.map((item) => (typeof item === "string" ? item : item && (item.en || item.es) || "")).filter(Boolean),
+        es: value.map((item) => (typeof item === "string" ? item : item && (item.es || item.en) || "")).filter(Boolean)
+      };
+    }
+    if (typeof value === "object") {
+      const en = Array.isArray(value.en) ? value.en.slice() : value.en ? [String(value.en)] : [];
+      const es = Array.isArray(value.es) ? value.es.slice() : value.es ? [String(value.es)] : en.slice();
+      return { en: en, es: es };
+    }
+    return { en: [String(value)], es: [String(value)] };
+  }
+
   function textOf(value, lang) {
     if (value == null) return "";
     if (typeof value === "string") return value;
@@ -357,6 +374,10 @@
           alt: tech.japanese + (frame.phase ? " — " + frame.phase : "")
         })),
         cue: { en: tech.cue || "", es: tech.cue_es || tech.cue || "" },
+        keyPoints: {
+          en: Array.isArray(tech.key_points) ? tech.key_points.slice() : [],
+          es: Array.isArray(tech.key_points_es) ? tech.key_points_es.slice() : (tech.key_points || []).slice()
+        },
         mistakes: { en: tech.mistakes || [], es: tech.mistakes_es || tech.mistakes || [] },
         source: tech.source || null,
         familyId: null,
@@ -446,7 +467,8 @@
           alt: media.alt || tech.name
         })),
         cue: normText(tech.cue),
-        mistakes: normText(tech.mistakes),
+        keyPoints: normList(tech.keyPoints),
+        mistakes: normList(tech.mistakes),
         source: tech.source || null,
         familyId: tech.familyId || tech.categoryId || (parts.length ? parts[parts.length - 1].termId : "other"),
         contrastIds: []
@@ -582,13 +604,17 @@
       items: {},
       mastery: {},
       termMastery: {},
+      lessons: {},
+      manual: [],
       settings: {
         minutes: 10,
         textScale: 1,
         reduceMotion: false,
         hideScores: false,
         audio: true,
-        lessonSeed: 0
+        lessonSeed: 0,
+        lessonSource: "app",
+        lessonIds: []
       },
       stats: { sessions: 0, minutes: 0, lastSession: null, streak: 0, lastDay: null },
       migrated: false
@@ -632,6 +658,16 @@
     store.items = store.items || {};
     store.mastery = store.mastery || {};
     store.termMastery = store.termMastery || {};
+    store.lessons = store.lessons && typeof store.lessons === "object" ? store.lessons : {};
+    store.manual = Array.isArray(store.manual) ? store.manual : [];
+    store.settings.lessonIds = Array.isArray(store.settings.lessonIds) ? store.settings.lessonIds : [];
+    if (
+      store.settings.lessonSource !== "manual" &&
+      store.settings.lessonSource !== "shared" &&
+      store.settings.lessonSource !== "start"
+    ) {
+      store.settings.lessonSource = "app";
+    }
     if (!store.migrated) migrateKnown(store, s);
     return store;
   }
@@ -700,6 +736,8 @@
   function resetProgress(store) {
     const fresh = createStore(store.packId);
     fresh.settings = store.settings;
+    fresh.settings.lessonSource = "app";
+    fresh.settings.lessonIds = [];
     return fresh;
   }
 
@@ -713,6 +751,210 @@
       if (copy.items[key]) delete copy.items[key].history;
     });
     return copy;
+  }
+
+  /* ---------------- shared lessons ----------------
+     A lesson is a list of official technique ids plus a title and a date. It
+     never leaves the device except as the link the teacher sends; the link is
+     the database row. */
+
+  function lessonId(payload) {
+    const ids = (payload && (payload.techIds || payload.ids)) || [];
+    const key = [
+      payload && payload.title,
+      payload && payload.date,
+      ids.join(","),
+      (payload && payload.teacher) || ""
+    ].join("|");
+    return "l" + hashSeed(key).toString(36);
+  }
+
+  function normalizeLesson(payload, pack) {
+    const data = pack || PACK;
+    if (!payload || typeof payload !== "object" || !data) return null;
+    const raw = Array.isArray(payload.techIds)
+      ? payload.techIds
+      : Array.isArray(payload.ids)
+        ? payload.ids
+        : [];
+    const techIds = [];
+    raw.forEach((id) => {
+      if (typeof id === "string" && data.techById[id] && techIds.indexOf(id) < 0 && techIds.length < 30) {
+        techIds.push(id);
+      }
+    });
+    if (!techIds.length) return null;
+    const title = String(payload.title || payload.t || "").trim().slice(0, 80);
+    const iso = String(payload.date || payload.d || "");
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : todayISO();
+    const teacher = String(payload.teacher || payload.by || "").trim().slice(0, 60);
+    const note = String(payload.note || payload.n || "").trim().slice(0, 240);
+    return {
+      id:
+        typeof payload.id === "string" && payload.id
+          ? payload.id
+          : lessonId({ title: title, date: date, techIds: techIds, teacher: teacher }),
+      title: title,
+      date: date,
+      teacher: teacher,
+      techIds: techIds,
+      note: note,
+      createdAt: payload.createdAt || Date.now()
+    };
+  }
+
+  function addLesson(store, lesson) {
+    if (!lesson || !lesson.techIds || !lesson.techIds.length) return null;
+    const existing = store.lessons && store.lessons[lesson.id];
+    if (existing) {
+      const merged = existing.techIds.slice();
+      lesson.techIds.forEach((id) => {
+        if (merged.indexOf(id) < 0) merged.push(id);
+      });
+      existing.techIds = merged;
+      if (lesson.title) existing.title = lesson.title;
+      if (lesson.teacher) existing.teacher = lesson.teacher;
+      if (lesson.note) existing.note = lesson.note;
+      if (lesson.date) existing.date = lesson.date;
+      return existing;
+    }
+    store.lessons = store.lessons || {};
+    store.lessons[lesson.id] = lesson;
+    return lesson;
+  }
+
+  function removeLesson(store, id) {
+    if (!store.lessons || !store.lessons[id]) return false;
+    delete store.lessons[id];
+    store.settings.lessonIds = (store.settings.lessonIds || []).filter((lessonIdValue) => lessonIdValue !== id);
+    if (!store.settings.lessonIds.length && store.settings.lessonSource === "shared") {
+      store.settings.lessonSource = "app";
+    }
+    return true;
+  }
+
+  function selectLesson(store, id) {
+    if (!store.lessons || !store.lessons[id]) return false;
+    store.settings.lessonSource = "shared";
+    store.settings.lessonIds = store.settings.lessonIds || [];
+    if (store.settings.lessonIds.indexOf(id) < 0) store.settings.lessonIds.push(id);
+    return true;
+  }
+
+  /* The selected lesson(s) become the focus techniques. A technique is ordered
+     by how little it has been practised, so a five-technique class spreads
+     across sessions instead of repeating the first two. */
+  function orderFocusTechs(pack, store, ids) {
+    return ids
+      .map((id, index) => {
+        const tech = pack.techById[id];
+        const state = store.items["tech:" + id];
+        const mastery = store.mastery[id] || {};
+        return {
+          tech: tech,
+          index: index,
+          reps: state ? state.reps || 0 : -1,
+          apply: mastery.apply || 0,
+          last: (state && state.last) || "",
+          id: id
+        };
+      })
+      .filter((entry) => entry.tech)
+      .sort((a, b) => {
+        if (a.reps !== b.reps) return a.reps - b.reps;
+        if (a.apply !== b.apply) return a.apply - b.apply;
+        if (a.last !== b.last) return a.last < b.last ? -1 : 1;
+        return a.index - b.index;
+      })
+      .map((entry) => entry.id);
+  }
+
+  function selectedLessonContext(store, pack) {
+    const data = pack || PACK;
+    const source = (store.settings && store.settings.lessonSource) || "app";
+    if (source === "start") {
+      return { source: "start", ids: [], total: 0, label: "", lessons: [] };
+    }
+    if (source === "manual") {
+      const ids = Array.from(
+        new Set((store.manual || []).filter((id) => data.techById[id]))
+      );
+      if (!ids.length) return { source: "app", ids: [], total: 0, label: "", lessons: [] };
+      return { source: "manual", ids: orderFocusTechs(data, store, ids), total: ids.length, label: "", lessons: [] };
+    }
+    if (source === "shared") {
+      const lessons = (store.settings.lessonIds || [])
+        .map((id) => store.lessons && store.lessons[id])
+        .filter(Boolean);
+      const ids = [];
+      lessons.forEach((lesson) => {
+        lesson.techIds.forEach((id) => {
+          if (data.techById[id] && ids.indexOf(id) < 0) ids.push(id);
+        });
+      });
+      if (!ids.length) return { source: "app", ids: [], total: 0, label: "", lessons: [] };
+      return {
+        source: "shared",
+        ids: orderFocusTechs(data, store, ids),
+        total: ids.length,
+        label: lessons.length === 1 ? lessons[0].title : "",
+        lessons: lessons
+      };
+    }
+    return { source: "app", ids: [], total: 0, label: "", lessons: [] };
+  }
+
+  function lessonCodeFromInput(input) {
+    const text = String(input || "").trim();
+    if (!text) return "";
+    const match = text.match(/[?&#](?:l|lesson)=([A-Za-z0-9\-_]+)/);
+    return match ? match[1] : text;
+  }
+
+  async function encodeLessonCode(lesson) {
+    return lessonCode(lesson);
+  }
+
+  /* Synchronous on purpose: the native share sheet must be opened inside the
+     tap that created the lesson, before any await can lose the user gesture.
+     The lesson payload is small, so base64url JSON is plenty. */
+  function lessonCode(lesson) {
+    return (
+      "u" +
+      bytesToBase64url(
+        payloadBytes(
+          JSON.stringify({
+            v: 1,
+            title: lesson.title || "",
+            date: lesson.date || todayISO(),
+            teacher: lesson.teacher || "",
+            techIds: lesson.techIds || [],
+            note: lesson.note || ""
+          })
+        )
+      )
+    );
+  }
+
+  async function decodeLessonCode(code) {
+    const text = await decodeProgress(lessonCodeFromInput(code));
+    return normalizeLesson(JSON.parse(text));
+  }
+
+  function lessonLink(lesson) {
+    return pageBase() + "?l=" + lessonCode(lesson);
+  }
+
+  async function importLessonCode(input) {
+    const lesson = await decodeLessonCode(input);
+    if (!lesson) throw new Error("invalid lesson");
+    const saved = addLesson(store, lesson);
+    if (!saved) throw new Error("invalid lesson");
+    store.settings.lessonSource = "shared";
+    store.settings.lessonIds = [saved.id];
+    saveStore(store);
+    renderDashboard();
+    return saved;
   }
 
   /* "I already know this" — seeds mastery and a near-future review, so the
@@ -733,7 +975,7 @@
 
   function markTechniqueKnown(store, techId, today) {
     const day = today || todayISO();
-    store.mastery[techId] = { read: 2, say: 2, see: 2, apply: 2 };
+    store.mastery[techId] = { read: 2, say: 2, see: 2, apply: 1 };
     store.items["tech:" + techId] = Scheduler.newState({
       stability: 5,
       difficulty: 5,
@@ -950,7 +1192,8 @@
     };
   }
 
-  function makeTeachTech(pack, tech) {
+  function makeTeachTech(pack, tech, options) {
+    const opts = options || {};
     const rule = grammarRuleFor(pack, tech);
     const contrast =
       (tech.contrastIds || []).map((id) => pack.techById[id]).filter(Boolean)[0] || null;
@@ -967,6 +1210,8 @@
         media: tech.media[0] || null,
         frames: tech.media || [],
         cue: tech.cue,
+        keyPoints: opts.steps === false ? null : tech.keyPoints || null,
+        mistakes: opts.steps === false ? null : tech.mistakes || null,
         parts: tech.parts.map((part) => ({
           termId: part.termId,
           senseId: part.senseId,
@@ -1215,7 +1460,7 @@
     });
     (primer.techniqueIds || []).forEach((id) => {
       const tech = pack.techById[id];
-      if (tech) items.push(makeTeachTech(pack, tech));
+      if (tech) items.push(makeTeachTech(pack, tech, { steps: false }));
     });
     const sampleTech = (() => {
       const cats = (pack.categories || []).filter((category) => category.id);
@@ -1414,9 +1659,13 @@
     const rng = opts.rng || Math.random;
     const lang = opts.lang || "en";
     const size = opts.size || 5;
+    const start = grade === "start";
+    const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
     const techPool = pack.techniques.filter(
       (tech) =>
-        (grade === "all" || tech.gradeId === grade) && tech.media.length && tech.parts.length >= 2
+        (start ? starterTechs.has(tech.id) : grade === "all" || tech.gradeId === grade) &&
+        tech.media.length &&
+        tech.parts.length >= 2
     );
     const known = (senseId) => {
       const mastery = store.termMastery[senseId];
@@ -1486,6 +1735,219 @@
     };
   }
 
+  /* ---------------- the steps of a technique (apply strand) ----------------
+     The key points in data.js are an ordered procedure ("Kuzushi, Tsukuri,
+     Kake…"), and the mistakes are the errors that break it. These items turn
+     the text on the card into retrieval: what comes next, which step belongs,
+     and which error is the real one. They grade the fourth mastery strand. */
+
+  function stepsOf(tech, lang) {
+    const list = (tech && tech.keyPoints) || {};
+    const steps = list[lang] || list.en || [];
+    return Array.isArray(steps) ? steps.filter(Boolean) : [];
+  }
+
+  function mistakesOf(tech, lang) {
+    const list = (tech && tech.mistakes) || {};
+    const mistakes = list[lang] || list.en || [];
+    return Array.isArray(mistakes) ? mistakes.filter(Boolean) : [];
+  }
+
+  function stepWords(text) {
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .split(/[^a-z0-9]+/)
+      .filter((word) => word.length > 3);
+  }
+
+  /* A step from another technique that shares as little vocabulary as possible,
+     so "which one does not belong?" has a defensible answer. A step with words
+     the technique never uses beats a generic "follow uke down" line. */
+  function distinctiveStep(partner, ownSteps, lang) {
+    if (!partner) return "";
+    const own = ownSteps.map((step) => new Set(stepWords(step)));
+    let best = "";
+    let bestScore = -Infinity;
+    stepsOf(partner, lang).forEach((step) => {
+      const words = stepWords(step);
+      let overlap = 0;
+      words.forEach((word) => {
+        if (own.some((set) => set.has(word))) overlap += 1;
+      });
+      const exclusive = words.filter((word) => !own.some((set) => set.has(word))).length;
+      const score = exclusive * 2 - overlap;
+      if (score > bestScore) {
+        bestScore = score;
+        best = step;
+      }
+    });
+    return bestScore > 0 ? best : "";
+  }
+
+  function stepPartner(pack, tech, lang) {
+    const contrasts = (tech.contrastIds || [])
+      .map((id) => pack.techById[id])
+      .filter((item) => item && stepsOf(item, lang).length);
+    const pool = contrasts.length
+      ? contrasts
+      : pack.techniques.filter(
+          (item) => item.id !== tech.id && item.categoryId === tech.categoryId && stepsOf(item, lang).length
+        );
+    return pool[0] || null;
+  }
+
+  /* "What comes next?" — the sequence item. It uses the full step sentences, so
+     it needs no extra content; the alternatives are a later step from the same
+     technique and a step from its contrast partner. */
+  function makeStepNext(pack, tech, rng, lang) {
+    const steps = stepsOf(tech, lang);
+    if (steps.length < 3) return null;
+    const index = Math.floor((rng || Math.random)() * (steps.length - 1));
+    const current = steps[index];
+    const next = steps[index + 1];
+    const partner = stepPartner(pack, tech, lang);
+    const otherSteps = steps.filter((step, i) => i !== index && i !== index + 1);
+    const foreign = distinctiveStep(partner, steps, lang);
+    const distractors = [];
+    otherSteps.forEach((step) => {
+      if (step && step !== next && distractors.length < 2) distractors.push(step);
+    });
+    if (distractors.length < 2 && foreign && foreign !== next && distractors.indexOf(foreign) < 0) {
+      distractors.push(foreign);
+    }
+    if (distractors.length < 2) return null;
+    const choices = shuffle(
+      [
+        { id: "next", label: next, correct: true },
+        ...distractors.map((step, i) => ({
+          id: "other:" + i,
+          label: step,
+          correct: false,
+          sourceName: step === foreign && partner ? partner.name : tech.name
+        }))
+      ],
+      rng
+    );
+    return {
+      id: "tech:" + tech.id + ":stepnext:" + index,
+      kind: "step_next",
+      level: 4,
+      nodeKey: "tech:" + tech.id,
+      strand: "apply",
+      techId: tech.id,
+      prompt: {
+        name: tech.name,
+        translation: tech.translation,
+        step: current,
+        stepIndex: index,
+        total: steps.length
+      },
+      choices: choices,
+      correctId: "next",
+      estimate: 24,
+      feedback: {
+        name: tech.name,
+        translation: tech.translation,
+        steps: steps,
+        next: next,
+        cue: tech.cue
+      }
+    };
+  }
+
+  /* "Which step does not belong?" — three real steps and one from the contrast
+     technique. The literal "select what belongs" question, with one tap. */
+  function makeStepOdd(pack, tech, rng, lang) {
+    const steps = stepsOf(tech, lang);
+    if (steps.length < 3) return null;
+    const partner = stepPartner(pack, tech, lang);
+    if (!partner) return null;
+    const own = shuffle(steps, rng).slice(0, 3);
+    const foreign = distinctiveStep(partner, steps, lang);
+    if (!foreign || own.indexOf(foreign) >= 0) return null;
+    const choices = shuffle(
+      own
+        .map((step, i) => ({ id: "step:" + i, label: step, correct: false }))
+        .concat([{ id: "odd", label: foreign, correct: true, sourceName: partner.name }]),
+      rng
+    );
+    return {
+      id: "tech:" + tech.id + ":stepodd",
+      kind: "step_odd",
+      level: 4,
+      nodeKey: "tech:" + tech.id,
+      strand: "apply",
+      techId: tech.id,
+      prompt: { name: tech.name, translation: tech.translation },
+      choices: choices,
+      correctId: "odd",
+      estimate: 24,
+      feedback: {
+        name: tech.name,
+        translation: tech.translation,
+        steps: steps,
+        odd: foreign,
+        sourceName: partner.name,
+        cue: tech.cue
+      }
+    };
+  }
+
+  /* "Which is a common mistake?" — the real error among the technique's own
+     correct steps. This is the "what not to do" retrieval. */
+  function makeMistakeItem(pack, tech, rng, lang) {
+    const steps = stepsOf(tech, lang);
+    const mistakes = mistakesOf(tech, lang);
+    if (steps.length < 3 || !mistakes.length) return null;
+    const mistake = shuffle(mistakes, rng)[0];
+    const own = shuffle(steps, rng).slice(0, 3);
+    const choices = shuffle(
+      [{ id: "mistake", label: mistake, correct: true }].concat(
+        own.map((step, i) => ({ id: "step:" + i, label: step, correct: false }))
+      ),
+      rng
+    );
+    return {
+      id: "tech:" + tech.id + ":mistake",
+      kind: "mistake_pick",
+      level: 4,
+      nodeKey: "tech:" + tech.id,
+      strand: "apply",
+      techId: tech.id,
+      prompt: { name: tech.name, translation: tech.translation },
+      choices: choices,
+      correctId: "mistake",
+      estimate: 24,
+      feedback: {
+        name: tech.name,
+        translation: tech.translation,
+        steps: steps,
+        mistake: mistake,
+        cue: tech.cue
+      }
+    };
+  }
+
+  /* One apply item per technique per session, chosen by the strand's mastery:
+     sequence first, then the mistake, then the odd step. */
+  function makeApplyItem(pack, tech, rng, lang, store) {
+    const mastery = (store && store.mastery && store.mastery[tech.id]) || {};
+    const level = mastery.apply || 0;
+    const order =
+      level <= 0
+        ? [makeStepNext, makeMistakeItem, makeStepOdd]
+        : level === 1
+          ? [makeMistakeItem, makeStepNext, makeStepOdd]
+          : [makeStepOdd, makeMistakeItem, makeStepNext];
+    for (const factory of order) {
+      const item = factory(pack, tech, rng, lang);
+      if (item) return item;
+    }
+    return null;
+  }
+
   /* A belt checkpoint: a fixed set of names and words from one belt, with no
      teaching cards. It is a test, not a lesson. */
   function buildExamQueue(pack, store, options) {
@@ -1508,6 +1970,8 @@
         if (frame) items.push(frame);
         const name = makeTechItem(pack, tech, "name_frame", rng, lang);
         if (name) items.push(name);
+        const apply = makeApplyItem(pack, tech, rng, lang, store);
+        if (apply) items.push(apply);
       });
     shuffle(sensePool, rng)
       .slice(0, count)
@@ -1538,6 +2002,9 @@
     if (kind === "type_name") return makeTypeName(pack, target, rng, lang);
     if (kind === "say_term") return makeSayTerm(pack, target, rng, lang);
     if (kind === "say_name") return makeSayName(pack, target, rng, lang);
+    if (kind === "step_next") return makeStepNext(pack, target, rng, lang);
+    if (kind === "step_odd") return makeStepOdd(pack, target, rng, lang);
+    if (kind === "mistake_pick") return makeMistakeItem(pack, target, rng, lang);
     if (kind === "name_category") return makeCategoryItem(pack, target, rng, lang);
     if (kind === "parse_name") return makeParseItem(pack, target, rng, lang);
     if (kind === "predict_meaning") return makePredictItem(pack, target, rng, lang);
@@ -1554,22 +2021,53 @@
     const rng = opts.rng || (opts.seed != null ? rngFromSeed(opts.seed) : Math.random);
     const lang = opts.lang || "en";
     const today = opts.today || todayISO();
-    const techPool = pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
+    const start = grade === "start";
+    const starterTerms = new Set((pack.starter && pack.starter.termIds) || []);
+    const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
+    const techPool = start
+      ? pack.techniques.filter((tech) => starterTechs.has(tech.id))
+      : pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
     const mediaPool = techPool.filter((tech) => tech.media && tech.media.length);
     const techIds = new Set(techPool.map((tech) => tech.id));
-    const sensePool = pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
+    const sensePool = start
+      ? pack.senses.filter(
+          (sense) =>
+            sense.techniques.some((id) => techIds.has(id)) || starterTerms.has(sense.termId)
+        )
+      : pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
     const dueSenses = sensePool.filter((sense) => isDue(store.items["term:" + sense.id], today));
     const dueTechs = mediaPool.filter((tech) => isDue(store.items["tech:" + tech.id], today));
     const newSenses = sensePool.filter((sense) => !store.items["term:" + sense.id]);
     const newTechs = mediaPool.filter((tech) => !store.items["tech:" + tech.id]);
-    const starterTerms = new Set((pack.starter && pack.starter.termIds) || []);
-    const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
+
+    /* A lesson selected on the dashboard (a shared lesson or the learner's own
+       picks) is the lesson: its techniques get the whole spine first. The cap
+       keeps a five- or ten-minute session to one technique, a fifteen-minute
+       one to two; the rest wait for the next session. */
+    const requested = Array.isArray(opts.focusTechIds) ? opts.focusTechIds : [];
+    const lessonCap = minutes === 0 ? 8 : Math.max(1, Math.floor(minutes / 6));
+    const lessonTechs = requested
+      .map((id) => pack.techById[id])
+      .filter((tech) => tech && tech.parts.length)
+      .slice(0, lessonCap);
+    const hasLesson = lessonTechs.length > 0;
+    const lessonTechSet = new Set(lessonTechs.map((tech) => tech.id));
+    const lessonSenseSet = new Set();
+    lessonTechs.forEach((tech) => {
+      tech.parts.forEach((part) => lessonSenseSet.add(part.senseId));
+    });
+    const freeDueSenses = dueSenses.filter((sense) => !lessonSenseSet.has(sense.id));
+    const freeDueTechs = dueTechs.filter((tech) => !lessonTechSet.has(tech.id));
+    const freeNewSenses = newSenses.filter((sense) => !lessonSenseSet.has(sense.id));
+    const freeNewTechs = newTechs.filter((tech) => !lessonTechSet.has(tech.id));
+
     /* Items are gathered per act, then interleaved inside each act so the same
        word or technique never comes round twice in a row. The act order is the
        lesson spine and is preserved. */
     const acts = { orient: [], words: [], combine: [], techniques: [], produce: [], read: [] };
     const seen = new Set();
     let phase = "words";
+    let inFocus = false;
 
     /* A lesson has a spine: the words, then combining them into a name, then
        the techniques those names belong to. Every item is stamped with the act
@@ -1578,6 +2076,7 @@
       if (kind === "teach_orient" || kind === "name_category") return "orient";
       if (kind === "teach_rule" || kind === "build_name") return "combine";
       if (kind === "teach_tech" || kind === "name_frame" || kind === "frame_name") return "techniques";
+      if (kind === "step_next" || kind === "step_odd" || kind === "mistake_pick") return "techniques";
       if (
         kind === "type_name" ||
         kind === "type_term" ||
@@ -1606,6 +2105,7 @@
       seen.add(item.id);
       const act = phaseFor(item.kind, phase);
       item.phase = act;
+      if (inFocus) item.focus = true;
       (acts[act] || acts.words).push(item);
     }
     function addTerm(sense, kind) {
@@ -1614,23 +2114,83 @@
     function addTech(tech, kind) {
       add(makeItem(pack, tech, kind, rng, lang));
     }
+    function addApply(tech) {
+      add(makeApplyItem(pack, tech, rng, lang, store));
+    }
 
-    /* Act 1 — Words. The very first lesson opens with the primer: the words,
-       then how they join, then a whole name, before a single question is
-       asked. Only for the full scope, so a belt filter stays within its belt. */
-    if (grade === "all" && Object.keys(store.items).length === 0) {
+    /* The full treatment for one selected technique: its words, the rule and
+       the build, the card with the steps, the frame, the step/mistake question,
+       then reading and production. One retrieval per atom keeps the lesson
+       lean enough for a short session. */
+    function addLessonTech(tech, first) {
+      tech.parts.forEach((part) => {
+        const sense = pack.senses.find((entry) => entry.id === part.senseId);
+        if (!sense) return;
+        const term = sense.term || pack.termById[sense.termId];
+        const state = store.items["term:" + sense.id];
+        if (!state) {
+          addTerm(sense, "teach_term");
+          addTerm(sense, term && term.definition ? "definition_term" : "term_meaning");
+        } else {
+          addTerm(sense, term && term.definition ? "definition_term" : "term_meaning");
+        }
+      });
+      const rule = grammarRuleFor(pack, tech);
+      if (rule) add(makeTeachRule(pack, rule));
+      addTech(tech, "build_name");
+      addTech(tech, "teach_tech");
+      addTech(tech, "frame_name");
+      addApply(tech);
+      addTech(tech, "parse_name");
+      addTech(tech, "predict_meaning");
+      if (first) addTech(tech, "contrast_name");
+      const state = store.items["tech:" + tech.id];
+      if (state && (state.reps || 0) >= 1) addTech(tech, "type_name");
+      if (state && store.settings.audio !== false) addTech(tech, "say_name");
+    }
+
+    if (hasLesson) {
+      inFocus = true;
+      lessonTechs.forEach((tech, index) => addLessonTech(tech, index === 0));
+      inFocus = false;
+    } else if ((start || grade === "all") && Object.keys(store.items).length === 0) {
+      /* The very first lesson opens with the primer: the words, then how they
+         join, then a whole name, before a single question is asked. */
       primerItems(pack).forEach(add);
     }
-    shuffle(dueSenses, rng).slice(0, 3).forEach((sense) => addTerm(sense, "term_meaning"));
-    shuffle(dueSenses.filter((sense) => !sense.ambiguous), rng).slice(0, 1).forEach((sense) => addTerm(sense, "audio_term"));
 
-    const size = planSize(minutes);
+    /* Review comes after the selected lesson, so nothing recent is buried. */
+    shuffle(freeDueSenses, rng).slice(0, 3).forEach((sense) => addTerm(sense, "term_meaning"));
+    shuffle(freeDueSenses.filter((sense) => !sense.ambiguous), rng)
+      .slice(0, 1)
+      .forEach((sense) => addTerm(sense, "audio_term"));
+
+    /* A selected lesson still leaves room for the foundations. One new starter
+       word rides along; when the source is the app, the normal word budget
+       applies instead. */
+    const foundationSenses = hasLesson
+      ? shuffle(freeNewSenses.filter((sense) => starterTerms.has(sense.termId)), rng).slice(0, 1)
+      : [];
+    foundationSenses.forEach((sense) => {
+      addTerm(sense, "teach_term");
+      addTerm(sense, "term_meaning");
+    });
+
+    const size = hasLesson ? { words: 0, techs: 0 } : planSize(minutes);
     const focusSenseCount = size.words;
     const focusTechCount = size.techs;
-    const orderedNewSenses = shuffle(
-      newSenses.filter((sense) => starterTerms.has(sense.termId)),
-      rng
-    ).concat(shuffle(newSenses.filter((sense) => !starterTerms.has(sense.termId)), rng));
+    const starterSenseOrder = start
+      ? (pack.starter && pack.starter.termIds || [])
+          .map((termId) => freeNewSenses.find((sense) => sense.termId === termId))
+          .filter(Boolean)
+      : [];
+    const orderedNewSenses = start
+      ? starterSenseOrder.concat(
+          freeNewSenses.filter((sense) => starterSenseOrder.indexOf(sense) < 0)
+        )
+      : shuffle(freeNewSenses.filter((sense) => starterTerms.has(sense.termId)), rng).concat(
+          shuffle(freeNewSenses.filter((sense) => !starterTerms.has(sense.termId)), rng)
+        );
     const focusSenses = orderedNewSenses.slice(0, focusSenseCount);
     focusSenses.forEach((sense) => {
       addTerm(sense, "teach_term");
@@ -1641,138 +2201,175 @@
       const entry = sense.term || pack.termById[sense.termId];
       addTerm(sense, entry && entry.definition ? "definition_term" : "meaning_term");
     });
+
     /* Spaced retrieval: pull a couple of due words back out of memory. */
-    shuffle(dueSenses, rng)
+    shuffle(freeDueSenses, rng)
       .slice(0, 2)
       .forEach((sense) => addTerm(sense, "definition_term"));
 
     /* Prefer techniques built from the words in this lesson (plus anything
-       already met), so the lesson joins up instead of wandering. */
+       already met), so the lesson joins up instead of wandering. A selected
+       lesson does not also pull in normal new names. */
     const knownSenseIds = new Set(Object.keys(store.termMastery));
     focusSenses.forEach((sense) => knownSenseIds.add(sense.id));
-    if (grade === "all" && Object.keys(store.items).length === 0) {
+    foundationSenses.forEach((sense) => knownSenseIds.add(sense.id));
+    lessonTechs.forEach((tech) => tech.parts.forEach((part) => knownSenseIds.add(part.senseId)));
+    if (!hasLesson && (start || grade === "all") && Object.keys(store.items).length === 0) {
       primerItems(pack).forEach((item) => {
         if (item.kind === "teach_term") knownSenseIds.add(item.senseId);
       });
     }
-    const orderedNewTechs = shuffle(
-      newTechs.filter((tech) => starterTechs.has(tech.id)),
-      rng
-    ).concat(shuffle(newTechs.filter((tech) => !starterTechs.has(tech.id)), rng));
+    const starterTechOrder = start
+      ? (pack.starter && pack.starter.techniqueIds || [])
+          .map((techId) => freeNewTechs.find((tech) => tech.id === techId))
+          .filter(Boolean)
+      : [];
+    const orderedNewTechs = start
+      ? starterTechOrder.concat(
+          freeNewTechs.filter((tech) => starterTechOrder.indexOf(tech) < 0)
+        )
+      : shuffle(freeNewTechs.filter((tech) => starterTechs.has(tech.id)), rng).concat(
+          shuffle(freeNewTechs.filter((tech) => !starterTechs.has(tech.id)), rng)
+        );
     const matchedTechs = orderedNewTechs.filter((tech) =>
       tech.parts.every((part) => knownSenseIds.has(part.senseId))
     );
-    /* Prefer names built from words already met, then top up to the quota, so a
-       session still reaches the technique count it promised. */
-    const focusTechs = matchedTechs
-      .concat(orderedNewTechs.filter((tech) => matchedTechs.indexOf(tech) < 0))
-      .slice(0, focusTechCount);
+    const normalNewTechs = hasLesson
+      ? []
+      : start
+        ? orderedNewTechs.slice(0, focusTechCount)
+        : matchedTechs
+            .concat(orderedNewTechs.filter((tech) => matchedTechs.indexOf(tech) < 0))
+            .slice(0, focusTechCount);
 
     /* Act 2 — Combine. Build a name out of the words that were just met, so
-       the learner sees the words snap together into something real. */
-    phase = "combine";
-    const subsetTechs = shuffle(
-      techPool.filter(
-        (tech) => tech.parts.length >= 2 && tech.parts.every((part) => knownSenseIds.has(part.senseId))
-      ),
-      rng
-    );
-    const combineTechs = (subsetTechs.length ? subsetTechs : focusTechs).slice(0, minutes === 0 ? 2 : 1);
-    combineTechs.forEach((tech) => {
-      const rule = grammarRuleFor(pack, tech);
-      if (rule) add(makeTeachRule(pack, rule));
-      addTech(tech, "build_name");
-    });
+       the learner sees the words snap together into something real. The
+       selected lesson already added its own builds; this is the app's plan. */
+    if (!hasLesson) {
+      phase = "combine";
+      const subsetTechs = shuffle(
+        techPool.filter(
+          (tech) => tech.parts.length >= 2 && tech.parts.every((part) => knownSenseIds.has(part.senseId))
+        ),
+        rng
+      );
+      const combineTechs = (subsetTechs.length ? subsetTechs : normalNewTechs).slice(
+        0,
+        minutes === 0 ? 2 : 1
+      );
+      combineTechs.forEach((tech) => {
+        const rule = grammarRuleFor(pack, tech);
+        if (rule) add(makeTeachRule(pack, rule));
+        addTech(tech, "build_name");
+      });
+    }
 
-    /* Act 3 — Techniques. Bind the names to their frames. */
+    /* Act 3 — Techniques. Bind the names to their frames. Due reviews still
+       run; new names only when the app is the source. */
     phase = "techniques";
-    shuffle(dueTechs, rng).slice(0, 3).forEach((tech) => addTech(tech, "frame_name"));
-    shuffle(dueTechs, rng).slice(0, 2).forEach((tech) => addTech(tech, "name_frame"));
-    focusTechs.forEach((tech) => {
-      addTech(tech, "teach_tech");
-      addTech(tech, "frame_name");
-    });
-    const contrastTechs = shuffle(mediaPool.filter((tech) => tech.contrastIds && tech.contrastIds.length), rng);
-    if (contrastTechs.length) addTech(contrastTechs[0], "frame_name");
+    shuffle(freeDueTechs, rng).slice(0, 3).forEach((tech) => addTech(tech, "frame_name"));
+    shuffle(freeDueTechs, rng).slice(0, 2).forEach((tech) => addTech(tech, "name_frame"));
+    /* Keep the fourth strand alive on reviews: one due technique whose steps
+       or mistakes are still weak gets an apply item. */
+    const applyDue = shuffle(
+      freeDueTechs.filter((tech) => (((store.mastery[tech.id] || {}).apply) || 0) < 2),
+      rng
+    )[0];
+    if (applyDue) addApply(applyDue);
+    if (!hasLesson) {
+      normalNewTechs.forEach((tech) => {
+        addTech(tech, "teach_tech");
+        addTech(tech, "frame_name");
+        addApply(tech);
+      });
+      const contrastTechs = shuffle(mediaPool.filter((tech) => tech.contrastIds && tech.contrastIds.length), rng);
+      if (contrastTechs.length) addTech(contrastTechs[0], "frame_name");
+    }
 
     /* Act 4 — Produce. Only for material that has been practised at least once,
        so typing is a hard-but-fair retrieval, never a wall. */
-    phase = "produce";
-    shuffle(
-      techPool.filter((tech) => {
-        const state = store.items["tech:" + tech.id];
-        return (
-          state &&
-          (state.reps || 0) >= 1 &&
-          tech.parts.length >= 2 &&
-          tech.parts.every((part) => knownSenseIds.has(part.senseId))
-        );
-      }),
-      rng
-    )
-      .slice(0, minutes === 0 ? 2 : 1)
-      .forEach((tech) => addTech(tech, "type_name"));
-    shuffle(
-      sensePool.filter((sense) => {
-        const state = store.items["term:" + sense.id];
-        const term = sense.term || pack.termById[sense.termId];
-        return state && (state.reps || 0) >= 1 && term && term.definition;
-      }),
-      rng
-    )
-      .slice(0, 1)
-      .forEach((sense) => addTerm(sense, "type_term"));
-
-    /* Pronunciation, when sound is on: say it before you hear the model. */
-    if (store.settings.audio !== false) {
+    if (!hasLesson) {
+      phase = "produce";
       shuffle(
-        techPool.filter((tech) => store.items["tech:" + tech.id] && tech.parts.length >= 2),
+        techPool.filter((tech) => {
+          const state = store.items["tech:" + tech.id];
+          return (
+            state &&
+            (state.reps || 0) >= 1 &&
+            tech.parts.length >= 2 &&
+            tech.parts.every((part) => knownSenseIds.has(part.senseId))
+          );
+        }),
+        rng
+      )
+        .slice(0, minutes === 0 ? 2 : 1)
+        .forEach((tech) => addTech(tech, "type_name"));
+      shuffle(
+        sensePool.filter((sense) => {
+          const state = store.items["term:" + sense.id];
+          const term = sense.term || pack.termById[sense.termId];
+          return state && (state.reps || 0) >= 1 && term && term.definition;
+        }),
         rng
       )
         .slice(0, 1)
-        .forEach((tech) => addTech(tech, "say_name"));
-      shuffle(sensePool.filter((sense) => store.items["term:" + sense.id]), rng)
-        .slice(0, 2)
-        .forEach((sense) => addTerm(sense, "say_term"));
+        .forEach((sense) => addTerm(sense, "type_term"));
+
+      /* Pronunciation, when sound is on: say it before you hear the model. */
+      if (store.settings.audio !== false) {
+        shuffle(
+          techPool.filter((tech) => store.items["tech:" + tech.id] && tech.parts.length >= 2),
+          rng
+        )
+          .slice(0, 1)
+          .forEach((tech) => addTech(tech, "say_name"));
+        shuffle(sensePool.filter((sense) => store.items["term:" + sense.id]), rng)
+          .slice(0, 2)
+          .forEach((sense) => addTerm(sense, "say_term"));
+      }
     }
 
     /* Act 5 — Read. The payoff: split a name into its pieces, read a name you
-       have never drilled, and tell a minimal pair apart. */
-    phase = "read";
-    const readCount = minutes === 0 ? 3 : minutes >= 15 ? 3 : 2;
-    shuffle(techPool.filter((tech) => tech.parts.filter((part) => part.word).length >= 2), rng)
-      .slice(0, 1)
-      .forEach((tech) => addTech(tech, "parse_name"));
-    shuffle(
-      techPool.filter(
-        (tech) =>
-          tech.parts.length >= 2 &&
-          tech.parts.every((part) => knownSenseIds.has(part.senseId)) &&
-          textOf(tech.translation, lang)
-      ),
-      rng
-    )
-      .slice(0, readCount)
-      .forEach((tech) => addTech(tech, "predict_meaning"));
-    const contrastPool = shuffle(
-      mediaPool.filter((tech) => tech.contrastIds && tech.contrastIds.length),
-      rng
-    );
-    if (contrastPool.length) addTech(contrastPool[0], "contrast_name");
+       have never drilled, and tell a minimal pair apart. The selected lesson
+       already added its own read items. */
+    if (!hasLesson) {
+      phase = "read";
+      const readCount = minutes === 0 ? 3 : minutes >= 15 ? 3 : 2;
+      shuffle(techPool.filter((tech) => tech.parts.filter((part) => part.word).length >= 2), rng)
+        .slice(0, 1)
+        .forEach((tech) => addTech(tech, "parse_name"));
+      shuffle(
+        techPool.filter(
+          (tech) =>
+            tech.parts.length >= 2 &&
+            tech.parts.every((part) => knownSenseIds.has(part.senseId)) &&
+            textOf(tech.translation, lang)
+        ),
+        rng
+      )
+        .slice(0, readCount)
+        .forEach((tech) => addTech(tech, "predict_meaning"));
+      const contrastPool = shuffle(
+        mediaPool.filter((tech) => tech.contrastIds && tech.contrastIds.length),
+        rng
+      );
+      if (contrastPool.length) addTech(contrastPool[0], "contrast_name");
+    }
 
     function assemble() {
-      return []
-        .concat(interleaveBy(acts.orient, subjectKey))
-        .concat(interleaveBy(acts.words, subjectKey))
-        .concat(interleaveBy(acts.combine, subjectKey))
-        .concat(interleaveBy(acts.techniques, subjectKey))
-        .concat(interleaveBy(acts.produce, subjectKey))
-        .concat(interleaveBy(acts.read, subjectKey));
+      const out = [];
+      ["orient", "words", "combine", "techniques", "produce", "read"].forEach((act) => {
+        const list = acts[act];
+        const focus = list.filter((item) => item.focus);
+        const rest = list.filter((item) => !item.focus);
+        out.push(...interleaveBy(focus, subjectKey), ...interleaveBy(rest, subjectKey));
+      });
+      return out;
     }
 
     let items = assemble();
     /* A brand-new learner can otherwise get a very short first lesson. */
-    if (items.length < 6) {
+    if (!hasLesson && items.length < 6) {
       shuffle(sensePool, rng).slice(0, 4).forEach((sense) => addTerm(sense, "term_meaning"));
       shuffle(mediaPool, rng).slice(0, 4).forEach((tech) => addTech(tech, "frame_name"));
       items = assemble();
@@ -1780,13 +2377,14 @@
 
     const budget = minutes ? minutes * 60 : Infinity;
     /* New material yields to the acts that close a lesson: a short session
-       should still end by reading names, not stop mid-word. */
+       should still end by reading names, not stop mid-word. A selected
+       lesson's items are never dropped. */
     const droppable = { words: true, techniques: true };
     const trimmed = [];
     let spent = 0;
     for (const item of items) {
       const over = minutes && spent + item.estimate > budget && trimmed.length >= 6;
-      if (over && droppable[item.phase]) continue;
+      if (over && !item.focus && droppable[item.phase]) continue;
       trimmed.push(item);
       spent += item.estimate;
     }
@@ -1798,7 +2396,17 @@
       estimate: spent,
       today: today,
       grade: grade,
-      phases: uniquePhases(finalItems)
+      phases: uniquePhases(finalItems),
+      focus: hasLesson
+        ? {
+            ids: lessonTechs.map((tech) => tech.id),
+            names: lessonTechs.map((tech) => tech.name),
+            total: opts.focusTotal == null ? requested.length : opts.focusTotal,
+            title: opts.focusLabel || "",
+            source: opts.focusSource || ""
+          }
+        : null,
+      sourceKey: opts.sourceKey || ""
     };
   }
 
@@ -1920,9 +2528,19 @@
 
   function countDue(pack, store, grade, today) {
     const day = today || todayISO();
-    const techPool = pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
+    const start = grade === "start";
+    const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
+    const starterTerms = new Set((pack.starter && pack.starter.termIds) || []);
+    const techPool = start
+      ? pack.techniques.filter((tech) => starterTechs.has(tech.id))
+      : pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
     const techIds = new Set(techPool.map((tech) => tech.id));
-    const sensePool = pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
+    const sensePool = start
+      ? pack.senses.filter(
+          (sense) =>
+            sense.techniques.some((id) => techIds.has(id)) || starterTerms.has(sense.termId)
+        )
+      : pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
     let total = 0;
     sensePool.forEach((sense) => {
       if (isDue(store.items["term:" + sense.id], day)) total += 1;
@@ -1934,9 +2552,19 @@
   }
 
   function countNew(pack, store, grade) {
-    const techPool = pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
+    const start = grade === "start";
+    const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
+    const starterTerms = new Set((pack.starter && pack.starter.termIds) || []);
+    const techPool = start
+      ? pack.techniques.filter((tech) => starterTechs.has(tech.id))
+      : pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
     const techIds = new Set(techPool.map((tech) => tech.id));
-    const sensePool = pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
+    const sensePool = start
+      ? pack.senses.filter(
+          (sense) =>
+            sense.techniques.some((id) => techIds.has(id)) || starterTerms.has(sense.termId)
+        )
+      : pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
     let total = 0;
     sensePool.forEach((sense) => {
       if (!store.items["term:" + sense.id]) total += 1;
@@ -2033,10 +2661,24 @@
     makeParseItem: makeParseItem,
     makePredictItem: makePredictItem,
     makeContrastItem: makeContrastItem,
+    makeStepNext: makeStepNext,
+    makeStepOdd: makeStepOdd,
+    makeMistakeItem: makeMistakeItem,
+    makeApplyItem: makeApplyItem,
+    stepsOf: stepsOf,
+    mistakesOf: mistakesOf,
     grammarRuleFor: grammarRuleFor,
     primerItems: primerItems,
     normalizeCategories: normalizeCategories,
     buildQueue: buildQueue,
+    lessonId: lessonId,
+    normalizeLesson: normalizeLesson,
+    addLesson: addLesson,
+    removeLesson: removeLesson,
+    selectLesson: selectLesson,
+    orderFocusTechs: orderFocusTechs,
+    selectedLessonContext: selectedLessonContext,
+    lessonCodeFromInput: lessonCodeFromInput,
     sessionMix: sessionMix,
     buildProofQueue: buildProofQueue,
     buildExamQueue: buildExamQueue,
@@ -2082,6 +2724,12 @@
       .replace(/"/g, "&quot;");
   const lang = () => (app().getLang ? app().getLang() : "es");
   const loc = (obj, field) => textOf(obj ? obj[field] : "", lang());
+  const listOf = (obj, field) => {
+    const value = obj ? obj[field] : null;
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === "object") return value[lang()] || value.en || value.es || [];
+    return [];
+  };
   const slotLabel = (slot) => {
     const key = "slot." + (slot || "other");
     const label = t(key);
@@ -2103,6 +2751,15 @@
   let store = null;
   let session = { active: false };
   let planned = null;
+  let lessonSheetMode = "source";
+  let lessonPick = new Set();
+  let lessonPickQuery = "";
+  let lessonDraftTeacher = "";
+  let lessonDraftDate = "";
+  let lessonNotice = "";
+  let lessonTeachOnly = false;
+  let lessonSearchTimer = null;
+  let pendingLesson = null;
 
   function applySettings() {
     if (!store) return;
@@ -2115,6 +2772,7 @@
     let atoms = 0;
     let names = 0;
     let techniques = 0;
+    let applied = 0;
     Object.keys(store.termMastery).forEach((key) => {
       const mastery = store.termMastery[key];
       if (Math.max(mastery.recognize || 0, mastery.produce || 0, mastery.hear || 0) >= 2) atoms += 1;
@@ -2123,8 +2781,9 @@
       const mastery = store.mastery[key];
       if ((mastery.read || 0) >= 2) names += 1;
       if ((mastery.see || 0) >= 2) techniques += 1;
+      if ((mastery.apply || 0) >= 2) applied += 1;
     });
-    return { atoms: atoms, names: names, techniques: techniques };
+    return { atoms: atoms, names: names, techniques: techniques, applied: applied };
   }
 
   function speakBtn(text) {
@@ -2139,6 +2798,104 @@
     );
   }
 
+  /* The Learn plan can be the selected belt, the foundations, or a lesson.
+     The header belt still selects the grading target; the starting-out source
+     only changes what the next lesson teaches. */
+  function learnGrade() {
+    return store && store.settings && store.settings.lessonSource === "start"
+      ? "start"
+      : app().getGrade
+        ? app().getGrade()
+        : "all";
+  }
+
+  /* The teacher's own page: /teach. It is a real view with a way back, not a
+     sheet that disappears. */
+  function renderTeach() {
+    const host = $("#teach-dash");
+    if (!host || !store) return;
+    const teacher = store.settings.teacher || "";
+    const lessons = Object.keys(store.lessons || {})
+      .map((id) => store.lessons[id])
+      .filter(Boolean)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const cards = lessons
+      .map((lesson) => {
+        const label = lessonTitleOf(lesson);
+        const meta = [
+          lesson.title ? formatLessonDate(lesson.date) : "",
+          lesson.teacher,
+          t("learn.sourceCount", { n: lesson.techIds.length })
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return (
+          '<div class="teach-lesson">' +
+          '<div class="teach-lesson-text"><b>' +
+          esc(label) +
+          "</b><i>" +
+          esc(meta) +
+          "</i></div>" +
+          '<div class="teach-lesson-actions">' +
+          '<button type="button" class="learn-link" data-learn-lesson-share="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("learn.lessonShare")) +
+          "</button>" +
+          '<button type="button" class="learn-link" data-learn-lesson-copy="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("learn.lessonCopy")) +
+          "</button>" +
+          "</div></div>"
+        );
+      })
+      .join("");
+    host.innerHTML =
+      '<div class="teach-head">' +
+      '<p class="eyebrow">' +
+      esc(t("teach.eyebrow")) +
+      "</p>" +
+      "<h2>" +
+      esc(t("teach.title")) +
+      "</h2>" +
+      '<p class="lede">' +
+      esc(t("teach.lede")) +
+      "</p>" +
+      "</div>" +
+      '<div class="teach-card">' +
+      '<p class="teach-who">' +
+      esc(teacher ? t("teach.who", { name: teacher }) : t("teach.whoEmpty")) +
+      "</p>" +
+      '<button type="button" class="primary big" data-learn-teach>' +
+      esc(t("teach.share")) +
+      "</button>" +
+      '<div class="teach-actions">' +
+      '<button type="button" class="ghost" data-learn-open-lessons>' +
+      esc(t("teach.manage")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-learn-back-learn>' +
+      esc(t("teach.back")) +
+      "</button>" +
+      "</div></div>" +
+      '<div class="teach-library">' +
+      '<p class="eyebrow">' +
+      esc(t("teach.library")) +
+      "</p>" +
+      (cards
+        ? '<div class="teach-lessons">' + cards + "</div>"
+        : '<p class="learn-sheet-note">' + esc(t("teach.empty")) + "</p>") +
+      "</div>";
+  }
+
+  function currentLessonContext() {
+    const context = selectedLessonContext(store, PACK);
+    if (context.source === "shared" && context.lessons.length === 1 && !context.label) {
+      context.label = lessonTitleOf(context.lessons[0]);
+    }
+    return context;
+  }
+
   /* The dashboard is a lesson plan, not a menu. It builds the next lesson
      first and shows exactly what it will cover, so Start holds no surprises. */
   function renderDashboard() {
@@ -2146,7 +2903,8 @@
     if (!host || !PACK || !store) return;
     const legacy = $("#learn-legacy");
     if (legacy) legacy.hidden = true;
-    const grade = app().getGrade ? app().getGrade() : "all";
+    const context = currentLessonContext();
+    const grade = context.source === "start" ? "start" : app().getGrade ? app().getGrade() : "all";
     const today = todayISO();
     const due = countDue(PACK, store, grade, today);
     const stats = learningStats();
@@ -2154,9 +2912,29 @@
     const open = minutes === 0;
 
     /* One lesson per day and belt, so the plan is stable and only changes when
-       the learner asks for another one. openSession() reuses it. */
+       the learner asks for another one. A selected lesson or manual pick is
+       the source: its techniques are the lesson, not an add-on. */
+    const sourceKey = context.source + "|" + context.ids.join(",");
     const seed = [PACK.id, grade, today, store.settings.lessonSeed || 0].join("|");
-    planned = buildQueue(PACK, store, { minutes: minutes, grade: grade, lang: lang(), seed: seed });
+    planned = buildQueue(PACK, store, {
+      minutes: minutes,
+      grade: grade,
+      lang: lang(),
+      seed: seed,
+      focusTechIds: context.ids,
+      focusLabel: context.label,
+      focusSource: context.source,
+      focusTotal: context.total,
+      sourceKey: sourceKey
+    });
+    const heroTitle =
+      context.source === "start"
+        ? t("learn.heroStart")
+        : planned.focus
+          ? t("learn.heroFocus", {
+              name: planned.focus.title || planned.focus.names[0] || t("learn.lessonFocus")
+            })
+          : t("learn.heroTitle");
 
     const lengthButtons = [5, 10, 15, 20]
       .map(
@@ -2180,8 +2958,10 @@
       esc(t("learn.planTitle")) +
       "</p>" +
       '<h3 id="learn-hero-title">' +
-      esc(t("learn.heroTitle")) +
+      esc(heroTitle) +
       "</h3>" +
+      renderSourceRow(context) +
+      (lessonNotice ? '<p class="learn-notice">' + esc(lessonNotice) + "</p>" : "") +
       renderPlan(planned) +
       '<button type="button" class="primary big learn-start" data-learn-start>' +
       esc(open ? t("learn.startOpen") : t("learn.startMinutes", { n: minutes })) +
@@ -2218,6 +2998,9 @@
       '<button type="button" class="learn-link" data-learn-shuffle>' +
       esc(t("learn.another")) +
       "</button>" +
+      '<button type="button" class="learn-link learn-link-strong" data-learn-teach-page>' +
+      esc(t("teach.nav")) +
+      "</button>" +
       '<button type="button" class="learn-link" data-learn-primer>' +
       esc(t("learn.howNames")) +
       "</button>" +
@@ -2225,7 +3008,7 @@
       "</div>" +
       "</section>";
 
-    host.innerHTML = hero + renderTally(stats, due);
+    host.innerHTML = hero + renderTally(stats, due) + renderGrading();
   }
 
   /* Progress as one quiet line, and only once there is something to show. */
@@ -2234,11 +3017,220 @@
     const parts = [];
     if (stats.atoms) parts.push(esc(t("learn.tallyWords", { n: stats.atoms })));
     if (stats.names) parts.push(esc(t("learn.tallyNames", { n: stats.names })));
+    if (stats.applied) parts.push(esc(t("learn.tallyApplied", { n: stats.applied })));
     const readable = readableNames(PACK, store, 2).length;
     if (readable) parts.push(esc(t("learn.tallyReadable", { n: readable })));
     if (due) parts.push(esc(t("learn.tallyDue", { n: due })));
     if (!parts.length) return "";
     return '<p class="learn-tally">' + parts.join(" · ") + "</p>";
+  }
+
+  /* Two answers to "how am I doing?": the belt's evidence, and what the dojo
+     has actually put in front of the learner. The class card uses the local
+     shared-lesson library as the class log; no attendance data leaves the
+     device. */
+  function renderGrading() {
+    if (store.settings.hideScores) return "";
+    const belt = app().getGrade ? app().getGrade() : "all";
+    const firstGradeId = (PACK.grades[0] && PACK.grades[0].id) || null;
+    const gradeId =
+      store.settings.lessonSource === "start"
+        ? firstGradeId
+        : belt === "all"
+          ? firstGradeId
+          : belt;
+    const grade = PACK.grades.find((entry) => entry.id === gradeId);
+    const gradeLabel = grade
+      ? t("grade." + grade.id) !== "grade." + grade.id
+        ? t("grade." + grade.id)
+        : grade.label + " · " + grade.belt
+      : "";
+    const pool = gradeId
+      ? PACK.techniques.filter((tech) => tech.gradeId === gradeId)
+      : [];
+    if (!pool.length) return "";
+    const today = todayISO();
+    let solid = 0;
+    let fragile = 0;
+    let unseen = 0;
+    let due = 0;
+    pool.forEach((tech) => {
+      const mastery = store.mastery[tech.id] || {};
+      const state = store.items["tech:" + tech.id];
+      const seen = Boolean(state || mastery.read || mastery.see || mastery.apply);
+      const isSolid = (mastery.read || 0) >= 2 && (mastery.see || 0) >= 2 && (mastery.apply || 0) >= 2;
+      if (isSolid) solid += 1;
+      else if (seen) fragile += 1;
+      else unseen += 1;
+      if (isDue(state, today)) due += 1;
+    });
+    const pct = Math.round((solid / pool.length) * 100);
+    const ranked = pool
+      .slice()
+      .sort((a, b) => {
+        const ma = store.mastery[a.id] || {};
+        const mb = store.mastery[b.id] || {};
+        return (
+          (ma.apply || 0) - (mb.apply || 0) ||
+          (ma.see || 0) - (mb.see || 0) ||
+          (a.order || 0) - (b.order || 0)
+        );
+      })
+      .filter((tech) => {
+        const mastery = store.mastery[tech.id] || {};
+        return !((mastery.read || 0) >= 2 && (mastery.see || 0) >= 2 && (mastery.apply || 0) >= 2);
+      })
+      .slice(0, 3);
+    const nextNames = ranked.map((tech) => tech.name).join(" · ");
+    const lessons = Object.keys(store.lessons || {})
+      .map((id) => store.lessons[id])
+      .filter(Boolean);
+    const classIds = new Set();
+    lessons.forEach((lesson) => lesson.techIds.forEach((id) => classIds.add(id)));
+    const inBelt = pool.filter((tech) => classIds.has(tech.id)).length;
+    const outside = Array.from(classIds).filter((id) => {
+      const tech = PACK.techById[id];
+      return tech && tech.gradeId !== gradeId;
+    }).length;
+    const missing = pool.filter((tech) => !classIds.has(tech.id));
+    const missingNames = missing.slice(0, 3).map((tech) => tech.name).join(" · ");
+    const startHint =
+      store.settings.lessonSource === "start"
+        ? '<p class="learn-grade-hint">' +
+          esc(t("learn.gradingFirstTarget", { grade: gradeLabel })) +
+          "</p>"
+        : "";
+    const examCard =
+      '<article class="learn-grade-card">' +
+      '<p class="learn-grade-kicker">' +
+      esc(t("learn.gradingExam")) +
+      "</p>" +
+      '<p class="learn-grade-score"><b>' +
+      solid +
+      "</b> / " +
+      pool.length +
+      " " +
+      esc(t("learn.gradingSolidLabel")) +
+      "</p>" +
+      '<div class="learn-grade-bar"><i style="width:' +
+      pct +
+      '%"></i></div>' +
+      '<p class="learn-grade-note">' +
+      esc(
+        t("learn.gradingBreakdown", {
+          fragile: fragile,
+          unseen: unseen,
+          due: due
+        })
+      ) +
+      "</p>" +
+      (nextNames
+        ? '<p class="learn-grade-next">' +
+          esc(t("learn.gradingNext", { names: nextNames })) +
+          "</p>"
+        : '<p class="learn-grade-next">' + esc(t("learn.gradingReady")) + "</p>") +
+      "</article>";
+    const classCard = lessons.length
+      ? '<article class="learn-grade-card">' +
+        '<p class="learn-grade-kicker">' +
+        esc(t("learn.gradingClass")) +
+        "</p>" +
+        '<p class="learn-grade-score"><b>' +
+        classIds.size +
+        "</b> " +
+        esc(t("learn.gradingClassLabel")) +
+        "</p>" +
+        '<p class="learn-grade-note">' +
+        esc(
+          lessons.length === 1
+            ? t("learn.gradingClassLessonsOne")
+            : t("learn.gradingClassLessons", { n: lessons.length })
+        ) +
+        "</p>" +
+        '<p class="learn-grade-note">' +
+        esc(
+          t("learn.gradingClassSplit", {
+            inBelt: inBelt,
+            outside: outside
+          })
+        ) +
+        "</p>" +
+        '<p class="learn-grade-next">' +
+        esc(
+          missing.length === 1
+            ? t("learn.gradingMissingOne")
+            : t("learn.gradingMissing", { n: missing.length })
+        ) +
+        (missingNames ? " · " + esc(missingNames) : "") +
+        (missing.length > 3
+          ? " · " + esc(t("learn.gradingMore", { n: missing.length - 3 }))
+          : "") +
+        "</p>" +
+        "</article>"
+      : '<article class="learn-grade-card">' +
+        '<p class="learn-grade-kicker">' +
+        esc(t("learn.gradingClass")) +
+        "</p>" +
+        '<p class="learn-grade-note">' +
+        esc(t("learn.gradingNoClass")) +
+        "</p>" +
+        "</article>";
+    return (
+      '<details class="learn-grading" open>' +
+      '<summary class="learn-grade-summary">' +
+      '<span>' +
+      esc(t("learn.gradingTitle")) +
+      "</span>" +
+      '<span class="learn-grade-target">' +
+      esc(gradeLabel) +
+      "</span>" +
+      "</summary>" +
+      startHint +
+      '<div class="learn-grade-grid">' +
+      examCard +
+      classCard +
+      "</div>" +
+      "</details>"
+    );
+  }
+
+  /* The lesson source is chosen before the plan: the app's plan, the learner's
+     own picks, or one or more lessons shared by the teacher. */
+  function renderSourceRow(context) {
+    const lessons = context.lessons || [];
+    const label =
+      context.source === "start"
+        ? t("learn.sourceStart")
+        : context.source === "app"
+          ? t("learn.sourceApp")
+          : context.source === "manual"
+            ? t("learn.sourceManual")
+            : lessons.length === 1
+              ? lessonTitleOf(lessons[0])
+              : t("learn.sourceShared", { n: lessons.length });
+    const detail =
+      context.source === "start"
+        ? t("learn.startHint")
+        : context.source === "app"
+          ? t("learn.sourceAppNote")
+          : context.source === "shared" && lessons.length === 1 && lessons[0].teacher
+            ? lessons[0].teacher + " · " + t("learn.sourceCount", { n: context.total })
+            : t("learn.sourceCount", { n: context.total });
+    return (
+      '<div class="learn-source-row">' +
+      '<span class="learn-source-label">' +
+      esc(t("learn.lessonSource")) +
+      "</span>" +
+      '<button type="button" class="learn-source-btn" data-learn-open-lessons>' +
+      "<b>" +
+      esc(label) +
+      "</b><span>" +
+      esc(detail) +
+      "</span><i>" +
+      esc(t("learn.change")) +
+      "</i></button>" +
+      "</div>"
+    );
   }
 
   /* The lesson shape in one line, then the words it will teach. */
@@ -2257,9 +3249,31 @@
     const shape = present.map((phase) => esc(t("learn.phase." + phase))).join(
       '<span class="learn-plan-sep" aria-hidden="true">›</span>'
     );
-    const detail = words.concat(names).join(" · ");
+    const detail = built.focus
+      ? words.join(" · ")
+      : words.concat(names).join(" · ");
+    const focus = built.focus;
+    const focusTitle = focus
+      ? focus.title || (focus.source === "manual" ? t("learn.sourceManual") : t("learn.lessonFocus"))
+      : "";
+    const focusMarkup = focus
+      ? '<div class="learn-plan-focus">' +
+        '<p class="learn-plan-focus-title">' +
+        esc(focusTitle) +
+        "</p>" +
+        (focus.names.length
+          ? '<p class="learn-plan-focus-names">' + esc(focus.names.join(" · ")) + "</p>"
+          : "") +
+        (focus.total > focus.ids.length
+          ? '<p class="learn-plan-focus-more">' +
+            esc(t("learn.lessonNext", { n: focus.total - focus.ids.length })) +
+            "</p>"
+          : "") +
+        "</div>"
+      : "";
     return (
       '<div class="learn-plan">' +
+      focusMarkup +
       '<p class="learn-plan-acts">' +
       shape +
       "</p>" +
@@ -2300,13 +3314,635 @@
     host.textContent = parts.join(" · ");
   }
 
+  /* ---------------- lesson source sheet ----------------
+     A teacher can pick tonight's techniques and send one link; a learner can
+     also pick their own. Both land in the same place: a list of official
+     technique ids that the queue treats as the lesson. */
+
+  function lessonTitleOf(lesson) {
+    return (
+      (lesson && (lesson.title || formatLessonDate(lesson.date))) ||
+      t("learn.lessonUntitled")
+    );
+  }
+
+  /* "Fri 12 Dec" / "vie, 12 dic" — the weekday is what makes a class easy to
+     recognise in a list of shared lessons. */
+  function formatLessonDate(iso) {
+    const text = String(iso || "");
+    const date = new Date(text + "T12:00:00");
+    if (isNaN(date.getTime())) return text;
+    try {
+      return new Intl.DateTimeFormat(lang() === "es" ? "es-ES" : "en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "short"
+      }).format(date);
+    } catch (_) {
+      return text;
+    }
+  }
+
+  function openLessonSheet(mode, options) {
+    lessonSheetMode = mode || "source";
+    lessonTeachOnly = Boolean(options && options.teach);
+    lessonPick = new Set(lessonSheetMode === "manual" ? store.manual || [] : []);
+    lessonPickQuery = "";
+    lessonDraftTeacher = store.settings.teacher || "";
+    lessonDraftDate = todayISO();
+    renderLessonSheet();
+    if (app().openSheet) app().openSheet("sheet-lesson");
+  }
+
+  function renderLessonSheet() {
+    const host = $("#lesson-sheet-body");
+    const footer = $("#lesson-sheet-footer");
+    if (!host) return;
+    const title = $("#sheet-lesson-title");
+    if (title) {
+      title.textContent =
+        lessonSheetMode === "create"
+          ? t("learn.teachShare")
+          : lessonSheetMode === "manual"
+            ? t("learn.sourceManual")
+            : t("learn.lessonSource");
+    }
+    if (lessonSheetMode === "source") {
+      host.innerHTML = renderLessonSource();
+      if (footer) {
+        footer.innerHTML =
+          '<button type="button" class="primary" data-learn-source-done>' +
+          esc(t("learn.sourceDone")) +
+          "</button>";
+      }
+      host.scrollTop = 0;
+      return;
+    }
+    host.innerHTML = renderLessonPicker();
+    if (footer) {
+      footer.innerHTML =
+        '<button type="button" class="ghost" data-learn-lesson-back>' +
+        esc(t("learn.back")) +
+        "</button>" +
+        '<button type="button" class="primary" data-learn-lesson-confirm>' +
+        esc(lessonSheetMode === "create" ? t("learn.lessonShareAction") : t("learn.lessonUse")) +
+        "</button>";
+    }
+    host.scrollTop = 0;
+    renderLessonPickList();
+  }
+
+  function renderLessonSource() {
+    const source = store.settings.lessonSource || "app";
+    const lessons = Object.keys(store.lessons || {})
+      .map((id) => store.lessons[id])
+      .filter(Boolean)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const selected = new Set(store.settings.lessonIds || []);
+    const sourceButton = (id, label, note) =>
+      '<button type="button" class="learn-source-option' +
+      (source === id ? " is-active" : "") +
+      '" data-learn-source="' +
+      id +
+      '" aria-pressed="' +
+      (source === id) +
+      '"><b>' +
+      esc(label) +
+      "</b><span>" +
+      esc(note) +
+      "</span>" +
+      (source === id ? '<em class="learn-source-current" aria-hidden="true">✓</em>' : "") +
+      "</button>";
+    const cards = lessons
+      .map((lesson) => {
+        const on = source === "shared" && selected.has(lesson.id);
+        return (
+          '<div class="learn-lesson-card' +
+          (on ? " is-selected" : "") +
+          '">' +
+          '<button type="button" class="learn-lesson-select" data-learn-lesson-toggle="' +
+          esc(lesson.id) +
+          '" aria-pressed="' +
+          on +
+          '">' +
+          '<span class="learn-lesson-check" aria-hidden="true">' +
+          (on ? "✓" : "") +
+          "</span>" +
+          '<span class="learn-lesson-text"><b>' +
+          esc(lessonTitleOf(lesson)) +
+          "</b><i>" +
+          esc(
+            [
+              lesson.title ? formatLessonDate(lesson.date) : "",
+              lesson.teacher,
+              t("learn.sourceCount", { n: lesson.techIds.length })
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          ) +
+          "</i></span></button>" +
+          '<div class="learn-lesson-actions">' +
+          '<button type="button" class="learn-link" data-learn-lesson-share="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("learn.lessonShare")) +
+          "</button>" +
+          '<button type="button" class="learn-link" data-learn-lesson-copy="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("learn.lessonCopy")) +
+          "</button>" +
+          '<button type="button" class="learn-link" data-learn-lesson-remove="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("learn.lessonRemove")) +
+          "</button>" +
+          "</div></div>"
+        );
+      })
+      .join("");
+    const empty = lessons.length
+      ? ""
+      : '<p class="learn-sheet-note">' + esc(t("learn.lessonEmpty")) + "</p>";
+    return (
+      '<div class="learn-source-options">' +
+      sourceButton("app", t("learn.sourceApp"), t("learn.sourceAppNote")) +
+      sourceButton("start", t("learn.sourceStart"), t("learn.startNote")) +
+      sourceButton(
+        "manual",
+        t("learn.sourceManual"),
+        store.manual.length
+          ? t("learn.sourceCount", { n: store.manual.length })
+          : t("learn.lessonManualEmpty")
+      ) +
+      sourceButton(
+        "shared",
+        t("learn.sourceShared", { n: lessons.length }),
+        lessons.length ? t("learn.lessonPickHint") : t("learn.lessonNoneShort")
+      ) +
+      "</div>" +
+      '<p class="learn-setting-label">' +
+      esc(t("learn.lessonSharedTitle")) +
+      "</p>" +
+      empty +
+      (cards ? '<div class="learn-lesson-list">' + cards + "</div>" : "") +
+      '<div class="learn-sheet-actions">' +
+      '<button type="button" class="primary" data-learn-lesson-new>' +
+      esc(t("learn.lessonNew")) +
+      "</button>" +
+      "</div>" +
+      '<form class="learn-join" data-learn-join-form>' +
+      '<label class="learn-sheet-label" for="lesson-join-input">' +
+      esc(t("learn.lessonJoin")) +
+      "</label>" +
+      '<div class="learn-join-row">' +
+      '<input id="lesson-join-input" class="learn-input" type="text" inputmode="url" autocomplete="off" placeholder="' +
+      esc(t("learn.lessonJoinPlaceholder")) +
+      '">' +
+      '<button type="submit" class="ghost">' +
+      esc(t("learn.lessonUseLink")) +
+      "</button>" +
+      "</div>" +
+      '<p class="learn-sheet-note">' +
+      esc(t("learn.lessonJoinHint")) +
+      "</p>" +
+      "</form>"
+    );
+  }
+
+  function renderLessonPicker() {
+    const create = lessonSheetMode === "create";
+    return (
+      (create
+        ? '<label class="learn-sheet-label">' +
+          esc(t("learn.lessonTeacher")) +
+          '<input id="lesson-teacher-input" class="learn-input" type="text" maxlength="60" autocomplete="organization" value="' +
+          esc(lessonDraftTeacher) +
+          '" placeholder="' +
+          esc(t("learn.lessonTeacherPlaceholder")) +
+          '"></label>' +
+          '<label class="learn-sheet-label">' +
+          esc(t("learn.lessonDate")) +
+          '<input id="lesson-date-input" class="learn-input" type="date" value="' +
+          esc(lessonDraftDate) +
+          '"></label>' +
+          '<p class="learn-sheet-note">' +
+          esc(t("learn.teachHint")) +
+          "</p>"
+        : "") +
+      '<div class="search-wrap">' +
+      '<span class="search-icon" aria-hidden="true">⌕</span>' +
+      '<input id="lesson-pick-search" type="search" autocomplete="off" placeholder="' +
+      esc(t("learn.lessonSearch")) +
+      '" aria-label="' +
+      esc(t("learn.lessonSearch")) +
+      '" value="' +
+      esc(lessonPickQuery) +
+      '">' +
+      '<button type="button" class="search-clear" data-clear="lesson-pick-search" aria-label="' +
+      esc(t("search.clear")) +
+      '"' +
+      (lessonPickQuery ? "" : " hidden") +
+      '>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"></path></svg>' +
+      "</button>" +
+      "</div>" +
+      '<p class="learn-pick-count" id="lesson-pick-count"></p>' +
+      '<div class="learn-pick-list" id="lesson-pick-list"></div>'
+    );
+  }
+
+  function lessonSearchScore(tech, query) {
+    if (!query) return 0;
+    const name = String(tech.name || "").toLowerCase();
+    const translation = textOf(tech.translation, lang()).toLowerCase();
+    const words = (tech.parts || []).map((part) => String(part.word || "").toLowerCase());
+    if (name === query) return 100;
+    if (name.startsWith(query)) return 90;
+    if (name.split(/\s+/).some((word) => word.startsWith(query))) return 80;
+    if (translation === query) return 70;
+    if (translation.startsWith(query)) return 60;
+    if (words.some((word) => word === query)) return 50;
+    if (words.some((word) => word.startsWith(query))) return 40;
+    if (name.includes(query)) return 30;
+    if (translation.includes(query)) return 20;
+    if (words.some((word) => word.includes(query))) return 10;
+    const category = PACK.categories.find((entry) => entry.id === tech.categoryId);
+    if (category && String(category.name || "").toLowerCase().includes(query)) return 5;
+    const grade = PACK.grades.find((entry) => entry.id === tech.gradeId);
+    if (grade && String(grade.label || "").toLowerCase().includes(query)) return 5;
+    return 0;
+  }
+
+  function renderLessonPickList() {
+    const host = $("#lesson-pick-list");
+    if (!host) return;
+    const query = lessonPickQuery.trim().toLowerCase();
+    const gradeName = (id) => {
+      const grade = PACK.grades.find((entry) => entry.id === id);
+      return grade ? grade.label : "";
+    };
+    const categoryName = (id) => {
+      const category = PACK.categories.find((entry) => entry.id === id);
+      return category ? category.name : "";
+    };
+    const ranked = PACK.techniques
+      .map((tech, index) => ({ tech: tech, index: index, score: lessonSearchScore(tech, query) }))
+      .filter((entry) => !query || entry.score > 0)
+      .sort((a, b) => b.score - a.score || a.index - b.index);
+    const rows = ranked
+      .map((entry) => {
+        const tech = entry.tech;
+        const on = lessonPick.has(tech.id);
+        return (
+          '<div class="learn-pick-row' +
+          (on ? " is-picked" : "") +
+          '">' +
+          '<button type="button" class="learn-pick-main" data-learn-pick="' +
+          esc(tech.id) +
+          '" aria-pressed="' +
+          on +
+          '">' +
+          '<span class="learn-pick-check" aria-hidden="true">' +
+          (on ? "✓" : "") +
+          "</span>" +
+          '<span class="learn-pick-text"><b>' +
+          esc(tech.name) +
+          "</b><i>" +
+          esc(textOf(tech.translation, lang())) +
+          "</i></span>" +
+          '<em>' +
+          esc(gradeName(tech.gradeId)) +
+          (gradeName(tech.gradeId) && categoryName(tech.categoryId) ? " · " : "") +
+          esc(categoryName(tech.categoryId)) +
+          "</em></button>" +
+          '<span class="learn-pick-actions">' +
+          speakBtn(tech.name) +
+          '<button type="button" class="learn-pick-open" data-learn-open-tech="' +
+          esc(tech.id) +
+          '" aria-label="' +
+          esc(t("learn.openCard")) +
+          '" title="' +
+          esc(t("learn.openCard")) +
+          '"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.6"></circle></svg></button>' +
+          "</span></div>"
+        );
+      })
+      .join("");
+    host.innerHTML = rows || '<p class="learn-sheet-note">' + esc(t("learn.lessonNoMatch")) + "</p>";
+    const count = $("#lesson-pick-count");
+    if (count) count.textContent = t("learn.lessonPicked", { n: lessonPick.size });
+  }
+
+  function toggleLessonPick(id) {
+    if (!id) return;
+    if (lessonPick.has(id)) lessonPick.delete(id);
+    else {
+      if (lessonPick.size >= 12) {
+        alert(t("learn.lessonMax"));
+        return;
+      }
+      lessonPick.add(id);
+    }
+    const main = $('[data-learn-pick="' + id + '"]');
+    const row = main ? main.closest(".learn-pick-row") : null;
+    const on = lessonPick.has(id);
+    if (row) row.classList.toggle("is-picked", on);
+    if (main) main.setAttribute("aria-pressed", String(on));
+    const check = row ? row.querySelector(".learn-pick-check") : null;
+    if (check) check.textContent = on ? "✓" : "";
+    const count = $("#lesson-pick-count");
+    if (count) count.textContent = t("learn.lessonPicked", { n: lessonPick.size });
+  }
+
+  function confirmLessonPicks() {
+    const ids = Array.from(lessonPick).slice(0, 12);
+    if (!ids.length) {
+      alert(t("learn.lessonNone"));
+      return;
+    }
+    if (lessonSheetMode === "manual") {
+      store.manual = ids;
+      store.settings.lessonSource = "manual";
+      saveStore(store);
+      renderDashboard();
+      lessonSheetMode = "source";
+      renderLessonSheet();
+      return;
+    }
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(lessonDraftDate) ? lessonDraftDate : todayISO();
+    const teacher = (lessonDraftTeacher || store.settings.teacher || "").trim();
+    if (!teacher) {
+      alert(t("learn.teacherRequired"));
+      const field = $("#lesson-teacher-input");
+      if (field) field.focus();
+      return;
+    }
+    store.settings.teacher = teacher;
+    const lesson = {
+      id: lessonId({ title: "", date: date, techIds: ids, teacher: teacher }),
+      title: "",
+      date: date,
+      teacher: teacher,
+      techIds: ids,
+      note: "",
+      createdAt: Date.now()
+    };
+    const saved = addLesson(store, lesson);
+    if (!saved) return;
+    if (lessonTeachOnly) {
+      lessonNotice = t("learn.lessonShared", { title: lessonTitleOf(saved) });
+    } else {
+      store.settings.lessonSource = "shared";
+      store.settings.lessonIds = [saved.id];
+      lessonNotice = t("learn.lessonAdded", { title: lessonTitleOf(saved) });
+    }
+    saveStore(store);
+    renderDashboard();
+    renderTeach();
+    shareLesson(saved);
+    if (app().closeSheet) app().closeSheet();
+    lessonTeachOnly = false;
+  }
+
+  function setLessonSource(source) {
+    lessonNotice = "";
+    if (source === "app") {
+      store.settings.lessonSource = "app";
+    } else if (source === "start") {
+      store.settings.lessonSource = "start";
+    } else if (source === "manual") {
+      if (!store.manual.length) {
+        openLessonSheet("manual");
+        return;
+      }
+      store.settings.lessonSource = "manual";
+    } else {
+      const lessons = Object.keys(store.lessons || {});
+      if (!lessons.length) {
+        renderLessonSheet();
+        return;
+      }
+      store.settings.lessonSource = "shared";
+      if (!store.settings.lessonIds.length) {
+        store.settings.lessonIds = [lessons[0]];
+      }
+    }
+    saveStore(store);
+    renderDashboard();
+    renderLessonSheet();
+  }
+
+  function toggleLessonSelection(id) {
+    lessonNotice = "";
+    const lesson = store.lessons && store.lessons[id];
+    if (!lesson) return;
+    const selected = store.settings.lessonIds || [];
+    const at = selected.indexOf(id);
+    if (at >= 0) selected.splice(at, 1);
+    else selected.push(id);
+    store.settings.lessonIds = selected;
+    store.settings.lessonSource = selected.length ? "shared" : "app";
+    saveStore(store);
+    renderDashboard();
+    renderLessonSheet();
+  }
+
+  function removeLessonById(id) {
+    const lesson = store.lessons && store.lessons[id];
+    if (!lesson) return;
+    if (!confirm(t("learn.lessonRemoveConfirm", { title: lessonTitleOf(lesson) }))) return;
+    removeLesson(store, id);
+    saveStore(store);
+    renderDashboard();
+    renderTeach();
+    renderLessonSheet();
+  }
+
+  async function shareLesson(lesson) {
+    if (!lesson) return;
+    const url = lessonLink(lesson);
+    const title = lessonTitleOf(lesson);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: title, text: title, url: url });
+        return url;
+      } catch (_) {
+        /* cancelled or unsupported; fall through to copying */
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        alert(t("learn.lessonLinkCopied"));
+        return url;
+      } catch (_) {
+        /* fall through */
+      }
+    }
+    window.prompt(t("learn.lessonLinkPrompt"), url);
+    return url;
+  }
+
+  function shareLessonById(id) {
+    const lesson = store.lessons && store.lessons[id];
+    if (lesson) shareLesson(lesson);
+  }
+
+  async function copyLessonById(id) {
+    const lesson = store.lessons && store.lessons[id];
+    if (!lesson) return;
+    const url = lessonLink(lesson);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        alert(t("learn.lessonLinkCopied"));
+        return;
+      } catch (_) {
+        /* fall through to the prompt */
+      }
+    }
+    window.prompt(t("learn.lessonLinkPrompt"), url);
+  }
+
+  function joinLessonFromForm(form) {
+    const input = $("#lesson-join-input", form);
+    const value = input ? input.value.trim() : "";
+    if (!value) {
+      if (input) input.focus();
+      return;
+    }
+    importLessonCode(value)
+      .then((lesson) => {
+        lessonNotice = t("learn.lessonAdded", { title: lessonTitleOf(lesson) });
+        renderDashboard();
+        if (app().setView) app().setView("learn");
+        if (app().closeSheet) app().closeSheet();
+      })
+      .catch(() => alert(t("learn.lessonError")));
+  }
+
+  function checkLessonLink() {
+    let code = null;
+    try {
+      const params = new URLSearchParams(location.search);
+      code = params.get("l") || params.get("lesson");
+    } catch (_) {
+      code = null;
+    }
+    if (!code) {
+      return;
+    }
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete("l");
+      url.searchParams.delete("lesson");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (_) {
+      /* leave the URL alone if it cannot be rewritten */
+    }
+    decodeLessonCode(code)
+      .then((lesson) => {
+        if (!lesson) throw new Error("invalid lesson");
+        pendingLesson = lesson;
+        renderImportSheet();
+        if (app().setView) app().setView("learn");
+        if (app().openSheet) app().openSheet("sheet-lesson-import");
+      })
+      .catch(() => alert(t("learn.lessonError")));
+  }
+
+  function renderImportSheet() {
+    const host = $("#lesson-import-body");
+    if (!host || !pendingLesson) return;
+    const title = $("#sheet-lesson-import-title");
+    if (title) title.textContent = t("learn.importTitle");
+    const techs = pendingLesson.techIds
+      .map((id) => PACK.techById[id])
+      .filter(Boolean);
+    const shown = techs.slice(0, 8);
+    const more = techs.length - shown.length;
+    host.innerHTML =
+      '<h3 class="learn-import-title">' +
+      esc(lessonTitleOf(pendingLesson)) +
+      "</h3>" +
+      '<p class="learn-sheet-note">' +
+      esc(
+        [
+          pendingLesson.title ? formatLessonDate(pendingLesson.date) : "",
+          pendingLesson.teacher,
+          t("learn.sourceCount", { n: techs.length })
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      ) +
+      "</p>" +
+      '<div class="learn-import-list">' +
+      shown
+        .map(
+          (tech) =>
+            '<div class="learn-import-item"><b>' +
+            esc(tech.name) +
+            "</b><span>" +
+            esc(textOf(tech.translation, lang())) +
+            "</span></div>"
+        )
+        .join("") +
+      "</div>" +
+      (more
+        ? '<p class="learn-sheet-note">' + esc(t("learn.importMore", { n: more })) + "</p>"
+        : "") +
+      '<p class="learn-sheet-note">' +
+      esc(t("learn.importNote")) +
+      "</p>" +
+      '<div class="learn-sheet-actions">' +
+      '<button type="button" class="ghost" data-learn-import-cancel>' +
+      esc(t("learn.importCancel")) +
+      "</button>" +
+      '<button type="button" class="primary" data-learn-import-add>' +
+      esc(t("learn.importAdd")) +
+      "</button>" +
+      "</div>";
+  }
+
+  function addPendingLesson() {
+    if (!pendingLesson) return;
+    const saved = addLesson(store, pendingLesson);
+    if (!saved) return;
+    store.settings.lessonSource = "shared";
+    store.settings.lessonIds = [saved.id];
+    lessonNotice = t("learn.lessonAdded", { title: lessonTitleOf(saved) });
+    saveStore(store);
+    pendingLesson = null;
+    renderDashboard();
+    renderTeach();
+    if (app().closeSheet) app().closeSheet();
+    if (app().setView) app().setView("learn");
+  }
+
+  function cancelPendingLesson() {
+    pendingLesson = null;
+    if (app().closeSheet) app().closeSheet();
+  }
+
   function openSession(minutes) {
     if (!PACK || !store) return;
-    const grade = app().getGrade ? app().getGrade() : "all";
+    const grade = learnGrade();
+    const context = currentLessonContext();
+    const sourceKey = context.source + "|" + context.ids.join(",");
     const built =
-      planned && planned.minutes === minutes && planned.grade === grade
+      planned && planned.minutes === minutes && planned.grade === grade && planned.sourceKey === sourceKey
         ? planned
-        : buildQueue(PACK, store, { minutes: minutes, grade: grade, lang: lang() });
+        : buildQueue(PACK, store, {
+            minutes: minutes,
+            grade: grade,
+            lang: lang(),
+            focusTechIds: context.ids,
+            focusLabel: context.label,
+            focusSource: context.source,
+            focusTotal: context.total,
+            sourceKey: sourceKey
+          });
     const queue = built.items;
     if (!queue.length) {
       alert(t("learn.noItems"));
@@ -2372,7 +4008,7 @@
   /* Read names you have never drilled — the point of the whole thing. */
   function openProof() {
     if (!PACK || !store) return;
-    const grade = app().getGrade ? app().getGrade() : "all";
+    const grade = learnGrade();
     const built = buildProofQueue(PACK, store, { grade: grade, lang: lang() });
     if (!built.items.length) {
       alert(t("learn.proofNone"));
@@ -2408,7 +4044,12 @@
   /* A belt checkpoint: the same content, but asked, not taught. */
   function openExam() {
     if (!PACK || !store) return;
-    const grade = app().getGrade ? app().getGrade() : "all";
+    const grade =
+      store.settings.lessonSource === "start"
+        ? (PACK.grades[0] && PACK.grades[0].id) || "all"
+        : app().getGrade
+          ? app().getGrade()
+          : "all";
     const built = buildExamQueue(PACK, store, { grade: grade, lang: lang() });
     if (!built.items.length) {
       alert(t("learn.examNone"));
@@ -2825,6 +4466,27 @@
     const rule = teach.rule
       ? '<p class="learn-feedback-note">' + esc(loc(teach.rule, "explanation")) + "</p>"
       : "";
+    const steps = listOf(teach, "keyPoints");
+    const mistakes = listOf(teach, "mistakes");
+    const stepsMarkup = steps.length
+      ? '<p class="learn-teach-label">' +
+        esc(t("learn.stepsLabel")) +
+        "</p>" +
+        '<ol class="learn-steps">' +
+        steps.map((step) => "<li>" + esc(step) + "</li>").join("") +
+        "</ol>"
+      : "";
+    const mistakesMarkup = mistakes.length
+      ? '<p class="learn-teach-label">' +
+        esc(t("learn.mistakesLabel")) +
+        "</p>" +
+        '<ul class="learn-mistakes">' +
+        mistakes.map((mistake) => "<li>" + esc(mistake) + "</li>").join("") +
+        "</ul>"
+      : "";
+    const stepsNote = steps.length
+      ? '<p class="learn-teach-note">' + esc(t("learn.stepsNote")) + "</p>"
+      : "";
     const contrast = teach.contrast
       ? '<p class="learn-teach-note">' +
         esc(t("learn.compareWith", { name: teach.contrast.name })) +
@@ -2853,6 +4515,9 @@
       "</div>" +
       rule +
       (loc(teach, "cue") ? '<p class="learn-feedback-note">' + esc(loc(teach, "cue")) + "</p>" : "") +
+      stepsMarkup +
+      stepsNote +
+      mistakesMarkup +
       contrast +
       (item.techId
         ? '<button type="button" class="learn-share" data-share-tech="' +
@@ -3016,7 +4681,13 @@
             ? t("learn.whichFrame")
             : item.kind === "frame_name"
               ? t("learn.whichName")
-              : t("learn.build");
+              : item.kind === "step_next"
+                ? t("learn.stepNext")
+                : item.kind === "step_odd"
+                  ? t("learn.stepOdd")
+                  : item.kind === "mistake_pick"
+                    ? t("learn.stepMistake")
+                    : t("learn.build");
     let head = "";
     if (item.kind === "term_meaning") {
       const kana = item.prompt.kana || (app().kanaFor ? app().kanaFor(item.prompt.word) : "");
@@ -3194,6 +4865,45 @@
         '<p class="learn-hint-text" hidden>' +
         esc(loc(item.prompt, "cue")) +
         "</p>" +
+        "</div>";
+    } else if (item.kind === "step_next") {
+      head =
+        '<div class="learn-prompt">' +
+        '<p class="learn-eyebrow">' +
+        esc(t("learn.stepNext")) +
+        "</p>" +
+        '<h2 class="learn-word">' +
+        esc(item.prompt.name) +
+        (store.settings.audio ? speakBtn(item.prompt.name) : "") +
+        "</h2>" +
+        (loc(item.prompt, "translation")
+          ? '<p class="learn-translation">' + esc(loc(item.prompt, "translation")) + "</p>"
+          : "") +
+        '<p class="learn-step-count">' +
+        esc(
+          t("learn.stepOf", {
+            n: (item.prompt.stepIndex || 0) + 1,
+            total: item.prompt.total || 0
+          })
+        ) +
+        "</p>" +
+        '<blockquote class="learn-step-prompt">' +
+        esc(item.prompt.step) +
+        "</blockquote>" +
+        "</div>";
+    } else if (item.kind === "step_odd" || item.kind === "mistake_pick") {
+      head =
+        '<div class="learn-prompt">' +
+        '<p class="learn-eyebrow">' +
+        esc(eyebrow) +
+        "</p>" +
+        '<h2 class="learn-word">' +
+        esc(item.prompt.name) +
+        (store.settings.audio ? speakBtn(item.prompt.name) : "") +
+        "</h2>" +
+        (loc(item.prompt, "translation")
+          ? '<p class="learn-translation">' + esc(loc(item.prompt, "translation")) + "</p>"
+          : "") +
         "</div>";
     } else if (item.kind === "type_term" || item.kind === "type_name") {
       const isName = item.kind === "type_name";
@@ -3375,7 +5085,53 @@
         ? '<p class="learn-feedback-note">' + esc(t("learn.closeSpelling", { answer: typed.target })) + "</p>"
         : "";
     let body = "";
-    if (item.kind === "build_name") {
+    if (item.kind === "step_next" || item.kind === "step_odd" || item.kind === "mistake_pick") {
+      const steps = (item.feedback && item.feedback.steps) || [];
+      const nextIndex = item.kind === "step_next" ? (item.prompt.stepIndex || 0) + 1 : -1;
+      const stepsMarkup = steps.length
+        ? '<ol class="learn-steps learn-steps-feedback">' +
+          steps
+            .map(
+              (step, index) =>
+                "<li" +
+                (index === nextIndex ? ' class="is-next"' : "") +
+                ">" +
+                esc(step) +
+                "</li>"
+            )
+            .join("") +
+          "</ol>"
+        : "";
+      body =
+        "<p><b>" +
+        esc(item.feedback.name) +
+        "</b> · " +
+        esc(loc(item.feedback, "translation")) +
+        "</p>" +
+        (item.kind === "step_next"
+          ? '<p class="learn-feedback-note"><b>' +
+            esc(t("learn.stepNextLabel")) +
+            ":</b> " +
+            esc(item.feedback.next) +
+            "</p>"
+          : "") +
+        (item.kind === "step_odd"
+          ? '<p class="learn-feedback-note">' +
+            esc(t("learn.stepBelongs", { name: item.feedback.sourceName })) +
+            "</p>"
+          : "") +
+        (item.kind === "mistake_pick"
+          ? '<p class="learn-feedback-note"><b>' +
+            esc(t("learn.stepMistakeLabel")) +
+            ":</b> " +
+            esc(item.feedback.mistake) +
+            "</p>"
+          : "") +
+        stepsMarkup +
+        (loc(item.feedback, "cue")
+          ? '<p class="learn-feedback-note">' + esc(loc(item.feedback, "cue")) + "</p>"
+          : "");
+    } else if (item.kind === "build_name") {
       body =
         "<p><b>" +
         esc(item.prompt.name) +
@@ -3689,7 +5445,7 @@
       return;
     }
 
-    const grade = app().getGrade ? app().getGrade() : "all";
+    const grade = learnGrade();
     const due = countDue(PACK, store, grade, todayISO());
     const words = [];
     const names = [];
@@ -3790,8 +5546,19 @@
   }
 
   function moreItems() {
-    const grade = app().getGrade ? app().getGrade() : "all";
-    const built = buildQueue(PACK, store, { minutes: 0, grade: grade, lang: lang() });
+    const grade = learnGrade();
+    const context = currentLessonContext();
+    const sourceKey = context.source + "|" + context.ids.join(",");
+    const built = buildQueue(PACK, store, {
+      minutes: 0,
+      grade: grade,
+      lang: lang(),
+      focusTechIds: context.ids,
+      focusLabel: context.label,
+      focusSource: context.source,
+      focusTotal: context.total,
+      sourceKey: sourceKey
+    });
     const existing = new Set(session.queue.map((item) => item.id));
     session.queue = session.queue.concat(built.items.filter((item) => !existing.has(item.id)));
     renderCurrent();
@@ -3891,6 +5658,8 @@
     next.items = next.items || {};
     next.mastery = next.mastery || {};
     next.termMastery = next.termMastery || {};
+    next.lessons = next.lessons && typeof next.lessons === "object" ? next.lessons : {};
+    next.manual = Array.isArray(next.manual) ? next.manual : [];
     store = next;
     saveStore(store);
     applySettings();
@@ -3928,6 +5697,8 @@
         next.items = next.items || {};
         next.mastery = next.mastery || {};
         next.termMastery = next.termMastery || {};
+        next.lessons = next.lessons && typeof next.lessons === "object" ? next.lessons : {};
+        next.manual = Array.isArray(next.manual) ? next.manual : [];
         store = next;
         saveStore(store);
         applySettings();
@@ -3996,6 +5767,84 @@
 
   function bindEvents() {
     document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-learn-open-lessons]")) {
+        openLessonSheet("source");
+        return;
+      }
+      if (event.target.closest("[data-learn-teach]")) {
+        openLessonSheet("create", { teach: true });
+        return;
+      }
+      if (event.target.closest("[data-learn-teach-page]")) {
+        if (app().setView) app().setView("teach");
+        return;
+      }
+      if (event.target.closest("[data-learn-back-learn]")) {
+        if (app().setView) app().setView("learn");
+        return;
+      }
+      if (event.target.closest("[data-learn-import-add]")) {
+        addPendingLesson();
+        return;
+      }
+      const openTech = event.target.closest("[data-learn-open-tech]");
+      if (openTech) {
+        if (app().openModal) {
+          app().openModal(openTech.getAttribute("data-learn-open-tech"), { updateHash: false });
+        }
+        return;
+      }
+      if (event.target.closest("[data-learn-import-cancel]")) {
+        cancelPendingLesson();
+        return;
+      }
+      const sourceButton = event.target.closest("[data-learn-source]");
+      if (sourceButton) {
+        setLessonSource(sourceButton.getAttribute("data-learn-source"));
+        return;
+      }
+      if (event.target.closest("[data-learn-source-done]")) {
+        if (app().closeSheet) app().closeSheet();
+        return;
+      }
+      const lessonToggle = event.target.closest("[data-learn-lesson-toggle]");
+      if (lessonToggle) {
+        toggleLessonSelection(lessonToggle.getAttribute("data-learn-lesson-toggle"));
+        return;
+      }
+      const lessonShare = event.target.closest("[data-learn-lesson-share]");
+      if (lessonShare) {
+        shareLessonById(lessonShare.getAttribute("data-learn-lesson-share"));
+        return;
+      }
+      const lessonCopy = event.target.closest("[data-learn-lesson-copy]");
+      if (lessonCopy) {
+        copyLessonById(lessonCopy.getAttribute("data-learn-lesson-copy"));
+        return;
+      }
+      const lessonRemove = event.target.closest("[data-learn-lesson-remove]");
+      if (lessonRemove) {
+        removeLessonById(lessonRemove.getAttribute("data-learn-lesson-remove"));
+        return;
+      }
+      if (event.target.closest("[data-learn-lesson-new]")) {
+        openLessonSheet("create");
+        return;
+      }
+      if (event.target.closest("[data-learn-lesson-back]")) {
+        lessonSheetMode = "source";
+        renderLessonSheet();
+        return;
+      }
+      if (event.target.closest("[data-learn-lesson-confirm]")) {
+        confirmLessonPicks();
+        return;
+      }
+      const pick = event.target.closest("[data-learn-pick]");
+      if (pick) {
+        toggleLessonPick(pick.getAttribute("data-learn-pick"));
+        return;
+      }
       if (event.target.closest("[data-learn-term-close]")) {
         closeTermPanel();
         return;
@@ -4163,6 +6012,30 @@
       }
     });
 
+    document.addEventListener("input", (event) => {
+      const el = event.target;
+      if (el && el.id === "lesson-pick-search") {
+        lessonPickQuery = el.value || "";
+        const clear = document.querySelector('[data-clear="lesson-pick-search"]');
+        if (clear) clear.hidden = !el.value;
+        if (lessonSearchTimer) clearTimeout(lessonSearchTimer);
+        lessonSearchTimer = setTimeout(renderLessonPickList, 80);
+      }
+      if (el && el.id === "lesson-teacher-input") {
+        lessonDraftTeacher = el.value || "";
+      }
+      if (el && el.id === "lesson-date-input") {
+        lessonDraftDate = el.value || "";
+      }
+    });
+
+    document.addEventListener("submit", (event) => {
+      const form = event.target.closest("[data-learn-join-form]");
+      if (!form) return;
+      event.preventDefault();
+      joinLessonFromForm(form);
+    });
+
     /* The learning preferences live in the main settings sheet now; refresh
        them each time it opens. */
     document.addEventListener("click", (event) => {
@@ -4280,12 +6153,37 @@
       .catch(() => alert(t("learn.restoreError")));
   }
 
+  /* ?teach=1 is the fallback for a static host without the /teach path. It
+     lands on the Teach page, which has its own Share button and a way back. */
+  function checkTeachLink() {
+    let teach = null;
+    try {
+      const params = new URLSearchParams(location.search);
+      if (params.get("l") || params.get("lesson")) return;
+      teach = params.get("teach");
+    } catch (_) {
+      teach = null;
+    }
+    if (teach == null) return;
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete("teach");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (_) {
+      /* leave the URL alone if it cannot be rewritten */
+    }
+    if (app().setView) app().setView("teach");
+  }
+
   function initUI() {
     store = loadStore();
     applySettings();
     renderDashboard();
+    if (app().getView && app().getView() === "teach") renderTeach();
     bindEvents();
     checkRestoreLink();
+    checkLessonLink();
+    checkTeachLink();
   }
 
   /* Called by app.js after a language or grade change. */
@@ -4299,6 +6197,7 @@
     onLangChange: onLangChange,
     openSession: openSession,
     openPrimer: openPrimer,
+    renderTeach: renderTeach,
     forgetTerm: function (termText) {
       const changed = forgetSenses(store, PACK, slug(termText));
       if (changed) {
@@ -4331,6 +6230,15 @@
     },
     restoreCode: function (code) {
       return restoreFromCode(code);
+    },
+    encodeLesson: function (lesson) {
+      return encodeLessonCode(lesson);
+    },
+    decodeLesson: function (code) {
+      return decodeLessonCode(code);
+    },
+    importLesson: function (code) {
+      return importLessonCode(code);
     }
   };
 

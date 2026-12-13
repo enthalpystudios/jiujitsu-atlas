@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="Jiu-Jitsu">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0c0f11">
+  <meta name="theme-color" id="theme-color" content="#0c0f11">
   <script>
     /* Resolve the theme before the first paint to avoid a flash. */
     (function () {
@@ -20,15 +20,17 @@
         var choice = "auto";
         var fromUrl = new URLSearchParams(location.search).get("theme");
         var stored = localStorage.getItem("jj_atlas_theme");
-        if (fromUrl === "light" || fromUrl === "dark" || fromUrl === "auto") choice = fromUrl;
-        else if (stored === "light" || stored === "dark" || stored === "auto") choice = stored;
+        if (fromUrl === "light" || fromUrl === "dark" || fromUrl === "sepia" || fromUrl === "auto") choice = fromUrl;
+        else if (stored === "light" || stored === "dark" || stored === "sepia" || stored === "auto") choice = stored;
         var resolved = choice === "auto"
           ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
           : choice;
         var root = document.documentElement;
         root.setAttribute("data-theme", resolved);
         root.setAttribute("data-theme-choice", choice);
-        root.style.colorScheme = resolved;
+        root.style.colorScheme = resolved === "dark" ? "dark" : "light";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", resolved === "dark" ? "#181a19" : resolved === "sepia" ? "#e8e0d2" : "#f2efe9");
       } catch (_) {
         document.documentElement.setAttribute("data-theme", "light");
         document.documentElement.setAttribute("data-theme-choice", "auto");
@@ -98,6 +100,11 @@
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
           </svg>
+          <svg class="theme-icon theme-icon-sepia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M6 3h9l3 3v15H6z"></path>
+            <path d="M15 3v4h4"></path>
+            <path d="M9 12h6M9 16h6"></path>
+          </svg>
           <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
           </svg>
@@ -132,6 +139,11 @@
         <div class="today-progress" id="learn-progress"></div>
       </div>
 
+    </section>
+
+    <!-- TEACH -->
+    <section id="view-teach" class="view" role="region" aria-label="Teach" hidden>
+      <div id="teach-dash"></div>
     </section>
 
     <!-- BROWSE -->
@@ -470,6 +482,7 @@
         <div class="segmented seg-wide" id="theme-seg" role="group" aria-label="Tema" data-i18n-aria="settings.appearance">
           <button type="button" data-theme-choice="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
           <button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Claro</button>
+          <button type="button" data-theme-choice="sepia" aria-pressed="false" data-i18n="theme.sepia">Papel</button>
           <button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Oscuro</button>
         </div>
         <p class="sheet-label" data-i18n="settings.language">Idioma</p>
@@ -511,6 +524,33 @@
         <button type="button" class="learn-danger" id="learn-reset" data-i18n="learn.reset">Borrar progreso</button>
         <p class="learn-danger-note" data-i18n="learn.resetNote">Borra lo aprendido y el repaso. Tus ajustes no cambian.</p>
       </div>
+    </div>
+  </div>
+
+  <!-- LESSON SOURCE SHEET -->
+  <div class="sheet" id="sheet-lesson" hidden>
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-lesson-title">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="sheet-lesson-title" data-i18n="learn.lessonSource">Lesson</h2>
+        <button type="button" class="sheet-close" data-sheet-close aria-label="Cerrar" data-i18n-aria="sheet.close">×</button>
+      </div>
+      <div class="sheet-body" id="lesson-sheet-body"></div>
+      <div class="sheet-footer" id="lesson-sheet-footer"></div>
+    </div>
+  </div>
+
+  <!-- SHARED LESSON IMPORT SHEET -->
+  <div class="sheet" id="sheet-lesson-import" hidden>
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-lesson-import-title">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="sheet-lesson-import-title" data-i18n="learn.importTitle">Shared lesson</h2>
+        <button type="button" class="sheet-close" data-sheet-close aria-label="Cerrar" data-i18n-aria="sheet.close">×</button>
+      </div>
+      <div class="sheet-body" id="lesson-import-body"></div>
     </div>
   </div>
 

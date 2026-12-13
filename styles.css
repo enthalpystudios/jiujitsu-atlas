@@ -9,127 +9,168 @@
 :root {
   color-scheme: light;
 
-  /* surfaces — neutral paper, so the frames and belt colours carry the warmth */
-  --bg: #f5f5f4;
-  --bg-2: #fdfdfc;
-  --panel: #ffffff;
-  --panel-2: #f0f0ee;
-  --stage-bg: #0b0d0e;
-  --topbar-bg: rgba(245, 245, 244, 0.82);
-  --backdrop: rgba(17, 17, 17, 0.48);
+  /* surfaces — warm paper, not a white screen */
+  --bg: #f2efe9;
+  --bg-2: #f8f5ef;
+  --panel: #fbf9f4;
+  --panel-2: #efeae1;
+  --stage-bg: #161513;
+  --topbar-bg: rgba(242, 239, 233, 0.86);
+  --backdrop: rgba(55, 46, 36, 0.38);
 
-  /* ink */
-  --text: #1a1a1a;
-  --text-soft: #3c3c3c;
-  --muted: #5d5d5d;
-  --faint: #6e6e6e;
+  /* ink — warm charcoal, never pure black */
+  --text: #2c2a26;
+  --text-soft: #4a463f;
+  --muted: #6b655b;
+  --faint: #857e72;
 
   /* lines */
-  --line: rgba(0, 0, 0, 0.1);
-  --line-strong: rgba(0, 0, 0, 0.17);
+  --line: rgba(70, 60, 45, 0.12);
+  --line-strong: rgba(70, 60, 45, 0.2);
 
-  /* accent — the red of the RFEJYDA patch ring, with the patch gold on dark */
-  --accent: #a41b12;
-  --accent-2: #8b160f;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(164, 27, 18, 0.12);
-  --accent-on-dark: #f2af40;
-  --mark: #a41b12;
+  /* accent — muted clay, not a warning red */
+  --accent: #9a5a45;
+  --accent-2: #7f4736;
+  --accent-ink: #fff8f2;
+  --accent-soft: rgba(154, 90, 69, 0.12);
+  --accent-on-dark: #e0b07a;
+  --mark: #9a5a45;
 
-  /* primary actions are ink, so the patch red stays a brand thread rather
-     than a warning colour at full-button scale */
-  --primary-bg: #1a1a1a;
-  --primary-bg-hover: #000000;
-  --primary-ink: #ffffff;
+  /* primary actions stay ink, so the clay is a thread rather than a slab */
+  --primary-bg: #2c2a26;
+  --primary-bg-hover: #1c1b18;
+  --primary-ink: #fbf9f4;
 
   /* semantic */
-  --good: #2f7d57;
-  --bad: #b23a2e;
+  --good: #3f7d5c;
+  --bad: #a34a3c;
 
   /* atmosphere */
-  --glow-1: rgba(164, 27, 18, 0.045);
-  --glow-2: rgba(79, 143, 224, 0.04);
+  --glow-1: rgba(154, 90, 69, 0.05);
+  --glow-2: rgba(90, 120, 110, 0.04);
 
   /* geometry */
   --radius: 16px;
   --radius-lg: 22px;
-  --shadow: 0 18px 50px rgba(28, 26, 23, 0.12);
-  --shadow-soft: 0 6px 18px rgba(28, 26, 23, 0.06);
+  --shadow: 0 18px 50px rgba(60, 48, 32, 0.1);
+  --shadow-soft: 0 6px 18px rgba(60, 48, 32, 0.05);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* A warmer, lower-contrast paper for long reading sessions. */
+:root[data-theme="sepia"] {
+  color-scheme: light;
+
+  --bg: #e8e0d2;
+  --bg-2: #efe8dc;
+  --panel: #f3ede2;
+  --panel-2: #e3dacb;
+  --stage-bg: #1b1814;
+  --topbar-bg: rgba(232, 224, 210, 0.88);
+  --backdrop: rgba(70, 58, 42, 0.32);
+
+  --text: #3b352d;
+  --text-soft: #554d42;
+  --muted: #6f6658;
+  --faint: #8a8070;
+
+  --line: rgba(90, 72, 50, 0.14);
+  --line-strong: rgba(90, 72, 50, 0.22);
+
+  --accent: #8c5a3f;
+  --accent-2: #74472f;
+  --accent-ink: #fbf4e8;
+  --accent-soft: rgba(140, 90, 63, 0.13);
+  --accent-on-dark: #d8ac7a;
+  --mark: #8c5a3f;
+
+  --primary-bg: #3b352d;
+  --primary-bg-hover: #2b261f;
+  --primary-ink: #fbf4e8;
+
+  --good: #4f7a5c;
+  --bad: #9a4f3f;
+
+  --glow-1: rgba(140, 90, 63, 0.05);
+  --glow-2: rgba(110, 125, 100, 0.04);
+
+  --shadow: 0 18px 50px rgba(70, 55, 35, 0.1);
+  --shadow-soft: 0 6px 18px rgba(70, 55, 35, 0.05);
+}
+
+/* Soft charcoal, not black. */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0a0b0c;
-  --bg-2: #101214;
-  --panel: #15181a;
-  --panel-2: #1d2023;
-  --stage-bg: #07090a;
-  --topbar-bg: rgba(10, 11, 12, 0.82);
-  --backdrop: rgba(4, 6, 8, 0.76);
+  --bg: #181a19;
+  --bg-2: #1e201f;
+  --panel: #232624;
+  --panel-2: #2b2e2b;
+  --stage-bg: #121413;
+  --topbar-bg: rgba(24, 26, 25, 0.86);
+  --backdrop: rgba(8, 10, 9, 0.62);
 
-  --text: #f2efe8;
-  --text-soft: #d8d3c9;
-  --muted: #b0aaa0;
-  --faint: #8a847a;
+  --text: #e6e0d5;
+  --text-soft: #cfc8bb;
+  --muted: #a8a094;
+  --faint: #80796e;
 
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.18);
+  --line: rgba(235, 225, 210, 0.1);
+  --line-strong: rgba(235, 225, 210, 0.2);
 
-  --accent: #f2af40;
-  --accent-2: #f7c874;
-  --accent-ink: #241705;
-  --accent-soft: rgba(242, 175, 64, 0.16);
-  --accent-on-dark: #f2af40;
-  --mark: #e0564a;
+  --accent: #d6a76b;
+  --accent-2: #e0b884;
+  --accent-ink: #241a10;
+  --accent-soft: rgba(214, 167, 107, 0.14);
+  --accent-on-dark: #d6a76b;
+  --mark: #cf7a63;
 
   --primary-bg: var(--accent);
   --primary-bg-hover: var(--accent-2);
   --primary-ink: var(--accent-ink);
 
-  --good: #6fce9c;
-  --bad: #f07a6a;
+  --good: #84c3a1;
+  --bad: #e08a7a;
 
-  --glow-1: rgba(242, 175, 64, 0.08);
-  --glow-2: rgba(164, 27, 18, 0.14);
+  --glow-1: rgba(214, 167, 107, 0.06);
+  --glow-2: rgba(100, 130, 120, 0.06);
 
-  --shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
-  --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.28);
+  --shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
+  --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.24);
 }
 
 /* If the tiny inline theme script ever fails, honour the OS. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --bg: #0a0b0c;
-    --bg-2: #101214;
-    --panel: #15181a;
-    --panel-2: #1d2023;
-    --stage-bg: #07090a;
-    --topbar-bg: rgba(10, 11, 12, 0.82);
-    --backdrop: rgba(4, 6, 8, 0.76);
-    --text: #f2efe8;
-    --text-soft: #d8d3c9;
-    --muted: #b0aaa0;
-    --faint: #8a847a;
-    --line: rgba(255, 255, 255, 0.09);
-    --line-strong: rgba(255, 255, 255, 0.18);
-    --accent: #f2af40;
-    --accent-2: #f7c874;
-    --accent-ink: #241705;
-    --accent-soft: rgba(242, 175, 64, 0.16);
-    --accent-on-dark: #f2af40;
-  --mark: #e0564a;
-    --good: #6fce9c;
-    --bad: #f07a6a;
-    --glow-1: rgba(242, 175, 64, 0.08);
-    --glow-2: rgba(164, 27, 18, 0.14);
-    --shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
-    --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.28);
+    --bg: #181a19;
+    --bg-2: #1e201f;
+    --panel: #232624;
+    --panel-2: #2b2e2b;
+    --stage-bg: #121413;
+    --topbar-bg: rgba(24, 26, 25, 0.86);
+    --backdrop: rgba(8, 10, 9, 0.62);
+    --text: #e6e0d5;
+    --text-soft: #cfc8bb;
+    --muted: #a8a094;
+    --faint: #80796e;
+    --line: rgba(235, 225, 210, 0.1);
+    --line-strong: rgba(235, 225, 210, 0.2);
+    --accent: #d6a76b;
+    --accent-2: #e0b884;
+    --accent-ink: #241a10;
+    --accent-soft: rgba(214, 167, 107, 0.14);
+    --accent-on-dark: #d6a76b;
+    --mark: #cf7a63;
+    --good: #84c3a1;
+    --bad: #e08a7a;
+    --glow-1: rgba(214, 167, 107, 0.06);
+    --glow-2: rgba(100, 130, 120, 0.06);
+    --shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
+    --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.24);
   }
 }
 
@@ -403,6 +444,7 @@ a { color: inherit; }
 
 .theme-toggle[data-theme-choice="auto"] .theme-icon-auto { display: block; }
 .theme-toggle[data-theme-choice="light"] .theme-icon-light { display: block; }
+.theme-toggle[data-theme-choice="sepia"] .theme-icon-sepia { display: block; }
 .theme-toggle[data-theme-choice="dark"] .theme-icon-dark { display: block; }
 
 .theme-toggle-label {
@@ -1070,7 +1112,7 @@ h2 {
 .modal {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 90;
   display: grid;
   place-items: stretch;
 }

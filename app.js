@@ -61,7 +61,7 @@
     theme: "jj_atlas_theme",
   };
 
-  const THEME_CHOICES = ["auto", "light", "dark"];
+  const THEME_CHOICES = ["auto", "light", "sepia", "dark"];
 
   function readJSON(key, fallback) {
     try {
@@ -115,7 +115,7 @@
   }
 
   function resolvedTheme(choice) {
-    if (choice === "light" || choice === "dark") return choice;
+    if (choice === "light" || choice === "sepia" || choice === "dark") return choice;
     try {
       return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
@@ -149,7 +149,14 @@
     const root = document.documentElement;
     root.setAttribute("data-theme", resolved);
     root.setAttribute("data-theme-choice", state.theme);
-    root.style.colorScheme = resolved;
+    root.style.colorScheme = resolved === "dark" ? "dark" : "light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute(
+        "content",
+        resolved === "dark" ? "#181a19" : resolved === "sepia" ? "#e8e0d2" : "#f2efe9"
+      );
+    }
     if (persist) writeRaw(STORAGE.theme, state.theme);
     updateThemeLabel();
   }
@@ -212,6 +219,13 @@
       prepCue: "start",
     },
   };
+
+  /* Hidden views are rendered the first time they are opened, not on boot:
+     112 technique cards + 124 glossary cards + the kyu checklists are a lot of
+     DOM for a learner who is about to press Start. */
+  let glossaryReady = false;
+  let glossaryGuideReady = false;
+  let roundsAudioReady = false;
 
   /* ---------------- helpers ---------------- */
 
@@ -326,14 +340,20 @@
     applyI18n();
     renderBeltBar();
     renderCategoryChips();
-    renderBrowse();
-    renderFlash();
-    renderGlossaryChips();
-    renderGlossary();
-    renderGlossaryCategories();
-    renderNameGrammar();
-    renderKyuGuide();
-    renderLearn();
+    if (state.view === "browse") renderBrowse();
+    if (state.view === "flashcards") renderFlash();
+    if (glossaryReady || state.view === "glossary") {
+      renderGlossaryChips();
+      renderGlossaryCategories();
+      renderGlossary();
+    }
+    if (glossaryGuideReady || state.glossaryMode === "guide") {
+      renderNameGrammar();
+      renderKyuGuide();
+    }
+    renderGlossaryMode();
+    if (state.view === "learn") renderLearn();
+    if (state.view === "teach") renderTeach();
     renderSpeedDir();
     renderSpeedMode();
     updateSpeedStats();
@@ -349,11 +369,11 @@
     if (state.speed.running) stopSpeedToStart();
     renderBeltBar();
     renderCategoryChips();
-    renderBrowse();
-    renderFlash();
-    renderGlossaryCategories();
-    renderKyuGuide();
-    renderLearn();
+    if (state.view === "browse") renderBrowse();
+    if (state.view === "flashcards") renderFlash();
+    if (glossaryReady || state.view === "glossary") renderGlossaryCategories();
+    if (glossaryGuideReady) renderKyuGuide();
+    if (state.view === "learn") renderLearn();
     renderSpeedDir();
     applyI18n();
     updateSpeedStats();
@@ -1043,6 +1063,23 @@
     return haystack.includes(query);
   }
 
+  /* Exact and prefix matches first; body matches last. This is the order a
+     learner expects when they type a name they half-remember. */
+  function techSearchScore(tech, query) {
+    if (!query) return 0;
+    const name = String(tech.japanese || "").toLowerCase();
+    const translation = String(tech.translation || "").toLowerCase();
+    const translationEs = String(tech.translation_es || "").toLowerCase();
+    if (name === query) return 100;
+    if (name.startsWith(query)) return 90;
+    if (name.split(/\s+/).some((word) => word.startsWith(query))) return 80;
+    if (translation === query || translationEs === query) return 70;
+    if (translation.startsWith(query) || translationEs.startsWith(query)) return 60;
+    if (name.includes(query)) return 50;
+    if (translation.includes(query) || translationEs.includes(query)) return 40;
+    return 10;
+  }
+
   function shuffle(items) {
     const copy = items.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -1052,11 +1089,20 @@
     return copy;
   }
 
+  /* Search re-renders a large grid; coalesce keystrokes so typing stays light. */
+  function debounce(fn, wait) {
+    let timer = null;
+    return function (...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
   /* ---------------- view switching ---------------- */
 
   /* Everything that can be shown, then the subset that owns a tab. The
      speed round is launched from Hoy rather than sitting in the bar. */
-  const VIEWS = ["learn", "browse", "flashcards", "glossary", "speed"];
+  const VIEWS = ["learn", "browse", "flashcards", "glossary", "speed", "teach"];
   const TABS = ["learn", "browse", "flashcards", "speed", "glossary"];
 
   /* The URL for a view. Over http(s) it is a real path (/learn); a technique
@@ -1072,8 +1118,15 @@
     return raw.indexOf("card/") === 0 ? decodeURIComponent(raw.slice(5)) : null;
   }
 
-  function writeRoute(view, cardId, mode) {
-    const url = routeUrl(view, cardId);
+  function writeRoute(view, cardId, mode, search) {
+    const base = routeUrl(view, cardId);
+    const hashAt = base.indexOf("#");
+    const url =
+      search == null || !search
+        ? base
+        : hashAt >= 0
+          ? base.slice(0, hashAt) + search + base.slice(hashAt)
+          : base + search;
     let same = false;
     try {
       same = new URL(url, location.href).href === location.href;
@@ -1100,11 +1153,12 @@
     return VIEWS.includes(segment) ? segment : null;
   }
 
+
   /* On first load, give the landing view an addressable URL: /index.html
      becomes /learn, and a bare file gets #learn. */
   function normalizeUrl(view) {
     if (PATH_ROUTING) {
-      if (!pathView()) writeRoute(view, cardIdFromHash(), "replace");
+      if (!pathView()) writeRoute(view, cardIdFromHash(), "replace", location.search);
     } else if (!location.hash || location.hash === "#today") {
       writeRoute(view, cardIdFromHash(), "replace");
     }
@@ -1132,13 +1186,23 @@
       tab.setAttribute("aria-selected", String(active));
     });
     if (view === "learn") renderLearn();
+    if (view === "teach") renderTeach();
     if (view === "browse") renderBrowse();
     if (view === "flashcards") renderFlash();
     if (view === "glossary") {
+      if (!glossaryReady) {
+        renderGlossaryChips();
+        renderGlossaryCategories();
+        glossaryReady = true;
+      }
       renderGlossaryMode();
       renderGlossary();
     }
     if (view === "speed") {
+      if (!roundsAudioReady) {
+        preloadRoundAudio();
+        roundsAudioReady = true;
+      }
       updateSpeedStats();
       renderSpeedMode();
       if (state.speedMode === "quick" && !state.speed.running && !state.speed.question) showSpeedStart();
@@ -1294,7 +1358,10 @@
       if (state.onlyUnknown && isKnown(tech.id)) return false;
       return matchesSearch(tech, query);
     });
-    return items.sort((a, b) => a.order - b.order);
+    if (!query) return items.sort((a, b) => a.order - b.order);
+    return items.sort(
+      (a, b) => techSearchScore(b, query) - techSearchScore(a, query) || a.order - b.order
+    );
   }
 
   function formatViews(count) {
@@ -2264,18 +2331,27 @@
       host.innerHTML = `<p class="pick-empty">${escapeHtml(t("rounds.pickEmpty"))}</p>`;
       return;
     }
+    const row = (tech) => {
+      const on = picks === null || picks.has(tech.id);
+      return `<label class="pick-row"><input type="checkbox" data-pick="${tech.id}" ${on ? "checked" : ""}> <span>${escapeHtml(tech.japanese)}</span></label>`;
+    };
+    if (query) {
+      const ranked = pool
+        .slice()
+        .sort(
+          (a, b) =>
+            techSearchScore(b, query) - techSearchScore(a, query) || a.order - b.order
+        );
+      host.innerHTML = `<div class="pick-group">${ranked.map(row).join("")}</div>`;
+      return;
+    }
     host.innerHTML = DATA.categories
       .map((cat) => {
         const items = pool.filter((tech) => tech.category === cat.id);
         if (!items.length) return "";
         return `<div class="pick-group">
           <p class="pick-group-label" style="--cat-color:${cat.color}">${escapeHtml(cat.name)}<b>${items.length}</b></p>
-          ${items
-            .map((tech) => {
-              const on = picks === null || picks.has(tech.id);
-              return `<label class="pick-row"><input type="checkbox" data-pick="${tech.id}" ${on ? "checked" : ""}> <span>${escapeHtml(tech.japanese)}</span></label>`;
-            })
-            .join("")}
+          ${items.map(row).join("")}
         </div>`;
       })
       .join("");
@@ -2341,6 +2417,12 @@
   function dailyPick(list, offset) {
     if (!list.length) return null;
     return list[(dayIndex() * 7 + offset * 13) % list.length];
+  }
+
+  function renderTeach() {
+    if (window.ATLAS_LEARN && typeof window.ATLAS_LEARN.renderTeach === "function") {
+      window.ATLAS_LEARN.renderTeach();
+    }
   }
 
   function renderLearn() {
@@ -3164,8 +3246,16 @@
 
   /* Two jobs in one view, so they get two modes: looking a word up, and
      reading about how the names and the belts work. */
+  function ensureGlossaryGuide() {
+    if (glossaryGuideReady) return;
+    renderNameGrammar();
+    renderKyuGuide();
+    glossaryGuideReady = true;
+  }
+
   function renderGlossaryMode() {
     const guide = state.glossaryMode === "guide";
+    if (guide) ensureGlossaryGuide();
     const words = $("#glossary-words");
     const guideHost = $("#glossary-guide");
     if (words) words.hidden = guide;
@@ -3185,6 +3275,20 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function glossarySearchScore(item, query) {
+    if (!query) return 0;
+    const term = String(item.term || "").toLowerCase();
+    const meaning = String(item.meaning || "").toLowerCase();
+    const meaningEs = String(item.meaning_es || "").toLowerCase();
+    if (term === query) return 100;
+    if (term.startsWith(query)) return 90;
+    if (term.split(/\s+/).some((word) => word.startsWith(query))) return 80;
+    if (meaning === query || meaningEs === query) return 70;
+    if (meaning.startsWith(query) || meaningEs.startsWith(query)) return 60;
+    if (term.includes(query)) return 50;
+    return 10;
+  }
+
   function renderGlossary() {
     const host = $("#glossary-grid");
     const empty = $("#glossary-empty");
@@ -3199,7 +3303,15 @@
         .toLowerCase()
         .includes(query);
     });
-    host.innerHTML = items
+    const ordered = query
+      ? items
+          .slice()
+          .sort(
+            (a, b) =>
+              glossarySearchScore(b, query) - glossarySearchScore(a, query)
+          )
+      : items;
+    host.innerHTML = ordered
       .map((item) => {
         const ids = techniquesForTerm(item.term);
         const extra = LEARN_EXTRA[learnSlug(item.term)];
@@ -3286,10 +3398,13 @@
       input.focus();
     });
 
-    $("#search").addEventListener("input", (event) => {
-      state.search = event.target.value;
-      renderBrowse();
-    });
+    $("#search").addEventListener(
+      "input",
+      debounce((event) => {
+        state.search = event.target.value;
+        renderBrowse();
+      }, 100)
+    );
 
     $$("#only-unknown, #only-unknown-sheet").forEach((box) => {
       box.addEventListener("change", (event) => setOnlyUnknown(event.target.checked));
@@ -3387,8 +3502,9 @@
     const themeToggle = $("#theme-toggle");
     if (themeToggle) {
       themeToggle.addEventListener("click", () => {
-        const next = state.theme === "auto" ? "light" : state.theme === "light" ? "dark" : "auto";
-        applyTheme(next, true);
+        const order = ["auto", "light", "sepia", "dark"];
+        const at = order.indexOf(state.theme);
+        applyTheme(order[(at + 1) % order.length], true);
       });
     }
 
@@ -3608,10 +3724,13 @@
     $("#rounds-again").addEventListener("click", stopRoundsToStart);
     $("#rounds-stop").addEventListener("click", stopRoundsToStart);
     $("#rounds-pick-btn").addEventListener("click", openRoundsSheet);
-    $("#rounds-pick-search").addEventListener("input", (event) => {
-      state.pickSearch = event.target.value || "";
-      renderRoundsPicks();
-    });
+    $("#rounds-pick-search").addEventListener(
+      "input",
+      debounce((event) => {
+        state.pickSearch = event.target.value || "";
+        renderRoundsPicks();
+      }, 100)
+    );
     $("#rounds-picks").addEventListener("change", (event) => {
       const input = event.target.closest("[data-pick]");
       if (input) toggleRoundsPick(input);
@@ -3640,19 +3759,24 @@
       renderGlossary();
     });
 
-    $("#glossary-search").addEventListener("input", (event) => {
-      state.glossarySearch = event.target.value;
-      renderGlossary();
-    });
+    $("#glossary-search").addEventListener(
+      "input",
+      debounce((event) => {
+        state.glossarySearch = event.target.value;
+        renderGlossary();
+      }, 100)
+    );
 
     // Global keyboard shortcuts
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && openSheetId) {
-        closeSheet();
-        return;
-      }
+      /* The modal sits above the sheet, so Escape must pop the top layer
+         first: close the card, leave the picker underneath. */
       if (event.key === "Escape" && !$("#modal").hidden) {
         closeModalOrTab();
+        return;
+      }
+      if (event.key === "Escape" && openSheetId) {
+        closeSheet();
         return;
       }
       if (!$("#modal").hidden) {
@@ -3714,20 +3838,32 @@
     if (wordId && GLOSSARY_BY_SLUG[wordId]) gotoGlossary(GLOSSARY_BY_SLUG[wordId].term, { updateHash: false });
   }
 
-  function preloadHeroes() {
-    TECH.forEach((tech) => {
-      const hero = heroFrame(tech);
-      if (!hero) return;
-      const img = new Image();
-      img.src = hero.src;
-    });
-  }
+  /* Images load lazily from the cards and the session. Preloading all 112
+     heroes at boot fought that and made the first screen wait. */
 
   /* Install the offline shell where the browser allows it. From file:// there
      is no service worker, and the app still works; it just is not installable. */
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
     if (location.protocol !== "http:" && location.protocol !== "https:") return;
+
+    /* Keep the worker: it is what makes /learn and /teach resolve on a static
+       host. ?sw=0 unregisters it for a debugging session. The worker itself is
+       network-first and the app reloads once when a new shell takes over. */
+    if (queryParam("sw") === "0") {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((reg) => reg.unregister()))
+        .catch(() => {});
+      return;
+    }
+
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || window.__jjSwReloaded) return;
+      window.__jjSwReloaded = true;
+      location.reload();
+    });
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
@@ -3753,18 +3889,10 @@
     applyI18n();
     renderBeltBar();
     renderCategoryChips();
-    renderBrowse();
-    renderGlossaryChips();
-    renderGlossary();
-    renderGlossaryCategories();
-    renderNameGrammar();
-    renderKyuGuide();
     renderGlossaryMode();
     renderLearn();
     rebuildFlashOrder();
-    renderFlash();
     readRoundsCfg();
-    preloadRoundAudio();
     renderSpeedDir();
     renderSpeedMode();
     updateSpeedStats();
@@ -3777,7 +3905,6 @@
     window.addEventListener("popstate", routeFromLocation);
     syncClearButtons();
     initVoices();
-    preloadHeroes();
     registerServiceWorker();
   }
 
@@ -3806,6 +3933,8 @@
     heroFrame: heroFrame,
     openModal: openModal,
     closeModal: closeModal,
+    openSheet: openSheet,
+    closeSheet: closeSheet,
     renderGlossary: renderGlossary,
     setView: setView,
     isKnown: isKnown,
@@ -3813,6 +3942,7 @@
     activeTech: activeTech,
     getLang: () => state.lang,
     getGrade: () => state.grade,
+    getView: () => state.view,
     getTech: (id) => TECH_BY_ID[id] || null,
   };
 

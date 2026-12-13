@@ -19,16 +19,23 @@ The whole app is static: no build step, no server, no dependencies. Open
 - **Aprender / Learn** — the default view. One button starts a lesson. A lesson
   is a short spine — **Words** (the Japanese atoms, shown then practised),
   **Combine** (building a name from them), **Techniques** (binding names to
-  frames), **Produce** (writing a name from memory) and **Read** (parsing names
-  you have not drilled). Each new piece is *shown* before it is ever asked. The
-  dashboard prints the plan — which words, whether you will build or write a
-  name, which techniques — before you press Start. Lengths are 5 / 10 / 15 / 20
-  minutes or **no limit**; you can leave at any time. It schedules reviews with a
-  small spaced-repetition model and remembers progress locally, which can be
-  exported and imported as JSON.
+  frames, with the card's steps and mistakes), **Produce** (writing a name from
+  memory) and **Read** (parsing names you have not drilled). Each new piece is
+  *shown* before it is ever asked. The dashboard prints the plan — which words,
+  whether you will build or write a name, which techniques — before you press
+  Start. The lesson can come from **the app**, from **starting out** (the
+  foundations before 5th kyu), from **your own picks**, or from one or more
+  **shared lessons**; a shared lesson is a link the teacher sends, and it puts
+  its techniques first in the queue without resetting progress. Below the plan,
+  **Grading** compares the selected belt's readiness with what the class has
+  covered. Lengths are 5 / 10 / 15 / 20 minutes or **no limit**; you can leave at
+  any time. It schedules reviews with a small spaced-repetition model and
+  remembers progress locally, which can be exported and imported as JSON.
 - **Browse** — search, filter by category, sort by syllabus order, teaching
   order or source-video view count, and open a technique for a large stage with
   selectable phase thumbnails, key points, mistakes and the source video.
+- **Teach** — a teacher page at `/teach` (also linked from Learn): share a class,
+  manage the lessons on the device, and return to Learn. It is a route, not a sixth tab.
 - **Flashcards** — name → technique and technique → name, with shuffle and a
   saved "known" list.
 - **Ronda** — two modes. *Quick round*: 60 seconds, name → picture or picture →
@@ -63,7 +70,7 @@ reduced and the controls move to where a thumb can reach them:
   every view.
 - **Filters sheet.** Search stays inline and sticky; the category filter and
   "only my review" live behind one button that shows a badge when a filter is on.
-- **Settings sheet.** Theme (auto/light/dark) and language, which are set-once
+- **Settings sheet.** Theme (auto/light/paper/dark) and language, which are set-once
   preferences, move out of the header entirely.
 - **Drag a sheet down to dismiss it.** The card, the belt picker, the filters and
   the settings all spring back if the pull is short.
@@ -95,6 +102,11 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
+The service worker is network-first, so a normal refresh gets the latest files;
+it also reloads once when a new shell takes over. Use `?sw=0` to unregister it
+for a debugging session, and `?sw=1` to make sure it is registered for an
+offline test.
+
 ## Deep links and URL parameters
 
 Served over http(s) the view is a real path — `/learn`, `/browse`,
@@ -104,7 +116,9 @@ back to the app, so reloads and shared links work on a static host. Opened
 straight from disk (`file://`) the same places are hashes: `#learn`, `#card/<id>`.
 
 - `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st`
-- `?theme=light|dark|auto`
+- `?theme=light|sepia|dark|auto`
+- `?l=<code>` opens a shared lesson (adds it to the local library and selects it)
+- `/teach` (or `?teach=1`) opens the lesson picker directly, for a teacher’s bookmark
 
 Example: `index.html?lang=es&sort=teaching&grade=4th#browse`
 
@@ -184,7 +198,7 @@ The repository root is already the published site.
 
 ```
 index.html      markup and view shells
-styles.css      all styling (light/dark themes)
+styles.css      all styling (light/paper/dark themes)
 learn.css       learning-mode additions
 app.js          rendering, routing, flashcards, speed round, audio
 learn.js        learning engine (pack, scheduler, items, session UI)
@@ -239,12 +253,68 @@ or a language.
   memory event there is, so it is saved for material that is already solid.
 - **Mastery is multi-stranded.** A technique is read / said / seen / applied, and
   each strand grows on its own; words track recognise / produce / hear.
+- **The steps become questions.** The card's ordered key points and its common
+  mistakes are retrieval, not decoration: *what comes next?*, *which step does
+  not belong?*, *which is a common mistake?*. These items grade the **apply**
+  strand, so "I can explain the steps and spot the error" is earned rather than
+  self-reported. The card says the sequence is the source's; your dojo may differ.
 - **Scheduling is FSRS-lite.** A small stability/difficulty model sets the next
   review date. The current app's saved "known" list is migrated to "seen" on
   first run.
 - **Accessibility toggles.** Text size, reduce motion, hide counters, and turn
   the spoken pronunciation on or off — all in the main settings sheet. Focus is
   always visible and every control is at least 44 px.
+
+### Lesson source: the app, starting out, your picks, or a shared lesson
+
+The dashboard's **Lesson** row chooses where the lesson comes from. It never
+resets progress; it changes what comes first.
+
+- **App lesson** — the normal plan for the selected belt.
+- **Starting out** — the foundations before 5th kyu: bows, falls, stances,
+  grips, basic strikes and blocks, using the curated starter set in `learn-data.js`.
+- **My picks** — search the catalogue and choose any techniques yourself.
+- **Shared lessons** — one or more lessons sent by a teacher. The teacher can use
+  the **Share a lesson** link on the dashboard to go straight to the picker, or
+  open the lesson sheet, pick tonight's techniques, and share a link. The link
+  carries the date, teacher/club and official technique ids; there is no server
+  and no account. The date is the lesson’s title, shown with its weekday
+  (`Fri 12 Dec`) so students can recognise the session. The creator asks for the
+  teacher/club once and remembers it. Opening the link shows a confirmation with
+  the date and techniques; **Add lesson** imports it and selects it, **Not now**
+  leaves the device untouched. The same link can be pasted under
+  **Paste a lesson link**; each lesson also has a **Copy link** action.
+
+The **Teach** link in Learn opens a real page at `/teach` with **Share a lesson**,
+**Manage lessons** and **Back to Learn**. It is bookmarkable and gives the teacher
+a place to return to instead of a sheet that disappears.
+
+The selected lesson's techniques get the whole spine first — atoms, build, card
+with steps, frame, apply item, reading — capped to the session length (one
+technique for five minutes, two for fifteen, and so on). The rest wait for the
+next session; the least-practised technique is taken first, so a whole class
+spreads across days instead of repeating the first two. Due reviews and one
+starter word still ride along. Multiple shared lessons can be selected at once.
+
+A lesson link is `?l=<code>` on the app's own URL. The code is versioned
+base64url JSON and only contains official techniques; unknown ids are skipped.
+It is the same "the link is the row" approach as the progress backup, with no
+database.
+
+### Grading: the belt and the class
+
+Below the plan, **Grading** shows two independent answers:
+
+- **Exam readiness** — how many techniques of the selected belt are solid
+  (read + seen + applied), how many are fragile, unseen or due, and the three
+  to work on next.
+- **From your class** — how many techniques the local lesson library has
+  covered, how many are in the selected belt and how many are outside it, and
+  which belt techniques the class has not put in front of the learner yet.
+
+The class card reads the shared-lesson library, so it is the local class log;
+no attendance data leaves the device. When **Starting out** is the lesson
+source, the target is the first kyu (5th) and the grading card says so.
 
 Progress lives in `localStorage` under `jj_atlas_learn_v1` and can be exported
 and imported from the learning settings sheet.

@@ -195,7 +195,48 @@ group("Teaching items", () => {
   ok("primer orients before it teaches words", primer[0].kind === "teach_orient");
 });
 
-/* ---------------- the reading act (L0, L3, L6) ---------------- */
+/* ---------------- the steps of a technique (apply strand) ---------------- */
+
+group("Steps and mistakes", () => {
+  const rng = seeded(17);
+  const tech = Core.PACK.techniques.find(
+    (t) => Core.stepsOf(t, "en").length >= 3 && Core.mistakesOf(t, "en").length
+  );
+  ok("key points are carried into the pack", Core.stepsOf(tech, "en").length >= 3);
+  ok("mistakes are carried into the pack", Core.mistakesOf(tech, "en").length >= 1);
+
+  const next = Core.makeStepNext(Core.PACK, tech, rng, "en");
+  ok("step_next asks what follows a step", next && Boolean(next.prompt.step));
+  ok("step_next offers three options", next && next.choices.length === 3, next ? String(next.choices.length) : "null");
+  ok("step_next has one right answer", next && next.choices.filter((c) => c.correct).length === 1);
+  ok("step_next grades the apply strand", next && next.strand === "apply");
+  ok("step_next feedback names the next step", next && Boolean(next.feedback.next));
+
+  const odd = Core.makeStepOdd(Core.PACK, tech, rng, "en");
+  ok("step_odd has a foreign step", odd && Boolean(odd.feedback.odd && odd.feedback.sourceName));
+  ok("step_odd offers four options", odd && odd.choices.length === 4, odd ? String(odd.choices.length) : "null");
+  ok("step_odd has one odd answer", odd && odd.choices.filter((c) => c.correct).length === 1);
+  ok("step_odd grades the apply strand", odd && odd.strand === "apply");
+
+  const mistake = Core.makeMistakeItem(Core.PACK, tech, rng, "en");
+  ok("mistake_pick asks for the error", mistake && Boolean(mistake.feedback.mistake));
+  ok("mistake_pick offers four options", mistake && mistake.choices.length === 4, mistake ? String(mistake.choices.length) : "null");
+  ok("mistake_pick has one right answer", mistake && mistake.choices.filter((c) => c.correct).length === 1);
+  ok("mistake_pick grades the apply strand", mistake && mistake.strand === "apply");
+
+  const teach = Core.makeItem(Core.PACK, tech, "teach_tech");
+  ok("the teach card shows the steps", ((teach.teach.keyPoints || {}).en || []).length >= 3);
+  ok("the teach card shows the mistakes", ((teach.teach.mistakes || {}).en || []).length >= 1);
+
+  const store = Core.createStore(Core.PACK.id);
+  const apply = Core.makeApplyItem(Core.PACK, tech, rng, "en", store);
+  ok("a new technique starts with the sequence", apply && apply.kind === "step_next", apply ? apply.kind : "null");
+  store.mastery[tech.id] = { read: 0, say: 0, see: 0, apply: 1 };
+  const second = Core.makeApplyItem(Core.PACK, tech, rng, "en", store);
+  ok("after one rep the error is asked", second && second.kind === "mistake_pick", second ? second.kind : "null");
+});
+
+
 
 group("Reading act", () => {
   const rng = seeded(21);
@@ -274,6 +315,11 @@ group("Session queue", () => {
     kinds[item.kind] = true;
   });
   ok("queue mixes item kinds", Object.keys(kinds).length >= 3, Object.keys(kinds).join(","));
+  ok(
+    "a new technique gets a step question",
+    ten.items.some((item) => item.strand === "apply"),
+    ten.items.filter((item) => item.strand === "apply").map((item) => item.kind).join(",")
+  );
 
   const solo = Core.buildQueue(Core.PACK, store, { minutes: 1, rng: rng, today: "2026-01-01" }).items.slice(0, 1);
   ok("single item session yields one item", solo.length === 1);
@@ -292,7 +338,128 @@ group("Session queue", () => {
   }
 });
 
-/* ---------------- counting ---------------- */
+/* ---------------- starting out (foundations) ---------------- */
+
+group("Starting out", () => {
+  const store = Core.createStore(Core.PACK.id);
+  /* Skip the primer by giving the store a review item. */
+  store.items["term:gari"] = Core.Scheduler.newState({ today: "2026-01-01" });
+  const q = Core.buildQueue(Core.PACK, store, {
+    minutes: 10,
+    grade: "start",
+    rng: seeded(13),
+    today: "2026-01-01"
+  });
+  const starterTechs = new Set((Core.PACK.starter && Core.PACK.starter.techniqueIds) || []);
+  const starterTerms = new Set((Core.PACK.starter && Core.PACK.starter.termIds) || []);
+  const taught = q.items.filter((item) => item.kind === "teach_tech");
+  ok("starting plan teaches a starter technique", taught.length > 0, String(taught.length));
+  ok(
+    "starting plan only teaches starter techniques",
+    taught.every((item) => starterTechs.has(item.techId)),
+    taught.map((item) => item.techId).join(",")
+  );
+  ok(
+    "starting plan only asks starter terms",
+    q.items
+      .filter((item) => item.termId)
+      .every((item) => starterTerms.has(item.termId)),
+    q.items
+      .filter((item) => item.termId && !starterTerms.has(item.termId))
+      .map((item) => item.termId)
+      .join(",")
+  );
+  ok(
+    "starting plan has a spine",
+    (q.phases || []).indexOf("words") >= 0 && (q.phases || []).indexOf("techniques") >= 0
+  );
+
+  const ctx = Core.selectedLessonContext(
+    { settings: { lessonSource: "start" }, manual: [], lessons: {}, items: {}, mastery: {} },
+    Core.PACK
+  );
+  ok("the starting source is its own context", ctx.source === "start" && ctx.ids.length === 0);
+
+  const dueBefore = Core.countDue(Core.PACK, store, "start", "2026-01-01");
+  const outside = Core.PACK.techniques.find(
+    (tech) => tech.gradeId && !starterTechs.has(tech.id) && tech.id !== "nage.o-soto-gari"
+  );
+  if (outside) {
+    store.items["tech:" + outside.id] = Core.Scheduler.newState({ today: "2020-01-01" });
+    ok(
+      "a non-starter due item does not enter the starting count",
+      Core.countDue(Core.PACK, store, "start", "2026-01-01") === dueBefore
+    );
+  }
+  ok(
+    "starting out still has new material",
+    Core.countNew(Core.PACK, Core.createStore(Core.PACK.id), "start") > 0
+  );
+});
+
+/* ---------------- selected lessons and the focus queue ---------------- */
+
+group("Lessons and focus", () => {
+  const lesson = Core.normalizeLesson(
+    {
+      title: "Tuesday",
+      date: "2026-01-01",
+      techIds: ["nage.o-soto-gari", "osae.kesa-gatame", "not-a-technique"]
+    },
+    Core.PACK
+  );
+  ok("a lesson keeps only official techniques", lesson && lesson.techIds.length === 2, lesson ? String(lesson.techIds.length) : "null");
+  ok("a lesson records its title and date", lesson && lesson.title === "Tuesday" && lesson.date === "2026-01-01");
+  ok("an empty lesson is rejected", Core.normalizeLesson({ techIds: [] }, Core.PACK) === null);
+
+  const store = Core.createStore(Core.PACK.id);
+  const saved = Core.addLesson(store, lesson);
+  ok("a lesson is saved locally", Boolean(saved && store.lessons[saved.id]));
+  Core.selectLesson(store, saved.id);
+  ok("selecting a lesson sets the source", store.settings.lessonSource === "shared");
+  const shared = Core.selectedLessonContext(store, Core.PACK);
+  ok("the selected lesson is the focus", shared.source === "shared" && shared.ids.length === 2);
+  ok("the lesson keeps its title", shared.label === "Tuesday");
+
+  const manual = Core.createStore(Core.PACK.id);
+  manual.manual = ["nage.o-soto-gari"];
+  manual.settings.lessonSource = "manual";
+  const picked = Core.selectedLessonContext(manual, Core.PACK);
+  ok("manual picks become the focus", picked.source === "manual" && picked.ids.length === 1);
+
+  const focusStore = Core.createStore(Core.PACK.id);
+  const focus = Core.buildQueue(Core.PACK, focusStore, {
+    minutes: 10,
+    grade: "all",
+    rng: seeded(4),
+    today: "2026-01-01",
+    focusTechIds: ["nage.o-soto-gari"],
+    focusLabel: "Tuesday",
+    focusTotal: 3
+  });
+  ok("the focus queue names its lesson", focus.focus && focus.focus.title === "Tuesday");
+  ok("the focus queue reports the rest", focus.focus && focus.focus.total === 3 && focus.focus.ids.length === 1);
+  ok("the first item belongs to the lesson", focus.items[0].focus === true, focus.items[0].kind);
+  ok("the lesson gets an apply item", focus.items.some((item) => item.strand === "apply"));
+  ok("the lesson gets its build", focus.items.some((item) => item.kind === "build_name"));
+  ok("the lesson does not open with the primer", focus.items[0].kind !== "teach_orient", focus.items[0].kind);
+  ok("the focus queue still has a spine", (focus.phases || []).indexOf("read") >= 0, JSON.stringify(focus.phases));
+
+  const five = Core.buildQueue(Core.PACK, focusStore, {
+    minutes: 5,
+    grade: "all",
+    rng: seeded(4),
+    today: "2026-01-01",
+    focusTechIds: ["nage.o-soto-gari", "osae.kesa-gatame", "nage.uki-goshi"],
+    focusTotal: 3
+  });
+  ok("a five-minute lesson takes one technique", five.focus && five.focus.ids.length === 1, five.focus ? String(five.focus.ids.length) : "null");
+
+  ok("a lesson link is recognised", Core.lessonCodeFromInput("https://x/y?l=abc_-123") === "abc_-123");
+  ok("a bare code passes through", Core.lessonCodeFromInput("abc_-123") === "abc_-123");
+});
+
+
 
 group("Due and new counts", () => {
   const store = Core.createStore(Core.PACK.id);
