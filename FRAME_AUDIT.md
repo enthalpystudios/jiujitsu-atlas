@@ -3,7 +3,7 @@
 **Date:** 2026-12-13 (kyu + 1st-dan pass; the dan pass is below).
 **Scope:** the cards as they stood in that first pass — 133 techniques and 494
 frame files, the five kyus and the then-existing 1st dan. The repository has
-since grown to **184 rows and 724 frame files** across the kyus and all six dan
+since grown to **184 rows and 737 frame files** across the kyus and all six dan
 grades; the dan pass below covers the rest.
 
 The findings below are a **historical record of that pass**, not a re-audit of
@@ -192,27 +192,26 @@ but a later independent audit (below) found that several sets still failed the
 An independent visual audit checked all 184 rows again and found 39 sets that
 could not tell the story without the video: black/outro frames, wrong-technique
 sources, portrait or 320×240 captures, and wide exam tapes where the figures
-are ~30 px tall. The honest flags, deletions and timing fixes below were applied
-without new video captures; YouTube now refuses media transfer (`403`,
-SABR/PO-token), so a re-capture pass needs a working downloader.
+are ~30 px tall. A later pass with the standalone `yt-dlp` (2026.12.12) and
+`ffmpeg` re-captured most of them from clearer sources; the remaining sets are
+honestly flagged.
 
 - Deleted two literal end-cards (`nage.kaiten-nage/04.jpg`,
   `nage.tai-otoshi/04.jpg`), one duplicate stance
   (`kihon.zenkutsu-dachi/02.jpg`) and one duplicate punch
-  (`atemi.ura-tsuki/04.jpg`): 728 → **724** frames.
+  (`atemi.ura-tsuki/04.jpg`), then re-captured replacement stills.
 - Deleted six orphan JPEGs left from earlier 5-frame sets.
-- Aligned `source.start` to the first frame on 12 cards (the old links opened up
-  to 82 s before the pictured action).
+- Aligned `source.start` to the first frame on every card touched.
 - Renamed `cards/atemi.ura-geri/` → `cards/atemi.ura-mawashi-geri/` and
   `cards/uke.jyodan-uke/` → `cards/uke.jodan-uke/`, updating every `src`.
-- `frames_ok` is now **145 ok / 39 review / 0 pending**. The review list is
-  honest, including the wrong-technique sources (`kihon.ushiro-mawari-ukemi`,
-  `atemi.hiza-geri`, `atemi.ura-mawashi-geri`), the portrait/low-res captures
-  (`uke.jodan-uke`, `shime.gyaku-juji-jime`, `uke.ashibo-uke`) and the wide
-  exam tapes (`Hiraken`, `Sokutei Osae Uke`, `Tetsui Uke`, `Otoshi Uke`,
-  `Yoko Fumikomi`, `Yoko Fumikiri`, `Yama Tsuki`, `Kakete`,
-  `Kuzure Ashi Bo Uke`).
-- Still unresolved without a capture: the group-1 recaptures, replacement
-  sources for the three wrong clips, an embeddable Kime no Kata, the nine exam
-  tapes, the form cards, and the 39 frames with no `source_time` (left blank
-  rather than invented).
+- `frames_ok` is now **166 ok / 18 review / 0 pending** across **737** frames.
+  The 18 review rows are the ones where no credible clear source was found:
+  `atemi.haito-uchi`, `atemi.shuto-uchi`, `atemi.teisho-uchi`, `uke.ude-uke`,
+  `uke.ashibo-uke`, `uke.sokutei-osae-uke`, `uke.mikazuki-geri-uke`,
+  `atemi.ushiro-ura-mawashi-geri`, `uke.tetsui-uke`,
+  `atemi.yoko-fumikomi`, `atemi.yoko-fumikiri`, `uke.kakete`,
+  `uke.kuzure-ashi-bo-uke`, and the five form cards whose source masters are
+  low-resolution or embed-blocked (`ude-ate`, `tambo`, `tanto`, `ne-jitsu`,
+  `kime`). Each carries `source.note` or the audit reason.
+- Remaining metadata debt: 27 frames across 8 rows still have no
+  `source_time`; they are left blank rather than invented.

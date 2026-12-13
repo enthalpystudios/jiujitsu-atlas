@@ -114,6 +114,10 @@ const MIME = {
 };
 
 function startServer() {
+  /* In production the service worker serves the shell at the path routes
+     (/learn, /teach). The test server mirrors that so a direct navigation to
+     /teach exercises the same URL the app rewrites to. */
+  const APP_ROUTES = new Set(["/learn", "/teach"]);
   const server = http.createServer((req, res) => {
     let pathname;
     try {
@@ -123,23 +127,35 @@ function startServer() {
       return;
     }
     if (pathname.endsWith("/")) pathname += "index.html";
-    const file = path.resolve(ROOT, "." + pathname);
+    let file = path.resolve(ROOT, "." + pathname);
     if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
       res.writeHead(403).end("forbidden");
       return;
     }
-    fs.stat(file, (err, stat) => {
-      if (err || !stat.isFile()) {
-        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("not found");
-        return;
+    let stat = null;
+    try {
+      stat = fs.statSync(file);
+    } catch (_) {
+      stat = null;
+    }
+    if ((!stat || !stat.isFile()) && APP_ROUTES.has(pathname.replace(/\/$/, ""))) {
+      file = path.join(ROOT, "index.html");
+      try {
+        stat = fs.statSync(file);
+      } catch (_) {
+        stat = null;
       }
-      res.writeHead(200, {
-        "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
-        "Cache-Control": "no-store",
-        "Content-Length": stat.size,
-      });
-      fs.createReadStream(file).pipe(res);
+    }
+    if (!stat || !stat.isFile()) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("not found");
+      return;
+    }
+    res.writeHead(200, {
+      "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+      "Cache-Control": "no-store",
+      "Content-Length": stat.size,
     });
+    fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve, reject) => {
     server.on("error", reject);
@@ -867,9 +883,8 @@ async function run() {
       })()`);
 
       await page.setViewport(320, 900);
-      await ws.cmd("Page.navigate", { url: base + "/?seeded=1" });
+      await ws.cmd("Page.navigate", { url: base + "/teach?seeded=1" });
       await page.waitFor("!!window.ATLAS_APP && !!window.ATLAS_LEARN && Object.keys(window.ATLAS_LEARN.getStore().lessons || {}).indexOf('ui-seed-a') >= 0", 10000, "seeded learn store loads");
-      await page.click(".tab[data-view='teach']");
       await page.waitFor("!document.querySelector('#view-teach').hidden", 3000, "Class view opens");
       await page.waitFor("document.querySelectorAll('.teach-lesson').length === 2", 3000, "two lesson rows render");
 
@@ -932,8 +947,8 @@ async function run() {
       ok("the Class page does not repeat the students note", duplicate.count <= 1, duplicate.count + " occurrence(s) of " + JSON.stringify(duplicate.phrase));
 
       await page.setViewport(320, 900);
-      await page.click(".tab[data-view='learn']");
-      await page.waitFor("!document.querySelector('#view-learn').hidden", 3000, "Learn view opens");
+      await ws.cmd("Page.navigate", { url: base + "/learn?seeded=1" });
+      await page.waitFor("!!window.ATLAS_APP && !document.querySelector('#view-learn').hidden", 10000, "Learn view opens");
       const longDate = await page.evalPage(`(() => {
         const el = document.querySelector("#learn-date");
         el.textContent = "MIÉRCOLES, 30 DE SEPTIEMBRE";

@@ -1082,14 +1082,25 @@ window.ATLAS_DATA = {
         "title": "Front stance (Zenkutsudachi)",
         "channel": "Sensei TylerMurphy",
         "url": "https://www.youtube.com/watch?v=DjbMmmIpMFk",
-        "start": 34
+        "start": 27.5
       },
-      "hero": 1,
+      "hero": 2,
       "order": 6,
       "frames": [
         {
           "src": "cards/kihon.zenkutsu-dachi/01.jpg",
-          "phase": "Front stance"
+          "phase": "Step",
+          "source_time": 29
+        },
+        {
+          "src": "cards/kihon.zenkutsu-dachi/02.jpg",
+          "phase": "Front stance",
+          "source_time": 33.5
+        },
+        {
+          "src": "cards/kihon.zenkutsu-dachi/03.jpg",
+          "phase": "Rear heel down",
+          "source_time": 41
         }
       ],
       "views": 16,
@@ -1109,7 +1120,7 @@ window.ATLAS_DATA = {
         "Levantar el talón trasero o flexionar la pierna de atrás.",
         "Postura demasiado corta que hace subir las caderas."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "kihon.seiza",
@@ -3696,26 +3707,26 @@ window.ATLAS_DATA = {
       "cue_es": "Desde la guardia, barre el antebrazo hacia arriba y de través hasta terminar por encima de la frente, girando el antebrazo hacia fuera y manteniendo el codo delante de la cara.",
       "common": 2,
       "source": {
-        "title": "Jyodan Uke",
-        "channel": "Sensei Swift Anthony",
-        "url": "https://www.youtube.com/watch?v=19vDlaKecTc",
-        "start": 40.08
+        "title": "Karate Kyokushin - Jodan uke - Kapocs Sportprogram",
+        "channel": "KAPOCS Sportprogram",
+        "url": "https://www.youtube.com/watch?v=tRgtl4r1jZw",
+        "start": 4.4
       },
       "frames": [
         {
           "src": "cards/uke.jodan-uke/01.jpg",
-          "phase": "Guard",
-          "source_time": 40.08
+          "phase": "Sweep",
+          "source_time": 4.6
         },
         {
           "src": "cards/uke.jodan-uke/02.jpg",
           "phase": "Block",
-          "source_time": 167
+          "source_time": 5
         },
         {
           "src": "cards/uke.jodan-uke/03.jpg",
           "phase": "Return",
-          "source_time": 293.92
+          "source_time": 8
         }
       ],
       "order": 42,
@@ -3743,7 +3754,7 @@ window.ATLAS_DATA = {
         "Inclinarse lejos del ataque en lugar de salir a su encuentro.",
         "Bajar el brazo que bloquea tras la desviación."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "uke.nagashi-uke",
@@ -4658,23 +4669,26 @@ window.ATLAS_DATA = {
       "cue_es": "Carga la mano derecha en el hombro izquierdo y lanza el canto del lado del pulgar contra el objetivo en un arco corto y seco.",
       "common": 2,
       "source": {
-        "title": "Haito Uchi",
-        "channel": "NATIONAL KARATE KOBUDO FEDERATION",
-        "url": "https://www.youtube.com/watch?v=nIKjmDIvgo4",
-        "start": 3
+        "title": "Haito uchi - Basic - Online education - Shotokan Karate-Do JKA",
+        "channel": "ShotokanTV",
+        "url": "https://www.youtube.com/watch?v=jXifXEzkZdY",
+        "start": 24.5
       },
       "frames": [
         {
           "src": "cards/atemi.haito-uchi/01.jpg",
-          "phase": "Guard"
+          "phase": "Guard",
+          "source_time": 25
         },
         {
           "src": "cards/atemi.haito-uchi/02.jpg",
-          "phase": "Strike"
+          "phase": "Strike",
+          "source_time": 42
         },
         {
           "src": "cards/atemi.haito-uchi/03.jpg",
-          "phase": "Retract"
+          "phase": "Retract",
+          "source_time": 43.2
         }
       ],
       "order": 62,
@@ -4719,27 +4733,26 @@ window.ATLAS_DATA = {
       "cue_es": "Golpea con el canto de la mano de través, impulsando desde la cadera.",
       "common": 2,
       "source": {
-        "title": "Shuto Uchi",
-        "channel": "Holloway's Isshin-Ryu Karate School",
-        "url": "https://www.youtube.com/watch?v=G3igHVFkb_k",
-        "start": 5
+        "title": "Shuto uchi - Basic - Online education - Shotokan Karate-Do JKA",
+        "channel": "ShotokanTV",
+        "url": "https://www.youtube.com/watch?v=FPXm2qLsXIE",
+        "start": 21
       },
       "frames": [
         {
           "src": "cards/atemi.shuto-uchi/01.jpg",
-          "phase": "Guard"
+          "phase": "Guard",
+          "source_time": 22.2
         },
         {
           "src": "cards/atemi.shuto-uchi/02.jpg",
-          "phase": "Chamber"
+          "phase": "Strike",
+          "source_time": 23.2
         },
         {
           "src": "cards/atemi.shuto-uchi/03.jpg",
-          "phase": "Strike"
-        },
-        {
-          "src": "cards/atemi.shuto-uchi/04.jpg",
-          "phase": "Retract"
+          "phase": "Retract",
+          "source_time": 31
         }
       ],
       "order": 63,
@@ -4787,20 +4800,23 @@ window.ATLAS_DATA = {
         "title": "Teisho Uchi",
         "channel": "KARATE SIR",
         "url": "https://www.youtube.com/watch?v=dweVGdppnFE",
-        "start": 8
+        "start": 22.5
       },
       "frames": [
         {
           "src": "cards/atemi.teisho-uchi/01.jpg",
-          "phase": "Guard"
+          "phase": "Guard",
+          "source_time": 23.2
+        },
+        {
+          "src": "cards/atemi.teisho-uchi/02.jpg",
+          "phase": "Strike",
+          "source_time": 26.8
         },
         {
           "src": "cards/atemi.teisho-uchi/03.jpg",
-          "phase": "Strike"
-        },
-        {
-          "src": "cards/atemi.teisho-uchi/04.jpg",
-          "phase": "Retract"
+          "phase": "Retract",
+          "source_time": 28.4
         }
       ],
       "order": 64,
@@ -5188,27 +5204,32 @@ window.ATLAS_DATA = {
         "title": "Tai Otoshi",
         "channel": "Martial Arts around the World by Ben Hinson",
         "url": "https://www.youtube.com/watch?v=2hUAPsBrBLY",
-        "start": 20
+        "start": 51.5
       },
       "frames": [
         {
           "src": "cards/nage.tai-otoshi/01.jpg",
           "phase": "Grip",
-          "source_time": 20
+          "source_time": 52
         },
         {
           "src": "cards/nage.tai-otoshi/02.jpg",
           "phase": "Entry",
-          "source_time": 40
+          "source_time": 52.6
         },
         {
           "src": "cards/nage.tai-otoshi/03.jpg",
           "phase": "Throw",
-          "source_time": 60
+          "source_time": 53.55
+        },
+        {
+          "src": "cards/nage.tai-otoshi/04.jpg",
+          "phase": "Landing",
+          "source_time": 54.2
         }
       ],
       "order": 70,
-      "hero": 2,
+      "hero": 3,
       "views": 38981,
       "key_points": [
         "Grip uke's left lapel with your right hand and their right sleeve with your left.",
@@ -5232,7 +5253,7 @@ window.ATLAS_DATA = {
         "Extender la pierna demasiado tarde y que uke la pase por encima.",
         "Tirar solo con los brazos y dejar las caderas altas."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "katame.sankyo",
@@ -5586,41 +5607,41 @@ window.ATLAS_DATA = {
       "cue_es": "Uke entra con una patada frontal a tu zona media; giras las caderas para que la patada pase por tu costado y después respondes con tu propia patada frontal al mismo objetivo, repitiendo por el otro lado. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
-        "title": "Geri Jitsu no Kata",
-        "channel": "Jiu-Jitsu (España)",
-        "url": "https://www.youtube.com/watch?v=5q5FIShX91A",
-        "start": 12
+        "title": "Geri Jitsu no Kata - 3º Kyu Cinturón Verde",
+        "channel": "Feajjyda Defedera",
+        "url": "https://www.youtube.com/watch?v=yH-80hjIB_I",
+        "start": 26.5
       },
       "frames": [
         {
           "src": "cards/kata.geri-jitsu-no-kata/01.jpg",
-          "phase": "Start",
-          "source_time": 12
+          "phase": "Uke steps in",
+          "source_time": 26.5
         },
         {
           "src": "cards/kata.geri-jitsu-no-kata/02.jpg",
-          "phase": "First",
-          "source_time": 28
+          "phase": "Guards set",
+          "source_time": 30
         },
         {
           "src": "cards/kata.geri-jitsu-no-kata/03.jpg",
-          "phase": "Second",
-          "source_time": 44
+          "phase": "Front kick",
+          "source_time": 67.5
         },
         {
           "src": "cards/kata.geri-jitsu-no-kata/04.jpg",
-          "phase": "Third",
-          "source_time": 60
+          "phase": "Kick retracts",
+          "source_time": 67.7
         },
         {
           "src": "cards/kata.geri-jitsu-no-kata/05.jpg",
-          "phase": "Fourth",
-          "source_time": 76
+          "phase": "Guard reset",
+          "source_time": 68.2
         },
         {
           "src": "cards/kata.geri-jitsu-no-kata/06.jpg",
-          "phase": "Finish",
-          "source_time": 92
+          "phase": "Second pass",
+          "source_time": 76.5
         }
       ],
       "order": 78,
@@ -5648,7 +5669,7 @@ window.ATLAS_DATA = {
         "Bajar la guardia mientras la pierna viaja y dejar la cabeza descubierta.",
         "Perder el equilibrio sobre la pierna de apoyo y salirse de la línea."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "kata.katame-jitsu-no-kata",
@@ -5665,45 +5686,45 @@ window.ATLAS_DATA = {
       "cue_es": "Uke ataca primero con una inmovilización; tú mantienes las caderas bajas para escapar y respondes con una luxación o un control propio, y después repites la serie por el otro lado. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
-        "title": "Katame Jitsu no Kata",
-        "channel": "Jiu-Jitsu (España)",
-        "url": "https://www.youtube.com/watch?v=00Jv-5UItnU",
-        "start": 12
+        "title": "Katame Jitsu no Kata - 2º Kyu Cinturón Azul",
+        "channel": "Feajjyda Defedera",
+        "url": "https://www.youtube.com/watch?v=QDw5PZGxbVg",
+        "start": 21.5
       },
       "frames": [
         {
           "src": "cards/kata.katame-jitsu-no-kata/01.jpg",
-          "phase": "Start",
-          "source_time": 12
+          "phase": "Entry throw",
+          "source_time": 21.5
         },
         {
           "src": "cards/kata.katame-jitsu-no-kata/02.jpg",
-          "phase": "First",
-          "source_time": 28
+          "phase": "First pin",
+          "source_time": 25
         },
         {
           "src": "cards/kata.katame-jitsu-no-kata/03.jpg",
-          "phase": "Second",
-          "source_time": 44
+          "phase": "Standing lock",
+          "source_time": 35.5
         },
         {
           "src": "cards/kata.katame-jitsu-no-kata/04.jpg",
-          "phase": "Third",
-          "source_time": 60
+          "phase": "Ground control",
+          "source_time": 50.5
         },
         {
           "src": "cards/kata.katame-jitsu-no-kata/05.jpg",
-          "phase": "Fourth",
-          "source_time": 76
+          "phase": "Kneeling lock",
+          "source_time": 60.5
         },
         {
           "src": "cards/kata.katame-jitsu-no-kata/06.jpg",
-          "phase": "Finish",
-          "source_time": 92
+          "phase": "Final pin",
+          "source_time": 76
         }
       ],
       "order": 79,
-      "hero": 3,
+      "hero": 2,
       "views": 16090,
       "key_points": [
         "Take the opening posture face to face, close in and take the gripping position the form requires.",
@@ -5727,7 +5748,7 @@ window.ATLAS_DATA = {
         "Quedarte demasiado alto y perder la base.",
         "Ir con prisa en las escapadas y saltarte las transiciones."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "kata.seme-kata",
@@ -6565,35 +6586,35 @@ window.ATLAS_DATA = {
       "cue_es": "Agarra las dos solapas con las palmas hacia arriba y los pulgares por fuera, cruza los antebrazos y baja los codos para presionar los bordes contra los dos lados del cuello.",
       "common": 2,
       "source": {
-        "title": "Gyaku Juji Jime",
-        "channel": "AKBAN Ninjutsu – Yossi Sheriff",
-        "url": "https://www.youtube.com/watch?v=EJjm96hKYdM",
-        "start": 2
+        "title": "Gyaku juji jime - Reverse cross choke",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=t3tQriIPdlI",
+        "start": 5.5
       },
       "frames": [
         {
           "src": "cards/shime.gyaku-juji-jime/01.jpg",
           "phase": "Grip",
-          "source_time": 4
+          "source_time": 6
         },
         {
           "src": "cards/shime.gyaku-juji-jime/02.jpg",
           "phase": "Set",
-          "source_time": 6
+          "source_time": 7.6
         },
         {
           "src": "cards/shime.gyaku-juji-jime/03.jpg",
           "phase": "Squeeze",
-          "source_time": 9
+          "source_time": 10.6
         },
         {
           "src": "cards/shime.gyaku-juji-jime/04.jpg",
           "phase": "Finish",
-          "source_time": 11
+          "source_time": 12
         }
       ],
       "order": 96,
-      "hero": 2,
+      "hero": 3,
       "views": 22589,
       "key_points": [
         "Grip uke's left lapel with the right hand and the right lapel with the left, both palms facing up and both thumbs outside the collar.",
@@ -6615,7 +6636,7 @@ window.ATLAS_DATA = {
         "Dejar que los antebrazos presionen la mandíbula en lugar de los lados del cuello.",
         "Empujar con los brazos en lugar de bajar los codos y usar el cuerpo."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "shime.nami-juji-jime",
@@ -6781,27 +6802,32 @@ window.ATLAS_DATA = {
         "title": "Ura Tsuki",
         "channel": "Kyushin Ryu School of Jujitsu",
         "url": "https://www.youtube.com/watch?v=4M45IosBcmY",
-        "start": 12
+        "start": 13.2
       },
       "frames": [
         {
           "src": "cards/atemi.ura-tsuki/01.jpg",
           "phase": "Guard",
-          "source_time": 13
+          "source_time": 13.4
         },
         {
           "src": "cards/atemi.ura-tsuki/02.jpg",
           "phase": "Chamber",
-          "source_time": 13.25
+          "source_time": 16
         },
         {
           "src": "cards/atemi.ura-tsuki/03.jpg",
           "phase": "Strike",
-          "source_time": 14
+          "source_time": 16.6
+        },
+        {
+          "src": "cards/atemi.ura-tsuki/04.jpg",
+          "phase": "Retract",
+          "source_time": 17.4
         }
       ],
       "order": 99,
-      "hero": 2,
+      "hero": 3,
       "views": 0,
       "key_points": [
         "Chamber the rear fist beside the ribs with the palm facing up.",
@@ -6823,7 +6849,7 @@ window.ATLAS_DATA = {
         "Golpear solo con el brazo y no girar las caderas.",
         "Bloquear el codo o bajar la guardia después del golpe."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "atemi.age-tsuki",
@@ -7236,35 +7262,35 @@ window.ATLAS_DATA = {
       "cue_es": "Agarra cinturón y manga, atrae a uke pegado a tu cadera, sienta las caderas bajo las suyas y gíralo por encima de la línea de la cadera.",
       "common": 2,
       "source": {
-        "title": "Koshi Nage",
-        "channel": "Submissions101",
-        "url": "https://www.youtube.com/watch?v=1pjbvVKKZuA",
-        "start": 55
+        "title": "HIP THROWS (Koshi Waza) with Fighting Films France",
+        "channel": "Ahmed On Line",
+        "url": "https://www.youtube.com/watch?v=XE6CYg0Cyyo",
+        "start": 18
       },
       "frames": [
         {
           "src": "cards/nage.koshi-nage/01.jpg",
-          "phase": "Turn",
-          "source_time": 55
+          "phase": "Grip",
+          "source_time": 18.2
         },
         {
           "src": "cards/nage.koshi-nage/02.jpg",
-          "phase": "Hips In",
-          "source_time": 56.5
+          "phase": "Turn",
+          "source_time": 19.2
         },
         {
           "src": "cards/nage.koshi-nage/03.jpg",
-          "phase": "Load",
-          "source_time": 57.5
+          "phase": "Throw",
+          "source_time": 21
         },
         {
           "src": "cards/nage.koshi-nage/04.jpg",
-          "phase": "Throw",
-          "source_time": 58.5
+          "phase": "Landing",
+          "source_time": 21.8
         }
       ],
       "order": 107,
-      "hero": 2,
+      "hero": 3,
       "views": 0,
       "key_points": [
         "Kuzushi: grip the belt or wrap the arms around uke's waist and pull the hips close.",
@@ -7288,7 +7314,7 @@ window.ATLAS_DATA = {
         "Doblar la cintura en lugar de sentar las caderas debajo de uke.",
         "Intentar proyectar solo con los brazos."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "nage.irimi-nage",
@@ -7571,45 +7597,45 @@ window.ATLAS_DATA = {
       "cue_es": "Secuencia fija de ataques y defensas frontales que alterna golpes, luxaciones, estrangulaciones y proyecciones. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
-        "title": "Omote Jitsu no Kata",
-        "channel": "Jiu-Jitsu (España)",
-        "url": "https://www.youtube.com/watch?v=CWshM6kfYR0",
-        "start": 102
+        "title": "omote jitsu no kata Cinturón negro",
+        "channel": "Feajjyda Defedera",
+        "url": "https://www.youtube.com/watch?v=TtTPJvhTYys",
+        "start": 27.5
       },
       "frames": [
         {
           "src": "cards/kata.omote-jitsu-no-kata/01.jpg",
-          "phase": "Grip",
-          "source_time": 102
+          "phase": "Frontal guard",
+          "source_time": 27.5
         },
         {
           "src": "cards/kata.omote-jitsu-no-kata/02.jpg",
-          "phase": "Turn",
-          "source_time": 103.5
+          "phase": "Deflect and grip",
+          "source_time": 33
         },
         {
           "src": "cards/kata.omote-jitsu-no-kata/03.jpg",
-          "phase": "Hips In",
-          "source_time": 104.5
+          "phase": "Neck control",
+          "source_time": 44
         },
         {
           "src": "cards/kata.omote-jitsu-no-kata/04.jpg",
-          "phase": "Head Tuck",
-          "source_time": 106.5
+          "phase": "Rear grip",
+          "source_time": 55
         },
         {
           "src": "cards/kata.omote-jitsu-no-kata/05.jpg",
-          "phase": "Control",
-          "source_time": 108.5
+          "phase": "Strike and block",
+          "source_time": 68.5
         },
         {
           "src": "cards/kata.omote-jitsu-no-kata/06.jpg",
-          "phase": "Throw",
-          "source_time": 111
+          "phase": "Ground lock",
+          "source_time": 72.5
         }
       ],
       "order": 112,
-      "hero": 3,
+      "hero": 5,
       "views": 0,
       "key_points": [
         "Bow and set the distance: uke takes the first right-side rear guard in zenkutsu dachi, and the form runs blocks and strikes, then joint locks, then chokes and throws.",
@@ -7633,7 +7659,7 @@ window.ATLAS_DATA = {
         "Bajar la guardia o perder la postura durante las luxaciones y estrangulaciones.",
         "Aplicar presión antes de controlar la posición o proyectar sin kuzushi."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "atemi.mawashi-tsuki",
@@ -8647,29 +8673,33 @@ window.ATLAS_DATA = {
         "Using a loose fist, which spreads the impact across the whole hand."
       ],
       "source": {
-        "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 1º DAN, 2001",
-        "channel": "Jiu-Jitsu (España)",
-        "url": "https://www.youtube.com/watch?v=l3wuz2Lodew",
-        "start": 312,
-        "note": "Frames sampled from this credited source; the execution is kept for review because the clip is a federation exam or a different jujitsu school."
+        "title": "Karate Striking Points - Knuckle Joint - Hira Ken",
+        "channel": "Brian Cole",
+        "url": "https://www.youtube.com/watch?v=WbPjBYnLT28",
+        "start": 13.2
       },
       "hero": 2,
       "order": 118,
       "frames": [
         {
           "src": "cards/atemi.hiraken/01.jpg",
-          "phase": "Guard",
-          "source_time": 312
+          "phase": "Flat fist",
+          "source_time": 13.2
         },
         {
           "src": "cards/atemi.hiraken/02.jpg",
-          "phase": "Strike",
-          "source_time": 318
+          "phase": "Guard",
+          "source_time": 43.2
         },
         {
           "src": "cards/atemi.hiraken/03.jpg",
-          "phase": "Return to guard",
-          "source_time": 324
+          "phase": "Strike",
+          "source_time": 44
+        },
+        {
+          "src": "cards/atemi.hiraken/04.jpg",
+          "phase": "Recover",
+          "source_time": 46.6
         }
       ],
       "views": 0,
@@ -8689,7 +8719,7 @@ window.ATLAS_DATA = {
         "Doblar la muñeca en el impacto, con lo que la fuerza se pierde y la articulación carga.",
         "Usar un puño flojo, que reparte el impacto por toda la mano."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "atemi",
       "examinedAt": [
         "dan1"
@@ -8852,11 +8882,10 @@ window.ATLAS_DATA = {
         "Turning the sole away from the attack, which opens the line you meant to close."
       ],
       "source": {
-        "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 1º DAN, 2001",
-        "channel": "Jiu-Jitsu (España)",
-        "url": "https://www.youtube.com/watch?v=l3wuz2Lodew",
-        "start": 360,
-        "note": "Frames sampled from this credited source; the execution is kept for review because the clip is a federation exam or a different jujitsu school."
+        "title": "Sokutei Osae Uke",
+        "channel": "María Merino Fernández",
+        "url": "https://www.youtube.com/watch?v=kR5mlRNxvJA",
+        "start": 8.35
       },
       "hero": 2,
       "order": 121,
@@ -8864,17 +8893,17 @@ window.ATLAS_DATA = {
         {
           "src": "cards/uke.sokutei-osae-uke/01.jpg",
           "phase": "Attack",
-          "source_time": 360
+          "source_time": 8.35
         },
         {
           "src": "cards/uke.sokutei-osae-uke/02.jpg",
           "phase": "Block",
-          "source_time": 366
+          "source_time": 8.55
         },
         {
           "src": "cards/uke.sokutei-osae-uke/03.jpg",
           "phase": "Return",
-          "source_time": 372
+          "source_time": 8.75
         }
       ],
       "views": 0,
@@ -8992,21 +9021,21 @@ window.ATLAS_DATA = {
         "title": "UKE WAZA JIUJITSU",
         "channel": "Club Jiu-Jitsu Sant Cugat",
         "url": "https://www.youtube.com/watch?v=y7V0o0_TXlU",
-        "start": 50,
-        "note": "Frames sampled from this credited source; the execution is kept for review because the clip is a federation exam or a different jujitsu school."
+        "start": 53.4,
+        "note": "Solo federation demonstration: the frames show the crescent sweep itself, not a paired incoming attack. The execution is kept for review because the clip is a federation exam of a different jujitsu school."
       },
       "hero": 2,
       "order": 123,
       "frames": [
         {
           "src": "cards/uke.mikazuki-geri-uke/01.jpg",
-          "phase": "Attack",
-          "source_time": 50
+          "phase": "Chamber",
+          "source_time": 53.4
         },
         {
           "src": "cards/uke.mikazuki-geri-uke/02.jpg",
-          "phase": "Block",
-          "source_time": 52
+          "phase": "Sweep",
+          "source_time": 53.7
         },
         {
           "src": "cards/uke.mikazuki-geri-uke/03.jpg",
@@ -10317,32 +10346,27 @@ window.ATLAS_DATA = {
         "title": "How to Do Gokyo | Aikido Lessons",
         "channel": "Howcast",
         "url": "https://www.youtube.com/watch?v=b3MGSYIzUFw",
-        "start": 28,
+        "start": 44.5,
         "note": "Gokyo is the fifth wrist lock, an Aikido-shaped technique with no Kodokan equivalent. The clip shows the shape; RFEJYDA execution needs an instructor's sign-off.",
         "status": "review"
       },
-      "hero": 2,
+      "hero": 3,
       "order": 141,
       "frames": [
         {
           "src": "cards/katame.gokyo/01.jpg",
           "phase": "Grip",
-          "source_time": 28
+          "source_time": 44.5
         },
         {
           "src": "cards/katame.gokyo/02.jpg",
           "phase": "Control",
-          "source_time": 50
+          "source_time": 47.5
         },
         {
           "src": "cards/katame.gokyo/03.jpg",
           "phase": "Lock",
-          "source_time": 72
-        },
-        {
-          "src": "cards/katame.gokyo/04.jpg",
-          "phase": "Release",
-          "source_time": 96
+          "source_time": 51.5
         }
       ],
       "views": 0,
@@ -10362,7 +10386,7 @@ window.ATLAS_DATA = {
         "Perder el control del antebrazo, con lo que uke dobla el codo y se libera.",
         "Mantener después de la palmada, que convierte un control en una lesión."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "katame",
       "examinedAt": [
         "dan2"
@@ -10470,32 +10494,27 @@ window.ATLAS_DATA = {
         "title": "Old-School Jujutsu Foot Lock || Ashi Hishigi",
         "channel": "Jukido Academy",
         "url": "https://www.youtube.com/watch?v=kRhT6xHuKgU",
-        "start": 28,
+        "start": 21,
         "note": "Ashi Kansetsu Gatame is a family of leg-joint controls. The clip shows an old-school jujutsu foot lock; the federation's examples need an instructor's sign-off.",
         "status": "review"
       },
-      "hero": 2,
+      "hero": 3,
       "order": 142,
       "frames": [
         {
           "src": "cards/katame.ashi-kansetsu-gatame/01.jpg",
           "phase": "Grip",
-          "source_time": 28
+          "source_time": 21
         },
         {
           "src": "cards/katame.ashi-kansetsu-gatame/02.jpg",
           "phase": "Control",
-          "source_time": 50
+          "source_time": 34
         },
         {
           "src": "cards/katame.ashi-kansetsu-gatame/03.jpg",
           "phase": "Lock",
-          "source_time": 72
-        },
-        {
-          "src": "cards/katame.ashi-kansetsu-gatame/04.jpg",
-          "phase": "Release",
-          "source_time": 96
+          "source_time": 51
         }
       ],
       "views": 0,
@@ -10515,7 +10534,7 @@ window.ATLAS_DATA = {
         "Sin control de la rodilla, con lo que la luxación cae solo en el tobillo.",
         "Mantener después de la palmada, que es como se dañan rodillas y tobillos."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "katame",
       "examinedAt": [
         "dan2"
@@ -10546,65 +10565,65 @@ window.ATLAS_DATA = {
         "title": "Ude Ate Jitsu No Kata",
         "channel": "Jiu-Jitsu (España)",
         "url": "https://www.youtube.com/watch?v=Zqx7NWmiQ1A",
-        "start": 21
+        "start": 20
       },
-      "hero": 2,
+      "hero": 4,
       "order": 144,
       "frames": [
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/01.jpg",
           "phase": "1 · Migi Oi Tsuki → Migi O Soto Otoshi",
           "phase_es": "1 · Migi Oi Tsuki → Migi O Soto Otoshi",
-          "source_time": 21,
+          "source_time": 20.6,
           "step": 1
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/02.jpg",
           "phase": "2 · Migi Gyaku Tsuki → Migi O Uchi Gari",
           "phase_es": "2 · Migi Gyaku Tsuki → Migi O Uchi Gari",
-          "source_time": 33,
+          "source_time": 31.4,
           "step": 2
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/03.jpg",
           "phase": "3 · Migi Mawashi Tsuki → Migi Tai Otoshi",
           "phase_es": "3 · Migi Mawashi Tsuki → Migi Tai Otoshi",
-          "source_time": 42,
+          "source_time": 43.0,
           "step": 3
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/04.jpg",
           "phase": "4 · Hidari Mawashi Tsuki → Migi Harai Goshi",
           "phase_es": "4 · Hidari Mawashi Tsuki → Migi Harai Goshi",
-          "source_time": 54,
+          "source_time": 56.2,
           "step": 4
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/05.jpg",
           "phase": "5 · Migi Tettsui Uchi → Migi Ushiro Kiri Otoshi",
           "phase_es": "5 · Migi Tettsui Uchi → Migi Ushiro Kiri Otoshi",
-          "source_time": 66,
+          "source_time": 67.6,
           "step": 5
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/06.jpg",
           "phase": "6 · Migi Shuto Uchi → Migi Ippon Seoi Nage",
           "phase_es": "6 · Migi Shuto Uchi → Migi Ippon Seoi Nage",
-          "source_time": 75,
+          "source_time": 81.4,
           "step": 6
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/07.jpg",
           "phase": "7 · Migi Uraken → Hidari Ko Soto Gari",
           "phase_es": "7 · Migi Uraken → Hidari Ko Soto Gari",
-          "source_time": 84,
+          "source_time": 95.55,
           "step": 7
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/08.jpg",
           "phase": "8 · Migi Age Tsuki → Migi Koshi Guruma",
           "phase_es": "8 · Migi Age Tsuki → Migi Koshi Guruma",
-          "source_time": 96,
+          "source_time": 108.0,
           "step": 8
         }
       ],
@@ -10726,65 +10745,65 @@ window.ATLAS_DATA = {
         "title": "Ashi Ate Jitsu No Kata",
         "channel": "Jiu-Jitsu (España)",
         "url": "https://www.youtube.com/watch?v=Sm_Kr7bWpkI",
-        "start": 24
+        "start": 20
       },
-      "hero": 2,
+      "hero": 4,
       "order": 145,
       "frames": [
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/01.jpg",
           "phase": "1 · Migi Oi Geri → Ushiro Morote Gari",
           "phase_es": "1 · Migi Oi Geri → Ushiro Morote Gari",
-          "source_time": 24,
+          "source_time": 20.7,
           "step": 1
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/02.jpg",
           "phase": "2 · Hidari Mae Geri → Ko Soto Gake",
           "phase_es": "2 · Hidari Mae Geri → Ko Soto Gake",
-          "source_time": 36,
+          "source_time": 34.8,
           "step": 2
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/03.jpg",
           "phase": "3 · Migi Mawashi Geri → Migi O Uchi Gari",
           "phase_es": "3 · Migi Mawashi Geri → Migi O Uchi Gari",
-          "source_time": 45,
+          "source_time": 45.9,
           "step": 3
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/04.jpg",
           "phase": "4 · Hidari Mae Mawashi Geri → Migi Uchi Mata",
           "phase_es": "4 · Hidari Mae Mawashi Geri → Migi Uchi Mata",
-          "source_time": 54,
+          "source_time": 60.2,
           "step": 4
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/05.jpg",
           "phase": "5 · Migi Yoko Geri → Ushiro Kiri Otoshi",
           "phase_es": "5 · Migi Yoko Geri → Ushiro Kiri Otoshi",
-          "source_time": 63,
+          "source_time": 72.7,
           "step": 5
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/06.jpg",
           "phase": "6 · Hidari Mae Yoko Geri → Hidari Ko Soto Gari",
           "phase_es": "6 · Hidari Mae Yoko Geri → Hidari Ko Soto Gari",
-          "source_time": 72,
+          "source_time": 87.2,
           "step": 6
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/07.jpg",
           "phase": "7 · Migi Mae Ura Mawashi Geri → Migi Ushiro Goshi",
           "phase_es": "7 · Migi Mae Ura Mawashi Geri → Migi Ushiro Goshi",
-          "source_time": 81,
+          "source_time": 102.4,
           "step": 7
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/08.jpg",
           "phase": "8 · Migi Ushiro Geri → Ushiro Hidari O Uchi Gari",
           "phase_es": "8 · Migi Ushiro Geri → Ushiro Hidari O Uchi Gari",
-          "source_time": 90,
+          "source_time": 115.6,
           "step": 8
         }
       ],
@@ -11054,32 +11073,32 @@ window.ATLAS_DATA = {
         "title": "Ura Mawashi Geri • Basic Dexterity / Flow Drill",
         "channel": "Jukido Academy",
         "url": "https://www.youtube.com/watch?v=w8J8FQTGocw",
-        "start": 35,
-        "note": "Jukido Jujitsu spinning hook kick. The RFEJYDA detail and the exact ushiro/ura angle need an instructor's review.",
+        "start": 133.5,
+        "note": "Jukido Jujitsu spinning hook kick. The frames come from the flow drill at 2:13, where the actual kick is visible; the spin and the exact ushiro/ura angle still need an instructor's review.",
         "status": "review"
       },
-      "hero": 2,
+      "hero": 3,
       "order": 148,
       "frames": [
         {
           "src": "cards/atemi.ushiro-ura-mawashi-geri/01.jpg",
           "phase": "Guard",
-          "source_time": 35
+          "source_time": 133.5
         },
         {
           "src": "cards/atemi.ushiro-ura-mawashi-geri/02.jpg",
           "phase": "Turn",
-          "source_time": 55
+          "source_time": 135
         },
         {
           "src": "cards/atemi.ushiro-ura-mawashi-geri/03.jpg",
           "phase": "Kick",
-          "source_time": 78
+          "source_time": 137.5
         },
         {
           "src": "cards/atemi.ushiro-ura-mawashi-geri/04.jpg",
           "phase": "Return",
-          "source_time": 105
+          "source_time": 141
         }
       ],
       "views": 0,
@@ -11199,28 +11218,28 @@ window.ATLAS_DATA = {
         "Bending at the waist instead of sinking with the knees."
       ],
       "source": {
-        "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 3º DAN, 2001",
-        "channel": "Jiu-Jitsu (España)",
-        "url": "https://www.youtube.com/watch?v=w-UjveiBuzM",
-        "start": 227
+        "title": "Karate Moves | OTOSHI UKE - DROPPING BLOCK",
+        "channel": "NATIONAL KARATE KOBUDO FEDERATION",
+        "url": "https://www.youtube.com/watch?v=ubNQHd7cadQ",
+        "start": 7.6
       },
       "hero": 2,
       "order": 150,
       "frames": [
         {
           "src": "cards/uke.otoshi-uke/01.jpg",
-          "phase": "Attack",
-          "source_time": 227
+          "phase": "Raise",
+          "source_time": 7.6
         },
         {
           "src": "cards/uke.otoshi-uke/02.jpg",
-          "phase": "Block",
-          "source_time": 235
+          "phase": "Drop",
+          "source_time": 9.4
         },
         {
           "src": "cards/uke.otoshi-uke/03.jpg",
-          "phase": "Return",
-          "source_time": 241
+          "phase": "Recover",
+          "source_time": 11.5
         }
       ],
       "views": 0,
@@ -11240,7 +11259,7 @@ window.ATLAS_DATA = {
         "Bajar la otra mano y abrir la guardia al hundirte.",
         "Doblar la cintura en vez de hundirte con las rodillas."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "uke",
       "examinedAt": [
         "dan3"
@@ -11567,25 +11586,30 @@ window.ATLAS_DATA = {
         "title": "KAITEN NAGE",
         "channel": "MARIA MERINO FERNÁNDEZ",
         "url": "https://www.youtube.com/watch?v=Ok4WReOCk60",
-        "start": 6
+        "start": 14.5
       },
-      "hero": 2,
+      "hero": 3,
       "order": 155,
       "frames": [
         {
           "src": "cards/nage.kaiten-nage/01.jpg",
           "phase": "Grip",
-          "source_time": 6
+          "source_time": 15
         },
         {
           "src": "cards/nage.kaiten-nage/02.jpg",
           "phase": "Turn",
-          "source_time": 12
+          "source_time": 15.8
         },
         {
           "src": "cards/nage.kaiten-nage/03.jpg",
           "phase": "Throw",
-          "source_time": 19
+          "source_time": 16.1
+        },
+        {
+          "src": "cards/nage.kaiten-nage/04.jpg",
+          "phase": "Landing",
+          "source_time": 16.65
         }
       ],
       "views": 0,
@@ -11605,7 +11629,7 @@ window.ATLAS_DATA = {
         "Girar alejándote de uke, que abre el espacio en vez de cerrarlo.",
         "Soltar en lo alto de la rotación y dejar caer a uke."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "nage",
       "examinedAt": [
         "dan3"
@@ -11858,8 +11882,8 @@ window.ATLAS_DATA = {
         "title": "7 Kansetsu-waza - Kubi-hishigi",
         "channel": "FMT Budo",
         "url": "https://www.youtube.com/watch?v=WC-8iykvkWo",
-        "start": 11.4,
-        "note": "Kubi Kansetsu is a federation/Aikido-shaped neck control with no Kodokan equivalent. The clip shows a jujutsu neck lock; an instructor must sign off the RFEJYDA detail.",
+        "start": 21,
+        "note": "Kubi Kansetsu is a federation/Aikido-shaped neck control with no Kodokan equivalent. The clip shows a jujutsu neck lock from a wide angle; an instructor must sign off the RFEJYDA detail.",
         "status": "review"
       },
       "hero": 2,
@@ -11868,17 +11892,17 @@ window.ATLAS_DATA = {
         {
           "src": "cards/katame.kubi-kansetsu/01.jpg",
           "phase": "Grip",
-          "source_time": 11.4
+          "source_time": 21
         },
         {
           "src": "cards/katame.kubi-kansetsu/02.jpg",
           "phase": "Control",
-          "source_time": 13.2
+          "source_time": 22.8
         },
         {
           "src": "cards/katame.kubi-kansetsu/03.jpg",
           "phase": "Lock",
-          "source_time": 14.9
+          "source_time": 24.6
         }
       ],
       "views": 0,
@@ -11898,7 +11922,7 @@ window.ATLAS_DATA = {
         "Girar o forzar el cuello para provocar una reacción.",
         "Mantener después de la palmada, que arriesga la médula."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "katame",
       "examinedAt": [
         "dan3"
@@ -11929,65 +11953,65 @@ window.ATLAS_DATA = {
         "title": "Tambo Jitsu No Kata",
         "channel": "Jiu-Jitsu (España)",
         "url": "https://www.youtube.com/watch?v=6hvYH5GT11c",
-        "start": 24
+        "start": 16
       },
-      "hero": 2,
+      "hero": 7,
       "order": 160,
       "frames": [
         {
           "src": "cards/kata.tambo-jitsu-no-kata/01.jpg",
           "phase": "1 · Grip right wrist → Nikyo with tambo",
           "phase_es": "1 · Agarre de muñeca derecha → Nikyo con tambo",
-          "source_time": 24,
+          "source_time": 17.0,
           "step": 1
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/02.jpg",
           "phase": "2 · Migi Oi Tsuki → Migi Shuto Uke with tambo",
           "phase_es": "2 · Migi Oi Tsuki → Migi Shuto Uke con tambo",
-          "source_time": 40,
+          "source_time": 27.0,
           "step": 2
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/03.jpg",
           "phase": "3 · Attack from above → Sankyo",
           "phase_es": "3 · Ataque desde arriba → Sankyo",
-          "source_time": 60,
+          "source_time": 42.25,
           "step": 3
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/04.jpg",
           "phase": "4 · Attack from above → Migi Ippon Seoi Nage",
           "phase_es": "4 · Ataque desde arriba → Migi Ippon Seoi Nage",
-          "source_time": 79,
+          "source_time": 54.25,
           "step": 4
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/05.jpg",
           "phase": "5 · Oblique attack → Shiho Nage",
           "phase_es": "5 · Ataque oblicuo → Shiho Nage",
-          "source_time": 97,
+          "source_time": 67.25,
           "step": 5
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/06.jpg",
           "phase": "6 · Oblique attack → Hidari Kata Ude Kansetsu, Migi Koshi Nage",
           "phase_es": "6 · Ataque oblicuo → Hidari Kata Ude Kansetsu, Migi Koshi Nage",
-          "source_time": 113,
+          "source_time": 81.5,
           "step": 6
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/07.jpg",
           "phase": "7 · Zig-zag attack → Morote Uke, Migi O Soto Otoshi",
           "phase_es": "7 · Ataque en zigzag → Morote Uke, Migi O Soto Otoshi",
-          "source_time": 130,
+          "source_time": 96.75,
           "step": 7
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/08.jpg",
           "phase": "8 · Reverse attack → Waki Gatame, Migi Kote Gaeshi",
           "phase_es": "8 · Ataque inverso → Waki Gatame, Migi Kote Gaeshi",
-          "source_time": 142,
+          "source_time": 108.5,
           "step": 8
         }
       ],
@@ -12106,7 +12130,7 @@ window.ATLAS_DATA = {
         "title": "Tanto Jitsu No Kata",
         "channel": "Jiu-Jitsu (España)",
         "url": "https://www.youtube.com/watch?v=c3XZV5-bxrg",
-        "start": 28
+        "start": 18
       },
       "hero": 2,
       "order": 161,
@@ -12115,56 +12139,56 @@ window.ATLAS_DATA = {
           "src": "cards/kata.tanto-jitsu-no-kata/01.jpg",
           "phase": "1 · Collar grip, blade at left neck → Waki Gatame",
           "phase_es": "1 · Agarre de solapa, hoja al cuello izquierdo → Waki Gatame",
-          "source_time": 28,
+          "source_time": 19.0,
           "step": 1
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/02.jpg",
           "phase": "2 · Grip, blade forward at right side → Migi Harai Goshi",
           "phase_es": "2 · Agarre, hoja adelante al costado derecho → Migi Harai Goshi",
-          "source_time": 48,
+          "source_time": 33.5,
           "step": 2
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/03.jpg",
           "phase": "3 · Circular attack → Ude Gatame",
           "phase_es": "3 · Ataque circular → Ude Gatame",
-          "source_time": 64,
+          "source_time": 47.5,
           "step": 3
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/04.jpg",
           "phase": "4 · Circular attack → Hidari Gokyo",
           "phase_es": "4 · Ataque circular → Hidari Gokyo",
-          "source_time": 84,
+          "source_time": 62.8,
           "step": 4
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/05.jpg",
           "phase": "5 · Downward attack → Migi Ippon Seoi Nage",
           "phase_es": "5 · Ataque descendente → Migi Ippon Seoi Nage",
-          "source_time": 104,
+          "source_time": 76.5,
           "step": 5
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/06.jpg",
           "phase": "6 · Downward attack → Migi O Soto Otoshi",
           "phase_es": "6 · Ataque descendente → Migi O Soto Otoshi",
-          "source_time": 126,
+          "source_time": 91.5,
           "step": 6
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/07.jpg",
           "phase": "7 · Upward attack → Ude Garami",
           "phase_es": "7 · Ataque ascendente → Ude Garami",
-          "source_time": 150,
+          "source_time": 106.5,
           "step": 7
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/08.jpg",
           "phase": "8 · Zig-zag attack → Morote Uke, Mune Gatame, Ko Soto Gari",
           "phase_es": "8 · Ataque en zigzag → Morote Uke, Mune Gatame, Ko Soto Gari",
-          "source_time": 160,
+          "source_time": 122.5,
           "step": 8
         }
       ],
@@ -12799,8 +12823,8 @@ window.ATLAS_DATA = {
         "title": "Mushin ryu Ju jitsu: Katate dori, Ude kime nage",
         "channel": "Dojo Online, apprendre le ju jitsu",
         "url": "https://www.youtube.com/watch?v=q1Qrdsewj08",
-        "start": 40,
-        "note": "Mushin ryu Ju Jitsu demonstration. The throw is Aikido-shaped; the RFEJYDA execution needs an instructor's sign-off.",
+        "start": 96,
+        "note": "Mushin ryu Ju Jitsu demonstration. The three frames are one repetition (grip, throw, landing) around 1:36, clear of the site banner further on. The throw is Aikido-shaped; the RFEJYDA execution needs an instructor's sign-off.",
         "status": "review"
       },
       "hero": 2,
@@ -12809,17 +12833,17 @@ window.ATLAS_DATA = {
         {
           "src": "cards/nage.ude-kime-nage/01.jpg",
           "phase": "Grip",
-          "source_time": 40
+          "source_time": 96
         },
         {
           "src": "cards/nage.ude-kime-nage/02.jpg",
           "phase": "Throw",
-          "source_time": 104
+          "source_time": 100
         },
         {
           "src": "cards/nage.ude-kime-nage/03.jpg",
           "phase": "Finish",
-          "source_time": 156
+          "source_time": 102.5
         }
       ],
       "views": 0,
@@ -12839,7 +12863,7 @@ window.ATLAS_DATA = {
         "Perder el control de la muñeca a mitad de la proyección.",
         "Forzar la proyección con los brazos cuando la luxación ya está puesta."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "nage",
       "examinedAt": [
         "dan4"
@@ -13166,65 +13190,65 @@ window.ATLAS_DATA = {
         "title": "Ne Jitsu No Kata",
         "channel": "Jiu-Jitsu (España)",
         "url": "https://www.youtube.com/watch?v=EpmofTnAXxE",
-        "start": 50
+        "start": 30
       },
-      "hero": 2,
+      "hero": 1,
       "order": 174,
       "frames": [
         {
           "src": "cards/kata.ne-jitsu-no-kata/01.jpg",
           "phase": "1 · Uke face down → Tori takes the back",
           "phase_es": "1 · Uke boca abajo → Tori toma la espalda",
-          "source_time": 50,
+          "source_time": 34,
           "step": 1
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/02.jpg",
           "phase": "2 · Uke turns → Tori follows the arm",
           "phase_es": "2 · Uke gira → Tori le sigue el brazo",
-          "source_time": 95,
+          "source_time": 118,
           "step": 2
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/03.jpg",
           "phase": "3 · Uke defends → Tori switches to the choke",
           "phase_es": "3 · Uke defiende → Tori cambia a la estrangulación",
-          "source_time": 145,
+          "source_time": 120,
           "step": 3
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/04.jpg",
           "phase": "4 · Uke rolls → Tori takes the pin",
           "phase_es": "4 · Uke rueda → Tori toma la inmovilización",
-          "source_time": 195,
+          "source_time": 164,
           "step": 4
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/05.jpg",
           "phase": "5 · Uke bridges → Tori changes the pin",
           "phase_es": "5 · Uke hace puente → Tori cambia la inmovilización",
-          "source_time": 240,
+          "source_time": 168,
           "step": 5
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/06.jpg",
           "phase": "6 · Uke sits up → Tori takes the back",
           "phase_es": "6 · Uke se incorpora → Tori toma la espalda",
-          "source_time": 290,
+          "source_time": 206,
           "step": 6
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/07.jpg",
           "phase": "7 · Uke stands → Tori turns them down",
           "phase_es": "7 · Uke se pone de pie → Tori lo derriba",
-          "source_time": 345,
+          "source_time": 224,
           "step": 7
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/08.jpg",
           "phase": "8 · Uke face down → Tori closes the control",
           "phase_es": "8 · Uke boca abajo → Tori cierra el control",
-          "source_time": 405,
+          "source_time": 230,
           "step": 8
         }
       ],
@@ -13332,28 +13356,28 @@ window.ATLAS_DATA = {
         "Dropping the guard as the hands extend."
       ],
       "source": {
-        "title": "04 - Examenes Judo y Jiu-Jitsu Julio 2017 - Manolo Ruiz 5º Dan",
-        "channel": "Juan Mayoral Jiu-Jitsu",
-        "url": "https://www.youtube.com/watch?v=rsJ1KIFCjOo",
-        "start": 177
+        "title": "Yama Tsuki - Mountain Punch",
+        "channel": "Blind Sensei",
+        "url": "https://www.youtube.com/watch?v=pBwGNKzYJcg",
+        "start": 34
       },
       "hero": 2,
       "order": 175,
       "frames": [
         {
           "src": "cards/atemi.yama-tsuki/01.jpg",
-          "phase": "Free work 1",
-          "source_time": 177
+          "phase": "Chamber",
+          "source_time": 34
         },
         {
           "src": "cards/atemi.yama-tsuki/02.jpg",
-          "phase": "Yama Tsuki",
-          "source_time": 185
+          "phase": "Thrust",
+          "source_time": 36.8
         },
         {
           "src": "cards/atemi.yama-tsuki/03.jpg",
-          "phase": "Free work 3",
-          "source_time": 193
+          "phase": "Recover",
+          "source_time": 39.2
         }
       ],
       "views": 0,
@@ -13373,7 +13397,7 @@ window.ATLAS_DATA = {
         "Echar el torso adelante y pasar el peso más allá de los pies.",
         "Bajar la guardia cuando las manos se extienden."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "atemi",
       "examinedAt": [
         "dan5"
@@ -14194,9 +14218,9 @@ window.ATLAS_DATA = {
         "title": "Kodokan Goshin jutsu - Kangeiko Kodokan 2024",
         "channel": "Secrets de Judokas",
         "url": "https://www.youtube.com/watch?v=2QGJ2d46HRE",
-        "start": 53
+        "start": 50
       },
-      "hero": 2,
+      "hero": 18,
       "order": 184,
       "frames": [
         {
@@ -14208,76 +14232,139 @@ window.ATLAS_DATA = {
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/02.jpg",
+          "phase": "2 · Hidari-eri-dori → Open the lapel, poke the eyes, kote-hineri, ude-gatame",
+          "phase_es": "2 · Hidari-eri-dori → Abre la solapa, golpea los ojos, kote-hineri y ude-gatame",
+          "source_time": 66,
+          "step": 2
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/03.jpg",
           "phase": "3 · Migi-eri-dori → Uppercut to the chin, kote-gaeshi throw",
           "phase_es": "3 · Migi-eri-dori → Gancho al mentón y proyección con kote-gaeshi",
           "source_time": 84,
           "step": 3
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/03.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/04.jpg",
+          "phase": "4 · Kataude-dori → Kick the knee, turn out, waki-gatame on the elbow",
+          "phase_es": "4 · Kataude-dori → Patada a la rodilla, gira y waki-gatame al codo",
+          "source_time": 96,
+          "step": 4
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/05.jpg",
           "phase": "5 · Ushiro-eri-dori → Pivot free, punch the plexus, ude-gatame on the elbow",
           "phase_es": "5 · Ushiro-eri-dori → Gira para librarte, puñetazo al plexo y ude-gatame al codo",
           "source_time": 116,
           "step": 5
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/04.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/06.jpg",
+          "phase": "6 · Ushiro-jime → Tuck the chin, slip under the arm, ude-gatame take down",
+          "phase_es": "6 · Ushiro-jime → Mete el mentón, escapa bajo el brazo y derriba con ude-gatame",
+          "source_time": 124,
+          "step": 6
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/07.jpg",
           "phase": "7 · Kakae-dori → Heel to the instep, break the grip, throw by the elbow",
           "phase_es": "7 · Kakae-dori → Tacón al empeine, rompe el agarre y proyecta por el codo",
           "source_time": 147,
           "step": 7
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/05.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/08.jpg",
           "phase": "8 · Naname-uchi → Evade, uppercut to the chin, o-soto-otoshi",
           "phase_es": "8 · Naname-uchi → Esquiva, gancho al mentón y o-soto-otoshi",
           "source_time": 162,
           "step": 8
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/06.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/09.jpg",
+          "phase": "9 · Ago-tsuki → Parry the uppercut, twist the wrist, throw to the left",
+          "phase_es": "9 · Ago-tsuki → Desvía el gancho, gira la muñeca y proyecta a la izquierda",
+          "source_time": 174,
+          "step": 9
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/10.jpg",
           "phase": "10 · Ganmen-tsuki → Slip behind, strike the side, hadaka-jime",
           "phase_es": "10 · Ganmen-tsuki → Pasa por detrás, golpe al costado y hadaka-jime",
           "source_time": 192,
           "step": 10
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/07.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/11.jpg",
+          "phase": "11 · Mae-geri → Catch the foot, lift and push uke down",
+          "phase_es": "11 · Mae-geri → Atrapa el pie, levántalo y empuja a uke al suelo",
+          "source_time": 204,
+          "step": 11
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/12.jpg",
           "phase": "12 · Yoko-geri → Parry the kick, step behind, pull uke down",
           "phase_es": "12 · Yoko-geri → Desvía la patada, pasa por detrás y derriba tirando",
           "source_time": 222,
           "step": 12
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/08.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/13.jpg",
           "phase": "13 · Tsukkake → Control the elbow, strike the eyes, ude-gatame",
           "phase_es": "13 · Tsukkake → Controla el codo, golpe a los ojos y ude-gatame",
           "source_time": 241,
           "step": 13
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/09.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/14.jpg",
+          "phase": "14 · Choku-tsuki → Evade, uppercut to the chin, waki-gatame on the elbow",
+          "phase_es": "14 · Choku-tsuki → Esquiva, gancho al mentón y waki-gatame al codo",
+          "source_time": 258,
+          "step": 14
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/15.jpg",
           "phase": "15 · Naname-tsuki → Evade, kote-gaeshi throw, ude-gatame, disarm",
           "phase_es": "15 · Naname-tsuki → Esquiva, proyección con kote-gaeshi, ude-gatame y desarme",
           "source_time": 291,
           "step": 15
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/10.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/16.jpg",
           "phase": "16 · Furi-age → Close in, push the chin, o-soto-gari",
           "phase_es": "16 · Furi-age → Acércate, empuja el mentón y aplica o-soto-gari",
           "source_time": 315,
           "step": 16
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/11.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/17.jpg",
+          "phase": "17 · Furi-oroshi → Evade, strike the face, seize the staff, throw back",
+          "phase_es": "17 · Furi-oroshi → Esquiva, golpea la cara, sujeta el bastón y proyecta hacia atrás",
+          "source_time": 342,
+          "step": 17
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/18.jpg",
           "phase": "18 · Morote-tsuki → Sweep the staff aside, control the elbow, throw",
           "phase_es": "18 · Morote-tsuki → Desvía el bastón, controla el codo y proyecta",
-          "source_time": 363,
+          "source_time": 360,
           "step": 18
         },
         {
-          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/12.jpg",
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/19.jpg",
+          "phase": "19 · Shomen-zuke → Turn the hips, seize the barrel and wrist, disarm",
+          "phase_es": "19 · Shomen-zuke → Gira la cadera, sujeta el cañón y la muñeca y desarma",
+          "source_time": 384,
+          "step": 19
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/20.jpg",
+          "phase": "20 · Koshi-gamae → Turn the hips, seize the barrel, disarm, strike the face",
+          "phase_es": "20 · Koshi-gamae → Gira la cadera, sujeta el cañón, desarma y golpea la cara",
+          "source_time": 414,
+          "step": 20
+        },
+        {
+          "src": "cards/kata.kodokan-goshin-jutsu-no-kata/21.jpg",
           "phase": "21 · Haimen-zuke → Duck and pivot, seize the barrel, kote-gaeshi throw",
           "phase_es": "21 · Haimen-zuke → Agáchate y gira, sujeta el cañón y proyecta con kote-gaeshi",
           "source_time": 435,
