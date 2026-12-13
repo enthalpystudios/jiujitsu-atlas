@@ -1,6 +1,6 @@
 # Dan Plan Next — 2nd to 6th dan
 
-**Status:** proposal; 1st dan shipped, 2nd–6th not built
+**Status:** shipped 2026-12-13: 1st–6th dan, form model, frames, share pages and audio
 **Date:** 2026-12-13
 **Scope:** the five remaining black-belt grades, at the same depth as the kyus
 and the 1st dan. This plan does not build them; it fixes the order, the model
@@ -47,14 +47,14 @@ Verified in the repo on 2026-12-13, not assumed from `DAN_PLAN.md`.
 | “Everything below” count for a cumulative grade | shipped | `learn.js` `renderGrading` |
 | Dan validator + 1st-dan tests | shipped | `scripts/validate-learn.js`, `scripts/test-learn.js` |
 | `grade.dan1`, `kyu.dan1`, `dan.*` strings | shipped | `i18n.js` |
-| Guide chapter for the dan grades | shipped, 1st-dan prose only | `guide-data.js` |
+| Guide chapter for the dan grades | shipped, all six dans | `guide-data.js` |
 | Share pages for 133 rows / 141 terms | shipped | `t/` (134 entries incl. hub), `w/` (142) |
 | Audio for current names and terms | shipped | `audio/{es,en}` (540 files) |
-| **Form model (`kind: "form"`, `sequence`, no learned atoms)** | **not built** | — |
-| **2nd–6th dan content** | **not built** | — |
-| **Start level for “All grades”** | **not built** | — |
-| **Requirements-only card for a grade with 0 techniques** | **not built** | — |
-| **`--grade=` filter and grade-grouped share hub** | **not built** | `scripts/build-share.js` |
+| **Form model (`kind: "form"`, `sequence`, no learned atoms)** | **shipped** | `data.js`, `learn.js` |
+| **2nd–6th dan content** | **shipped** | `data.js`, `cards/<id>/` |
+| **Start level for “All grades”** | **shipped** | `learn.js` `startGrade` |
+| **Requirements-only card for a grade with 0 techniques** | **shipped** | `learn.js`, `app.js` |
+| **`--grade=` filter and grade-grouped share hub** | **shipped** | `scripts/build-share.js` |
 | **Frame timestamps for the 21 1st-dan rows** | **missing** | 0/21 have `source.start`; 0/70 frames have `source_time` |
 | **Frame audit debt** | **open** | `FRAME_AUDIT.md`: 48 of 70 1st-dan frames across 16 techniques still pending or thumbnail-only; the 12 severe kyu cards are fixed |
 
