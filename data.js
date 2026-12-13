@@ -11831,22 +11831,17 @@ window.ATLAS_DATA = {
         {
           "src": "cards/katame.kubi-kansetsu/01.jpg",
           "phase": "Grip",
-          "source_time": 5
+          "source_time": 11.4
         },
         {
           "src": "cards/katame.kubi-kansetsu/02.jpg",
           "phase": "Control",
-          "source_time": 12
+          "source_time": 13.2
         },
         {
           "src": "cards/katame.kubi-kansetsu/03.jpg",
           "phase": "Lock",
-          "source_time": 20
-        },
-        {
-          "src": "cards/katame.kubi-kansetsu/04.jpg",
-          "phase": "Release",
-          "source_time": 28
+          "source_time": 14.9
         }
       ],
       "views": 0,
@@ -12729,18 +12724,13 @@ window.ATLAS_DATA = {
         },
         {
           "src": "cards/nage.ude-kime-nage/02.jpg",
-          "phase": "Control",
-          "source_time": 70
+          "phase": "Throw",
+          "source_time": 104
         },
         {
           "src": "cards/nage.ude-kime-nage/03.jpg",
-          "phase": "Lock",
-          "source_time": 105
-        },
-        {
-          "src": "cards/nage.ude-kime-nage/04.jpg",
-          "phase": "Throw",
-          "source_time": 145
+          "phase": "Finish",
+          "source_time": 156
         }
       ],
       "views": 0,

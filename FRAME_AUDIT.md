@@ -133,7 +133,7 @@ angles. If two frames are interchangeable, one of them is not doing any work.
 
 ## Dan pass — 2026-12-13
 
-**Scope:** the 1st-dan frame debt and the 2nd–6th dan cards: 730 frames
+**Scope:** the 1st-dan frame debt and the 2nd–6th dan cards: 728 frames
 across 184 rows (177 named techniques and 7 forms).
 
 The 1st-dan debt is closed. The atemi, uke, osae, shime and katame cards and
