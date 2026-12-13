@@ -718,10 +718,11 @@ group("Proof (reading unseen names)", () => {
     store.termMastery[sense.id] = { recognize: 3, produce: 3, hear: 3 };
   });
   const readable = Core.readableNames(Core.PACK, store, 2);
+  const named = Core.PACK.techniques.filter((tech) => tech.kind !== "form");
   ok(
     "knowing every word makes every name readable",
-    readable.length === Core.PACK.techniques.length,
-    readable.length + "/" + Core.PACK.techniques.length
+    readable.length === named.length,
+    readable.length + "/" + named.length
   );
 
   const q = Core.buildProofQueue(Core.PACK, store, { grade: "all", rng: seeded(3), lang: "en" });
@@ -766,6 +767,163 @@ group("Belt checkpoint", () => {
   );
   ok("a checkpoint has a pass mark", exam.passMark > 0 && exam.passMark <= 1, String(exam.passMark));
   ok("a checkpoint is not open-ended", exam.open === false);
+});
+
+/* ---------------- first dan ---------------- */
+
+group("First dan", () => {
+  const grade = Core.PACK.grades.find((g) => g.id === "dan1");
+  ok("the first dan exists", Boolean(grade));
+  ok("the first dan is black", grade && grade.belt === "Black");
+  ok("the first dan has stripes", grade && grade.stripes === 1);
+  const danTechs = Core.PACK.techniques.filter((t) => t.gradeId === "dan1");
+  ok("the first dan has techniques", danTechs.length === 21, String(danTechs.length));
+  ok("every first-dan technique has frames", danTechs.every((t) => t.media.length > 0));
+  ok("every first-dan technique has a source", danTechs.every((t) => t.source && t.source.url));
+  ok(
+    "the starter set is still kyu-only",
+    !(Core.PACK.starter.techniqueIds || []).some((id) => {
+      const tech = Core.PACK.techById[id];
+      return tech && tech.gradeId === "dan1";
+    })
+  );
+  const store = Core.createStore(Core.PACK.id);
+  const q = Core.buildQueue(Core.PACK, store, {
+    minutes: 10,
+    grade: "dan1",
+    rng: seeded(19),
+    today: "2026-01-01"
+  });
+  ok("a first-dan lesson has items", q.items.length > 0, String(q.items.length));
+  ok(
+    "a first-dan lesson stays in the first dan",
+    q.items.every((item) => !item.techId || item.termId || Core.PACK.techById[item.techId].gradeId === "dan1")
+  );
+  const exam = Core.buildExamQueue(Core.PACK, store, {
+    grade: "dan1",
+    rng: seeded(23),
+    lang: "en"
+  });
+  ok("a first-dan checkpoint has items", exam.items.length > 0, String(exam.items.length));
+  ok(
+    "a first-dan checkpoint stays in the first dan",
+    exam.items.every((item) => !item.techId || item.termId || Core.PACK.techById[item.techId].gradeId === "dan1")
+  );
+});
+
+/* ---------------- dan ladder ---------------- */
+
+const DAN_COUNTS = {
+  dan2: { techniques: 10, forms: 2 },
+  dan3: { techniques: 14, forms: 2 },
+  dan4: { techniques: 12, forms: 1 },
+  dan5: { techniques: 8, forms: 1 },
+  dan6: { techniques: 0, forms: 1 }
+};
+
+group("Dan grades", () => {
+  Object.keys(DAN_COUNTS).forEach((id) => {
+    const grade = Core.PACK.grades.find((g) => g.id === id);
+    if (!grade) return;
+    const counts = DAN_COUNTS[id];
+    ok("the " + id + " grade exists", Boolean(grade));
+    ok("the " + id + " is black", grade && grade.belt === "Black");
+    ok("the " + id + " is cumulative", grade && grade.cumulative === true);
+    const rows = Core.PACK.techniques.filter((t) => t.gradeId === id);
+    const names = rows.filter((t) => t.kind === "technique");
+    const forms = rows.filter((t) => t.kind === "form");
+    ok("the " + id + " has the right named count", names.length === counts.techniques, names.length + " vs " + counts.techniques);
+    ok("the " + id + " has the right form count", forms.length === counts.forms, forms.length + " vs " + counts.forms);
+    ok("every " + id + " row has frames", rows.every((t) => t.media.length > 0));
+    ok("every " + id + " row has a source", rows.every((t) => t.source && t.source.url));
+  });
+});
+
+group("Forms", () => {
+  const forms = Core.PACK.techniques.filter((t) => t.kind === "form");
+  if (!forms.length) return;
+  ok("forms exist", forms.length === 7, String(forms.length));
+  ok("forms have no parts", forms.every((t) => t.parts.length === 0));
+  ok("forms have a sequence", forms.every((t) => t.sequence.length > 0));
+  const form = forms.find((t) => t.id === "kata.ude-ate-jitsu-no-kata");
+  ok("the ude-ate form has eight steps", form && form.sequence.length === 8, form ? String(form.sequence.length) : "none");
+  const rng = seeded(31);
+  const nameItem = Core.makeBuildItem(Core.PACK, form, rng, "en");
+  ok("a form cannot build a name", nameItem === null);
+  const proof = Core.buildProofQueue(Core.PACK, Core.createStore(Core.PACK.id), {
+    grade: "dan2",
+    rng: seeded(32),
+    lang: "en"
+  });
+  ok("forms never enter the proof queue", proof.items.every((item) => item.techId !== form.id));
+  const lesson = Core.buildQueue(Core.PACK, Core.createStore(Core.PACK.id), {
+    minutes: 10,
+    grade: "dan2",
+    rng: seeded(33),
+    lang: "en"
+  });
+  ok(
+    "a dan2 lesson can ask a form sequence, not a form name",
+    lesson.items.some((item) => item.kind === "step_next" && item.techId === form.id) &&
+      !lesson.items.some((item) => (item.kind === "build_name" || item.kind === "decode_name") && item.techId === form.id)
+  );
+});
+
+group("Cumulative grading", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const third = Core.PACK.grades.find((g) => g.id === "dan3");
+  if (!third) return;
+  const below = Core.PACK.techniques.filter((tech) => {
+    const grade = Core.PACK.grades.find((g) => g.id === tech.gradeId);
+    return grade && grade.order < third.order;
+  });
+  ok("a third-dan candidate has everything below", below.length >= 133 + 12, String(below.length));
+  ok(
+    "the below pool includes the kyus and the first two dan",
+    below.some((tech) => tech.gradeId === "5th") &&
+      below.some((tech) => tech.gradeId === "dan1") &&
+      below.some((tech) => tech.gradeId === "dan2")
+  );
+});
+
+group("Sixth dan and start level", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const grade = Core.PACK.grades.find((g) => g.id === "dan6");
+  if (!grade) return;
+  ok("the sixth dan exists", Boolean(grade));
+  const rows = Core.PACK.techniques.filter((tech) => tech.gradeId === "dan6");
+  ok("the sixth dan has no named techniques", rows.filter((tech) => tech.kind === "technique").length === 0);
+  ok("the sixth dan has one form", rows.filter((tech) => tech.kind === "form").length === 1);
+  const lesson = Core.buildQueue(Core.PACK, store, {
+    minutes: 10,
+    grade: "dan6",
+    rng: seeded(41),
+    lang: "en"
+  });
+  ok("a sixth-dan lesson is not empty", lesson.items.length > 0, String(lesson.items.length));
+  ok(
+    "a sixth-dan lesson teaches the form words and sequence",
+    lesson.items.some((item) => item.kind === "teach_term") &&
+      lesson.items.some((item) => item.kind === "step_next")
+  );
+  const exam = Core.buildExamQueue(Core.PACK, store, {
+    grade: "dan6",
+    rng: seeded(42),
+    lang: "en"
+  });
+  ok("a sixth-dan checkpoint is not empty", exam.items.length >= 6, String(exam.items.length));
+  const fresh = Core.createStore(Core.PACK.id);
+  ok("all grades starts at the first grade for a new profile", Core.startGrade(Core.PACK, fresh) === Core.PACK.grades[0].id);
+  const kyu = Core.buildQueue(Core.PACK, fresh, {
+    minutes: 10,
+    grade: "5th",
+    rng: seeded(43),
+    lang: "en"
+  });
+  ok(
+    "a kyu lesson never contains a dan row",
+    kyu.items.every((item) => !item.techId || !/^dan/.test((Core.PACK.techById[item.techId] || {}).gradeId || ""))
+  );
 });
 
 /* ---------------- short sessions still close ---------------- */

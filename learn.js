@@ -217,6 +217,9 @@
   }
 
   function parseParts(tech, glossary, termById, extra) {
+    /* A form is a sequence, not a noun compound. Its `literal` is display-only:
+       it must never become learned atoms or enter the name/proof/speed pools. */
+    if (tech && tech.kind === "form") return [];
     if (Array.isArray(tech.parts) && tech.parts.length) {
       return tech.parts.map((part) => {
         const term = termById[part.termId] || {
@@ -364,6 +367,13 @@
       return {
         id: tech.id,
         name: tech.japanese,
+        literal: tech.literal || "",
+        kind: tech.kind || "technique",
+        sequence: Array.isArray(tech.sequence) ? tech.sequence.slice() : [],
+        examChoiceGroup: tech.examChoiceGroup || null,
+        aliases: Array.isArray(tech.aliases) ? tech.aliases.slice() : [],
+        examinedAt: Array.isArray(tech.examinedAt) ? tech.examinedAt.slice() : [],
+        syllabusGroup: tech.syllabusGroup || tech.category || null,
         translation: { en: tech.translation || "", es: tech.translation_es || tech.translation || "" },
         gradeId: tech.grade_id || null,
         categoryId: tech.category || null,
@@ -458,6 +468,13 @@
       return {
         id: tech.id || slug(tech.name),
         name: tech.name,
+        literal: tech.literal || "",
+        kind: tech.kind || "technique",
+        sequence: Array.isArray(tech.sequence) ? tech.sequence.slice() : [],
+        examChoiceGroup: tech.examChoiceGroup || null,
+        aliases: Array.isArray(tech.aliases) ? tech.aliases.slice() : [],
+        examinedAt: Array.isArray(tech.examinedAt) ? tech.examinedAt.slice() : [],
+        syllabusGroup: tech.syllabusGroup || tech.categoryId || null,
         translation: normText(tech.translation),
         gradeId: tech.gradeId || null,
         categoryId: tech.categoryId || null,
@@ -1676,6 +1693,7 @@
     const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
     const techPool = pack.techniques.filter(
       (tech) =>
+        tech.kind !== "form" &&
         (start ? starterTechs.has(tech.id) : grade === "all" || tech.gradeId === grade) &&
         tech.media.length &&
         tech.parts.length >= 2
@@ -1754,7 +1772,20 @@
      the text on the card into retrieval: what comes next, which step belongs,
      and which error is the real one. They grade the fourth mastery strand. */
 
+  function sequenceStep(step, lang) {
+    if (!step) return "";
+    const attack = lang === "es" && step.attack_es ? step.attack_es : step.attack;
+    const defence = lang === "es" && step.defence_es ? step.defence_es : step.defence;
+    const note = lang === "es" && step.note_es ? step.note_es : step.note;
+    const head = [attack, defence].filter(Boolean).join(" → ");
+    const body = note ? head + " (" + note + ")" : head;
+    return step.n ? step.n + " · " + body : body;
+  }
+
   function stepsOf(tech, lang) {
+    if (tech && tech.kind === "form" && Array.isArray(tech.sequence) && tech.sequence.length) {
+      return tech.sequence.map((step) => sequenceStep(step, lang)).filter(Boolean);
+    }
     const list = (tech && tech.keyPoints) || {};
     const steps = list[lang] || list.en || [];
     return Array.isArray(steps) ? steps.filter(Boolean) : [];
@@ -1814,10 +1845,12 @@
   /* "What comes next?" — the sequence item. It uses the full step sentences, so
      it needs no extra content; the alternatives are a later step from the same
      technique and a step from its contrast partner. */
-  function makeStepNext(pack, tech, rng, lang) {
+  function makeStepNext(pack, tech, rng, lang, forcedIndex) {
     const steps = stepsOf(tech, lang);
     if (steps.length < 3) return null;
-    const index = Math.floor((rng || Math.random)() * (steps.length - 1));
+    const index = forcedIndex != null
+      ? Math.max(0, Math.min(forcedIndex, steps.length - 2))
+      : Math.floor((rng || Math.random)() * (steps.length - 1));
     const current = steps[index];
     const next = steps[index + 1];
     const partner = stepPartner(pack, tech, lang);
@@ -1971,8 +2004,16 @@
     const count = opts.count || 5;
     const techPool = pack.techniques.filter(
       (tech) =>
-        (grade === "all" || tech.gradeId === grade) && tech.media.length && tech.parts.length >= 2
+        tech.kind !== "form" &&
+        (grade === "all" || tech.gradeId === grade) &&
+        tech.media.length &&
+        tech.parts.length >= 2
     );
+    const formPool = grade !== "all"
+      ? pack.techniques.filter(
+          (tech) => tech.kind === "form" && tech.gradeId === grade && tech.sequence.length
+        )
+      : [];
     const techIds = new Set(techPool.map((tech) => tech.id));
     const sensePool = pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
     const items = [];
@@ -1986,6 +2027,12 @@
         const apply = makeApplyItem(pack, tech, rng, lang, store);
         if (apply) items.push(apply);
       });
+    /* A form checkpoint asks the sequence, not the noun compound. */
+    formPool.forEach((form) => {
+      const frame = makeTechItem(pack, form, "frame_name", rng, lang);
+      if (frame) items.push(frame);
+      formSequenceItems(pack, form, rng, lang, Math.max(6, count)).forEach((item) => items.push(item));
+    });
     shuffle(sensePool, rng)
       .slice(0, count)
       .forEach((sense) => {
@@ -2005,8 +2052,67 @@
     };
   }
 
-  function makeItem(pack, target, kind, rng, lang) {
-    if (kind === "teach_term") return makeTeachTerm(pack, target);
+  /* A form is not a name; it may still teach the words in its title and ask
+     the next step of its sequence. These helpers are only called when a grade
+     is explicitly selected, so a kyu lesson can never pull in a dan form. */
+  function formWordSenses(pack, form) {
+    const literal = String(form.literal || "");
+    const out = [];
+    literal.split("+").forEach((raw) => {
+      const match = raw.trim().match(/^(.+?)\s*\((.+)\)$/);
+      const word = match ? match[1].trim() : raw.trim();
+      if (!word) return;
+      const key = word.toLowerCase().split("/")[0].trim();
+      const term = pack.terms.find(
+        (entry) =>
+          entry.term.toLowerCase() === key ||
+          entry.term.toLowerCase().split(/[/\s]+/).filter(Boolean).indexOf(key) >= 0
+      );
+      if (!term) return;
+      const sense = pack.senses.find((entry) => entry.id === term.id);
+      if (sense && out.indexOf(sense) < 0) out.push(sense);
+    });
+    return out;
+  }
+
+  function formSequenceItems(pack, form, rng, lang, count) {
+    const steps = stepsOf(form, lang);
+    if (steps.length < 3) return [];
+    const total = Math.min(count || 2, steps.length - 1);
+    const wanted = [];
+    for (let i = 0; i < total; i += 1) {
+      wanted.push(Math.floor((i + 0.5) * (steps.length - 1) / total));
+    }
+    const seen = new Set();
+    return wanted
+      .filter((index) => {
+        if (seen.has(index)) return false;
+        seen.add(index);
+        return true;
+      })
+      .map((index) => makeStepNext(pack, form, rng, lang, index))
+      .filter(Boolean);
+  }
+
+  /* "All grades" is a scope, not a starting level. Resolve it to the first
+     grade with unseen names, and to the first grade for a new profile. */
+  function startGrade(pack, store) {
+    if (!pack || !pack.grades || !pack.grades.length) return null;
+    const grades = pack.grades.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    const items = (store && store.items) || {};
+    const mastery = (store && store.mastery) || {};
+    const started = Object.keys(items).length > 0 || Object.keys(mastery).length > 0;
+    if (!started) return grades[0].id;
+    for (const grade of grades) {
+      const pool = pack.techniques.filter(
+        (tech) => tech.gradeId === grade.id && tech.kind !== "form"
+      );
+      if (pool.some((tech) => !items["tech:" + tech.id])) return grade.id;
+    }
+    return grades[grades.length - 1].id;
+  }
+
+  function makeItem(pack, target, kind, rng, lang) {    if (kind === "teach_term") return makeTeachTerm(pack, target);
     if (kind === "teach_tech") return makeTeachTech(pack, target);
     if (kind === "teach_rule") return makeTeachRule(pack, target);
     if (kind === "teach_orient") return makeTeachOrient(pack);
@@ -2039,7 +2145,12 @@
     const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
     const techPool = start
       ? pack.techniques.filter((tech) => starterTechs.has(tech.id))
-      : pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
+      : pack.techniques.filter(
+          (tech) => tech.kind !== "form" && (grade === "all" || tech.gradeId === grade)
+        );
+    const formPool = grade !== "all" && grade !== "start"
+      ? pack.techniques.filter((tech) => tech.kind === "form" && tech.gradeId === grade)
+      : [];
     const mediaPool = techPool.filter((tech) => tech.media && tech.media.length);
     const techIds = new Set(techPool.map((tech) => tech.id));
     const sensePool = start
@@ -2047,7 +2158,9 @@
           (sense) =>
             sense.techniques.some((id) => techIds.has(id)) || starterTerms.has(sense.termId)
         )
-      : pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
+      : pack.senses.filter(
+          (sense) => sense.techniques.some((id) => techIds.has(id))
+        );
     const dueSenses = sensePool.filter((sense) => isDue(store.items["term:" + sense.id], today));
     const dueTechs = mediaPool.filter((tech) => isDue(store.items["tech:" + tech.id], today));
     const newSenses = sensePool.filter((sense) => !store.items["term:" + sense.id]);
@@ -2369,6 +2482,23 @@
       if (contrastPool.length) addTech(contrastPool[0], "contrast_name");
     }
 
+    /* A selected grade's forms are not names: teach the words in the title,
+       then ask the sequence. Dan 6 has no other rows, so this is its lesson. */
+    if (formPool.length) {
+      phase = "words";
+      formPool.forEach((form) => {
+        formWordSenses(pack, form).slice(0, 4).forEach((sense) => {
+          addTerm(sense, "teach_term");
+          addTerm(sense, "term_meaning");
+        });
+      });
+      phase = "techniques";
+      formPool.forEach((form) => {
+        addTech(form, "teach_tech");
+        formSequenceItems(pack, form, rng, lang, 2).forEach(add);
+      });
+    }
+
     function assemble() {
       const out = [];
       ["orient", "words", "combine", "techniques", "produce", "read"].forEach((act) => {
@@ -2590,9 +2720,10 @@
 
   function validate(pack) {
     const errors = [];
-    const stats = { techniques: 0, terms: 0, senses: 0, parts: 0, contrasts: 0, families: 0, starter: 0 };
+    const stats = { techniques: 0, forms: 0, terms: 0, senses: 0, parts: 0, contrasts: 0, families: 0, starter: 0 };
     if (!pack) return { ok: false, errors: ["No pack"], stats: stats };
     stats.techniques = pack.techniques.length;
+    stats.forms = pack.techniques.filter((tech) => tech.kind === "form").length;
     stats.terms = pack.terms.length;
     stats.senses = pack.senses.length;
     stats.families = pack.families.length;
@@ -2600,7 +2731,11 @@
     pack.techniques.forEach((tech) => {
       if (ids.has(tech.id)) errors.push("duplicate technique: " + tech.id);
       ids.add(tech.id);
-      if (!tech.parts.length) errors.push("no parts: " + tech.id);
+      if (!tech.parts.length && tech.kind !== "form") errors.push("no parts: " + tech.id);
+      if (tech.kind === "form" && tech.parts.length) errors.push("form has learned atoms: " + tech.id);
+      if (tech.kind === "form" && !(tech.sequence || []).length) {
+        errors.push("form has no sequence: " + tech.id);
+      }
       tech.parts.forEach((part) => {
         stats.parts += 1;
         if (!part.termId) errors.push("no term: " + tech.id);
@@ -2675,6 +2810,11 @@
     makePredictItem: makePredictItem,
     makeContrastItem: makeContrastItem,
     makeStepNext: makeStepNext,
+    makeBuildItem: makeBuildItem,
+    makeSequenceItem: makeStepNext,
+    formWordSenses: formWordSenses,
+    formSequenceItems: formSequenceItems,
+    startGrade: startGrade,
     makeStepOdd: makeStepOdd,
     makeMistakeItem: makeMistakeItem,
     makeApplyItem: makeApplyItem,
@@ -2818,11 +2958,10 @@
      The header belt still selects the grading target; the starting-out source
      only changes what the next lesson teaches. */
   function learnGrade() {
-    return store && store.settings && store.settings.lessonSource === "start"
-      ? "start"
-      : app().getGrade
-        ? app().getGrade()
-        : "all";
+    if (store && store.settings && store.settings.lessonSource === "start") return "start";
+    const selected = app().getGrade ? app().getGrade() : "all";
+    if (selected === "all" && PACK && store) return startGrade(PACK, store) || "all";
+    return selected;
   }
 
   /* The teacher's own page: /teach. It is a real view with a way back, not a
@@ -3063,6 +3202,9 @@
       '<button type="button" class="learn-link learn-link-strong" data-learn-teach-page>' +
       esc(t("teach.nav")) +
       "</button>" +
+      '<a class="learn-link" href="./guide.html">' +
+      esc(t("guide.title")) +
+      "</a>" +
       '<button type="button" class="learn-link" data-learn-primer>' +
       esc(t("learn.howNames")) +
       "</button>" +
@@ -3101,18 +3243,38 @@
       store.settings.lessonSource === "start"
         ? firstGradeId
         : belt === "all"
-          ? firstGradeId
+          ? null
           : belt;
-    const grade = PACK.grades.find((entry) => entry.id === gradeId);
+    const grade = gradeId ? PACK.grades.find((entry) => entry.id === gradeId) : null;
     const gradeLabel = grade
       ? t("grade." + grade.id) !== "grade." + grade.id
         ? t("grade." + grade.id)
         : grade.label + " · " + grade.belt
-      : "";
+      : t("grade.all");
     const pool = gradeId
       ? PACK.techniques.filter((tech) => tech.gradeId === gradeId)
-      : [];
+      : PACK.techniques.slice();
+    const namedPool = pool.filter((tech) => tech.kind !== "form");
+    const formPool = pool.filter((tech) => tech.kind === "form");
     if (!pool.length) return "";
+    const formCount = formPool.length;
+    const nameCount = namedPool.length;
+    const belowPool =
+      grade && grade.cumulative
+        ? PACK.techniques.filter((tech) => {
+            const techGrade = PACK.grades.find((entry) => entry.id === tech.gradeId);
+            return techGrade && techGrade.order < grade.order;
+          })
+        : [];
+    const countSolid = (items) =>
+      items.reduce((total, tech) => {
+        const mastery = store.mastery[tech.id] || {};
+        return (
+          total +
+          ((mastery.read || 0) >= 2 && (mastery.see || 0) >= 2 && (mastery.apply || 0) >= 2 ? 1 : 0)
+        );
+      }, 0);
+    const belowSolid = countSolid(belowPool);
     const today = todayISO();
     let solid = 0;
     let fragile = 0;
@@ -3152,10 +3314,12 @@
     const classIds = new Set();
     lessons.forEach((lesson) => lesson.techIds.forEach((id) => classIds.add(id)));
     const inBelt = pool.filter((tech) => classIds.has(tech.id)).length;
-    const outside = Array.from(classIds).filter((id) => {
-      const tech = PACK.techById[id];
-      return tech && tech.gradeId !== gradeId;
-    }).length;
+    const outside = gradeId
+      ? Array.from(classIds).filter((id) => {
+          const tech = PACK.techById[id];
+          return tech && tech.gradeId !== gradeId;
+        }).length
+      : 0;
     const missing = pool.filter((tech) => !classIds.has(tech.id));
     const missingNames = missing.slice(0, 3).map((tech) => tech.name).join(" · ");
     const startHint =
@@ -3164,6 +3328,27 @@
           esc(t("learn.gradingFirstTarget", { grade: gradeLabel })) +
           "</p>"
         : "";
+    const requirementLines = grade && grade.requirements
+      ? grade.requirements
+          .map((requirement) => {
+            const items = (requirement.items || [])
+              .map((item) => (typeof item === "string" ? item : textOf(item, lang())))
+              .filter(Boolean)
+              .join(" · ");
+            const choice = requirement.choice === "one-of" ? " · " + t("dan.choice") : "";
+            const minutes = requirement.minutes ? " · " + t("dan.twentyMinutes", { n: requirement.minutes }) : "";
+            return '<li><b>' + esc((lang() === "es" && requirement.label_es) || requirement.label || requirement.id) + "</b>" +
+              (items ? ": " + esc(items) : "") + esc(choice + minutes) + "</li>";
+          })
+          .join("")
+      : "";
+    const requirementCard = requirementLines
+      ? '<article class="learn-grade-card"><p class="learn-grade-kicker">' +
+        esc(t("dan.requirements")) +
+        '</p><ul class="learn-grade-reqs">' +
+        requirementLines +
+        "</ul></article>"
+      : "";
     const examCard =
       '<article class="learn-grade-card">' +
       '<p class="learn-grade-kicker">' +
@@ -3175,6 +3360,14 @@
       pool.length +
       " " +
       esc(t("learn.gradingSolidLabel")) +
+      "</p>" +
+      '<p class="learn-grade-note">' +
+      esc(
+        t("dan.gradeShape", {
+          names: nameCount,
+          forms: formCount
+        })
+      ) +
       "</p>" +
       '<div class="learn-grade-bar"><i style="width:' +
       pct +
@@ -3188,6 +3381,17 @@
         })
       ) +
       "</p>" +
+      (belowPool.length
+        ? '<p class="learn-grade-note">' +
+          esc(t("dan.everythingBelow")) +
+          ": " +
+          belowSolid +
+          " / " +
+          belowPool.length +
+          " " +
+          esc(t("learn.gradingSolidLabel")) +
+          "</p>"
+        : "") +
       (nextNames
         ? '<p class="learn-grade-next">' +
           esc(t("learn.gradingNext", { names: nextNames })) +
@@ -3253,6 +3457,7 @@
       '<div class="learn-grade-grid">' +
       examCard +
       classCard +
+      requirementCard +
       "</div>" +
       "</details>"
     );
@@ -6420,6 +6625,9 @@
   global.ATLAS_LEARN = {
     renderDashboard: renderDashboard,
     onLangChange: onLangChange,
+    getStore: function () {
+      return store;
+    },
     openSession: openSession,
     openPrimer: openPrimer,
     renderTeach: renderTeach,

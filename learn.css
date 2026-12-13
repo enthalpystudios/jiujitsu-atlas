@@ -199,6 +199,7 @@
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .learn-link:hover { color: var(--accent); }
@@ -2099,3 +2100,7 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   object-fit: cover;
 }
 .learn-import-item b { flex: 1; }
+
+/* Dan grading: requirements are not machine-graded. */
+.learn-grade-reqs { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.86rem; }
+.learn-grade-reqs b { font-weight: 700; }

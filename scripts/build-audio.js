@@ -12,6 +12,7 @@
      node scripts/build-audio.js --only=o-soto-gari
      node scripts/build-audio.js --force         # redraw everything
      node scripts/build-audio.js --check         # report what is missing
+     node scripts/build-audio.js --lang=en --google-fallback  # keyless English fallback
 
    The key comes from ELEVENLABS_API_KEY or ~/.elevenlabs_key. It is never
    printed. English clips are ElevenLabs (Sarah, premade, default settings).
@@ -156,12 +157,12 @@ function requestTts(voice, text, lang) {
 /* Spanish folder: Google Translate TTS. Unofficial endpoint, no key, short
    texts only — fine for a one-off generation; the committed MP3s are the
    distribution mechanism, not the endpoint. */
-function requestGoogle(text) {
+function requestGoogle(text, lang) {
   return new Promise((resolve, reject) => {
     const query = new URLSearchParams({
       ie: "UTF-8",
       q: text,
-      tl: "es",
+      tl: lang || "es",
       client: "tw-ob",
     }).toString();
     const req = https.request(
@@ -199,7 +200,9 @@ function wait(ms) {
 
 async function render(lang, item) {
   const voice = VOICES[lang];
-  const useGoogle = lang === "es" && !ARGS["voice-es"];
+  const useGoogle =
+    (lang === "es" && !ARGS["voice-es"]) ||
+    (lang === "en" && Boolean(ARGS["google-fallback"]));
   if (!useGoogle && !voice) return { skipped: true };
   const file = clipPath(lang, item);
   if (fs.existsSync(file) && !ARGS.force) return { kept: true };
@@ -208,7 +211,7 @@ async function render(lang, item) {
     try {
       if (useGoogle) await wait(300);
       const audio = useGoogle
-        ? await requestGoogle(item.text)
+        ? await requestGoogle(item.text, lang)
         : await requestTts(voice, item.text, lang);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, audio);

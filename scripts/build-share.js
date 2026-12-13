@@ -54,7 +54,7 @@ const WITH_IMAGES = !ARGS["no-images"];
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const SIPS = fs.existsSync("/usr/bin/sips") ? "/usr/bin/sips" : null;
-/* JPEG keeps the 112 cards around 6 MB instead of 25 MB; PNG if sips is not
+/* JPEG keeps the cards around 6 MB instead of 25 MB; PNG if sips is not
    available to convert. Both are fine for link previews. */
 let IMAGE_EXT = String(ARGS.format || "jpg").replace(/^\./, "").replace(/^jpeg$/, "jpg");
 if (IMAGE_EXT === "jpg" && !SIPS) IMAGE_EXT = "png";
@@ -120,8 +120,8 @@ const UI = {
     howTitle: "Cómo se hace",
     shape: "La forma",
     watchVideo: "Mírala en vídeo",
-    openApp: "Aprende los 112 nombres",
-    openAppSub: "Los 112 nombres, en tu móvil y sin conexión",
+    openApp: "Aprende los {n} nombres",
+    openAppSub: "Los {n} nombres, en tu móvil y sin conexión",
     openCta: "Abrir la técnica",
     also: "También con",
     familyEyebrow: "La familia",
@@ -151,6 +151,14 @@ const UI = {
     speak: "Escuchar",
     correct: "¡Eso es!",
     wrong: "Casi. Mira:",
+    formKicker: "Kata · {grade}",
+    formSequence: "La secuencia",
+    formStep: "Paso",
+    formAttack: "Ataque",
+    formDefence: "Defensa",
+    formNoQuiz: "Una kata no es una técnica: se estudia por su secuencia, no por una sola imagen.",
+    formChoice: "Una de dos en el examen",
+    formSafety: "Solo con instructor cualificado y réplicas de madera.",
   },
   en: {
     brand: "Jiu-Jitsu Name Atlas",
@@ -162,8 +170,8 @@ const UI = {
     howTitle: "How it is done",
     shape: "The shape",
     watchVideo: "Watch the video",
-    openApp: "Learn all 112 names",
-    openAppSub: "All 112 names, on your phone and offline",
+    openApp: "Learn all {n} names",
+    openAppSub: "All {n} names, on your phone and offline",
     openCta: "Open the technique",
     also: "Also with",
     familyEyebrow: "The family",
@@ -193,6 +201,14 @@ const UI = {
     speak: "Listen",
     correct: "That is it!",
     wrong: "Almost. Look:",
+    formKicker: "Kata · {grade}",
+    formSequence: "The sequence",
+    formStep: "Step",
+    formAttack: "Attack",
+    formDefence: "Defence",
+    formNoQuiz: "A form is not a single technique: it is studied through its sequence, not one image.",
+    formChoice: "One of two at the exam",
+    formSafety: "With a qualified instructor and wooden replicas only.",
   },
 };
 
@@ -202,8 +218,17 @@ function main() {
   if (!TECHNIQUES.length) fail("data.js has no techniques");
   const only = ARGS.only ? String(ARGS.only).replace(/\.html$/, "") : null;
   const onlyWord = ARGS["only-word"] ? wordSlug({ term: String(ARGS["only-word"]) }) : null;
-  const list = onlyWord ? [] : only ? TECHNIQUES.filter((t) => slugOf(t) === only || t.id === only) : TECHNIQUES;
-  const words = only ? [] : onlyWord ? GLOSSARY.filter((entry) => wordSlug(entry) === onlyWord) : GLOSSARY;
+  const gradeFilter = ARGS.grade ? String(ARGS.grade) : null;
+  const graded = gradeFilter
+    ? TECHNIQUES.filter((tech) => tech.grade_id === gradeFilter)
+    : TECHNIQUES;
+  if (gradeFilter && !graded.length) fail("no technique matches --grade=" + gradeFilter);
+  const list = onlyWord ? [] : only ? graded.filter((t) => slugOf(t) === only || t.id === only) : graded;
+  const words = only || gradeFilter
+    ? []
+    : onlyWord
+      ? GLOSSARY.filter((entry) => wordSlug(entry) === onlyWord)
+      : GLOSSARY;
   if (only && !list.length) fail("no technique matches --only=" + only);
   if (onlyWord && !words.length) fail("no glossary term matches --only-word=" + ARGS["only-word"]);
 
@@ -267,8 +292,8 @@ function main() {
 
   /* The index is cheap and gives the whole set one shareable front door. It is
      only written on a full run; --only must not shrink it to one entry. */
-  if (list.length && !only) fs.writeFileSync(path.join(OUT, "index.html"), renderHub(list));
-  if (words.length && !onlyWord) fs.writeFileSync(path.join(WORD_OUT, "index.html"), renderWordHub(words));
+  if (list.length && !only && !gradeFilter) fs.writeFileSync(path.join(OUT, "index.html"), renderHub(list));
+  if (words.length && !onlyWord && !gradeFilter) fs.writeFileSync(path.join(WORD_OUT, "index.html"), renderWordHub(words));
 
   if (profile) rmrf(profile);
 
@@ -394,6 +419,8 @@ function optionsFor(tech) {
 function renderPage(tech, slug, lang) {
   const isEn = lang === "en";
   const loc = isEn ? "en" : "es";
+  const isForm = tech.kind === "form";
+  const seq = Array.isArray(tech.sequence) ? tech.sequence : [];
   /* A page lives at t/<slug>/ (es) or t/<slug>/en/ (en): the way back to the
      root, the way to a sibling, and the preview all depend on the language. */
   const base = isEn ? "../../../" : "../../";
@@ -410,8 +437,28 @@ function renderPage(tech, slug, lang) {
   const clueEs = field(tech, "translation", "es");
   const clueEn = field(tech, "translation", "en");
   const clue = isEn ? clueEn : clueEs;
-  const desc = (String(tech.japanese || "") + " — " + clue + ". " + UI[loc].kicker + ".").slice(0, 300);
+  const desc = (String(tech.japanese || "") + " — " + clue + ". " +
+    (isForm ? fill(UI[loc].formKicker, { grade: gradeLabel(tech, loc) }) : UI[loc].kicker) + ".").slice(0, 300);
   const phases = (tech.frames || []).map((f) => f.phase).filter(Boolean);
+  const seqRows = seq
+    .map((step) => {
+      const attack = isEn && step.attack_en ? step.attack_en : step.attack;
+      const defence = isEn && step.defence_en ? step.defence_en : step.defence;
+      const note = isEn && step.note_en ? step.note_en : step.note;
+      return '<li><span class="seq-n">' + esc(String(step.n)) + "</span><span><b>" + esc(attack || "") +
+        "</b> → " + esc(defence || "") + (note ? ' <i class="seq-note">' + esc(note) + "</i>" : "") + "</span></li>";
+    })
+    .join("");
+  const sequenceCard = isForm
+    ? '<section class="card" id="sequence"><h2><span class="es-only">' + esc(UI.es.formSequence) +
+      '</span><span class="en-only">' + esc(UI.en.formSequence) + "</span>" +
+      (tech.examChoiceGroup
+        ? ' <span class="badge ghost"><span class="es-only">' + esc(UI.es.formChoice) + '</span><span class="en-only">' + esc(UI.en.formChoice) + "</span></span>"
+        : "") +
+      '</h2><ol class="form-seq">' + seqRows + "</ol>" +
+      '<p class="hint"><span class="es-only">' + esc(UI.es.formNoQuiz) + '</span><span class="en-only">' + esc(UI.en.formNoQuiz) + "</span></p>" +
+      '<p class="hint"><span class="es-only">' + esc(UI.es.formSafety) + '</span><span class="en-only">' + esc(UI.en.formSafety) + "</span></p></section>\n"
+    : "";
 
   const atomRows = parts
     .map((a) => {
@@ -576,12 +623,14 @@ function renderPage(tech, slug, lang) {
     peersHtml +
     "</section>\n" +
 
-    '<section class="card quiz" id="quiz">' +
-    '<h2><span class="es-only">' + esc(UI.es.guessTitle) + '</span><span class="en-only">' + esc(UI.en.guessTitle) + "</span></h2>" +
-    '<p class="hint"><span class="es-only">' + esc(UI.es.guessHint) + '</span><span class="en-only">' + esc(UI.en.guessHint) + "</span></p>" +
-    '<div class="opts">' + optionHtml + "</div>" +
-    '<p class="verdict" id="verdict" aria-live="polite"></p>' +
-    "</section>\n" +
+    (isForm
+      ? sequenceCard
+      : '<section class="card quiz" id="quiz">' +
+        '<h2><span class="es-only">' + esc(UI.es.guessTitle) + '</span><span class="en-only">' + esc(UI.en.guessTitle) + "</span></h2>" +
+        '<p class="hint"><span class="es-only">' + esc(UI.es.guessHint) + '</span><span class="en-only">' + esc(UI.en.guessHint) + "</span></p>" +
+        '<div class="opts">' + optionHtml + "</div>" +
+        '<p class="verdict" id="verdict" aria-live="polite"></p>' +
+        "</section>\n") +
 
     '<section class="card" id="words">' +
     '<h2><span class="es-only">' + esc(UI.es.words) + '</span><span class="en-only">' + esc(UI.en.words) + "</span></h2>" +
@@ -599,8 +648,8 @@ function renderPage(tech, slug, lang) {
 
     videoSection +
     '<section class="band" style="--cat:' + esc(cat.color) + '">' +
-    '<h2><span class="es-only">' + esc(UI.es.openApp) + '</span><span class="en-only">' + esc(UI.en.openApp) + "</span></h2>" +
-    '<p class="band-sub"><span class="es-only">' + esc(UI.es.openAppSub) + '</span><span class="en-only">' + esc(UI.en.openAppSub) + "</span></p>" +
+    '<h2><span class="es-only">' + esc(fill(UI.es.openApp, { n: DATA.techniques.length })) + '</span><span class="en-only">' + esc(fill(UI.en.openApp, { n: DATA.techniques.length })) + "</span></h2>" +
+    '<p class="band-sub"><span class="es-only">' + esc(fill(UI.es.openAppSub, { n: DATA.techniques.length })) + '</span><span class="en-only">' + esc(fill(UI.en.openAppSub, { n: DATA.techniques.length })) + "</span></p>" +
     /* New tab, so the shared page stays put behind the app: closing the app
        returns the reader exactly where they were. */
     '<a class="cta" href="' + esc(appDeep + "&lang=" + loc + appHash) + '" data-app="' + esc(appDeep) + '" data-app-hash="' + esc(appHash) + '" target="_blank" rel="noopener"><span class="es-only">' + esc(UI.es.openCta) + '</span><span class="en-only">' + esc(UI.en.openCta) + "</span> ↗</a>" +
@@ -619,7 +668,7 @@ function renderPage(tech, slug, lang) {
     '<p><span class="es-only">' + esc(UI.es.private) + '</span><span class="en-only">' + esc(UI.en.private) + "</span></p>" +
     "</footer>\n" +
 
-    "<script>\n" + clientJs(tech.japanese, { quiz: true, audioBase: base + "audio/" }) + "</script>\n" +
+    "<script>\n" + clientJs(tech.japanese, { quiz: !isForm, audioBase: base + "audio/" }) + "</script>\n" +
     "</body>\n</html>\n"
   );
 }
@@ -627,18 +676,34 @@ function renderPage(tech, slug, lang) {
 /* ------------------------------------------------------------- hub render */
 
 function renderHub(list) {
-  const groups = {};
+  const gradeOrder = {};
+  (DATA.grades || []).forEach((grade) => {
+    gradeOrder[grade.id] = grade.order || 0;
+  });
+  const grades = {};
   for (const t of list) {
-    const id = t.category || "other";
-    (groups[id] = groups[id] || []).push(t);
+    const id = t.grade_id || "other";
+    (grades[id] = grades[id] || []).push(t);
   }
-  const sections = (DATA.categories || [])
-    .filter((c) => groups[c.id])
-    .map((c) => {
-      const items = groups[c.id]
-        .map((t) => '<li><a href="./' + slugOf(t) + '/"><b>' + esc(t.japanese) + '</b> <span>' + esc(stripTags(t.translation_es || t.translation || "")) + "</span></a></li>")
+  const gradeName = (id) => {
+    const grade = (DATA.grades || []).find((entry) => entry.id === id);
+    if (!grade) return id;
+    return (I18N.es && I18N.es["grade." + grade.id]) || grade.label + " · " + grade.belt;
+  };
+  const sections = Object.keys(grades)
+    .sort((a, b) => (gradeOrder[a] || 99) - (gradeOrder[b] || 99))
+    .map((gradeId) => {
+      const items = grades[gradeId]
+        .slice()
+        .sort((a, b) => (a.order || 0) - (b.order || 0))
+        .map((t) => {
+          const form = t.kind === "form";
+          return '<li><a href="./' + slugOf(t) + '/"><b>' + esc(t.japanese) + (form ? " · Kata" : "") +
+            '</b> <span>' + esc(stripTags(t.translation_es || t.translation || "")) + "</span></a></li>";
+        })
         .join("");
-      return '<section class="hub-sec"><h2><span class="hub-dot" style="background:' + esc(c.color) + '"></span>' + esc(c.name) + "</h2><ul>" + items + "</ul></section>";
+      return '<section class="hub-sec"><h2><span class="hub-dot" style="background:#1c1c1c"></span>' +
+        esc(gradeName(gradeId)) + ' <span class="hub-n">' + grades[gradeId].length + "</span></h2><ul>" + items + "</ul></section>";
     })
     .join("");
 
@@ -881,12 +946,23 @@ function renderWordHub(list) {
 function renderOg(tech, lang) {
   const isEn = lang === "en";
   const loc = isEn ? "en" : "es";
+  const isForm = tech.kind === "form";
   const cat = CATEGORY[tech.category] || { name: "", color: "#a41b12", kanji: "" };
   const parts = atoms(tech, isEn ? "en" : "es");
-  const chips = parts
-    .map((a) => '<span class="chip"><b>' + esc(a.word) + "</b> " + esc(a.meaning) + "</span>")
-    .join('<span class="dot">·</span>');
+  const grade = (DATA.grades || []).find((entry) => entry.id === tech.grade_id);
+  const stripes = grade && grade.stripes
+    ? '<span class="stripes">' + Array.from({ length: grade.stripes }, () => "<i></i>").join("") + "</span>"
+    : "";
+  const chips = isForm
+    ? '<span class="chip"><b>' + esc((tech.sequence || []).length + " " + (isEn ? "steps" : "pasos")) + "</b> " +
+      esc(tech.examChoiceGroup ? (isEn ? "one of two at the exam" : "una de dos en el examen") : (isEn ? "complete" : "completa")) + "</span>"
+    : parts
+        .map((a) => '<span class="chip"><b>' + esc(a.word) + "</b> " + esc(a.meaning) + "</span>")
+        .join('<span class="dot">·</span>');
   const trans = field(tech, "translation", loc);
+  const kicker = isForm
+    ? fill(UI[loc].formKicker, { grade: gradeLabel(tech, loc) })
+    : UI[loc].brand + " · " + cat.name;
   return (
     "<!doctype html><meta charset=\"utf-8\"><style>\n" +
     "*{margin:0;box-sizing:border-box}\n" +
@@ -899,18 +975,20 @@ function renderOg(tech, lang) {
     ".dot-l{width:14px;height:14px;border-radius:50%;background:" + esc(cat.color) + "}\n" +
     ".kicker{font-size:20px;letter-spacing:.32em;text-transform:uppercase;color:#b0aaa0}\n" +
     ".mid{margin-top:auto;margin-bottom:auto;z-index:1}\n" +
-    "h1{font-size:120px;line-height:1.02;font-weight:800;letter-spacing:-.02em}\n" +
+    "h1{font-size:110px;line-height:1.02;font-weight:800;letter-spacing:-.02em}\n" +
     ".tr{font-size:40px;color:" + esc(cat.color) + ";font-weight:600;margin-top:18px}\n" +
     ".chips{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-top:34px;font-size:30px;color:#d8d3c9}\n" +
     ".chip b{color:#fff;font-weight:800}\n" +
     ".dot{color:#6e6e6e}\n" +
     ".bot{display:flex;justify-content:space-between;align-items:center;z-index:1;color:#8a847a;font-size:24px;letter-spacing:.06em}\n" +
     ".bot b{color:#f2efe8}\n" +
+    ".stripes{display:inline-flex;gap:5px;margin-left:14px;vertical-align:middle}\n" +
+    ".stripes i{display:block;width:8px;height:26px;border-radius:2px;background:#f2efe8;opacity:.9}\n" +
     "</style>\n" +
     '<div class="wash"></div><div class="kanji">' + esc(cat.kanji || "") + "</div>" +
-    '<div class="top"><span class="dot-l"></span><span class="kicker">' + esc(UI[loc].brand) + " · " + esc(cat.name) + "</span></div>" +
+    '<div class="top"><span class="dot-l"></span><span class="kicker">' + esc(kicker) + "</span></div>" +
     '<div class="mid"><h1>' + esc(tech.japanese) + '</h1><div class="tr">' + esc(trans) + '</div><div class="chips">' + chips + "</div></div>" +
-    '<div class="bot"><span>' + esc(gradeLabel(tech, loc)) + '</span><span>' + esc(UI[loc].openAppSub) + "</span></div>"
+    '<div class="bot"><span>' + esc(gradeLabel(tech, loc)) + stripes + "</span><span>" + esc(fill(UI[loc].openAppSub, { n: DATA.techniques.length })) + "</span></div>"
   );
 }
 
@@ -1048,6 +1126,10 @@ function pageCss(accent) {
     ".shape ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;counter-reset:s}\n" +
     ".shape li{counter-increment:s;font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;display:inline-flex;align-items:center;gap:7px;color:var(--soft)}\n" +
     ".shape li::before{content:counter(s);display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--cat);color:#fff;font-size:11px;font-weight:700}\n" +
+    ".form-seq{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:8px}\n" +
+    ".form-seq li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px}\n" +
+    ".seq-n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}\n" +
+    ".seq-note{display:block;color:var(--muted);font-size:13px;margin-top:2px}\n" +
     ".band{margin-top:18px;padding:26px 22px;border-radius:var(--radius);color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--cat) 92%,#000),color-mix(in srgb,var(--cat) 62%,#000));box-shadow:var(--shadow)}\n" +
     ".band h2{color:#fff}\n" +
     ".band-sub{color:rgba(255,255,255,.82);font-size:14px;margin:0 0 16px}\n" +
@@ -1079,6 +1161,7 @@ function hubCss() {
     ".hub-sec{margin:22px 0}\n" +
     ".hub-sec h2{font-size:15px;display:flex;align-items:center;gap:9px;color:#5d5d5d}\n" +
     ".hub-dot{width:11px;height:11px;border-radius:50%;display:inline-block}\n" +
+    ".hub-n{font-size:12px;color:#8a847a;font-weight:500}\n" +
     ".hub-sec ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}\n" +
     ".hub-sec a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;padding:9px 12px;border-radius:10px;background:rgba(128,128,128,.09);font-size:14px}\n" +
     ".hub-sec a span{color:#8a847a;font-size:12.5px;text-align:right}\n" +
@@ -1121,7 +1204,7 @@ function clientJs(title, options) {
   const quiz = opts.quiz
     ? [
         "  var quiz=document.getElementById('quiz');",
-        "  quiz.addEventListener('click',function(ev){",
+        "  if(quiz) quiz.addEventListener('click',function(ev){",
         "    var btn=ev.target.closest('.opt'); if(!btn) return;",
         "    var good=btn.getAttribute('data-correct')==='1';",
         "    var o=quiz.querySelectorAll('.opt');",

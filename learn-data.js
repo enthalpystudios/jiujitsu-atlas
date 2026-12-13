@@ -4,7 +4,7 @@
    A second martial art only needs its own data.js + a file like this one. */
 window.ATLAS_LEARN_DATA = {
   packId: "rfejyda-jiujitsu",
-  version: 1,
+  version: 2,
 
   /* Families are the last meaningful atom of a name. The engine assigns a
      technique to the family of its last part when that term is listed here;
@@ -24,7 +24,9 @@ window.ATLAS_LEARN_DATA = {
     { id: "geri", termId: "geri", name: "Geri", meaning: { en: "Kick", es: "Patada" } },
     { id: "uchi", termId: "uchi", name: "Uchi", meaning: { en: "Strike / inside", es: "Golpe / interior" } },
     { id: "dachi", termId: "dachi", name: "Dachi", meaning: { en: "Stance", es: "Posición" } },
-    { id: "kansetsu", termId: "kansetsu", name: "Kansetsu", meaning: { en: "Joint", es: "Articulación" } }
+    { id: "kansetsu", termId: "kansetsu", name: "Kansetsu", meaning: { en: "Joint", es: "Articulación" } },
+    { id: "nukite", termId: "nukite", name: "Nukite", meaning: { en: "Spear hand", es: "Mano en lanza" } },
+    { id: "ken", termId: "ken", name: "Ken", meaning: { en: "Fist", es: "Puño" } }
   ],
 
   /* The patterns the app can use as cloze frames. Examples must be real
@@ -393,7 +395,307 @@ window.ATLAS_LEARN_DATA = {
       }
     },
     mawari: { mnemonic: { en: "Turning around.", es: "Girando." }, definition: { en: "Turning around.", es: "Girando." } },
-    mawashi: { mnemonic: { en: "Circular, like a roundhouse.", es: "Circular, como un giro." }, definition: { en: "Circular, like a roundhouse.", es: "Circular, como un giro." } }
+    mawashi: { mnemonic: { en: "Circular, like a roundhouse.", es: "Circular, como un giro." }, definition: { en: "Circular, like a roundhouse.", es: "Circular, como un giro." } },
+
+    atama: {
+      mnemonic: { en: "The head — the flat forehead is the tool, not the crown.", es: "La cabeza: la frente plana es la herramienta, no la coronilla." },
+      definition: { en: "The head. In atama waza it is the striking surface, driven by the legs and hips.", es: "La cabeza. En atama waza es la superficie de golpeo, impulsada por piernas y cadera." }
+    },
+    ippon: {
+      mnemonic: { en: "One — one finger, one knuckle, one point.", es: "Uno: un dedo, un nudillo, un punto." },
+      definition: { en: "One, in the long Japanese count. It counts the finger in ippon nukite and the knuckle in ippon ken.", es: "Uno, en la cuenta larga japonesa. Cuenta el dedo en ippon nukite y el nudillo en ippon ken." },
+      confusedWith: ["nihon", "yonhon"]
+    },
+    nihon: {
+      mnemonic: { en: "Two fingers.", es: "Dos dedos." },
+      definition: { en: "Two, in the long count. Nihon nukite uses the index and middle fingers.", es: "Dos, en la cuenta larga. Nihon nukite usa índice y medio." },
+      confusedWith: ["ippon", "yonhon"]
+    },
+    yonhon: {
+      mnemonic: { en: "Four fingers — the whole spear hand.", es: "Cuatro dedos: la mano en lanza completa." },
+      definition: { en: "Four, in the long count. Yonhon nukite uses the four fingers together.", es: "Cuatro, en la cuenta larga. Yonhon nukite usa los cuatro dedos juntos." },
+      confusedWith: ["ippon", "nihon"]
+    },
+    nukite: {
+      mnemonic: { en: "A spear hand: fingers straight, hand braced.", es: "Mano en lanza: dedos rectos, mano reforzada." },
+      definition: { en: "A spear hand. The fingers strike straight and the hand is braced; the count word says how many fingers.", es: "Mano en lanza. Los dedos golpean rectos y la mano va reforzada; la palabra de cuenta dice cuántos dedos." },
+      confusedWith: ["ken"]
+    },
+    hira: {
+      mnemonic: { en: "Flat — a flat fist.", es: "Plano: un puño plano." },
+      definition: { en: "Flat. Hiraken is the flat fist, striking with the ridge of the first knuckles.", es: "Plano. Hiraken es el puño plano, que golpea con la línea de los primeros nudillos." }
+    },
+    nakadaka: {
+      mnemonic: { en: "The middle knuckle raised.", es: "El nudillo medio elevado." },
+      definition: { en: "Middle raised. Nakadaka ippon ken puts the middle knuckle forward, braced by the thumb.", es: "Medio elevado. Nakadaka ippon ken adelanta el nudillo medio, reforzado por el pulgar." },
+      confusedWith: ["ippon"]
+    },
+    sokutei: {
+      mnemonic: { en: "The sole of the foot.", es: "La planta del pie." },
+      definition: { en: "The sole of the foot. Sokutei osae uke presses it against a low attack.", es: "La planta del pie. Sokutei osae uke la presiona contra un ataque bajo." },
+      confusedWith: ["sokuto"]
+    },
+    osae: {
+      mnemonic: { en: "Press, pin — weight, not a strike.", es: "Presión, inmovilizar: peso, no un golpe." },
+      definition: { en: "A press or pin. It is the weight in osae waza and the pressing action in sokutei/sokuto osae uke.", es: "Una presión o inmovilización. Es el peso en osae waza y la acción de presionar en sokutei/sokuto osae uke." },
+      confusedWith: ["gatame", "uke"]
+    },
+    sokuto: {
+      mnemonic: { en: "The sword edge of the foot.", es: "El canto del pie, como un sable." },
+      definition: { en: "The foot edge, the blade of the foot. Sokuto osae uke presses it against a low kick.", es: "El canto del pie, la hoja del pie. Sokuto osae uke lo presiona contra una patada baja." },
+      confusedWith: ["sokutei"]
+    },
+    sasae: {
+      mnemonic: { en: "A support that blocks.", es: "Un apoyo que bloquea." },
+      definition: { en: "Support or block. Sasae tsurikomi ashi blocks the advancing ankle while the hands lift and pull.", es: "Apoyo o bloqueo. Sasae tsurikomi ashi bloquea el tobillo que avanza mientras las manos elevan y tiran." },
+      confusedWith: ["uke"]
+    },
+    tomoe: {
+      mnemonic: { en: "A circle, like a comma turning over.", es: "Un círculo, como una coma que gira." },
+      definition: { en: "A circle or comma shape. Tomoe nage throws uke in a circle over the planted foot.", es: "Un círculo o forma de coma. Tomoe nage proyecta a uke en círculo sobre el pie apoyado." },
+      confusedWith: ["mawashi"]
+    },
+    nage: {
+      mnemonic: { en: "A throw — the whole body sends uke over.", es: "Una proyección: todo el cuerpo envía a uke por encima." },
+      definition: { en: "A throw. In tomoe nage it is the action; nage waza is the throwing family.", es: "Una proyección. En tomoe nage es la acción; nage waza es la familia de proyecciones." },
+      confusedWith: ["otoshi", "gari"]
+    },
+    te: {
+      mnemonic: { en: "The hand.", es: "La mano." },
+      definition: { en: "The hand. Kata te jime is the single-hand choke; teisho is the palm heel.", es: "La mano. Kata te jime es la estrangulación a una mano; teisho es el talón de la mano." },
+      confusedWith: ["teisho"]
+    },
+    mune: {
+      mnemonic: { en: "The chest.", es: "El pecho." },
+      definition: { en: "The chest. Mune gatame controls uke chest-to-chest.", es: "El pecho. Mune gatame controla a uke pecho contra pecho." }
+    },
+    yon: {
+      mnemonic: { en: "Four — the fourth teaching.", es: "Cuatro: la cuarta enseñanza." },
+      definition: { en: "Four. Yonkyo is the fourth teaching in the ikkyo–gokyo series.", es: "Cuatro. Yonkyo es la cuarta enseñanza de la serie ikkyo–gokyo." },
+      confusedWith: ["yonhon"]
+    },
+    "ate": {
+      kana: "あて",
+      mnemonic: { en: "The strike itself: the contact you make with the arm or leg.", es: "El golpe en sí: el contacto que haces con el brazo o la pierna." },
+      definition: { en: "The strike itself: the contact you make with the arm or leg. Atemi is the wider family of striking techniques.", es: "El golpe en sí: el contacto que haces con el brazo o la pierna. Atemi es la familia más amplia de técnicas de golpe." },
+      confusedWith: ["atemi-waza","uchi"]
+    },
+    "basami": {
+      kana: "ばさみ",
+      mnemonic: { en: "Scissors: the legs close around the body.", es: "Tijeras: las piernas se cierran alrededor del cuerpo." },
+      definition: { en: "Scissors: the legs close around the body. Kani basami is a crab-scissors throw, not a knee bar.", es: "Tijeras: las piernas se cierran alrededor del cuerpo. Kani basami es una proyección de tijera de cangrejo, no una llave de rodilla." },
+      confusedWith: ["kani"]
+    },
+    "daki": {
+      kana: "だき",
+      mnemonic: { en: "An embrace or bear hug.", es: "Un abrazo." },
+      definition: { en: "An embrace or bear hug. Daki wakare throws uke away to break it.", es: "Un abrazo. Daki wakare proyecta a uke lejos para romperlo." },
+      confusedWith: ["wakare"]
+    },
+    "fumikiri": {
+      kana: "ふみきり",
+      mnemonic: { en: "A cutting side kick with the edge of the foot.", es: "Una patada lateral de corte con el borde del pie." },
+      definition: { en: "A cutting side kick with the edge of the foot. Fumikomi stomps down; fumikiri cuts across.", es: "Una patada lateral de corte con el borde del pie. Fumikomi pisotea; fumikiri corta en diagonal." },
+      confusedWith: ["fumikomi","geri"]
+    },
+    "fumikomi": {
+      kana: "ふみこみ",
+      mnemonic: { en: "A stomping kick driven down and across.", es: "Una patada de pisotón que baja y cruza." },
+      definition: { en: "A stomping kick driven down and across. Fumikiri is the cutting version.", es: "Una patada de pisotón que baja y cruza. Fumikiri es la versión de corte." },
+      confusedWith: ["fumikiri","geri"]
+    },
+    "go": {
+      kana: "ご",
+      mnemonic: { en: "Five.", es: "Cinco." },
+      definition: { en: "Five. Gokyo is the fifth teaching; goshi is a hip, and the two sound close.", es: "Cinco. Gokyo es la quinta enseñanza; goshi es cadera, y suenan parecido." },
+      confusedWith: ["yon","goshi-koshi"]
+    },
+    "gokyo": {
+      kana: "ごきょう",
+      mnemonic: { en: "The fifth wrist lock.", es: "La quinta luxación de muñeca." },
+      definition: { en: "The fifth wrist lock. Not the Gokyo throw sets; the Tanto form uses the lock.", es: "La quinta luxación de muñeca. No son los conjuntos de proyecciones Gokyo; el kata de Tanto usa la luxación." },
+      confusedWith: ["yon","kyo"]
+    },
+    "hane": {
+      kana: "はね",
+      mnemonic: { en: "A spring.", es: "Un resorte." },
+      definition: { en: "A spring. Hane goshi snaps the leg up; it does not swing it.", es: "Un resorte. Hane goshi lanza la pierna arriba; no la balancea." },
+      confusedWith: ["harai"]
+    },
+    "hikikomi": {
+      kana: "ひきこみ",
+      mnemonic: { en: "A pull-in.", es: "Un atraer hacia dentro." },
+      definition: { en: "A pull-in. Hikikomi gaeshi pulls uke down and turns the pull into a reversal.", es: "Un atraer hacia dentro. Hikikomi gaeshi tira de uke y convierte el tirón en inversión." },
+      confusedWith: ["gaeshi"]
+    },
+    "kaiten": {
+      kana: "かいてん",
+      mnemonic: { en: "A rotation.", es: "Una rotación." },
+      definition: { en: "A rotation. Kaiten nage turns uke over rather than lifting them.", es: "Una rotación. Kaiten nage gira a uke en vez de levantarlo." },
+      confusedWith: ["guruma"]
+    },
+    "kakete": {
+      kana: "かけで",
+      mnemonic: { en: "A hooking hand: it catches and redirects the attack.", es: "Una mano que engancha: atrapa y redirige el ataque." },
+      definition: { en: "A hooking hand: it catches and redirects the attack.", es: "Una mano que engancha: atrapa y redirige el ataque." },
+      confusedWith: ["uke"]
+    },
+    "kakiwake": {
+      kana: "かきわけ",
+      mnemonic: { en: "To wedge apart.", es: "Abrir en cuña." },
+      definition: { en: "To wedge apart. Kakiwake uke opens the arms from the centre.", es: "Abrir en cuña. Kakiwake uke abre los brazos desde el centro." },
+      confusedWith: ["uke"]
+    },
+    "kani": {
+      kana: "かに",
+      mnemonic: { en: "A crab.", es: "Un cangrejo." },
+      definition: { en: "A crab. Kani basami scissors the legs around the body.", es: "Un cangrejo. Kani basami tijerea las piernas alrededor del cuerpo." },
+      confusedWith: ["basami"]
+    },
+    "kibishu": {
+      kana: "きびしゅ",
+      mnemonic: { en: "The heel.", es: "El talón." },
+      definition: { en: "The heel. The Kodokan spells it kibisu; the programme writes kibishu. Alias, not a correction.", es: "El talón. El Kodokan escribe kibisu; el programa escribe kibishu. Es un alias, no una corrección." },
+      confusedWith: ["kakato"]
+    },
+    "kime": {
+      kana: "きめ",
+      mnemonic: { en: "Decision or focus.", es: "Decisión o foco." },
+      definition: { en: "Decision or focus. Kime no Kata is the form of decision; ude kime nage locks the arm.", es: "Decisión o foco. Kime no Kata es la kata de la decisión; ude kime nage bloquea el brazo." },
+      confusedWith: ["gatame"]
+    },
+    "kodokan": {
+      kana: "こうどうかん",
+      mnemonic: { en: "The Kodokan institute.", es: "El instituto Kodokan." },
+      definition: { en: "The Kodokan institute. Kodokan Goshin Jutsu is its modern self-defence form.", es: "El instituto Kodokan. Kodokan Goshin Jutsu es su forma moderna de autodefensa." },
+      confusedWith: ["kata"]
+    },
+    "kuchiki": {
+      kana: "くちき",
+      mnemonic: { en: "A dead tree.", es: "Un árbol seco." },
+      definition: { en: "A dead tree. Kuchiki taoshi topples uke straight down.", es: "Un árbol seco. Kuchiki taoshi derriba a uke recto." },
+      confusedWith: ["taoshi"]
+    },
+    "makikomi": {
+      kana: "まきこみ",
+      mnemonic: { en: "A wrapping throw family.", es: "Una familia de proyecciones envolventes." },
+      definition: { en: "A wrapping throw family. The arm wraps the body and both go down; soto makikomi is the reference.", es: "Una familia de proyecciones envolventes. El brazo envuelve el cuerpo y los dos caen; soto makikomi es la referencia." },
+      confusedWith: ["guruma"]
+    },
+    "mata": {
+      kana: "また",
+      mnemonic: { en: "The inner thigh.", es: "La cara interna del muslo." },
+      definition: { en: "The inner thigh. Uchi mata turns uke over it.", es: "La cara interna del muslo. Uchi mata gira a uke sobre él." },
+      confusedWith: ["ashi"]
+    },
+    "ryote": {
+      kana: "りょうて",
+      mnemonic: { en: "Both hands.", es: "Las dos manos." },
+      definition: { en: "Both hands. Ryote jime is the two-hand choke; morote also means both hands, but in a different shape.", es: "Las dos manos. Ryote jime es la estrangulación a dos manos; morote también significa ambas manos, pero con otra forma." },
+      confusedWith: ["morote"]
+    },
+    "sankaku": {
+      kana: "さんかく",
+      mnemonic: { en: "A triangle.", es: "Un triángulo." },
+      definition: { en: "A triangle. Sankaku jime chokes; sankaku gatame locks. The ending decides.", es: "Un triángulo. Sankaku jime estrangula; sankaku gatame luxa. El final decide." },
+      confusedWith: ["juji"]
+    },
+    "sode": {
+      kana: "そで",
+      mnemonic: { en: "A sleeve.", es: "Una manga." },
+      definition: { en: "A sleeve. Sode guruma jime feeds it across the neck.", es: "Una manga. Sode guruma jime la pasa por el cuello." },
+      confusedWith: ["eri"]
+    },
+    "sumi": {
+      kana: "すみ",
+      mnemonic: { en: "A corner.", es: "Una esquina." },
+      definition: { en: "A corner. Sumi gaeshi turns uke into the corner.", es: "Una esquina. Sumi gaeshi gira a uke hacia la esquina." },
+      confusedWith: ["tani"]
+    },
+    "tambo": {
+      kana: "たんぼう",
+      mnemonic: { en: "A short stick.", es: "Un bastón corto." },
+      definition: { en: "A short stick. The third-dan form uses a wooden replica only.", es: "Un bastón corto. La kata de tercer dan usa solo una réplica de madera." },
+      confusedWith: ["tanto","bo"]
+    },
+    "tani": {
+      kana: "たに",
+      mnemonic: { en: "A valley.", es: "Un valle." },
+      definition: { en: "A valley. Tani otoshi drops uke into the space behind.", es: "Un valle. Tani otoshi deja caer a uke al espacio de detrás." },
+      confusedWith: ["sumi","otoshi"]
+    },
+    "tanto": {
+      kana: "たんとう",
+      mnemonic: { en: "A short knife.", es: "Un cuchillo corto." },
+      definition: { en: "A short knife. The third-dan form uses a wooden replica only.", es: "Un cuchillo corto. La kata de tercer dan usa solo una réplica de madera." },
+      confusedWith: ["tambo","katana"]
+    },
+    "taoshi": {
+      kana: "たおし",
+      mnemonic: { en: "To topple.", es: "Derribar." },
+      definition: { en: "To topple. Kuchiki taoshi is a straight drop, not a wheel.", es: "Derribar. Kuchiki taoshi es una caída recta, no una rueda." },
+      confusedWith: ["otoshi"]
+    },
+    "tawara": {
+      kana: "たわら",
+      mnemonic: { en: "A rice bale.", es: "Una bala de arroz." },
+      definition: { en: "A rice bale. Tawara gaeshi rolls uke over like one.", es: "Una bala de arroz. Tawara gaeshi rueda a uke como una bala." },
+      confusedWith: ["gaeshi"]
+    },
+    "tobi": {
+      kana: "とび",
+      mnemonic: { en: "A jump.", es: "Un salto." },
+      definition: { en: "A jump. Mae tobi geri kicks while airborne.", es: "Un salto. Mae tobi geri patea en el aire." },
+      confusedWith: ["geri"]
+    },
+    "tsukomi": {
+      kana: "つこみ",
+      mnemonic: { en: "A thrust in.", es: "Un empuje hacia dentro." },
+      definition: { en: "A thrust in. The Kodokan writes tsukkomi; the programme writes tsukomi.", es: "Un empuje hacia dentro. El Kodokan escribe tsukkomi; el programa escribe tsukomi." },
+      confusedWith: ["tsuki"]
+    },
+    "utsuri": {
+      kana: "うつり",
+      mnemonic: { en: "A change.", es: "Un cambio." },
+      definition: { en: "A change. Utsuri goshi switches the hip when the first throw is blocked.", es: "Un cambio. Utsuri goshi cambia la cadera cuando se bloquea la primera proyección." },
+      confusedWith: ["gaeshi"]
+    },
+    "wakare": {
+      kana: "わけ",
+      mnemonic: { en: "Separation.", es: "Separación." },
+      definition: { en: "Separation. Daki wakare breaks the embrace by throwing uke away.", es: "Separación. Daki wakare rompe el abrazo proyectando a uke lejos." },
+      confusedWith: ["daki"]
+    },
+    "yama": {
+      kana: "やま",
+      mnemonic: { en: "A mountain.", es: "Una montaña." },
+      definition: { en: "A mountain. Yama tsuki is a two-level thrust; yama arashi is the mountain storm.", es: "Una montaña. Yama tsuki es un empuje a dos niveles; yama arashi es la tormenta de montaña." },
+      confusedWith: ["arashi"]
+    },
+    "yubi": {
+      kana: "ゆび",
+      mnemonic: { en: "A finger.", es: "Un dedo." },
+      definition: { en: "A finger. Yubi kansetsu is a small-joint lock: millimetres, not kilos.", es: "Un dedo. Yubi kansetsu es una luxación de articulación pequeña: milímetros, no kilos." },
+      confusedWith: ["kansetsu"]
+    },
+    "goshin": {
+      kana: "ごしん",
+      mnemonic: { en: "Self-defence.", es: "Autodefensa." },
+      definition: { en: "Self-defence. Kodokan Goshin Jutsu is the modern Kodokan form.", es: "Autodefensa. Kodokan Goshin Jutsu es la forma moderna del Kodokan." },
+      confusedWith: ["kata"]
+    },
+    "katana": {
+      kana: "かたな",
+      mnemonic: { en: "A sword.", es: "Una espada." },
+      definition: { en: "A sword. In the programme it is a wooden replica.", es: "Una espada. En el programa es una réplica de madera." },
+      confusedWith: ["tanto"]
+    },
+    "arashi": {
+      kana: "あらし",
+      mnemonic: { en: "A storm.", es: "Una tormenta." },
+      definition: { en: "A storm. Yama arashi sweeps both legs like a storm.", es: "Una tormenta. Yama arashi barre las dos piernas como una tormenta." },
+      confusedWith: ["yama"]
+    }
   },
 
   /* Homonyms are the one place a bare word is not enough. The engine uses
@@ -446,10 +748,13 @@ window.ATLAS_LEARN_DATA = {
     ashi: "body", te: "body", ude: "body", eri: "body", hiza: "body",
     "goshi-koshi": "body", tai: "body", kote: "body", hadaka: "body",
     kubi: "body", juji: "body", kesa: "body", kakato: "body",
+    atama: "body", mune: "body", sokutei: "body", sokuto: "body",
     gari: "action", guruma: "action", harai: "action", barai: "action",
     otoshi: "action", gaeshi: "action", gatame: "action", jime: "action",
     tsuki: "action", geri: "action", uchi: "action", makikomi: "action",
-    garami: "action", gake: "action",
+    garami: "action", gake: "action", nukite: "action", osae: "action",
+    sasae: "action", nage: "action", tomoe: "action",
+    ippon: "size", nihon: "size", yonhon: "size", nakadaka: "size", yon: "size",
     waza: "class", dachi: "class", ukemi: "class", kihon: "class"
   },
 

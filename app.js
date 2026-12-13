@@ -184,6 +184,9 @@
     flashOrder: TECH.map((t) => t.id),
     modalId: null,
     modalFrame: 0,
+    fromGuide: false,
+    guideBack: "start",
+    guideCard: null,
     glossaryGroup: "all",
     glossarySearch: "",
     pickSearch: "",
@@ -225,7 +228,7 @@
   };
 
   /* Hidden views are rendered the first time they are opened, not on boot:
-     112 technique cards + 124 glossary cards + the kyu checklists are a lot of
+     133 technique cards + 141 glossary cards + the grade checklists are a lot of
      DOM for a learner who is about to press Start. */
   let glossaryReady = false;
   let glossaryGuideReady = false;
@@ -958,8 +961,30 @@
     return `<div class="word-chips ${options.className || ""}" aria-label="${escapeHtml(t("modal.wordParts"))}">${chips}</div>`;
   }
 
-  function frameCells(tech, labels = true, limit = 6) {
-    return tech.frames
+  function formStepLabel(step) {
+    if (!step) return "";
+    const attack = pick(step, "attack");
+    const defence = pick(step, "defence");
+    const note = pick(step, "note");
+    const body = [attack, defence].filter(Boolean).join(" → ");
+    return note ? body + " (" + note + ")" : body;
+  }
+
+  function formSequenceHTML(tech) {
+    const steps = tech.sequence || [];
+    if (!steps.length) return "";
+    return `<section class="modal-section modal-sequence">
+      <h4>${t("dan.sequence")}</h4>
+      <ol class="form-sequence">${steps
+        .map((step) => {
+          const framed = (tech.frames || []).some((frame) => Number(frame.step) === Number(step.n));
+          return `<li${framed ? ' class="is-framed"' : ""}><span class="form-step-n">${escapeHtml(String(step.n))}</span><span>${escapeHtml(formStepLabel(step))}</span></li>`;
+        })
+        .join("")}</ol>
+    </section>`;
+  }
+
+  function frameCells(tech, labels = true, limit = 6) {    return tech.frames
       .slice(0, limit)
       .map(
         (frame) => `
@@ -1256,25 +1281,73 @@
     return TECH.filter((tech) => tech.grade_id === state.grade);
   }
 
+  function isForm(tech) {
+    return Boolean(tech && tech.kind === "form");
+  }
+
+  /* Browse and the glossary may show forms. The lesson, daily card, flashcards
+     and speed round must not: a form has no atoms and no single action. */
+  function studyTechs(list) {
+    const pool = (list || activeTech()).filter((tech) => !isForm(tech));
+    return pool.length ? pool : (list || activeTech());
+  }
+
+  function studyGrade() {
+    if (state.grade !== "all") return state.grade;
+    if (window.ATLAS_LEARN_CORE && window.ATLAS_LEARN_CORE.startGrade) {
+      const store = window.ATLAS_LEARN && window.ATLAS_LEARN.getStore
+        ? window.ATLAS_LEARN.getStore()
+        : null;
+      if (store) return window.ATLAS_LEARN_CORE.startGrade(window.ATLAS_LEARN_CORE.PACK, store);
+    }
+    return state.grade;
+  }
+
+  function stripesHTML(grade) {
+    const count = Number(grade.stripes || 0);
+    if (!count) return "";
+    return (
+      '<span class="belt-stripes" aria-hidden="true">' +
+      Array.from({ length: count }, () => "<i></i>").join("") +
+      "</span>"
+    );
+  }
+
   function beltChipsHTML() {
-    const counts = TECH.reduce((acc, tech) => {
-      acc[tech.grade_id] = (acc[tech.grade_id] || 0) + 1;
-      return acc;
-    }, {});
+    const counts = TECH.reduce(
+      (acc, tech) => {
+        const bucket = acc[tech.grade_id] || (acc[tech.grade_id] = { names: 0, forms: 0 });
+        if (isForm(tech)) bucket.forms += 1;
+        else bucket.names += 1;
+        return acc;
+      },
+      {}
+    );
+    const chip = (grade) => {
+      const bucket = counts[grade.id] || { names: 0, forms: 0 };
+      const count = bucket.forms
+        ? bucket.names + "+" + bucket.forms
+        : String(bucket.names);
+      return `<button type="button" class="belt-chip" data-grade="${grade.id}" data-grade-kind="${grade.kind || "kyu"}" aria-pressed="false" style="--belt-color:${grade.color}">
+        <span class="belt-chip-dot"></span>${t("grade." + grade.id)}${stripesHTML(grade)}
+        <span class="chip-count">${count}</span>
+      </button>`;
+    };
+    const groups = [
+      { kind: "kyu", label: t("grade.kyuGroup") },
+      { kind: "dan", label: t("grade.danGroup") }
+    ];
     const items = [
       `<button type="button" class="belt-chip" data-grade="all" aria-pressed="false">
         <span class="belt-chip-dot" style="--belt-color:#8b8b8b"></span>${t("grade.all")}
         <span class="chip-count">${TECH.length}</span>
       </button>`,
     ];
-    GRADES.forEach((grade) => {
-      const count = counts[grade.id] || 0;
-      items.push(
-        `<button type="button" class="belt-chip" data-grade="${grade.id}" aria-pressed="false" style="--belt-color:${grade.color}">
-          <span class="belt-chip-dot"></span>${t("grade." + grade.id)}
-          <span class="chip-count">${count}</span>
-        </button>`
-      );
+    groups.forEach((group) => {
+      const grades = GRADES.filter((grade) => (grade.kind || "kyu") === group.kind);
+      if (!grades.length) return;
+      items.push(`<span class="belt-group-label">${group.label}</span>`);
+      grades.forEach((grade) => items.push(chip(grade)));
     });
     return items.join("");
   }
@@ -1402,9 +1475,11 @@
         const strip = hasFrames
           ? `<div class="card-strip ${stripClass(tech.frames.length)}">${frameCells(tech, true, 6)}</div>`
           : `<div class="card-strip empty"><span class="empty-name">${escapeHtml(tech.japanese)}</span><span class="empty-note">${t("card.noFrames")}</span></div>`;
-        const frameText = hasFrames
-          ? escapeHtml(`${tech.frames.length} ${t("browse.frames")}`)
-          : `<span class="card-pending">${escapeHtml(t("card.noFrames"))}</span>`;
+        const frameText = isForm(tech)
+          ? escapeHtml(t("dan.stepsCount", { n: (tech.sequence || []).length }))
+          : hasFrames
+            ? escapeHtml(`${tech.frames.length} ${t("browse.frames")}`)
+            : `<span class="card-pending">${escapeHtml(t("card.noFrames"))}</span>`;
         const footerLead = [frameText, literalLinks(tech)].filter(Boolean).join(" · ");
         return `
           <article class="tech-card" tabindex="0" role="button" aria-label="${escapeHtml(t("browse.openCard", { name: tech.japanese }))}" style="--cat-color:${cat.color}" data-id="${tech.id}">
@@ -1412,6 +1487,7 @@
             <div class="card-body">
               <div class="card-topline">
                 <span class="cat-badge">${cat.name}</span>
+                ${isForm(tech) ? `<span class="form-badge">${t("dan.form")}</span>` : ""}
                 ${gradeBadge(tech)}
               </div>
               <h3 class="card-title">${tech.japanese} ${speakButton(tech.japanese)}</h3>
@@ -1709,7 +1785,11 @@
         </div>`;
 
     const sourceLine = tech.source && tech.source.title
-      ? `<div class="modal-source"><span>${t("modal.source")}: <a href="${sourceUrl(tech)}" target="_blank" rel="noopener">${escapeHtml(tech.source.title)}</a> · ${escapeHtml(tech.source.channel)} · ${(tech.frames || []).length} ${t("browse.frames")}</span></div>`
+      ? `<div class="modal-source"><span>${t("modal.source")}: <a href="${sourceUrl(tech)}" target="_blank" rel="noopener">${escapeHtml(tech.source.title)}</a> · ${escapeHtml(tech.source.channel)} · ${
+          isForm(tech)
+            ? escapeHtml(t("dan.stepsCount", { n: (tech.sequence || []).length }))
+            : (tech.frames || []).length + " " + t("browse.frames")
+        }</span></div>`
       : `<div class="modal-source"><span>${t("modal.syllabusEntry")}</span></div>`;
 
     $("#modal-content").innerHTML = `
@@ -1719,6 +1799,7 @@
           <div class="modal-hero">
             <div class="modal-badges">
               <span class="cat-badge">${cat.name} · ${escapeHtml(pick(cat, "meaning"))}</span>
+              ${isForm(tech) ? `<span class="form-badge">${t("dan.form")}</span>` : ""}
               ${gradeBadge(tech)}
             </div>
             <h2 id="modal-title">${tech.japanese} ${speakButton(tech.japanese)}</h2>
@@ -1726,6 +1807,7 @@
             ${wordChips(tech, { className: "modal-word-chips" })}
           </div>
           <div class="modal-body">
+            ${isForm(tech) ? formSequenceHTML(tech) : ""}
             <section class="modal-section">
               <h4>${t("modal.whatToLookFor")}</h4>
               <p>${escapeHtml(pick(tech, "cue"))}</p>
@@ -1755,6 +1837,14 @@
 
     const modal = $("#modal");
     modal.hidden = false;
+    const guideBack = $("#modal-guide-back");
+    if (guideBack) {
+      guideBack.hidden = !state.fromGuide;
+      if (state.fromGuide) {
+        guideBack.textContent = "← " + t("guide.backToGuide");
+        guideBack.href = "./guide.html?lang=" + state.lang + "#" + encodeURIComponent(state.guideBack || "start");
+      }
+    }
     markDragSurface($(".modal-panel", modal), $(".modal-layout", modal));
     document.body.style.overflow = "hidden";
     if (options.updateHash !== false) writeRoute(state.view, tech.id, "push");
@@ -1803,6 +1893,8 @@
       shareButton.hidden = true;
       shareButton.setAttribute("data-share-tech", "");
     }
+    const guideBack = $("#modal-guide-back");
+    if (guideBack) guideBack.hidden = true;
     state.modalId = null;
     state.modalFrame = 0;
     if (options.writeUrl !== false && cardIdFromHash()) writeRoute(state.view, null, "replace");
@@ -1813,6 +1905,12 @@
      for this one technique. If the browser refuses to close the tab (it was
      not opened by a script), fall back to closing the card. */
   function closeModalOrTab() {
+    if (state.fromGuide && state.guideCard && state.modalId === state.guideCard) {
+      state.fromGuide = false;
+      window.location.href =
+        "./guide.html?lang=" + state.lang + "#" + encodeURIComponent(state.guideBack || "start");
+      return;
+    }
     if (state.fromShare) {
       state.fromShare = false;
       try {
@@ -2465,7 +2563,7 @@
         : "";
     }
 
-    const tech = dailyPick(activeTech(), 3);
+    const tech = dailyPick(studyTechs(), 3);
     const techHost = $("#learn-tech");
     if (techHost) {
       const hero = tech ? heroFrame(tech) : null;
@@ -2481,7 +2579,7 @@
 
     const progress = $("#learn-progress");
     if (progress) {
-      const pool = activeTech();
+      const pool = studyTechs();
       const known = pool.filter((item) => isKnown(item.id)).length;
       const pct = pool.length ? Math.round((known / pool.length) * 100) : 0;
       progress.innerHTML = `
@@ -2514,7 +2612,7 @@
       const term = state.flashOrder[state.flashIndex];
       return GLOSSARY.find((item) => item.term === term) || null;
     }
-    const fallback = activeTech()[0] || TECH[0];
+    const fallback = studyTechs()[0] || TECH[0];
     return TECH_BY_ID[state.flashOrder[state.flashIndex]] || fallback;
   }
 
@@ -2528,7 +2626,7 @@
   function rebuildFlashOrder() {
     state.flashOrder = isGlossaryDeck()
       ? glossaryDeck().map((item) => item.term)
-      : activeTech().map((tech) => tech.id);
+      : studyTechs().map((tech) => tech.id);
     state.flashIndex = 0;
     state.flashFlipped = false;
   }
@@ -2877,16 +2975,18 @@
       const scoped = glossaryDeck().map(speedItemFromTerm);
       return scoped.length >= 4 ? scoped : GLOSSARY.map(speedItemFromTerm);
     }
-    const scoped = activeTech().filter((tech) => tech.frames && tech.frames.length > 0).map(speedItemFromTech);
+    const scoped = activeTech()
+      .filter((tech) => !isForm(tech) && tech.frames && tech.frames.length > 0)
+      .map(speedItemFromTech);
     if (scoped.length >= 2) return scoped;
     // A belt with no frames yet would leave the round empty; fall back to the
     // whole atlas so the game still works. The start panel explains this.
-    return TECH.filter((tech) => tech.frames && tech.frames.length > 0).map(speedItemFromTech);
+    return TECH.filter((tech) => !isForm(tech) && tech.frames && tech.frames.length > 0).map(speedItemFromTech);
   }
 
   function speedUsesFallback() {
     if (state.deck === "glossary") return false;
-    return activeTech().filter((tech) => tech.frames && tech.frames.length > 0).length < 2;
+    return activeTech().filter((tech) => !isForm(tech) && tech.frames && tech.frames.length > 0).length < 2;
   }
 
   function nextSpeedQuestion() {
@@ -3118,17 +3218,23 @@
   /* The grammar behind the four examples: which words end a name, which open
      it, and what the particle and the numbers are doing. Counts are derived
      from the atlas, so the panel can never drift from the data. */
-  /* What each kyu is. The description is the federation's programme; the
+  /* What each grade is. The description is the federation's programme; the
      counts and the category chips are derived, so they cannot go stale. */
   function renderKyuGuide() {
     const host = $("#kyu-guide-body");
     if (!host) return;
-    host.innerHTML = GRADES.map((grade) => {
+    const cardFor = (grade) => {
       const pool = TECH.filter((tech) => tech.grade_id === grade.id).sort(
         (a, b) => (a.order || 0) - (b.order || 0)
       );
-      const known = pool.filter((tech) => isKnown(tech.id)).length;
-      const pct = pool.length ? Math.round((known / pool.length) * 100) : 0;
+      const named = pool.filter((tech) => !isForm(tech));
+      const forms = pool.filter((tech) => isForm(tech));
+      const known = named.filter((tech) => isKnown(tech.id)).length;
+      const formsKnown = forms.filter((tech) => isKnown(tech.id)).length;
+      const pct = pool.length ? Math.round(((known + formsKnown) / pool.length) * 100) : 0;
+      const countLabel = forms.length
+        ? `${known} / ${named.length} · ${formsKnown} / ${forms.length} ${t("dan.form")}`
+        : `${known} / ${named.length}`;
       const checklist = DATA.categories
         .map((cat) => ({ cat, items: pool.filter((tech) => tech.category === cat.id) }))
         .filter((group) => group.items.length)
@@ -3142,24 +3248,72 @@
                 return `<div class="kyu-item ${on ? "is-known" : ""}">
                   <button type="button" class="kyu-tick" data-exam-tick="${tech.id}" aria-pressed="${on}" aria-label="${escapeHtml(tech.japanese + " — " + t("modal.markKnown"))}">✓</button>
                   <button type="button" class="kyu-name" data-open-card="${tech.id}">${escapeHtml(tech.japanese)}</button>
+                  ${isForm(tech) ? `<span class="kyu-form">${escapeHtml(t("dan.form"))}</span>` : ""}
                   ${pending ? `<span class="kyu-pending" title="${escapeHtml(t("kyu.pending"))}">◦</span>` : ""}
                 </div>`;
               })
               .join("")}</div>
           </div>`)
         .join("");
+      const requirements = (grade.requirements || [])
+        .map((requirement) => {
+          const kindLabel =
+            requirement.kind === "practice"
+              ? t("dan.requirement.practice")
+              : requirement.kind === "forms"
+                ? t("dan.requirement.forms")
+                : requirement.kind === "families"
+                  ? t("dan.requirement.families")
+                  : t("dan.requirement.techniques");
+          const items = (requirement.items || [])
+            .map((item) => (typeof item === "string" ? item : pick(item, "label") || item.es || item.en || ""))
+            .filter(Boolean);
+          const links = (requirement.techIds || [])
+            .map((id) => TECH_BY_ID[id])
+            .filter(Boolean)
+            .map((tech) => `<button type="button" class="kyu-req-link" data-open-card="${tech.id}">${escapeHtml(tech.japanese)}</button>`)
+            .join("");
+          return `<div class="kyu-req">
+            <span class="kyu-req-name">${escapeHtml(pick(requirement, "label") || requirement.id)}</span>
+            <span class="kyu-req-kind">${escapeHtml(kindLabel)}</span>
+            ${items.length ? `<span class="kyu-req-items">${escapeHtml(items.join(" · "))}</span>` : ""}
+            ${requirement.choice === "one-of" ? `<span class="kyu-req-choice">${escapeHtml(t("dan.choice"))}</span>` : ""}
+            ${requirement.minutes ? `<span class="kyu-req-choice">${escapeHtml(t("dan.twentyMinutes", { n: requirement.minutes }))}</span>` : ""}
+            ${links ? `<span class="kyu-req-links">${links}</span>` : ""}
+          </div>`;
+        })
+        .join("");
+      const shape =
+        named.length || forms.length
+          ? t("dan.gradeShape", { names: named.length, forms: forms.length })
+          : t("dan.requirementsOnly");
       return `
-        <article class="kyu-card" data-kyu="${grade.id}" style="--belt-color:${grade.color}">
+        <article class="kyu-card ${grade.kind === "dan" ? "is-dan" : ""}" data-kyu="${grade.id}" style="--belt-color:${grade.color}">
           <div class="kyu-card-top">
-            <span class="kyu-dot" aria-hidden="true"></span>
+            <span class="kyu-dot"></span>
             <h4>${escapeHtml(t("grade." + grade.id))}</h4>
-            <span class="kyu-count" data-kyu-count>${known} / ${pool.length}</span>
+            ${stripesHTML(grade)}
+            <span class="kyu-count" data-kyu-count>${escapeHtml(countLabel)}</span>
           </div>
           <p class="kyu-desc">${escapeHtml(t("kyu." + grade.id))}</p>
+          <p class="kyu-note">${escapeHtml(shape)}</p>
+          ${grade.kind === "dan" && grade.cumulative ? `<p class="kyu-note">${escapeHtml(t("dan.cumulative"))}</p>` : ""}
           <div class="kyu-bar"><i data-kyu-bar style="width:${pct}%"></i></div>
+          ${requirements ? `<div class="kyu-reqs"><p class="kyu-reqs-title">${escapeHtml(t("dan.requirements"))}</p>${requirements}</div>` : ""}
           <div class="kyu-checklist">${checklist}</div>
         </article>`;
-    }).join("");
+    };
+    const groups = [
+      { kind: "kyu", label: t("grade.kyuGroup") },
+      { kind: "dan", label: t("grade.danGroup") }
+    ];
+    host.innerHTML = groups
+      .map((group) => {
+        const grades = GRADES.filter((grade) => (grade.kind || "kyu") === group.kind);
+        if (!grades.length) return "";
+        return `<p class="kyu-section-label">${escapeHtml(group.label)}</p>${grades.map(cardFor).join("")}`;
+      })
+      .join("");
   }
 
   /* A tick updates only the counters, so the list never jumps under the thumb. */
@@ -3167,10 +3321,17 @@
     $$("#kyu-guide-body .kyu-card").forEach((card) => {
       const id = card.getAttribute("data-kyu");
       const pool = TECH.filter((tech) => tech.grade_id === id);
-      const known = pool.filter((tech) => isKnown(tech.id)).length;
-      const pct = pool.length ? Math.round((known / pool.length) * 100) : 0;
+      const named = pool.filter((tech) => !isForm(tech));
+      const forms = pool.filter((tech) => isForm(tech));
+      const known = named.filter((tech) => isKnown(tech.id)).length;
+      const formsKnown = forms.filter((tech) => isKnown(tech.id)).length;
+      const pct = pool.length ? Math.round(((known + formsKnown) / pool.length) * 100) : 0;
       const count = $("[data-kyu-count]", card);
-      if (count) count.textContent = `${known} / ${pool.length}`;
+      if (count) {
+        count.textContent = forms.length
+          ? `${known} / ${named.length} · ${formsKnown} / ${forms.length} ${t("dan.form")}`
+          : `${known} / ${named.length}`;
+      }
       const bar = $("[data-kyu-bar]", card);
       if (bar) bar.style.width = `${pct}%`;
     });
@@ -3187,6 +3348,7 @@
       map.set(key, entry);
     };
     TECH.forEach((tech) => {
+      if (isForm(tech)) return;
       const parts = wordParts(tech);
       if (!parts.length) return;
       bump(endings, parts[parts.length - 1].word.toLowerCase());
@@ -3374,112 +3536,18 @@
   /* ---------------- events ---------------- */
 
   function bindEvents() {
-    $$(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => setView(tab.getAttribute("data-view"), { push: true }));
-    });
-
-    // Browse (delegated, so the inline controls and the sheet stay in step)
-    document.addEventListener("click", (event) => {
-      const chip = event.target.closest("[data-cat]");
-      if (!chip) return;
-      state.filterCategory = chip.getAttribute("data-cat");
-      renderCategoryChips();
-      renderBrowse();
-    });
-
-    document.addEventListener("input", (event) => {
-      const el = event.target;
-      if (el && el.matches && el.matches('input[type="search"]')) syncClearButtons();
-    });
-
-    document.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-clear]");
-      if (!button) return;
-      const input = document.getElementById(button.getAttribute("data-clear"));
-      if (!input) return;
-      input.value = "";
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.focus();
-    });
-
-    $("#search").addEventListener(
-      "input",
-      debounce((event) => {
-        state.search = event.target.value;
-        renderBrowse();
-      }, 100)
-    );
-
-    $$("#only-unknown, #only-unknown-sheet").forEach((box) => {
-      box.addEventListener("change", (event) => setOnlyUnknown(event.target.checked));
-    });
-
-    document.addEventListener("click", (event) => {
-      const chip = event.target.closest("[data-grade]");
-      if (!chip) return;
-      setGrade(chip.getAttribute("data-grade"));
-      closeSheet();
-    });
-
-    // The exam checklist: tick a technique off its kyu, and every other view
-    // that shows the same state updates with it.
-    document.addEventListener("click", (event) => {
-      const tick = event.target.closest("[data-exam-tick]");
-      if (!tick) return;
-      const id = tick.getAttribute("data-exam-tick");
-      const next = !isKnown(id);
-      setKnown(id, next);
-      tick.setAttribute("aria-pressed", String(next));
-      const item = tick.closest(".kyu-item");
-      if (item) item.classList.toggle("is-known", next);
-      refreshExamCounts();
-      renderBrowse();
-      renderLearn();
-      renderFlash();
-    });
-
-    document.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-lang]");
-      if (button) setLang(button.getAttribute("data-lang"));
-    });
-
-    // Phone sheets
-    [["scope-btn", "sheet-belt"], ["filters-btn", "sheet-filters"], ["settings-btn", "sheet-settings"]]
-      .forEach(([buttonId, sheetId]) => {
-        const button = document.getElementById(buttonId);
-        if (button) button.addEventListener("click", () => openSheet(sheetId));
-      });
-
-    document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-sheet-close]")) closeSheet();
-      if (event.target.closest("#clear-filters-sheet")) closeSheet();
-    });
-
-    $$("#theme-seg [data-theme-choice]").forEach((button) => {
-      button.addEventListener("click", () => applyTheme(button.getAttribute("data-theme-choice"), true));
-    });
-
-    $("#flash-deck").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-deck]");
-      if (button) setDeck(button.getAttribute("data-deck"));
-    });
-
-    // A word chip opens its glossary entry; a glossary entry opens the card.
+    /* The card is a layer above the lesson and above any sheet. Capture
+       Escape before the learning layer's own capture handler, so one press
+       closes the card and does not also close the lesson underneath. */
     document.addEventListener(
-      "click",
+      "keydown",
       (event) => {
-        const gloss = event.target.closest("[data-gloss]");
-        if (gloss) {
-          event.stopPropagation();
-          event.preventDefault();
-          gotoGlossary(gloss.getAttribute("data-gloss"));
-          return;
-        }
-        const opener = event.target.closest("[data-open-card]");
-        if (opener) {
-          event.stopPropagation();
-          openModal(opener.getAttribute("data-open-card"));
-        }
+        if (event.key !== "Escape" && event.key !== "Esc") return;
+        const modal = $("#modal");
+        if (!modal || modal.hidden) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeModalOrTab();
       },
       true
     );
@@ -3498,7 +3566,7 @@
     );
 
     // Pull a sheet or the card down to dismiss it.
-    enableDragToClose($("#modal"), $(".modal-panel"), closeModal);
+    enableDragToClose($("#modal"), $(".modal-panel"), closeModalOrTab);
     $$(".sheet").forEach((sheet) => {
       enableDragToClose(sheet, sheet.querySelector(".sheet-panel"), closeSheet);
     });
@@ -3842,7 +3910,7 @@
     if (wordId && GLOSSARY_BY_SLUG[wordId]) gotoGlossary(GLOSSARY_BY_SLUG[wordId].term, { updateHash: false });
   }
 
-  /* Images load lazily from the cards and the session. Preloading all 112
+  /* Images load lazily from the cards and the session. Preloading all 133
      heroes at boot fought that and made the first screen wait. */
 
   /* Install the offline shell where the browser allows it. From file:// there
@@ -3877,6 +3945,17 @@
     /* Opened from a shared landing page in its own tab: the card's close will
        give the tab back to that page. */
     state.fromShare = queryParam("from") === "share";
+    state.fromGuide = queryParam("from") === "guide";
+    state.guideBack = queryParam("back") || "start";
+    const guideReturn = $("#guide-return-banner");
+    if (guideReturn && state.fromGuide) {
+      state.guideCard = cardIdFromHash();
+      guideReturn.hidden = false;
+      const guideReturnLink = $("a", guideReturn);
+      if (guideReturnLink) {
+        guideReturnLink.href = "./guide.html?lang=" + state.lang + "#" + encodeURIComponent(state.guideBack);
+      }
+    }
     if (LANGS.includes(queryParam("lang"))) writeRaw(STORAGE.lang, state.lang);
     if (queryParam("grade")) writeRaw(STORAGE.grade, state.grade);
     applyTheme(state.theme, false);

@@ -1,10 +1,11 @@
 # Jiu-Jitsu Name Atlas
 
 A small, offline-friendly web app for learning the names in the RFEJYDA
-Jiu-Jitsu kyu syllabus. It covers all five kyu belts (5th yellow → 1st brown):
-**112 techniques** across 8 categories, with **430 technique frames** and a
-**124-term glossary**. The interface is bilingual (Spanish from Spain by
-default, English toggle); Japanese names stay Japanese.
+Jiu-Jitsu syllabus. It covers all five kyu belts (5th yellow → 1st brown) and
+all six dan grades (1st–6th black): **184 rows** across 8 categories: **177 named techniques and 7 kata
+sequences**, **730 phase frames**, each with a card and a credited source, plus
+a **178-term glossary**. The interface is bilingual
+(Spanish from Spain by default, English toggle); Japanese names stay Japanese.
 
 It is also a small **learning tutor**: it teaches the Japanese words as
 building blocks, then the techniques those blocks assemble, in short sessions
@@ -27,8 +28,8 @@ The whole app is static: no build step, no server, no dependencies. Open
   foundations before 5th kyu), from **your own picks**, or from one or more
   **shared lessons**; a shared lesson is a link the teacher sends, and it puts
   its techniques first in the queue without resetting progress. Below the plan,
-  **Grading** compares the selected belt's readiness with what the class has
-  covered. Lengths are 5 / 10 / 15 / 20 minutes or **no limit**; you can leave at
+  **Grading** compares the selected grade's readiness with what the class has
+  covered; for a dan grade it also shows everything below that the tribunal can ask. Lengths are 5 / 10 / 15 / 20 minutes or **no limit**; you can leave at
   any time. It schedules reviews with a small spaced-repetition model and
   remembers progress locally, which can be exported and imported as JSON.
 - **Browse** — search, filter by category, sort by syllabus order, teaching
@@ -37,6 +38,11 @@ The whole app is static: no build step, no server, no dependencies. Open
 - **Teach** — a page at `/teach` (linked from Learn and Settings): create a class,
   view/edit/delete the lessons on the device, and return to Learn. Students can
   use it too. It is a route, not a sixth tab.
+- **Guía / Guide** — a short read-before-you-train book at `guide.html` (or
+  `/guide`): the room, the foundation, how names work, the core words, the five
+  kyus and the six dan grades. It is a reading page, not a sixth tab; its term and
+  technique links open the real glossary/card in the app, with a **Back to the
+  guide** return, while the share pages remain for sending to someone else.
 - **Flashcards** — name → technique and technique → name, with shuffle and a
   saved "known" list.
 - **Ronda** — two modes. *Quick round*: 60 seconds, name → picture or picture →
@@ -47,10 +53,12 @@ The whole app is static: no build step, no server, no dependencies. Open
   screen awake while you play your own music. It runs offline.
 - **Glossary** — two halves. *Words* is the dictionary: every Japanese term
   with its kanji and its kana reading, and the techniques it builds. *Guide*
-  holds the technique families, how a name is read, and the five kyus as a
-  tickable **exam checklist** — each kyu shows what you have signed off.
+  holds the technique families, how a name is read, and the five kyus and six dan grades as a tickable **exam checklist** — each grade shows what you have signed
+  off.
 
-The belt scope filters every view. The choice is remembered in
+The grade scope filters every view. **All belts** includes the dan grades; the
+labels narrow it to one kyu or one dan. A lesson started from **All belts**
+resolves to the learner's start level, never to a black-belt row. The choice is remembered in
 `localStorage` and can be set from the URL.
 
 Every kanji is paired with its kana reading — the same romaji-to-hiragana map
@@ -116,7 +124,7 @@ Served over http(s) the view is a real path — `/learn`, `/browse`,
 back to the app, so reloads and shared links work on a static host. Opened
 straight from disk (`file://`) the same places are hashes: `#learn`, `#card/<id>`.
 
-- `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st`
+- `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st|dan1`
 - `?theme=light|dark|auto` — Light is **Sand Smooth**; Dark is **Dusk**.
 - `?l=<code>` opens a shared lesson (adds it to the local library and selects it)
 - `/teach` (or `?teach=1`) opens the lesson picker directly, for a teacher’s bookmark
@@ -199,6 +207,10 @@ The repository root is already the published site.
 
 ```
 index.html      markup and view shells
+guide.html      the read-before-you-train book
+guide.css       reading-room styles for the guide
+guide.js        guide renderer, routing and reading progress
+guide-data.js   the guide prose (ES/EN chapters and blocks)
 styles.css      all styling (Sand Smooth / Dusk themes)
 learn.css       learning-mode additions
 app.js          rendering, routing, flashcards, speed round, audio
@@ -209,7 +221,7 @@ data.js         all technique, category and glossary content
 cards/<id>/     technique frame images (01.jpg … 05.jpg)
 t/<slug>/       technique share page + og.jpg card (generated, see below)
 w/<slug>/       glossary word share page + og.jpg card (generated, see below)
-scripts/        Node-only: build-share.js, validate-learn.js, test-learn.js
+scripts/        Node-only: build-share.js, validate-learn.js, test-learn.js, validate-guide.js
 sw.js           service worker: offline shell, cached frames
 manifest.webmanifest   installable web app
 favicon.png     app icon, from the RFEJYDA Jiu-Jitsu patch (64 px)
@@ -304,16 +316,17 @@ base64url JSON and only contains official techniques; unknown ids are skipped.
 It is the same "the link is the row" approach as the progress backup, with no
 database.
 
-### Grading: the belt and the class
+### Grading: the grade and the class
 
 Below the plan, **Grading** shows two independent answers:
 
-- **Exam readiness** — how many techniques of the selected belt are solid
+- **Exam readiness** — how many techniques of the selected grade are solid
   (read + seen + applied), how many are fragile, unseen or due, and the three
-  to work on next.
+  to work on next. For 1st dan it also shows how much of the kyu material
+  below it is solid, because the tribunal can ask anything up to that grade.
 - **From your class** — how many techniques the local lesson library has
-  covered, how many are in the selected belt and how many are outside it, and
-  which belt techniques the class has not put in front of the learner yet.
+  covered, how many are in the selected grade and how many are outside it, and
+  which grade techniques the class has not put in front of the learner yet.
 
 The class card reads the shared-lesson library, so it is the local class log;
 no attendance data leaves the device. When **Foundations** is the lesson
@@ -334,6 +347,8 @@ boxing fixture to prove no Jiu-Jitsu assumptions leak into the engine.
 ```sh
 node scripts/validate-learn.js   # pack integrity and coverage
 node scripts/test-learn.js       # scheduler, items, migration, boxing fixture
+node scripts/validate-guide.js   # guide chapters, terms, techniques, ES/EN
+node scripts/audit-frames.js     # missing/duplicate frames, repeated phases, source order
 ```
 
 ## Audio
@@ -360,4 +375,13 @@ Frames are stills from the credited YouTube sources; every card names its
 source and links to the full video. The material is for private study. Where
 Maria Merino Fernández's channel does not cover a technique, another credited
 channel is used (for example El Idrissi Judo Academy, Efficient Judo, Pudsey
-Judo, Kyushin Ryu). Dan material is out of scope.
+Judo, Kyushin Ryu, or the Kodokan for standard Judo names). All six dan grades follow the **RFEJYDA Jiu-Jitsu 2022** programme (pages 4–5
+and exam sheets 8–13). Federation-specific atemi, uke, Gokyo and Ashi
+Kansetsu Gatame use the credited RFEJYDA exam footage or a named jujutsu
+school and are marked `review`; the card and `DAN_SOURCES.md` say so. A form is
+a row with `kind: "form"`: it has no learned atoms and never enters the name,
+proof or speed queues.
+
+English audio for the new dan words uses the keyless Google TTS fallback
+(`node scripts/build-audio.js --lang=en --google-fallback`) after the
+ElevenLabs key was rejected; existing English clips are untouched.

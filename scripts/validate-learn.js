@@ -121,6 +121,99 @@ pack.senses
     check("ambiguous sense has no distinct senseId", sense.id !== sense.termId, sense.id);
   });
 
+/* ---------- dan grades must be honest ---------- */
+
+pack.grades.forEach((grade) => {
+  check("grade has a kind", grade.kind === "kyu" || grade.kind === "dan", grade.id);
+  check("grade has a stripe count", Number(grade.stripes || 0) >= 0, grade.id);
+});
+
+const danGrades = pack.grades.filter((grade) => grade.kind === "dan");
+if (pack.grades.some((grade) => grade.id === "dan6")) {
+  check("there are six dan grades", danGrades.length === 6, String(danGrades.length));
+}
+danGrades.forEach((grade, index) => {
+  check("dan grade has a syllabus source", Boolean(grade.source && grade.source.url), grade.id);
+  check("dan grade has a source page", Number(grade.source && grade.source.page) >= 7, grade.id);
+  check("dan grade has a programme page", [4, 5].indexOf(Number(grade.source && grade.source.programmePage)) >= 0, grade.id);
+  check("dan grade is cumulative", grade.cumulative === true, grade.id);
+  check("dan grade has a syllabus", Boolean(grade.syllabus), grade.id);
+  check("dan grade requirements exist", Array.isArray(grade.requirements) && grade.requirements.length > 0, grade.id);
+  check("dan grade stripes match its place", Number(grade.stripes) === index + 1, grade.id + " stripes " + grade.stripes);
+});
+
+const orders = new Set();
+pack.techniques.forEach((tech) => {
+  if (tech.order == null) return;
+  check("technique order is unique", !orders.has(tech.order), tech.id + " order " + tech.order);
+  orders.add(tech.order);
+});
+
+const danRows = pack.techniques.filter((tech) => String(tech.gradeId || "").indexOf("dan") === 0);
+check("dan rows exist", danRows.length > 0, String(danRows.length));
+const choiceGroups = {};
+danRows.forEach((tech) => {
+  check("dan row has a kind", tech.kind === "technique" || tech.kind === "form", tech.id);
+  check("dan row has frames", tech.media.length > 0, tech.id);
+  check("dan row has a credited source", Boolean(tech.source && tech.source.url && tech.source.title), tech.id);
+  check("dan row has a cue", Boolean(tech.cue.en && tech.cue.es), tech.id);
+  check("dan row has key points", tech.keyPoints.en.length > 0 && tech.keyPoints.es.length > 0, tech.id);
+  check("dan row has mistakes", tech.mistakes.en.length > 0 && tech.mistakes.es.length > 0, tech.id);
+  check("dan row examinedAt includes its grade", (tech.examinedAt || []).indexOf(tech.gradeId) >= 0, tech.id);
+  const own = pack.grades.find((grade) => grade.id === tech.gradeId);
+  (tech.examinedAt || []).forEach((id) => {
+    const sheet = pack.grades.find((grade) => grade.id === id);
+    check("examinedAt is not earlier than the row's grade", !sheet || !own || sheet.order >= own.order, tech.id + " " + id);
+  });
+  if (tech.kind === "form") {
+    check("form has no learned atoms", tech.parts.length === 0, tech.id);
+    check("form has a sequence", (tech.sequence || []).length > 0, tech.id);
+    check("form has at least six frames", tech.media.length >= 6, tech.id);
+    (tech.sequence || []).forEach((step, stepIndex) => {
+      check("form step number is unique", step.n === stepIndex + 1, tech.id + " step " + step.n);
+      check("form step has attack and defence", Boolean(step.attack && step.defence), tech.id + " step " + step.n);
+      [step.techId, step.relatedTechId].filter(Boolean).forEach((id) => {
+        check("form step link resolves", Boolean(pack.techById[id]), tech.id + " -> " + id);
+      });
+    });
+    if (tech.examChoiceGroup) {
+      choiceGroups[tech.examChoiceGroup] = (choiceGroups[tech.examChoiceGroup] || []).concat([tech]);
+    }
+  } else {
+    check("technique has parts", tech.parts.length > 0, tech.id);
+    check("technique has three to five frames", tech.media.length >= 3 && tech.media.length <= 5, tech.id + " " + tech.media.length);
+    const phases = tech.media.map((frame) => frame.phase).filter(Boolean);
+    check("technique phases are distinct", new Set(phases).size === phases.length, tech.id);
+  }
+});
+
+Object.keys(choiceGroups).forEach((id) => {
+  const members = choiceGroups[id];
+  check("exam choice group has at least two members", members.length >= 2, id);
+  check(
+    "exam choice group stays in one grade",
+    members.every((tech) => tech.gradeId === members[0].gradeId),
+    id
+  );
+});
+
+const sixth = pack.grades.find((grade) => grade.id === "dan6");
+if (sixth) {
+  const sixthTechs = pack.techniques.filter((tech) => tech.gradeId === "dan6");
+  const sixthForms = sixthTechs.filter((tech) => tech.kind === "form");
+  check("6th dan has no named techniques", sixthTechs.filter((tech) => tech.kind === "technique").length === 0);
+  check("6th dan has exactly one form", sixthForms.length === 1, String(sixthForms.length));
+  check("6th dan has requirements", (sixth.requirements || []).length > 0);
+}
+
+check(
+  "dan material does not leak into the starter set",
+  !(pack.starter.techniqueIds || []).some((id) => {
+    const tech = pack.techById[id];
+    return tech && /^dan/.test(tech.gradeId || "");
+  })
+);
+
 /* ---------- report ---------- */
 
 if (notes.length) {

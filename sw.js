@@ -1,16 +1,20 @@
 /* Offline for the mat: the shell is served fresh when online and from the
    cache when not; the card images are cache-first, since they never change
    once a technique's frames are set. */
-const CACHE = "jj-atlas-v71";
+const CACHE = "jj-atlas-v84";
 const CORE = [
   "./",
   "./index.html",
   "./404.html",
+  "./guide.html",
   "./styles.css",
+  "./guide.css",
   "./learn.css",
   "./app.js",
   "./learn.js",
   "./learn-data.js",
+  "./guide-data.js",
+  "./guide.js",
   "./i18n.js",
   "./data.js",
   "./manifest.webmanifest",

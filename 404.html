@@ -15,6 +15,10 @@
           location.replace("./index.html?teach=1");
           return;
         }
+        if (seg === "guide") {
+          location.replace("./guide.html" + location.search + location.hash);
+          return;
+        }
         location.replace("./index.html" + (views.indexOf(seg) >= 0 ? "#" + seg : ""));
       })();
     </script>

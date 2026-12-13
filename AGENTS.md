@@ -41,6 +41,7 @@ That is the only regeneration required. The app itself (`index.html`, `app.js`,
 `data.js`, `styles.css`, `learn.js`, …) has no build step.
 
 Flags: `--only=<slug>` (one technique), `--only-word=<slug>` (one term),
+`--grade=<id>` (one grade: `dan2`…`dan6`, or a kyu),
 `--no-images` (skip the cards), `--force-images` (redraw every card after a
 card-design change), `--base=<url>` (canonical/preview origin when not the
 default host). Chrome rasterises the
@@ -52,7 +53,31 @@ newer than the existing file, so a rebuild is normally instant.
 ```sh
 node scripts/validate-learn.js   # pack integrity and coverage
 node scripts/test-learn.js       # scheduler, items, migration, boxing fixture
+node scripts/audit-frames.js     # missing/duplicate frames, repeated phases
+node scripts/validate-guide.js   # guide chapters, terms and ES/EN coverage
 ```
+
+## Dan grades (1st–6th)
+
+All six dan grades are in scope. The content follows the **RFEJYDA Jiu-Jitsu
+2022** programme, not the 2026 Judo circular. The source ledger is
+`DAN_SOURCES.md`; the frames live under `cards/<id>/` like every other
+technique. When the dan content changes, run `node scripts/build-share.js` and
+commit `t/` and `w/`, as below.
+
+Rules that must not regress:
+
+- A dan row without frames, a cue, key points, mistakes or a credited source
+  does not ship.
+- A **form** is a row with `kind: "form"`. It has a `sequence`, no learned
+  atoms (`parts: []`), and must never enter the name, proof or speed queues.
+- A weapon form names the wooden-replica rule and a qualified instructor.
+- 6th dan has **no named techniques**: one form and a 20-minute practice
+  requirement. An empty technique pool is not an error; it is the grade.
+- `examinedAt` records the sheet that lists the row, not every later sheet.
+  “Everything below” is `cumulative: true`, not duplicated rows.
+- “All grades” resolves to the learner’s start level in the lesson and daily
+  card; a kyu lesson must never contain a dan row.
 
 ## Service worker
 

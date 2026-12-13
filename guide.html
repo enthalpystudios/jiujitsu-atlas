@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>La guía · Atlas de Nombres de Jiu-Jitsu</title>
+  <meta name="description" content="La guía de inicio del Atlas de Nombres de Jiu-Jitsu: la sala, la base, cómo se leen los nombres y qué significa cada kyu y cada dan.">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./guide.css">
+</head>
+<body class="guide-page">
+  <header class="guide-bar">
+    <div class="guide-bar-inner">
+    <a class="guide-mark" href="./">
+      <img src="./apple-touch-icon.png" alt="">
+      <span>Jiu-Jitsu Name Atlas</span>
+    </a>
+    <div class="guide-bar-actions">
+      <button type="button" class="guide-icon" id="guide-print" title="Print" aria-label="Print">⎙</button>
+      <div class="guide-lang-group" role="group" aria-label="Language">
+        <button type="button" class="guide-lang" data-guide-lang="es" aria-pressed="true">ES</button>
+        <button type="button" class="guide-lang" data-guide-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="guide-back" href="./" id="guide-back">← Atlas</a>
+    </div>
+    </div>
+  </header>
+
+  <main class="guide-shell">
+    <aside class="guide-toc" aria-label="Contenido">
+      <p class="guide-eyebrow" id="guide-toc-title">Contenido</p>
+      <nav id="guide-toc"></nav>
+    </aside>
+
+    <article class="guide-reader" id="guide-reader" aria-live="polite"></article>
+  </main>
+
+  <footer class="guide-foot">
+    <p><a href="./" id="guide-foot-back">← Atlas de Nombres de Jiu-Jitsu</a></p>
+  </footer>
+
+  <script src="./data.js"></script>
+  <script src="./i18n.js"></script>
+  <script src="./learn-data.js"></script>
+  <script src="./guide-data.js"></script>
+  <script src="./guide.js"></script>
+</body>
+</html>
