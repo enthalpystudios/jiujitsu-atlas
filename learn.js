@@ -833,6 +833,18 @@
     return true;
   }
 
+  /* Editing keeps the lesson’s identity and creation time, so the On this
+     device list does not jump around; the share link is regenerated from the
+     new date/teacher/techniques. */
+  function updateLesson(store, id, patch) {
+    const lesson = store.lessons && store.lessons[id];
+    if (!lesson) return null;
+    if (patch.teacher) lesson.teacher = patch.teacher;
+    if (patch.date) lesson.date = patch.date;
+    if (Array.isArray(patch.techIds) && patch.techIds.length) lesson.techIds = patch.techIds.slice();
+    return lesson;
+  }
+
   function selectLesson(store, id) {
     if (!store.lessons || !store.lessons[id]) return false;
     store.settings.lessonSource = "shared";
@@ -2674,6 +2686,7 @@
     lessonId: lessonId,
     normalizeLesson: normalizeLesson,
     addLesson: addLesson,
+    updateLesson: updateLesson,
     removeLesson: removeLesson,
     selectLesson: selectLesson,
     orderFocusTechs: orderFocusTechs,
@@ -2758,6 +2771,8 @@
   let lessonDraftDate = "";
   let lessonNotice = "";
   let lessonTeachOnly = false;
+  let lessonEditId = null;
+  let lessonViewId = null;
   let lessonSearchTimer = null;
   let pendingLesson = null;
 
@@ -2837,15 +2852,15 @@
           esc(meta) +
           "</i></div>" +
           '<div class="teach-lesson-actions">' +
+          '<button type="button" class="learn-link" data-learn-lesson-view="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("teach.view")) +
+          "</button>" +
           '<button type="button" class="learn-link" data-learn-lesson-share="' +
           esc(lesson.id) +
           '">' +
           esc(t("learn.lessonShare")) +
-          "</button>" +
-          '<button type="button" class="learn-link" data-learn-lesson-copy="' +
-          esc(lesson.id) +
-          '">' +
-          esc(t("learn.lessonCopy")) +
           "</button>" +
           "</div></div>"
         );
@@ -2871,13 +2886,13 @@
       esc(t("teach.share")) +
       "</button>" +
       '<div class="teach-actions">' +
-      '<button type="button" class="ghost" data-learn-open-lessons>' +
-      esc(t("teach.manage")) +
-      "</button>" +
       '<button type="button" class="ghost" data-learn-back-learn>' +
       esc(t("teach.back")) +
       "</button>" +
-      "</div></div>" +
+      "</div>" +
+      '<p class="teach-note">' +
+      esc(t("teach.students")) +
+      "</p></div>" +
       '<div class="teach-library">' +
       '<p class="eyebrow">' +
       esc(t("teach.library")) +
@@ -3344,12 +3359,21 @@
   }
 
   function openLessonSheet(mode, options) {
+    const opts = options || {};
     lessonSheetMode = mode || "source";
-    lessonTeachOnly = Boolean(options && options.teach);
-    lessonPick = new Set(lessonSheetMode === "manual" ? store.manual || [] : []);
+    lessonTeachOnly = mode === "edit" ? true : Boolean(opts.teach);
+    lessonEditId = mode === "edit" && opts.lesson ? opts.lesson.id : null;
+    if (lessonEditId && store.lessons[lessonEditId]) {
+      const lesson = store.lessons[lessonEditId];
+      lessonPick = new Set(lesson.techIds);
+      lessonDraftTeacher = lesson.teacher || store.settings.teacher || "";
+      lessonDraftDate = lesson.date || todayISO();
+    } else {
+      lessonPick = new Set(lessonSheetMode === "manual" ? store.manual || [] : []);
+      lessonDraftTeacher = store.settings.teacher || "";
+      lessonDraftDate = todayISO();
+    }
     lessonPickQuery = "";
-    lessonDraftTeacher = store.settings.teacher || "";
-    lessonDraftDate = todayISO();
     renderLessonSheet();
     if (app().openSheet) app().openSheet("sheet-lesson");
   }
@@ -3362,10 +3386,12 @@
     if (title) {
       title.textContent =
         lessonSheetMode === "create"
-          ? t("learn.teachShare")
-          : lessonSheetMode === "manual"
-            ? t("learn.sourceManual")
-            : t("learn.lessonSource");
+          ? t("teach.newTitle")
+          : lessonSheetMode === "edit"
+            ? t("teach.editTitle")
+            : lessonSheetMode === "manual"
+              ? t("learn.sourceManual")
+              : t("learn.lessonSource");
     }
     if (lessonSheetMode === "source") {
       host.innerHTML = renderLessonSource();
@@ -3385,7 +3411,13 @@
         esc(t("learn.back")) +
         "</button>" +
         '<button type="button" class="primary" data-learn-lesson-confirm>' +
-        esc(lessonSheetMode === "create" ? t("learn.lessonShareAction") : t("learn.lessonUse")) +
+        esc(
+          lessonSheetMode === "edit"
+            ? t("learn.lessonSave")
+            : lessonSheetMode === "create"
+              ? t("learn.lessonCreate")
+              : t("learn.lessonUse")
+        ) +
         "</button>";
     }
     host.scrollTop = 0;
@@ -3511,7 +3543,8 @@
   }
 
   function renderLessonPicker() {
-    const create = lessonSheetMode === "create";
+    const editing = lessonSheetMode === "edit";
+    const create = lessonSheetMode === "create" || editing;
     return (
       (create
         ? '<label class="learn-sheet-label">' +
@@ -3527,7 +3560,7 @@
           esc(lessonDraftDate) +
           '"></label>' +
           '<p class="learn-sheet-note">' +
-          esc(t("learn.teachHint")) +
+          esc(editing ? t("teach.editHint") : t("learn.teachHint")) +
           "</p>"
         : "") +
       '<div class="search-wrap">' +
@@ -3679,6 +3712,22 @@
       return;
     }
     store.settings.teacher = teacher;
+    if (lessonSheetMode === "edit" && lessonEditId) {
+      const updated = updateLesson(store, lessonEditId, {
+        teacher: teacher,
+        date: date,
+        techIds: ids
+      });
+      if (!updated) return;
+      lessonNotice = t("learn.lessonUpdated", { title: lessonTitleOf(updated) });
+      saveStore(store);
+      renderDashboard();
+      renderTeach();
+      if (app().closeSheet) app().closeSheet();
+      lessonEditId = null;
+      lessonTeachOnly = false;
+      return;
+    }
     const lesson = {
       id: lessonId({ title: "", date: date, techIds: ids, teacher: teacher }),
       title: "",
@@ -3690,17 +3739,14 @@
     };
     const saved = addLesson(store, lesson);
     if (!saved) return;
-    if (lessonTeachOnly) {
-      lessonNotice = t("learn.lessonShared", { title: lessonTitleOf(saved) });
-    } else {
+    if (!lessonTeachOnly) {
       store.settings.lessonSource = "shared";
       store.settings.lessonIds = [saved.id];
-      lessonNotice = t("learn.lessonAdded", { title: lessonTitleOf(saved) });
     }
+    lessonNotice = t("learn.lessonCreated", { title: lessonTitleOf(saved) });
     saveStore(store);
     renderDashboard();
     renderTeach();
-    shareLesson(saved);
     if (app().closeSheet) app().closeSheet();
     lessonTeachOnly = false;
   }
@@ -3756,7 +3802,12 @@
     saveStore(store);
     renderDashboard();
     renderTeach();
-    renderLessonSheet();
+    if (lessonViewId === id) {
+      lessonViewId = null;
+      if (app().closeSheet) app().closeSheet();
+    } else {
+      renderLessonSheet();
+    }
   }
 
   async function shareLesson(lesson) {
@@ -3923,6 +3974,71 @@
   function cancelPendingLesson() {
     pendingLesson = null;
     if (app().closeSheet) app().closeSheet();
+  }
+
+  function openLessonView(id) {
+    const lesson = store.lessons && store.lessons[id];
+    if (!lesson) return;
+    lessonViewId = id;
+    renderLessonView();
+    if (app().openSheet) app().openSheet("sheet-lesson-view");
+  }
+
+  function renderLessonView() {
+    const host = $("#lesson-view-body");
+    const lesson = lessonViewId && store.lessons && store.lessons[lessonViewId];
+    if (!host || !lesson) return;
+    const title = $("#sheet-lesson-view-title");
+    if (title) title.textContent = t("teach.viewTitle");
+    const techs = lesson.techIds.map((id) => PACK.techById[id]).filter(Boolean);
+    const meta = [
+      lesson.title ? formatLessonDate(lesson.date) : "",
+      lesson.teacher,
+      t("learn.sourceCount", { n: techs.length })
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    host.innerHTML =
+      '<h3 class="learn-import-title">' +
+      esc(lessonTitleOf(lesson)) +
+      "</h3>" +
+      '<p class="learn-sheet-note">' +
+      esc(meta) +
+      "</p>" +
+      '<div class="learn-import-list">' +
+      techs
+        .map(
+          (tech) =>
+            '<div class="learn-import-item"><b>' +
+            esc(tech.name) +
+            "</b><span>" +
+            esc(textOf(tech.translation, lang())) +
+            "</span></div>"
+        )
+        .join("") +
+      "</div>" +
+      '<div class="learn-sheet-actions">' +
+      '<button type="button" class="ghost" data-learn-lesson-share="' +
+      esc(lesson.id) +
+      '">' +
+      esc(t("learn.lessonShare")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-learn-lesson-copy="' +
+      esc(lesson.id) +
+      '">' +
+      esc(t("learn.lessonCopy")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-learn-lesson-edit="' +
+      esc(lesson.id) +
+      '">' +
+      esc(t("teach.edit")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-learn-lesson-delete="' +
+      esc(lesson.id) +
+      '">' +
+      esc(t("teach.delete")) +
+      "</button>" +
+      "</div>";
   }
 
   function openSession(minutes) {
@@ -5820,6 +5936,25 @@
       const lessonCopy = event.target.closest("[data-learn-lesson-copy]");
       if (lessonCopy) {
         copyLessonById(lessonCopy.getAttribute("data-learn-lesson-copy"));
+        return;
+      }
+      const lessonView = event.target.closest("[data-learn-lesson-view]");
+      if (lessonView) {
+        openLessonView(lessonView.getAttribute("data-learn-lesson-view"));
+        return;
+      }
+      const lessonEdit = event.target.closest("[data-learn-lesson-edit]");
+      if (lessonEdit) {
+        const lesson = store.lessons && store.lessons[lessonEdit.getAttribute("data-learn-lesson-edit")];
+        if (lesson) {
+          if (app().closeSheet) app().closeSheet();
+          openLessonSheet("edit", { lesson: lesson });
+        }
+        return;
+      }
+      const lessonDelete = event.target.closest("[data-learn-lesson-delete]");
+      if (lessonDelete) {
+        removeLessonById(lessonDelete.getAttribute("data-learn-lesson-delete"));
         return;
       }
       const lessonRemove = event.target.closest("[data-learn-lesson-remove]");

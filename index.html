@@ -509,6 +509,9 @@
           <input type="checkbox" id="learn-audio" checked>
           <span data-i18n="learn.audio">Pronunciar en voz alta</span>
         </label>
+        <p class="sheet-label" data-i18n="teach.settingsLabel">Teaching</p>
+        <button type="button" class="ghost sheet-reset" data-learn-teach-page data-i18n="teach.open">Share a class</button>
+        <p class="learn-setting-note" data-i18n="teach.students">Students can share a class they remember too.</p>
         <p class="learn-setting-label" data-i18n="learn.dataLabel">Mis datos</p>
         <p class="learn-setting-note" data-i18n="learn.moveNote">Cambia de móvil o de navegador sin empezar de cero.</p>
         <div class="learn-data-actions">
@@ -551,6 +554,19 @@
         <button type="button" class="sheet-close" data-sheet-close aria-label="Cerrar" data-i18n-aria="sheet.close">×</button>
       </div>
       <div class="sheet-body" id="lesson-import-body"></div>
+    </div>
+  </div>
+
+  <!-- SHARED LESSON VIEW SHEET -->
+  <div class="sheet" id="sheet-lesson-view" hidden>
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-lesson-view-title">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="sheet-lesson-view-title" data-i18n="teach.viewTitle">Lesson</h2>
+        <button type="button" class="sheet-close" data-sheet-close aria-label="Cerrar" data-i18n-aria="sheet.close">×</button>
+      </div>
+      <div class="sheet-body" id="lesson-view-body"></div>
     </div>
   </div>
 

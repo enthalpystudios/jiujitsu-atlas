@@ -3,7 +3,7 @@
 A small, offline-friendly web app for learning the names in the RFEJYDA
 Jiu-Jitsu kyu syllabus. It covers all five kyu belts (5th yellow → 1st brown):
 **112 techniques** across 8 categories, with **430 technique frames** and a
-**124-term glossary**. The interface is bilingual (Spanish from Spain by
+**125-term glossary**. The interface is bilingual (Spanish from Spain by
 default, English toggle); Japanese names stay Japanese.
 
 It is also a small **learning tutor**: it teaches the Japanese words as
@@ -34,8 +34,9 @@ The whole app is static: no build step, no server, no dependencies. Open
 - **Browse** — search, filter by category, sort by syllabus order, teaching
   order or source-video view count, and open a technique for a large stage with
   selectable phase thumbnails, key points, mistakes and the source video.
-- **Teach** — a teacher page at `/teach` (also linked from Learn): share a class,
-  manage the lessons on the device, and return to Learn. It is a route, not a sixth tab.
+- **Teach** — a page at `/teach` (linked from Learn and Settings): create a class,
+  view/edit/delete the lessons on the device, and return to Learn. Students can
+  use it too. It is a route, not a sixth tab.
 - **Flashcards** — name → technique and technique → name, with shuffle and a
   saved "known" list.
 - **Ronda** — two modes. *Quick round*: 60 seconds, name → picture or picture →
@@ -271,12 +272,12 @@ The dashboard's **Lesson** row chooses where the lesson comes from. It never
 resets progress; it changes what comes first.
 
 - **App lesson** — the normal plan for the selected belt.
-- **Starting out** — the foundations before 5th kyu: bows, falls, stances,
+- **Foundations** — the foundations before 5th kyu: bows, falls, stances,
   grips, basic strikes and blocks, using the curated starter set in `learn-data.js`.
 - **My picks** — search the catalogue and choose any techniques yourself.
 - **Shared lessons** — one or more lessons sent by a teacher. The teacher can use
-  the **Share a lesson** link on the dashboard to go straight to the picker, or
-  open the lesson sheet, pick tonight's techniques, and share a link. The link
+  the **Teach** link on the dashboard to reach the teacher page, then **New
+  lesson** to pick tonight's techniques and create a link. The link
   carries the date, teacher/club and official technique ids; there is no server
   and no account. The date is the lesson’s title, shown with its weekday
   (`Fri 12 Dec`) so students can recognise the session. The creator asks for the
@@ -285,9 +286,11 @@ resets progress; it changes what comes first.
   leaves the device untouched. The same link can be pasted under
   **Paste a lesson link**; each lesson also has a **Copy link** action.
 
-The **Teach** link in Learn opens a real page at `/teach` with **Share a lesson**,
-**Manage lessons** and **Back to Learn**. It is bookmarkable and gives the teacher
-a place to return to instead of a sheet that disappears.
+The **Teach** link in Learn (and in Settings) opens a real page at `/teach` with
+**New lesson**, the **On this device** list, and **Back to Learn**. The list is
+the master: each lesson opens a detail popup with Share, Copy link, Edit and
+Delete. It is bookmarkable and gives the teacher a place to return to instead of
+a sheet that disappears.
 
 The selected lesson's techniques get the whole spine first — atoms, build, card
 with steps, frame, apply item, reading — capped to the session length (one
@@ -313,7 +316,7 @@ Below the plan, **Grading** shows two independent answers:
   which belt techniques the class has not put in front of the learner yet.
 
 The class card reads the shared-lesson library, so it is the local class log;
-no attendance data leaves the device. When **Starting out** is the lesson
+no attendance data leaves the device. When **Foundations** is the lesson
 source, the target is the first kyu (5th) and the grading card says so.
 
 Progress lives in `localStorage` under `jj_atlas_learn_v1` and can be exported

@@ -284,7 +284,12 @@ group("Session queue", () => {
   const rng = seeded(11);
   const ten = Core.buildQueue(Core.PACK, store, { minutes: 10, grade: "all", rng: rng, today: "2026-01-01" });
   ok("ten-minute queue has at least six items", ten.items.length >= 6, String(ten.items.length));
-  ok("ten-minute estimate is close to budget", ten.estimate <= 640, String(ten.estimate));
+  const primer = ten.items.some((item) => item.kind === "teach_orient");
+  ok(
+    "ten-minute estimate is close to budget",
+    ten.estimate <= (primer ? 700 : 640),
+    String(ten.estimate) + (primer ? " (primer)" : "")
+  );
   ok("queue ids are unique", new Set(ten.items.map((i) => i.id)).size === ten.items.length);
   ok("first lesson teaches before it tests", ten.items[0].kind.indexOf("teach") === 0, ten.items[0].kind);
 

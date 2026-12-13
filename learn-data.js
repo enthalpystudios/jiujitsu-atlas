@@ -117,6 +117,77 @@ window.ATLAS_LEARN_DATA = {
      needs its own dictionary), the memory hook, and the words it is most
      easily confused with — because a word is learned by contrast. */
   termExtra: {
+    kihon: {
+      mnemonic: { en: "The floor everything else stands on.", es: "El suelo sobre el que se apoya todo lo demás." },
+      definition: {
+        en: "The basics: posture, stances, footwork, grips and breakfalls. Kihon is the foundation under every technique, not a technique of its own.",
+        es: "Lo básico: postura, posiciones, desplazamientos, agarres y caídas. El kihon es la base de toda técnica, no una técnica en sí."
+      }
+    },
+    nage: {
+      mnemonic: { en: "Send uke to the ground, don’t pin them there.", es: "Manda a uke al suelo; no lo inmovilices allí." },
+      definition: {
+        en: "A throw: take uke’s balance and project them to the ground. It is not a pin, a lock or a strike.",
+        es: "Una proyección: quitas el equilibrio a uke y lo llevas al suelo. No es una inmovilización, una luxación ni un golpe."
+      },
+      confusedWith: ["otoshi", "guruma"]
+    },
+    tori: {
+      mnemonic: { en: "The one who takes the action.", es: "El que realiza la acción." },
+      definition: {
+        en: "The person who performs the technique in paired practice: the one who throws, pins or locks.",
+        es: "La persona que realiza la técnica en la práctica por parejas: la que proyecta, inmoviliza o luxa."
+      }
+    },
+    uke: {
+      mnemonic: { en: "The one who receives, and the act of receiving.", es: "El que recibe, y el acto de recibir." },
+      definition: {
+        en: "The person who receives the technique; also the verb to receive. In uke waza it is a block or deflection.",
+        es: "La persona que recibe la técnica; también el verbo recibir. En uke waza es un bloqueo o desvío."
+      }
+    },
+    rei: {
+      mnemonic: { en: "The bow that opens and closes the room.", es: "El saludo que abre y cierra la sala." },
+      definition: {
+        en: "A bow: the standing (ritsu rei) or seated (za rei) greeting that opens and closes practice.",
+        es: "Un saludo: el saludo de pie (ritsu rei) o sentado (za rei) que abre y cierra la práctica."
+      }
+    },
+    dojo: {
+      mnemonic: { en: "The place where the practice lives.", es: "El lugar donde vive la práctica." },
+      definition: {
+        en: "The training hall: the room, and the group that practices in it.",
+        es: "El lugar de entrenamiento: la sala y el grupo que practica en ella."
+      }
+    },
+    sensei: {
+      mnemonic: { en: "One who has gone before.", es: "El que ha ido antes." },
+      definition: {
+        en: "The teacher: literally ‘one who has gone before’, the person who guides the practice.",
+        es: "El maestro: literalmente «el que ha ido antes», la persona que guía la práctica."
+      }
+    },
+    kuzushi: {
+      mnemonic: { en: "Break the balance before you move.", es: "Rompe el equilibrio antes de moverte." },
+      definition: {
+        en: "Breaking balance: the first phase of a throw, where uke’s weight is taken off their base.",
+        es: "La ruptura del equilibrio: la primera fase de una proyección, en la que el peso de uke sale de su base."
+      }
+    },
+    tsukuri: {
+      mnemonic: { en: "Make the entry after the balance is gone.", es: "Haz la entrada cuando el equilibrio ya se fue." },
+      definition: {
+        en: "Making the entry: turning the body and fitting into the throw after kuzushi.",
+        es: "La entrada: girar el cuerpo y encajar en la proyección después del kuzushi."
+      }
+    },
+    kake: {
+      mnemonic: { en: "The finish: commit and complete.", es: "El final: comprometerse y completar." },
+      definition: {
+        en: "The finish: the moment the throw, pin or lock is completed.",
+        es: "El final: el momento en que se completa la proyección, la inmovilización o la luxación."
+      }
+    },
     gari: {
       mnemonic: { en: "A sickle reaping the leg away.", es: "Una hoz que siega la pierna." },
       definition: {
@@ -348,9 +419,11 @@ window.ATLAS_LEARN_DATA = {
      unlock the most names, and ten 5th-kyu techniques. */
   starter: {
     termIds: [
-      "kihon", "atemi-waza", "uke-waza", "nage-waza", "katame-waza",
+      "kihon", "waza", "kata", "nage", "tori", "uke", "rei", "dojo",
+      "sensei", "ukemi", "kuzushi", "tsukuri", "kake",
+      "atemi-waza", "uke-waza", "nage-waza", "katame-waza",
       "osae-waza", "kansetsu-waza", "shime-waza",
-      "gatame", "gari", "geri", "tsuki", "uke", "ukemi", "ashi",
+      "gatame", "gari", "geri", "tsuki", "ashi",
       "goshi-koshi", "soto", "uchi", "o", "ko", "mae", "ushiro",
       "yoko", "juji", "shiho", "kesa", "tai", "dachi", "jime",
       "otoshi", "harai", "gaeshi", "guruma", "ude", "kuzure"
@@ -392,7 +465,7 @@ window.ATLAS_LEARN_DATA = {
      asked. Every id is checked by the validator. */
   primer: {
     ruleIds: ["size-direction-action"],
-    termIds: ["gari", "soto", "o"],
+    termIds: ["kihon", "waza", "kata", "nage", "gari", "soto", "o"],
     techniqueIds: ["nage.o-soto-gari"]
   }
 };

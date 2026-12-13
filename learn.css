@@ -1799,3 +1799,5 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   .teach-card { padding: 16px; }
   .teach-lesson { align-items: flex-start; flex-direction: column; }
 }
+
+.teach-note { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
