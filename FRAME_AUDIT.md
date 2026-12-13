@@ -3,7 +3,7 @@
 **Date:** 2026-12-13 (kyu + 1st-dan pass; the dan pass is below).
 **Scope:** the cards as they stood in that first pass — 133 techniques and 494
 frame files, the five kyus and the then-existing 1st dan. The repository has
-since grown to **184 rows and 737 frame files** across the kyus and all six dan
+since grown to **184 rows and 738 frame files** across the kyus and all six dan
 grades; the dan pass below covers the rest.
 
 The findings below are a **historical record of that pass**, not a re-audit of
@@ -204,10 +204,10 @@ honestly flagged.
 - Aligned `source.start` to the first frame on every card touched.
 - Renamed `cards/atemi.ura-geri/` → `cards/atemi.ura-mawashi-geri/` and
   `cards/uke.jyodan-uke/` → `cards/uke.jodan-uke/`, updating every `src`.
-- `frames_ok` is now **166 ok / 18 review / 0 pending** across **737** frames.
-  The 18 review rows are the ones where no credible clear source was found:
+- `frames_ok` is now **167 ok / 17 review / 0 pending** across **738** frames.
+  The 17 review rows are the ones where no credible clear source was found:
   `atemi.haito-uchi`, `atemi.shuto-uchi`, `atemi.teisho-uchi`, `uke.ude-uke`,
-  `uke.ashibo-uke`, `uke.sokutei-osae-uke`, `uke.mikazuki-geri-uke`,
+  `uke.ashibo-uke`, `uke.sokutei-osae-uke`,
   `atemi.ushiro-ura-mawashi-geri`, `uke.tetsui-uke`,
   `atemi.yoko-fumikomi`, `atemi.yoko-fumikiri`, `uke.kakete`,
   `uke.kuzure-ashi-bo-uke`, and the five form cards whose source masters are

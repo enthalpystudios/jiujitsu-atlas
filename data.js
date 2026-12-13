@@ -9018,29 +9018,33 @@ window.ATLAS_DATA = {
         "Letting the foot drop after the block instead of recovering it under the body."
       ],
       "source": {
-        "title": "UKE WAZA JIUJITSU",
-        "channel": "Club Jiu-Jitsu Sant Cugat",
-        "url": "https://www.youtube.com/watch?v=y7V0o0_TXlU",
-        "start": 53.4,
-        "note": "Solo federation demonstration: the frames show the crescent sweep itself, not a paired incoming attack. The execution is kept for review because the clip is a federation exam of a different jujitsu school."
+        "title": "Mikazuki Uke",
+        "channel": "MARIA MERINO FERNÁNDEZ",
+        "url": "https://www.youtube.com/watch?v=eDVHK-2KCks",
+        "start": 12.1
       },
       "hero": 2,
       "order": 123,
       "frames": [
         {
           "src": "cards/uke.mikazuki-geri-uke/01.jpg",
-          "phase": "Chamber",
-          "source_time": 53.4
+          "phase": "Attack",
+          "source_time": 12.1
         },
         {
           "src": "cards/uke.mikazuki-geri-uke/02.jpg",
-          "phase": "Sweep",
-          "source_time": 53.7
+          "phase": "Block",
+          "source_time": 12.6
         },
         {
           "src": "cards/uke.mikazuki-geri-uke/03.jpg",
+          "phase": "Control",
+          "source_time": 13.05
+        },
+        {
+          "src": "cards/uke.mikazuki-geri-uke/04.jpg",
           "phase": "Return",
-          "source_time": 54
+          "source_time": 14.2
         }
       ],
       "views": 0,
@@ -9060,7 +9064,7 @@ window.ATLAS_DATA = {
         "Bloquear con los dedos, con lo que el pie se dobla contra la línea que llega.",
         "Dejar caer el pie tras el bloqueo en vez de recuperarlo bajo el cuerpo."
       ],
-      "frames_ok": "review",
+      "frames_ok": "ok",
       "syllabusGroup": "uke",
       "examinedAt": [
         "dan1"

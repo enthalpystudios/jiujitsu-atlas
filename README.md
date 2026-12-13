@@ -3,7 +3,7 @@
 A small, offline-friendly web app for learning the names in the RFEJYDA
 Jiu-Jitsu syllabus. It covers all five kyu belts (5th yellow → 1st brown) and
 all six dan grades (1st–6th black): **184 rows** across 8 categories: **177 named techniques and 7 kata
-sequences**, **737 phase frames**, each with a card and a credited source, plus
+sequences**, **738 phase frames**, each with a card and a credited source, plus
 a **178-term glossary**. The interface is bilingual
 (neutral Spanish by default, English toggle); Japanese names stay Japanese.
 

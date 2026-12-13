@@ -64,7 +64,7 @@ run the checks at the end of `README.md`.
 
 Totals when this plan was written: **133 techniques, 494 frames, 141 terms, 6
 grades** (the README said 494 frames), `meta.version` 8. The repository now holds
-**184 rows (177 named techniques + 7 forms), 737 frames, 178 terms, 11 grades**
+**184 rows (177 named techniques + 7 forms), 738 frames, 178 terms, 11 grades**
 and `meta.version` 9 — use those numbers, not the snapshot above.
 
 The 1st dan is **source-complete** (21/21 credited videos, see
