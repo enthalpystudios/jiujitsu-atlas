@@ -3755,7 +3755,7 @@ h2 {
 @media (max-width: 719px) {
   /* One row of chrome, sticky. Navigation moves to the thumb zone. */
   :root {
-    --header-h: 60px;
+    --header-h: calc(60px + env(safe-area-inset-top));
     --tabbar-h: calc(64px + env(safe-area-inset-bottom));
   }
 
@@ -3778,10 +3778,10 @@ h2 {
     align-items: center;
     gap: 8px;
     min-height: var(--header-h);
-    padding: 8px 12px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
   }
 
-  .brand { order: 0; flex: 1 1 auto; min-width: 0; gap: 8px; }
+  .brand { order: 0; flex: 0 0 auto; min-width: 0; gap: 8px; }
   .brand-mark { width: 32px; height: 32px; }
   /* The mark carries the identity; the wordmark would only be truncated. It
      stays in the DOM so the document keeps its heading. */
@@ -3796,7 +3796,7 @@ h2 {
 
   .header-controls { order: 0; margin-left: 0; gap: 6px; flex: 0 0 auto; }
 
-  .scope-chip { order: 0; flex: 0 1 auto; min-width: 0; max-width: 56vw; }
+  .scope-chip { order: 0; flex: 1 1 auto; min-width: 0; max-width: none; }
 
   /* Bottom tab bar. */
   .tabs {
@@ -3863,7 +3863,9 @@ h2 {
   }
 
   /* The card becomes a sheet. */
-  .modal-close { top: 12px; right: 12px; }
+  .modal-close { top: calc(10px + env(safe-area-inset-top)); right: 12px; }
+  .modal-share { top: calc(10px + env(safe-area-inset-top)); }
+  .modal-layout { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .stage-actions {
     justify-content: flex-start;
     gap: 8px;

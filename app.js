@@ -157,6 +157,10 @@
         resolved === "dark" ? "#201c18" : "#f6efe4"
       );
     }
+    const statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (statusBar) {
+      statusBar.setAttribute("content", resolved === "dark" ? "black-translucent" : "default");
+    }
     if (persist) writeRaw(STORAGE.theme, state.theme);
     updateThemeLabel();
   }

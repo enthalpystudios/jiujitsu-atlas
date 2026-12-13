@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Jiu-Jitsu">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" id="status-bar-style" content="default">
   <meta name="theme-color" id="theme-color" content="#f6efe4">
   <script>
     /* Resolve the theme before the first paint to avoid a flash. */
@@ -31,6 +31,8 @@
         root.style.colorScheme = resolved === "dark" ? "dark" : "light";
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", resolved === "dark" ? "#201c18" : "#f6efe4");
+        var statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (statusBar) statusBar.setAttribute("content", resolved === "dark" ? "black-translucent" : "default");
       } catch (_) {
         document.documentElement.setAttribute("data-theme", "light");
         document.documentElement.setAttribute("data-theme-choice", "auto");
