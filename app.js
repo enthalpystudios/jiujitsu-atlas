@@ -154,7 +154,7 @@
     if (meta) {
       meta.setAttribute(
         "content",
-        resolved === "dark" ? "#1b1815" : "#241f19"
+        resolved === "dark" ? "#201c18" : "#f6efe4"
       );
     }
     if (persist) writeRaw(STORAGE.theme, state.theme);

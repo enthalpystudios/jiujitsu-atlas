@@ -8,69 +8,71 @@
 
 /* Sand Smooth (light) and Dusk (dark): one warm system, two rooms.
    The chrome stays warm charcoal in both; the accent is amber/clay. */
+/* Sand Smooth (light) and Dusk (dark): one warm system, two rooms.
+   Soft sand, cream chrome, a clay thread. No pure white, no blue-black. */
 :root {
   color-scheme: light;
 
-  /* surfaces — warm sand, never white */
-  --bg: #e9dfd0;
-  --bg-2: #eee5d7;
-  --panel: #f8f1e5;
-  --panel-2: #ddd0bf;
+  /* surfaces — soft sand, never white */
+  --bg: #efe7da;
+  --bg-2: #f4ecdf;
+  --panel: #faf4ea;
+  --panel-2: #e4d9c9;
   --stage-bg: #161310;
-  --backdrop: rgba(36, 31, 25, 0.42);
+  --backdrop: rgba(42, 36, 30, 0.34);
 
   /* ink — deep warm brown, never black */
-  --text: #241f19;
-  --text-soft: #3a332b;
-  --muted: #5c5345;
-  --faint: #7a6f60;
+  --text: #2a241e;
+  --text-soft: #40382f;
+  --muted: #6a6153;
+  --faint: #857a6a;
 
   /* lines */
-  --line: rgba(36, 31, 25, 0.14);
-  --line-strong: rgba(36, 31, 25, 0.24);
+  --line: rgba(42, 36, 30, 0.13);
+  --line-strong: rgba(42, 36, 30, 0.22);
 
-  /* accent — clay amber */
-  --accent: #c47a3a;
-  --accent-2: #a8552a;
+  /* accent — muted clay */
+  --accent: #b86f3e;
+  --accent-2: #9d5a30;
   --accent-ink: #fff8ee;
-  --accent-soft: rgba(196, 122, 58, 0.14);
+  --accent-soft: rgba(184, 111, 62, 0.12);
   --accent-on-dark: #d7a46a;
   --mark: #d7a46a;
 
-  /* primary actions are ink on sand; the amber is the thread */
-  --primary-bg: #241f19;
-  --primary-bg-hover: #1a1612;
-  --primary-ink: #f8f1e5;
-  --primary-arrow-bg: #d7a46a;
-  --primary-arrow-ink: #241f19;
+  /* primary actions are warm amber, with a dark arrow */
+  --primary-bg: #d7a46a;
+  --primary-bg-hover: #c99258;
+  --primary-ink: #241f19;
+  --primary-arrow-bg: #241f19;
+  --primary-arrow-ink: #d7a46a;
 
   /* semantic */
   --good: #4f7a5c;
   --bad: #a34a3c;
 
   /* atmosphere */
-  --glow-1: rgba(196, 122, 58, 0.06);
-  --glow-2: rgba(196, 122, 58, 0.03);
+  --glow-1: rgba(184, 111, 62, 0.05);
+  --glow-2: rgba(184, 111, 62, 0.025);
 
   /* geometry */
   --radius: 16px;
   --radius-lg: 20px;
-  --shadow: 0 18px 40px rgba(60, 45, 30, 0.1);
-  --shadow-soft: 0 6px 18px rgba(60, 45, 30, 0.05);
+  --shadow: 0 16px 36px rgba(60, 45, 30, 0.08);
+  --shadow-soft: 0 5px 16px rgba(60, 45, 30, 0.04);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --display: var(--sans);
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* header chrome — a dark warm frame around the sand page */
-  --header-bg: #241f19;
-  --header-text: #ece4d6;
-  --header-muted: #b3a897;
-  --header-line: rgba(236, 228, 214, 0.14);
-  --header-chip: #332b23;
-  --header-control: #2e2821;
-  --header-active: #d7a46a;
+  /* header chrome — a soft cream band, not a dark frame */
+  --header-bg: #f6efe4;
+  --header-text: #2a241e;
+  --header-muted: #6a6153;
+  --header-line: rgba(42, 36, 30, 0.12);
+  --header-chip: #e9dfd0;
+  --header-control: #fbf5eb;
+  --header-active: #b86f3e;
   --header-active-ink: #241f19;
 }
 
@@ -109,13 +111,13 @@
   --good: #84c3a1;
   --bad: #e08a7a;
 
-  --glow-1: rgba(215, 164, 106, 0.035);
-  --glow-2: rgba(215, 164, 106, 0.02);
+  --glow-1: rgba(215, 164, 106, 0.02);
+  --glow-2: rgba(215, 164, 106, 0.01);
 
   --shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
   --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.24);
 
-  --header-bg: #1b1815;
+  --header-bg: #201c18;
   --header-text: #ece4d6;
   --header-muted: #b3a897;
   --header-line: rgba(236, 228, 214, 0.1);
@@ -134,7 +136,7 @@
     --panel: #24201b;
     --panel-2: #2e2923;
     --stage-bg: #12100d;
-      --backdrop: rgba(8, 7, 5, 0.62);
+    --backdrop: rgba(8, 7, 5, 0.62);
     --text: #ece4d6;
     --text-soft: #d8cfc0;
     --muted: #b3a897;
@@ -154,11 +156,11 @@
     --primary-arrow-ink: #d7a46a;
     --good: #84c3a1;
     --bad: #e08a7a;
-    --glow-1: rgba(215, 164, 106, 0.035);
-    --glow-2: rgba(215, 164, 106, 0.02);
+    --glow-1: rgba(215, 164, 106, 0.02);
+    --glow-2: rgba(215, 164, 106, 0.01);
     --shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
     --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.24);
-    --header-bg: #1b1815;
+    --header-bg: #201c18;
     --header-text: #ece4d6;
     --header-muted: #b3a897;
     --header-line: rgba(236, 228, 214, 0.1);
