@@ -827,7 +827,10 @@ group("Dan grades", () => {
     if (!grade) return;
     const counts = DAN_COUNTS[id];
     ok("the " + id + " grade exists", Boolean(grade));
-    ok("the " + id + " is black", grade && grade.belt === "Black");
+    ok(
+      "the " + id + " has the right belt",
+      grade && grade.belt === (id === "dan6" ? "Red and white" : "Black")
+    );
     ok("the " + id + " is cumulative", grade && grade.cumulative === true);
     const rows = Core.PACK.techniques.filter((t) => t.gradeId === id);
     const names = rows.filter((t) => t.kind === "technique");
