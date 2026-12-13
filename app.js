@@ -3536,6 +3536,135 @@
   /* ---------------- events ---------------- */
 
   function bindEvents() {
+    $$(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => setView(tab.getAttribute("data-view"), { push: true }));
+    });
+
+    // Browse (delegated, so the inline controls and the sheet stay in step)
+    document.addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-cat]");
+      if (!chip) return;
+      state.filterCategory = chip.getAttribute("data-cat");
+      renderCategoryChips();
+      renderBrowse();
+    });
+
+    document.addEventListener("input", (event) => {
+      const el = event.target;
+      if (el && el.matches && el.matches('input[type="search"]')) syncClearButtons();
+    });
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-clear]");
+      if (!button) return;
+      const input = document.getElementById(button.getAttribute("data-clear"));
+      if (!input) return;
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    });
+
+    $("#search").addEventListener(
+      "input",
+      debounce((event) => {
+        state.search = event.target.value;
+        renderBrowse();
+      }, 100)
+    );
+
+    $$("#only-unknown, #only-unknown-sheet").forEach((box) => {
+      box.addEventListener("change", (event) => setOnlyUnknown(event.target.checked));
+    });
+
+    document.addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-grade]");
+      if (!chip) return;
+      setGrade(chip.getAttribute("data-grade"));
+      closeSheet();
+    });
+
+    // The exam checklist: tick a technique off its kyu, and every other view
+    // that shows the same state updates with it.
+    document.addEventListener("click", (event) => {
+      const tick = event.target.closest("[data-exam-tick]");
+      if (!tick) return;
+      const id = tick.getAttribute("data-exam-tick");
+      const next = !isKnown(id);
+      setKnown(id, next);
+      tick.setAttribute("aria-pressed", String(next));
+      const item = tick.closest(".kyu-item");
+      if (item) item.classList.toggle("is-known", next);
+      refreshExamCounts();
+      renderBrowse();
+      renderLearn();
+      renderFlash();
+    });
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-lang]");
+      if (button) setLang(button.getAttribute("data-lang"));
+    });
+
+    // Phone sheets
+    [["scope-btn", "sheet-belt"], ["filters-btn", "sheet-filters"], ["settings-btn", "sheet-settings"]]
+      .forEach(([buttonId, sheetId]) => {
+        const button = document.getElementById(buttonId);
+        if (button) button.addEventListener("click", () => openSheet(sheetId));
+      });
+
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-sheet-close]")) closeSheet();
+      if (event.target.closest("#clear-filters-sheet")) closeSheet();
+    });
+
+    $$("#theme-seg [data-theme-choice]").forEach((button) => {
+      button.addEventListener("click", () => applyTheme(button.getAttribute("data-theme-choice"), true));
+    });
+
+    $("#flash-deck").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-deck]");
+      if (button) setDeck(button.getAttribute("data-deck"));
+    });
+
+    // A word chip opens its glossary entry; a glossary entry opens the card.
+    document.addEventListener(
+      "click",
+      (event) => {
+        const gloss = event.target.closest("[data-gloss]");
+        if (gloss) {
+          event.stopPropagation();
+          event.preventDefault();
+          gotoGlossary(gloss.getAttribute("data-gloss"));
+          return;
+        }
+        const opener = event.target.closest("[data-open-card]");
+        if (opener) {
+          event.stopPropagation();
+          openModal(opener.getAttribute("data-open-card"));
+        }
+      },
+      true
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const gloss = event.target.closest ? event.target.closest("[data-gloss]") : null;
+        if (!gloss) return;
+        event.preventDefault();
+        event.stopPropagation();
+        gotoGlossary(gloss.getAttribute("data-gloss"));
+      },
+      true
+    );
+
+    // Pull a sheet or the card down to dismiss it.
+    enableDragToClose($("#modal"), $(".modal-panel"), closeModal);
+    $$(".sheet").forEach((sheet) => {
+      enableDragToClose(sheet, sheet.querySelector(".sheet-panel"), closeSheet);
+    });
+
     /* The card is a layer above the lesson and above any sheet. Capture
        Escape before the learning layer's own capture handler, so one press
        closes the card and does not also close the lesson underneath. */
