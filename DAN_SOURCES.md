@@ -104,9 +104,10 @@ technique vocabulary, so they are the preferred source when both exist.
 ## Coverage
 
 - **21 / 21** named 1st-dan techniques have a credited video.
-- **18** use the existing atlas source (Maria Merino).
+- **16** use Maria Merino’s channel (Sasae Tsurikomi Ashi now uses it).
 - **2** use Kodokan official videos (Uki Otoshi, Ushiro Goshi).
-- **1** uses TheJudoforall (Sasae Tsurikomi Ashi).
+- **2** use the 2001 RFEJYDA 1st-dan exam (Hiraken, Sokutei Osae Uke).
+- **1** uses Club Jiu-Jitsu Sant Cugat (Mikazuki Geri Uke).
 - **1** has a spelling alias (Kata Te Jime / Katate Jime).
 - **0** need a “no source” placeholder.
 
