@@ -1,6 +1,6 @@
 # Guide Plan — the read-before-you-train book
 
-**Status:** proposal, decided 2026-12-13, nothing built yet
+**Status:** shipped; the guide now covers the five kyus and all six dan grades
 **Goal:** a short, linear book inside the atlas that a student can read before
 the first lesson: the foundations, the words that matter, how a Japanese name
 works, and what each kyu and dan actually means.
