@@ -3,7 +3,7 @@
 A small, offline-friendly web app for learning the names in the RFEJYDA
 Jiu-Jitsu kyu syllabus. It covers all five kyu belts (5th yellow → 1st brown):
 **112 techniques** across 8 categories, with **430 technique frames** and a
-**125-term glossary**. The interface is bilingual (Spanish from Spain by
+**124-term glossary**. The interface is bilingual (Spanish from Spain by
 default, English toggle); Japanese names stay Japanese.
 
 It is also a small **learning tutor**: it teaches the Japanese words as
@@ -117,7 +117,7 @@ back to the app, so reloads and shared links work on a static host. Opened
 straight from disk (`file://`) the same places are hashes: `#learn`, `#card/<id>`.
 
 - `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st`
-- `?theme=light|sepia|dark|auto`
+- `?theme=light|dark|auto` — Light is **Sand Smooth**; Dark is **Dusk**.
 - `?l=<code>` opens a shared lesson (adds it to the local library and selects it)
 - `/teach` (or `?teach=1`) opens the lesson picker directly, for a teacher’s bookmark
 
@@ -199,7 +199,7 @@ The repository root is already the published site.
 
 ```
 index.html      markup and view shells
-styles.css      all styling (light/paper/dark themes)
+styles.css      all styling (Sand Smooth / Dusk themes)
 learn.css       learning-mode additions
 app.js          rendering, routing, flashcards, speed round, audio
 learn.js        learning engine (pack, scheduler, items, session UI)

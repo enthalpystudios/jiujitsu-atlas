@@ -61,7 +61,7 @@
     theme: "jj_atlas_theme",
   };
 
-  const THEME_CHOICES = ["auto", "light", "sepia", "dark"];
+  const THEME_CHOICES = ["auto", "light", "dark"];
 
   function readJSON(key, fallback) {
     try {
@@ -115,7 +115,7 @@
   }
 
   function resolvedTheme(choice) {
-    if (choice === "light" || choice === "sepia" || choice === "dark") return choice;
+    if (choice === "light" || choice === "dark") return choice;
     try {
       return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
@@ -154,7 +154,7 @@
     if (meta) {
       meta.setAttribute(
         "content",
-        resolved === "dark" ? "#181a19" : resolved === "sepia" ? "#e8e0d2" : "#f2efe9"
+        resolved === "dark" ? "#1b1815" : "#241f19"
       );
     }
     if (persist) writeRaw(STORAGE.theme, state.theme);
@@ -3502,7 +3502,7 @@
     const themeToggle = $("#theme-toggle");
     if (themeToggle) {
       themeToggle.addEventListener("click", () => {
-        const order = ["auto", "light", "sepia", "dark"];
+        const order = ["auto", "light", "dark"];
         const at = order.indexOf(state.theme);
         applyTheme(order[(at + 1) % order.length], true);
       });

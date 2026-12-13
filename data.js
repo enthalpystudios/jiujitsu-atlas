@@ -7769,15 +7769,6 @@ window.ATLAS_DATA = {
       "note_es": "Sufijo en atemi waza, nage waza, katame waza y muchos nombres de técnicas."
     },
     {
-      "term": "Nage",
-      "reading": "投げ",
-      "group": "basics",
-      "meaning": "Throw.",
-      "note": "The act of throwing; the suffix in Tomoe Nage.",
-      "meaning_es": "Proyección.",
-      "note_es": "El acto de proyectar; el sufijo de Tomoe Nage."
-    },
-    {
       "term": "Tori",
       "reading": "取り",
       "group": "basics",

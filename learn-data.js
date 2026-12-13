@@ -124,14 +124,6 @@ window.ATLAS_LEARN_DATA = {
         es: "Lo básico: postura, posiciones, desplazamientos, agarres y caídas. El kihon es la base de toda técnica, no una técnica en sí."
       }
     },
-    nage: {
-      mnemonic: { en: "Send uke to the ground, don’t pin them there.", es: "Manda a uke al suelo; no lo inmovilices allí." },
-      definition: {
-        en: "A throw: take uke’s balance and project them to the ground. It is not a pin, a lock or a strike.",
-        es: "Una proyección: quitas el equilibrio a uke y lo llevas al suelo. No es una inmovilización, una luxación ni un golpe."
-      },
-      confusedWith: ["otoshi", "guruma"]
-    },
     tori: {
       mnemonic: { en: "The one who takes the action.", es: "El que realiza la acción." },
       definition: {
@@ -419,7 +411,7 @@ window.ATLAS_LEARN_DATA = {
      unlock the most names, and ten 5th-kyu techniques. */
   starter: {
     termIds: [
-      "kihon", "waza", "kata", "nage", "tori", "uke", "rei", "dojo",
+      "kihon", "waza", "kata", "tori", "uke", "rei", "dojo",
       "sensei", "ukemi", "kuzushi", "tsukuri", "kake",
       "atemi-waza", "uke-waza", "nage-waza", "katame-waza",
       "osae-waza", "kansetsu-waza", "shime-waza",
@@ -465,7 +457,7 @@ window.ATLAS_LEARN_DATA = {
      asked. Every id is checked by the validator. */
   primer: {
     ruleIds: ["size-direction-action"],
-    termIds: ["kihon", "waza", "kata", "nage", "gari", "soto", "o"],
+    termIds: ["kihon", "waza", "kata", "gari", "soto", "o"],
     techniqueIds: ["nage.o-soto-gari"]
   }
 };

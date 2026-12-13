@@ -373,6 +373,7 @@
           phase: frame.phase || "",
           alt: tech.japanese + (frame.phase ? " — " + frame.phase : "")
         })),
+        hero: tech.hero || 1,
         cue: { en: tech.cue || "", es: tech.cue_es || tech.cue || "" },
         keyPoints: {
           en: Array.isArray(tech.key_points) ? tech.key_points.slice() : [],
@@ -2836,16 +2837,20 @@
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const cards = lessons
       .map((lesson) => {
-        const label = lessonTitleOf(lesson);
-        const meta = [
-          lesson.title ? formatLessonDate(lesson.date) : "",
-          lesson.teacher,
-          t("learn.sourceCount", { n: lesson.techIds.length })
-        ]
+        const label = lesson.title || t("teach.class");
+        const parts = lessonDateParts(lesson.date);
+        const meta = [lesson.teacher, t("learn.sourceCount", { n: lesson.techIds.length })]
           .filter(Boolean)
           .join(" · ");
         return (
           '<div class="teach-lesson">' +
+          '<div class="teach-date"><b>' +
+          esc(parts.weekday) +
+          "</b><span>" +
+          esc(parts.day) +
+          "</span><i>" +
+          esc(parts.month) +
+          "</i></div>" +
           '<div class="teach-lesson-text"><b>' +
           esc(label) +
           "</b><i>" +
@@ -2883,6 +2888,7 @@
       esc(teacher ? t("teach.who", { name: teacher }) : t("teach.whoEmpty")) +
       "</p>" +
       '<button type="button" class="primary big" data-learn-teach>' +
+      '<span class="teach-plus" aria-hidden="true">+</span> ' +
       esc(t("teach.share")) +
       "</button>" +
       '<div class="teach-actions">' +
@@ -2896,6 +2902,7 @@
       '<div class="teach-library">' +
       '<p class="eyebrow">' +
       esc(t("teach.library")) +
+      (lessons.length ? " · " + lessons.length : "") +
       "</p>" +
       (cards
         ? '<div class="teach-lessons">' + cards + "</div>"
@@ -2966,9 +2973,49 @@
       )
       .join("");
 
+    /* A frame from the focus technique gives the plan a visual anchor. */
+    let heroTech = null;
+    if (planned.focus && planned.focus.ids && planned.focus.ids.length) {
+      heroTech = PACK.techById[planned.focus.ids[0]] || null;
+    }
+    if (!heroTech) {
+      const techItem = (planned.items || []).find((item) => item.techId && PACK.techById[item.techId]);
+      if (techItem) heroTech = PACK.techById[techItem.techId];
+    }
+    const heroFrames = heroTech && Array.isArray(heroTech.media) ? heroTech.media : [];
+    const heroIndex = heroFrames.length
+      ? Math.max(0, Math.min((heroTech.hero || 1) - 1, heroFrames.length - 1))
+      : 0;
+    const heroMain = heroFrames[heroIndex];
+    const heroVisual = heroFrames.length
+      ? '<div class="learn-hero-visual">' +
+        '<figure class="learn-hero-frame">' +
+        '<img src="' + esc(heroMain.src) + '" alt="" loading="lazy">' +
+        "</figure>" +
+        (heroFrames.length > 1
+          ? '<div class="learn-hero-strip">' +
+            heroFrames
+              .slice(0, 3)
+              .map(
+                (frame) =>
+                  '<figure><img src="' + esc(frame.src) + '" alt="" loading="lazy"></figure>'
+              )
+              .join("") +
+            "</div>"
+          : "") +
+        '<p class="learn-hero-caption"><b>' +
+        esc(heroTech.name) +
+        "</b> · " +
+        esc(heroFrames.length + " " + t("browse.frames")) +
+        "</p>" +
+        "</div>"
+      : "";
+    const heroClass = heroVisual ? "learn-hero has-visual" : "learn-hero";
+
     /* The plan is the substance, so it leads. One action, then quiet details. */
     const hero =
-      '<section class="learn-hero" aria-labelledby="learn-hero-title">' +
+      '<section class="' + heroClass + '" aria-labelledby="learn-hero-title">' +
+      '<div class="learn-hero-copy">' +
       '<p class="eyebrow">' +
       esc(t("learn.planTitle")) +
       "</p>" +
@@ -3021,6 +3068,8 @@
       "</button>" +
       "</div>" +
       "</div>" +
+      "</div>" +
+      heroVisual +
       "</section>";
 
     host.innerHTML = hero + renderTally(stats, due) + renderGrading();
@@ -3261,9 +3310,9 @@
     const order = ["orient", "words", "combine", "techniques", "produce", "read"];
     const present = order.filter((phase) => seen.has(phase));
     if (!present.length) return "";
-    const shape = present.map((phase) => esc(t("learn.phase." + phase))).join(
-      '<span class="learn-plan-sep" aria-hidden="true">›</span>'
-    );
+    const shape = present
+      .map((phase) => '<span class="learn-plan-step">' + esc(t("learn.phase." + phase)) + "</span>")
+      .join("");
     const detail = built.focus
       ? words.join(" · ")
       : words.concat(names).join(" · ");
@@ -3333,6 +3382,18 @@
      A teacher can pick tonight's techniques and send one link; a learner can
      also pick their own. Both land in the same place: a list of official
      technique ids that the queue treats as the lesson. */
+
+  function lessonDateParts(iso) {
+    const date = new Date(String(iso || "") + "T12:00:00");
+    if (isNaN(date.getTime())) return { weekday: "", day: "", month: "" };
+    const locale = lang() === "es" ? "es-ES" : "en-GB";
+    const format = (options) => new Intl.DateTimeFormat(locale, options).format(date);
+    return {
+      weekday: format({ weekday: "short" }),
+      day: format({ day: "numeric" }),
+      month: format({ month: "short" })
+    };
+  }
 
   function lessonTitleOf(lesson) {
     return (
@@ -3424,6 +3485,20 @@
     renderLessonPickList();
   }
 
+  function sourceIcon(id) {
+    const paths = {
+      app: '<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>',
+      start: '<path d="M12 21V9"></path><path d="M12 9c0-4 3-6 7-6 0 4-3 7-7 7Z"></path><path d="M12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5Z"></path>',
+      manual: '<path d="M4 12.5 9 17l11-11"></path>',
+      shared: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"></path><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"></path>'
+    };
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      (paths[id] || paths.app) +
+      "</svg>"
+    );
+  }
+
   function renderLessonSource() {
     const source = store.settings.lessonSource || "app";
     const lessons = Object.keys(store.lessons || {})
@@ -3438,11 +3513,15 @@
       id +
       '" aria-pressed="' +
       (source === id) +
-      '"><b>' +
+      '">' +
+      '<span class="learn-source-icon">' +
+      sourceIcon(id) +
+      "</span>" +
+      '<span class="learn-source-body"><b>' +
       esc(label) +
       "</b><span>" +
       esc(note) +
-      "</span>" +
+      "</span></span>" +
       (source === id ? '<em class="learn-source-current" aria-hidden="true">✓</em>' : "") +
       "</button>";
     const cards = lessons
@@ -3636,6 +3715,9 @@
           '" aria-pressed="' +
           on +
           '">' +
+          (tech.media && tech.media[0]
+            ? '<img class="learn-pick-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+            : "") +
           '<span class="learn-pick-check" aria-hidden="true">' +
           (on ? "✓" : "") +
           "</span>" +
@@ -3932,7 +4014,11 @@
       shown
         .map(
           (tech) =>
-            '<div class="learn-import-item"><b>' +
+            '<div class="learn-import-item">' +
+            (tech.media && tech.media[0]
+              ? '<img class="learn-import-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+              : "") +
+            "<b>" +
             esc(tech.name) +
             "</b><span>" +
             esc(textOf(tech.translation, lang())) +
@@ -4009,7 +4095,11 @@
       techs
         .map(
           (tech) =>
-            '<div class="learn-import-item"><b>' +
+            '<div class="learn-import-item">' +
+            (tech.media && tech.media[0]
+              ? '<img class="learn-import-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+              : "") +
+            "<b>" +
             esc(tech.name) +
             "</b><span>" +
             esc(textOf(tech.translation, lang())) +
