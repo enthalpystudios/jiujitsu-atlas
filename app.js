@@ -1132,7 +1132,7 @@
   /* Everything that can be shown, then the subset that owns a tab. The
      speed round is launched from Hoy rather than sitting in the bar. */
   const VIEWS = ["learn", "browse", "flashcards", "glossary", "speed", "teach"];
-  const TABS = ["learn", "browse", "flashcards", "speed", "glossary"];
+  const TABS = ["learn", "browse", "flashcards", "speed", "glossary", "teach"];
 
   /* The URL for a view. Over http(s) it is a real path (/learn); a technique
      card is kept in the hash so the path never nests (nested paths would break
