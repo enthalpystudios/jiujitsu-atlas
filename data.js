@@ -258,6 +258,110 @@ window.ATLAS_DATA = {
           ]
         }
       ]
+    },
+    {
+      "id": "dan3",
+      "label": "3rd dan",
+      "belt": "Black",
+      "color": "#1c1c1c",
+      "order": 8,
+      "kind": "dan",
+      "stripes": 3,
+      "cumulative": true,
+      "syllabus": "RFEJYDA Jiu-Jitsu 2022",
+      "source": {
+        "title": "Programa Oficial de Jiu-Jitsu — Cinturones Negros y Hojas de Examen",
+        "url": "https://www.rfejudo.com/documentos/efn/programas/Programa-cinto-negro-1%C2%BA-a-6%C2%BA-Dan-de-Jiu-Jitsu.pdf",
+        "page": 9,
+        "programmePage": 5
+      },
+      "requirements": [
+        {
+          "id": "kihon",
+          "kind": "practice",
+          "label": "Kihon",
+          "label_es": "Kihon",
+          "items": [
+            {
+              "es": "Trabajo contra arma blanca",
+              "en": "Work against white weapons"
+            },
+            {
+              "es": "Go-no-sen-waza",
+              "en": "Go-no-sen-waza"
+            }
+          ]
+        },
+        {
+          "id": "atemi",
+          "kind": "techniques",
+          "label": "Atemi Waza",
+          "label_es": "Atemi Waza",
+          "techIds": [
+            "atemi.morote-tsuki",
+            "atemi.mae-tobi-geri",
+            "atemi.ushiro-ura-mawashi-geri"
+          ]
+        },
+        {
+          "id": "uke",
+          "kind": "techniques",
+          "label": "Uke Waza",
+          "label_es": "Uke Waza",
+          "techIds": [
+            "uke.tetsui-uke",
+            "uke.otoshi-uke"
+          ]
+        },
+        {
+          "id": "nage",
+          "kind": "techniques",
+          "label": "Nage Waza",
+          "label_es": "Nage Waza",
+          "techIds": [
+            "nage.seoi-otoshi",
+            "nage.kuchiki-taoshi",
+            "nage.ashi-guruma",
+            "nage.utsuri-goshi",
+            "nage.kaiten-nage",
+            "nage.kani-basami"
+          ]
+        },
+        {
+          "id": "katame",
+          "kind": "techniques",
+          "label": "Katame Waza",
+          "label_es": "Katame Waza",
+          "techIds": [
+            "katame.ashi-gatame",
+            "katame.yubi-kansetsu",
+            "katame.kubi-kansetsu"
+          ]
+        },
+        {
+          "id": "ne-waza",
+          "kind": "practice",
+          "label": "Ne Waza — Tokui Waza",
+          "label_es": "Ne Waza — Tokui Waza",
+          "items": [
+            {
+              "es": "El candidato elige y escribe su técnica",
+              "en": "The candidate chooses and writes the technique"
+            }
+          ]
+        },
+        {
+          "id": "kata",
+          "kind": "forms",
+          "label": "Kata — one of two",
+          "label_es": "Kata — una de dos",
+          "choice": "one-of",
+          "techIds": [
+            "kata.tambo-jitsu-no-kata",
+            "kata.tanto-jitsu-no-kata"
+          ]
+        }
+      ]
     }
   ],
   "categories": [
@@ -10444,6 +10548,1344 @@ window.ATLAS_DATA = {
         }
       ],
       "examChoiceGroup": "dan2-kata",
+      "parts": []
+    },
+    {
+      "id": "atemi.morote-tsuki",
+      "japanese": "Morote Tsuki",
+      "translation": "Two-hand thrust",
+      "literal": "morote (both hands) + tsuki (thrust)",
+      "category": "atemi",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Step in and thrust both hands into uke's centre line, driving from the legs and hips and keeping the guard up.",
+      "key_points": [
+        "Both hands arrive together.",
+        "Drive from the legs, not the arms.",
+        "Keep the chin down and the guard up.",
+        "Recover the guard."
+      ],
+      "mistakes": [
+        "Leaning forward and losing balance.",
+        "Separating the hands.",
+        "Dropping the guard."
+      ],
+      "source": {
+        "title": "MOROTE TSUKI",
+        "channel": "MARIA MERINO FERNÁNDEZ",
+        "url": "https://www.youtube.com/watch?v=gQ18Ig-gjjY",
+        "start": 7
+      },
+      "hero": 2,
+      "order": 147,
+      "frames": [
+        {
+          "src": "cards/atemi.morote-tsuki/01.jpg",
+          "phase": "Guard",
+          "source_time": 7
+        },
+        {
+          "src": "cards/atemi.morote-tsuki/02.jpg",
+          "phase": "Action",
+          "source_time": 15
+        },
+        {
+          "src": "cards/atemi.morote-tsuki/03.jpg",
+          "phase": "Return",
+          "source_time": 23
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Empuje con las dos manos",
+      "literal_es": "morote (ambas manos) + tsuki (empuje)",
+      "cue_es": "Entra y empuja con las dos manos a la línea central de uke, impulsando con piernas y cadera y manteniendo la guardia.",
+      "key_points_es": [
+        "Las dos manos llegan juntas.",
+        "Impulsa con las piernas, no con los brazos.",
+        "Barbilla abajo y guardia arriba.",
+        "Recupera la guardia."
+      ],
+      "mistakes_es": [
+        "Echarse adelante y perder el equilibrio.",
+        "Separar las manos.",
+        "Bajar la guardia."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "atemi",
+      "examinedAt": [
+        "dan3"
+      ],
+      "aliases": [
+        "Morote-Tsuk"
+      ]
+    },
+    {
+      "id": "atemi.mae-tobi-geri",
+      "japanese": "Mae Tobi Geri",
+      "translation": "Jumping front kick",
+      "literal": "mae (front) + tobi (jump) + geri (kick)",
+      "category": "atemi",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Step and jump, drive the front kick with the ball of the foot while airborne, then land in guard with the hands up.",
+      "key_points": [
+        "Jump from the back leg.",
+        "Kick with the ball of the foot.",
+        "Keep the hands in guard.",
+        "Land on the balls of the feet."
+      ],
+      "mistakes": [
+        "Jumping too high and losing the target.",
+        "Kicking with the toes.",
+        "Landing flat-footed and off balance."
+      ],
+      "source": {
+        "title": "7. Curso técnico de Jiu-Jitsu, 2016: Atemis",
+        "channel": "Juan Mayoral Jiu-Jitsu",
+        "url": "https://www.youtube.com/watch?v=iQbF06gYrDs",
+        "start": 13
+      },
+      "hero": 2,
+      "order": 148,
+      "frames": [
+        {
+          "src": "cards/atemi.mae-tobi-geri/01.jpg",
+          "phase": "Guard",
+          "source_time": 13
+        },
+        {
+          "src": "cards/atemi.mae-tobi-geri/02.jpg",
+          "phase": "Jump",
+          "source_time": 24
+        },
+        {
+          "src": "cards/atemi.mae-tobi-geri/03.jpg",
+          "phase": "Kick",
+          "source_time": 31
+        },
+        {
+          "src": "cards/atemi.mae-tobi-geri/04.jpg",
+          "phase": "Landing",
+          "source_time": 40
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Patada frontal saltando",
+      "literal_es": "mae (delante) + tobi (salto) + geri (patada)",
+      "cue_es": "Da un paso y salta, lanza la patada frontal con la base de los dedos en el aire y aterriza en guardia con las manos arriba.",
+      "key_points_es": [
+        "Salta desde la pierna trasera.",
+        "Patea con la base de los dedos.",
+        "Mantén las manos en guardia.",
+        "Aterriza sobre la base de los pies."
+      ],
+      "mistakes_es": [
+        "Saltar demasiado alto y perder el objetivo.",
+        "Patear con los dedos.",
+        "Aterrizar con el pie plano y desequilibrado."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "atemi",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "atemi.ushiro-ura-mawashi-geri",
+      "japanese": "Ushiro Ura Mawashi Geri",
+      "translation": "Spinning back hook kick",
+      "literal": "ushiro (behind) + ura (reverse) + mawashi (round) + geri (kick)",
+      "category": "atemi",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Turn your back, look over the shoulder to find the target, then whip the heel in a hooking arc and recover facing uke.",
+      "key_points": [
+        "Look before you kick.",
+        "The heel leads, the knee follows.",
+        "Keep the support knee soft.",
+        "Recover the guard."
+      ],
+      "mistakes": [
+        "Kicking blind.",
+        "Straightening the support leg.",
+        "Spinning past the target."
+      ],
+      "source": {
+        "title": "Ura Mawashi Geri • Basic Dexterity / Flow Drill",
+        "channel": "Jukido Academy",
+        "url": "https://www.youtube.com/watch?v=w8J8FQTGocw",
+        "start": 35,
+        "note": "Jukido Jujitsu spinning hook kick. The RFEJYDA detail and the exact ushiro/ura angle need an instructor's review.",
+        "status": "review"
+      },
+      "hero": 2,
+      "order": 149,
+      "frames": [
+        {
+          "src": "cards/atemi.ushiro-ura-mawashi-geri/01.jpg",
+          "phase": "Guard",
+          "source_time": 35
+        },
+        {
+          "src": "cards/atemi.ushiro-ura-mawashi-geri/02.jpg",
+          "phase": "Turn",
+          "source_time": 55
+        },
+        {
+          "src": "cards/atemi.ushiro-ura-mawashi-geri/03.jpg",
+          "phase": "Kick",
+          "source_time": 78
+        },
+        {
+          "src": "cards/atemi.ushiro-ura-mawashi-geri/04.jpg",
+          "phase": "Return",
+          "source_time": 105
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Patada giratoria inversa",
+      "literal_es": "ushiro (detrás) + ura (revés) + mawashi (giro) + geri (patada)",
+      "cue_es": "Gira la espalda, mira por encima del hombro para encontrar el objetivo, lanza el talón en un arco de gancho y recupérate mirando a uke.",
+      "key_points_es": [
+        "Mira antes de patear.",
+        "El talón guía, la rodilla acompaña.",
+        "Mantén la rodilla de apoyo flexible.",
+        "Recupera la guardia."
+      ],
+      "mistakes_es": [
+        "Patear a ciegas.",
+        "Estirar la pierna de apoyo.",
+        "Girar más allá del objetivo."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "atemi",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "uke.tetsui-uke",
+      "japanese": "Tetsui Uke",
+      "translation": "Hammer-fist block",
+      "literal": "tetsui (hammer fist) + uke (block)",
+      "category": "uke",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Receive the attack with the bottom of the fist, forearm vertical, and turn the wrist just enough to deflect it away from the centre line.",
+      "key_points": [
+        "The bottom of the fist is the contact point.",
+        "Forearm vertical, elbow close.",
+        "Deflect, do not stop the attack dead.",
+        "Return to guard."
+      ],
+      "mistakes": [
+        "Blocking with the knuckles.",
+        "Elbow wide and disconnected.",
+        "Leaning into the block."
+      ],
+      "source": {
+        "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 3º DAN, 2001",
+        "channel": "Jiu-Jitsu (España)",
+        "url": "https://www.youtube.com/watch?v=w-UjveiBuzM",
+        "start": 209
+      },
+      "hero": 2,
+      "order": 150,
+      "frames": [
+        {
+          "src": "cards/uke.tetsui-uke/01.jpg",
+          "phase": "Attack",
+          "source_time": 209
+        },
+        {
+          "src": "cards/uke.tetsui-uke/02.jpg",
+          "phase": "Block",
+          "source_time": 215
+        },
+        {
+          "src": "cards/uke.tetsui-uke/03.jpg",
+          "phase": "Return",
+          "source_time": 221
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Bloqueo con puño martillo",
+      "literal_es": "tetsui (puño martillo) + uke (bloqueo)",
+      "cue_es": "Recibe el ataque con la base del puño, antebrazo vertical, y gira la muñeca lo justo para desviarlo de la línea central.",
+      "key_points_es": [
+        "La base del puño es el punto de contacto.",
+        "Antebrazo vertical, codo cerca.",
+        "Desvía, no pares el ataque en seco.",
+        "Vuelve a la guardia."
+      ],
+      "mistakes_es": [
+        "Bloquear con los nudillos.",
+        "Codo abierto y desconectado.",
+        "Echarse sobre el bloqueo."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "uke",
+      "examinedAt": [
+        "dan3"
+      ],
+      "aliases": [
+        "Tettsui Uke"
+      ]
+    },
+    {
+      "id": "uke.otoshi-uke",
+      "japanese": "Otoshi Uke",
+      "translation": "Dropping block",
+      "literal": "otoshi (drop) + uke (block)",
+      "category": "uke",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Drop the forearm and fist downwards across the attack, letting your body sink so the block lands with weight, not with the arm alone.",
+      "key_points": [
+        "Sink the body with the arm.",
+        "Contact with the forearm, not the wrist.",
+        "Keep the other hand in guard.",
+        "Return to guard."
+      ],
+      "mistakes": [
+        "Blocking with a straight arm.",
+        "Dropping the other hand.",
+        "Bending at the waist."
+      ],
+      "source": {
+        "title": "Gokyo de Jiu-Jitsu CINTURON NEGRO - 3º DAN, 2001",
+        "channel": "Jiu-Jitsu (España)",
+        "url": "https://www.youtube.com/watch?v=w-UjveiBuzM",
+        "start": 227
+      },
+      "hero": 2,
+      "order": 151,
+      "frames": [
+        {
+          "src": "cards/uke.otoshi-uke/01.jpg",
+          "phase": "Attack",
+          "source_time": 227
+        },
+        {
+          "src": "cards/uke.otoshi-uke/02.jpg",
+          "phase": "Block",
+          "source_time": 235
+        },
+        {
+          "src": "cards/uke.otoshi-uke/03.jpg",
+          "phase": "Return",
+          "source_time": 241
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Bloqueo descendente",
+      "literal_es": "otoshi (caída) + uke (bloqueo)",
+      "cue_es": "Baja el antebrazo y el puño en diagonal sobre el ataque, hundiendo el cuerpo para que el bloqueo llegue con peso, no solo con el brazo.",
+      "key_points_es": [
+        "Hunde el cuerpo con el brazo.",
+        "Contacto con el antebrazo, no con la muñeca.",
+        "Mantén la otra mano en guardia.",
+        "Vuelve a la guardia."
+      ],
+      "mistakes_es": [
+        "Bloquear con el brazo recto.",
+        "Bajar la otra mano.",
+        "Doblar la cintura."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "uke",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "nage.seoi-otoshi",
+      "japanese": "Seoi Otoshi",
+      "translation": "Shoulder drop",
+      "literal": "seoi (shoulder) + otoshi (drop)",
+      "category": "nage",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Turn in and drop low under uke's centre, pulling the sleeve and collar over your shoulder without lifting them.",
+      "key_points": [
+        "Drop, do not lift.",
+        "Keep uke's arm tight to your shoulder.",
+        "Turn your head to clear the space.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Trying to lift with the back.",
+        "Losing the sleeve grip.",
+        "Turning too far."
+      ],
+      "source": {
+        "title": "背負落 / Seoi-otoshi",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=vu1TMVNnq34",
+        "start": 11
+      },
+      "hero": 2,
+      "order": 152,
+      "frames": [
+        {
+          "src": "cards/nage.seoi-otoshi/01.jpg",
+          "phase": "Grip",
+          "source_time": 11
+        },
+        {
+          "src": "cards/nage.seoi-otoshi/02.jpg",
+          "phase": "Entry",
+          "source_time": 24
+        },
+        {
+          "src": "cards/nage.seoi-otoshi/03.jpg",
+          "phase": "Throw",
+          "source_time": 39
+        },
+        {
+          "src": "cards/nage.seoi-otoshi/04.jpg",
+          "phase": "Landing",
+          "source_time": 58
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Caída por el hombro",
+      "literal_es": "seoi (hombro) + otoshi (caída)",
+      "cue_es": "Gira y baja bajo el centro de uke, tirando de manga y solapa sobre tu hombro sin levantarlo.",
+      "key_points_es": [
+        "Baja, no levantes.",
+        "Mantén el brazo de uke pegado a tu hombro.",
+        "Gira la cabeza para dejar espacio.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Intentar levantar con la espalda.",
+        "Soltar la manga.",
+        "Girar demasiado."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "nage.kuchiki-taoshi",
+      "japanese": "Kuchiki Taoshi",
+      "translation": "Dead-tree drop",
+      "literal": "kuchiki (dead tree) + taoshi (topple)",
+      "category": "nage",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Grip the trouser leg and collar, pull uke's balance forward, scoop the leg and topple them straight down.",
+      "key_points": [
+        "Pull the balance forward first.",
+        "Scoop the leg, do not kick it.",
+        "Drop your hips as you topple.",
+        "Keep control of the leg."
+      ],
+      "mistakes": [
+        "Pulling up instead of forward.",
+        "Kicking the leg.",
+        "Falling on top of uke."
+      ],
+      "source": {
+        "title": "朽木倒 / Kuchiki-taoshi",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=ZNL47q1aJNY",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 153,
+      "frames": [
+        {
+          "src": "cards/nage.kuchiki-taoshi/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/nage.kuchiki-taoshi/02.jpg",
+          "phase": "Pull",
+          "source_time": 21
+        },
+        {
+          "src": "cards/nage.kuchiki-taoshi/03.jpg",
+          "phase": "Drop",
+          "source_time": 35
+        },
+        {
+          "src": "cards/nage.kuchiki-taoshi/04.jpg",
+          "phase": "Landing",
+          "source_time": 52
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Caída del árbol seco",
+      "literal_es": "kuchiki (árbol seco) + taoshi (derribo)",
+      "cue_es": "Agarra el pantalón y la solapa, tira del equilibrio de uke hacia delante, recoge la pierna y derríbalo recto.",
+      "key_points_es": [
+        "Tira del equilibrio primero.",
+        "Recoge la pierna, no la patees.",
+        "Baja la cadera al derribar.",
+        "Mantén el control de la pierna."
+      ],
+      "mistakes_es": [
+        "Tirar hacia arriba en vez de adelante.",
+        "Patear la pierna.",
+        "Caer encima de uke."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "nage.ashi-guruma",
+      "japanese": "Ashi Guruma",
+      "translation": "Leg wheel",
+      "literal": "ashi (leg) + guruma (wheel)",
+      "category": "nage",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Turn in, wrap your leg around uke's legs and wheel them over your hip while the hands turn the collar and sleeve.",
+      "key_points": [
+        "Wrap the leg before turning.",
+        "Keep uke close.",
+        "Wheel, do not lift.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Kicking the leg instead of wrapping.",
+        "Turning without kuzushi.",
+        "Letting uke step out."
+      ],
+      "source": {
+        "title": "足車 / Ashi-guruma",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=ROeayhvom9U",
+        "start": 8
+      },
+      "hero": 2,
+      "order": 154,
+      "frames": [
+        {
+          "src": "cards/nage.ashi-guruma/01.jpg",
+          "phase": "Grip",
+          "source_time": 8
+        },
+        {
+          "src": "cards/nage.ashi-guruma/02.jpg",
+          "phase": "Wrap",
+          "source_time": 18
+        },
+        {
+          "src": "cards/nage.ashi-guruma/03.jpg",
+          "phase": "Throw",
+          "source_time": 31
+        },
+        {
+          "src": "cards/nage.ashi-guruma/04.jpg",
+          "phase": "Landing",
+          "source_time": 44
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Rueda de pierna",
+      "literal_es": "ashi (pierna) + guruma (rueda)",
+      "cue_es": "Gira, envuelve las piernas de uke con tu pierna y gíralo sobre tu cadera mientras las manos giran solapa y manga.",
+      "key_points_es": [
+        "Envuelve la pierna antes de girar.",
+        "Mantén a uke cerca.",
+        "Gira, no levantes.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Patear la pierna en vez de envolverla.",
+        "Girar sin kuzushi.",
+        "Dejar que uke salga."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "nage.utsuri-goshi",
+      "japanese": "Utsuri Goshi",
+      "translation": "Changing hip throw",
+      "literal": "utsuri (change) + goshi (hip)",
+      "category": "nage",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "When uke blocks your first hip, switch your hip to the other side and throw from the new position without losing the grip.",
+      "key_points": [
+        "Feel the block before switching.",
+        "Move the hip, not the hands.",
+        "Keep uke loaded.",
+        "Finish with control."
+      ],
+      "mistakes": [
+        "Switching too late.",
+        "Releasing the grip.",
+        "Losing the balance during the change."
+      ],
+      "source": {
+        "title": "移腰 / Utsuri-goshi",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=4pQd_bEnlf0",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 155,
+      "frames": [
+        {
+          "src": "cards/nage.utsuri-goshi/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/nage.utsuri-goshi/02.jpg",
+          "phase": "First hip",
+          "source_time": 19
+        },
+        {
+          "src": "cards/nage.utsuri-goshi/03.jpg",
+          "phase": "Change",
+          "source_time": 31
+        },
+        {
+          "src": "cards/nage.utsuri-goshi/04.jpg",
+          "phase": "Throw",
+          "source_time": 45
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Proyección de cadera cambiada",
+      "literal_es": "utsuri (cambio) + goshi (cadera)",
+      "cue_es": "Cuando uke bloquea tu primera cadera, cambia la cadera al otro lado y proyecta desde la nueva posición sin soltar el agarre.",
+      "key_points_es": [
+        "Siente el bloqueo antes de cambiar.",
+        "Mueve la cadera, no las manos.",
+        "Mantén a uke cargado.",
+        "Termina controlando."
+      ],
+      "mistakes_es": [
+        "Cambiar demasiado tarde.",
+        "Soltar el agarre.",
+        "Perder el equilibrio durante el cambio."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "nage.kaiten-nage",
+      "japanese": "Kaiten Nage",
+      "translation": "Rotating throw",
+      "literal": "kaiten (rotation) + nage (throw)",
+      "category": "nage",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Control the arm and turn uke's body over in a rotation, using the grip and your own turn rather than strength.",
+      "key_points": [
+        "Control the arm before turning.",
+        "Turn under uke's centre.",
+        "Keep the grip through the rotation.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Pulling with the arm alone.",
+        "Turning away from uke.",
+        "Releasing at the top."
+      ],
+      "source": {
+        "title": "KAITEN NAGE",
+        "channel": "MARIA MERINO FERNÁNDEZ",
+        "url": "https://www.youtube.com/watch?v=Ok4WReOCk60",
+        "start": 6
+      },
+      "hero": 2,
+      "order": 156,
+      "frames": [
+        {
+          "src": "cards/nage.kaiten-nage/01.jpg",
+          "phase": "Grip",
+          "source_time": 6
+        },
+        {
+          "src": "cards/nage.kaiten-nage/02.jpg",
+          "phase": "Turn",
+          "source_time": 12
+        },
+        {
+          "src": "cards/nage.kaiten-nage/03.jpg",
+          "phase": "Throw",
+          "source_time": 19
+        },
+        {
+          "src": "cards/nage.kaiten-nage/04.jpg",
+          "phase": "Landing",
+          "source_time": 26
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Proyección giratoria",
+      "literal_es": "kaiten (rotación) + nage (proyección)",
+      "cue_es": "Controla el brazo y gira el cuerpo de uke en rotación, usando el agarre y tu propio giro en vez de la fuerza.",
+      "key_points_es": [
+        "Controla el brazo antes de girar.",
+        "Gira bajo el centro de uke.",
+        "Mantén el agarre durante la rotación.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Tirar solo con el brazo.",
+        "Girar alejándote de uke.",
+        "Soltar en lo alto."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "nage.kani-basami",
+      "japanese": "Kani Basami",
+      "translation": "Crab scissors",
+      "literal": "kani (crab) + basami (scissors)",
+      "category": "nage",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Jump or step in and scissor the legs around uke's body to take them down. High injury risk: controlled dojo practice only, never on a hard surface.",
+      "key_points": [
+        "This is a high-risk throw; practise only under supervision.",
+        "Scissor around the body, not the knee.",
+        "Control uke's fall with the hands.",
+        "Release the legs on landing."
+      ],
+      "mistakes": [
+        "Scissoring the knee.",
+        "Landing on uke's leg.",
+        "Trying it at speed before the shape is safe."
+      ],
+      "source": {
+        "title": "KANI BASAMI",
+        "channel": "MARIA MERINO FERNÁNDEZ",
+        "url": "https://www.youtube.com/watch?v=Q1ZcbZpHQfE",
+        "start": 7
+      },
+      "hero": 2,
+      "order": 157,
+      "frames": [
+        {
+          "src": "cards/nage.kani-basami/01.jpg",
+          "phase": "Grip",
+          "source_time": 7
+        },
+        {
+          "src": "cards/nage.kani-basami/02.jpg",
+          "phase": "Scissor",
+          "source_time": 14
+        },
+        {
+          "src": "cards/nage.kani-basami/03.jpg",
+          "phase": "Throw",
+          "source_time": 23
+        },
+        {
+          "src": "cards/nage.kani-basami/04.jpg",
+          "phase": "Landing",
+          "source_time": 33
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Tijera de cangrejo",
+      "literal_es": "kani (cangrejo) + basami (tijeras)",
+      "cue_es": "Salta o entra y tijera las piernas alrededor del cuerpo de uke para derribarlo. Alto riesgo de lesión: solo en el dojo y con control, nunca en superficie dura.",
+      "key_points_es": [
+        "Proyección de alto riesgo; practica solo bajo supervisión.",
+        "Tijera alrededor del cuerpo, no de la rodilla.",
+        "Controla la caída de uke con las manos.",
+        "Suelta las piernas al aterrizar."
+      ],
+      "mistakes_es": [
+        "Tijerar la rodilla.",
+        "Caer sobre la pierna de uke.",
+        "Probarlo a velocidad antes de que la forma sea segura."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "katame.ashi-gatame",
+      "japanese": "Ashi Gatame",
+      "translation": "Leg arm-lock",
+      "literal": "ashi (leg) + gatame (control)",
+      "category": "katame",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Trap uke's arm with your leg, keep the elbow isolated and extend it slowly. This is the Kodokan ude-hishigi-ashi-gatame, not the osaekomi pin.",
+      "key_points": [
+        "Trap the arm before extending.",
+        "Keep the elbow against the leg.",
+        "Apply slowly.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Jerking the elbow.",
+        "Losing the leg trap.",
+        "Holding after the tap."
+      ],
+      "source": {
+        "title": "腕挫脚固 / Ude-hishigi-ashi-gatame",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=ClY7g_pX-4s",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 158,
+      "frames": [
+        {
+          "src": "cards/katame.ashi-gatame/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/katame.ashi-gatame/02.jpg",
+          "phase": "Trap",
+          "source_time": 21
+        },
+        {
+          "src": "cards/katame.ashi-gatame/03.jpg",
+          "phase": "Lock",
+          "source_time": 34
+        },
+        {
+          "src": "cards/katame.ashi-gatame/04.jpg",
+          "phase": "Release",
+          "source_time": 50
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Luxación de brazo con la pierna",
+      "literal_es": "ashi (pierna) + gatame (control)",
+      "cue_es": "Atrapa el brazo de uke con la pierna, aísla el codo y estíralo despacio. Es el ude-hishigi-ashi-gatame del Kodokan, no la inmovilización ashi-gatame.",
+      "key_points_es": [
+        "Atrapa el brazo antes de estirar.",
+        "Mantén el codo contra la pierna.",
+        "Aplica despacio.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Dar tirones al codo.",
+        "Perder la trampa de la pierna.",
+        "Mantener después de la palmada."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "katame",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "katame.yubi-kansetsu",
+      "japanese": "Yubi Kansetsu",
+      "translation": "Finger lock",
+      "literal": "yubi (finger) + kansetsu (joint)",
+      "category": "katame",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Isolate one finger, control the hand and bend or twist the joint slowly. It is a small joint: a little pressure goes a long way.",
+      "key_points": [
+        "Isolate one finger at a time.",
+        "Control the hand, not just the finger.",
+        "Apply very slowly.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Bending several fingers at once.",
+        "Jerking the joint.",
+        "No hand control."
+      ],
+      "source": {
+        "title": "Kata Guruma & Yubi Kansetsu • Jujitsu Self Defense",
+        "channel": "Jukido Academy",
+        "url": "https://www.youtube.com/watch?v=hrZh3k2fiPU",
+        "start": 58
+      },
+      "hero": 2,
+      "order": 159,
+      "frames": [
+        {
+          "src": "cards/katame.yubi-kansetsu/01.jpg",
+          "phase": "Grip",
+          "source_time": 58
+        },
+        {
+          "src": "cards/katame.yubi-kansetsu/02.jpg",
+          "phase": "Isolate",
+          "source_time": 68
+        },
+        {
+          "src": "cards/katame.yubi-kansetsu/03.jpg",
+          "phase": "Lock",
+          "source_time": 80
+        },
+        {
+          "src": "cards/katame.yubi-kansetsu/04.jpg",
+          "phase": "Release",
+          "source_time": 93
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Luxación de dedo",
+      "literal_es": "yubi (dedo) + kansetsu (articulación)",
+      "cue_es": "Aísla un dedo, controla la mano y dobla o gira la articulación despacio. Es una articulación pequeña: poca presión basta.",
+      "key_points_es": [
+        "Aísla un dedo cada vez.",
+        "Controla la mano, no solo el dedo.",
+        "Aplica muy despacio.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Doblar varios dedos a la vez.",
+        "Dar tirones a la articulación.",
+        "Sin control de la mano."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "katame",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "katame.kubi-kansetsu",
+      "japanese": "Kubi Kansetsu",
+      "translation": "Neck lock",
+      "literal": "kubi (neck) + kansetsu (joint)",
+      "category": "katame",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Control the neck and apply slow pressure. The neck is the highest-risk joint in the programme: no cranking, no jerking, and release on the first signal.",
+      "key_points": [
+        "Control before pressure.",
+        "No cranking or twisting.",
+        "Watch for the tap at all times.",
+        "Release completely."
+      ],
+      "mistakes": [
+        "Applying pressure before control.",
+        "Cranking the neck.",
+        "Holding after the tap."
+      ],
+      "source": {
+        "title": "7 Kansetsu-waza - Kubi-hishigi",
+        "channel": "FMT Budo",
+        "url": "https://www.youtube.com/watch?v=WC-8iykvkWo",
+        "start": 5,
+        "note": "Kubi Kansetsu is a federation/Aikido-shaped neck control with no Kodokan equivalent. The clip shows a jujutsu neck lock; an instructor must sign off the RFEJYDA detail.",
+        "status": "review"
+      },
+      "hero": 2,
+      "order": 160,
+      "frames": [
+        {
+          "src": "cards/katame.kubi-kansetsu/01.jpg",
+          "phase": "Grip",
+          "source_time": 5
+        },
+        {
+          "src": "cards/katame.kubi-kansetsu/02.jpg",
+          "phase": "Control",
+          "source_time": 12
+        },
+        {
+          "src": "cards/katame.kubi-kansetsu/03.jpg",
+          "phase": "Lock",
+          "source_time": 20
+        },
+        {
+          "src": "cards/katame.kubi-kansetsu/04.jpg",
+          "phase": "Release",
+          "source_time": 28
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Luxación de cuello",
+      "literal_es": "kubi (cuello) + kansetsu (articulación)",
+      "cue_es": "Controla el cuello y aplica presión despacio. El cuello es la articulación de mayor riesgo del programa: sin tirones, sin giros bruscos y suelta a la primera señal.",
+      "key_points_es": [
+        "Controla antes de presionar.",
+        "Sin giros ni tirones.",
+        "Vigila la palmada en todo momento.",
+        "Suelta del todo."
+      ],
+      "mistakes_es": [
+        "Presionar antes de controlar.",
+        "Girar el cuello con fuerza.",
+        "Mantener después de la palmada."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "katame",
+      "examinedAt": [
+        "dan3"
+      ]
+    },
+    {
+      "id": "kata.tambo-jitsu-no-kata",
+      "japanese": "Tambo Jitsu no Kata",
+      "translation": "Form of the short stick",
+      "literal": "tambo (short stick) + jitsu (art) + no (of) + kata (form)",
+      "category": "kata",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "form",
+      "cue": "Eight defences with a short wooden stick. Uke grabs or attacks; tori controls the arm and, where the form asks, ends with a throw. The tribunal asks for this form or Tanto Jitsu no Kata.",
+      "key_points": [
+        "Wooden replica only; the work is simulated.",
+        "Step 2 has a follow-up sequence, kept as a note.",
+        "The stick is a control, not a club.",
+        "The form is one of two at the exam."
+      ],
+      "mistakes": [
+        "Gripping the stick too tight.",
+        "Losing the arm control.",
+        "Rushing the follow-up."
+      ],
+      "source": {
+        "title": "Tambo Jitsu No Kata",
+        "channel": "Jiu-Jitsu (España)",
+        "url": "https://www.youtube.com/watch?v=6hvYH5GT11c",
+        "start": 24
+      },
+      "hero": 2,
+      "order": 161,
+      "frames": [
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/01.jpg",
+          "phase": "1 · Grip right wrist → Nikyo with tambo",
+          "source_time": 24,
+          "step": 1
+        },
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/02.jpg",
+          "phase": "2 · Migi Oi Tsuki → Migi Shuto Uke with tambo",
+          "source_time": 40,
+          "step": 2
+        },
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/03.jpg",
+          "phase": "3 · Attack from above → Sankyo",
+          "source_time": 60,
+          "step": 3
+        },
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/04.jpg",
+          "phase": "4 · Attack from above → Migi Ippon Seoi Nage",
+          "source_time": 79,
+          "step": 4
+        },
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/05.jpg",
+          "phase": "5 · Oblique attack → Shiho Nage",
+          "source_time": 97,
+          "step": 5
+        },
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/06.jpg",
+          "phase": "6 · Oblique attack → Hidari Kata Ude Kansetsu, Migi Koshi Nage",
+          "source_time": 113,
+          "step": 6
+        },
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/07.jpg",
+          "phase": "7 · Zig-zag attack → Morote Uke, Migi O Soto Otoshi",
+          "source_time": 130,
+          "step": 7
+        },
+        {
+          "src": "cards/kata.tambo-jitsu-no-kata/08.jpg",
+          "phase": "8 · Reverse attack → Waki Gatame, Migi Kote Gaeshi",
+          "source_time": 142,
+          "step": 8
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Kata del bastón corto",
+      "literal_es": "tambo (bastón corto) + jitsu (arte) + no (de) + kata (forma)",
+      "cue_es": "Ocho defensas con un bastón corto de madera. Uke agarra o ataca; tori controla el brazo y, cuando la kata lo pide, termina con proyección. El tribunal pide esta kata o Tanto Jitsu no Kata.",
+      "key_points_es": [
+        "Solo réplica de madera; el trabajo es simulado.",
+        "El paso 2 tiene una secuencia posterior, conservada como nota.",
+        "El bastón es un control, no un garrote.",
+        "La kata es una de dos en el examen."
+      ],
+      "mistakes_es": [
+        "Agarra el bastón demasiado fuerte.",
+        "Perder el control del brazo.",
+        "Correr la secuencia posterior."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "kata",
+      "examinedAt": [
+        "dan3"
+      ],
+      "sequence": [
+        {
+          "n": 1,
+          "attack": "Grip right hand / right wrist",
+          "defence": "Nikyo with tambo"
+        },
+        {
+          "n": 2,
+          "attack": "Migi Oi Tsuki",
+          "defence": "Migi Shuto Uke with tambo",
+          "note": "Follow-up in the official text: mawashi geri, yoko geri to the knee, nami juji jime with tambo from behind."
+        },
+        {
+          "n": 3,
+          "attack": "Attack from above downward",
+          "defence": "Sankyo"
+        },
+        {
+          "n": 4,
+          "attack": "Attack from above downward",
+          "defence": "Migi Ippon Seoi Nage",
+          "relatedTechId": "nage.seoi-nage"
+        },
+        {
+          "n": 5,
+          "attack": "Oblique attack",
+          "defence": "Shiho Nage",
+          "techId": "nage.shiho-nage"
+        },
+        {
+          "n": 6,
+          "attack": "Oblique attack",
+          "defence": "Hidari Kata Ude Kansetsu, Migi Koshi Nage",
+          "relatedTechId": "nage.koshi-guruma"
+        },
+        {
+          "n": 7,
+          "attack": "Zig-zag attack",
+          "defence": "Morote Uke, Migi O Soto Otoshi",
+          "techId": "nage.o-soto-otoshi"
+        },
+        {
+          "n": 8,
+          "attack": "Reverse attack",
+          "defence": "Waki Gatame, Migi Kote Gaeshi",
+          "techId": "katame.waki-gatame"
+        }
+      ],
+      "examChoiceGroup": "dan3-kata",
+      "parts": []
+    },
+    {
+      "id": "kata.tanto-jitsu-no-kata",
+      "japanese": "Tanto Jitsu no Kata",
+      "translation": "Form of the knife",
+      "literal": "tanto (knife) + jitsu (art) + no (of) + kata (form)",
+      "category": "kata",
+      "grade": "3rd dan",
+      "belt": "Black",
+      "kind": "form",
+      "cue": "Eight knife defences, practised with a wooden replica and a qualified instructor. Tori controls the blade arm and finishes with a lock or a throw. The tribunal asks for this form or Tambo Jitsu no Kata.",
+      "key_points": [
+        "Wooden replica only; never a live blade.",
+        "Control the blade arm, not the knife.",
+        "Step 4 uses the fifth wrist lock, Gokyo.",
+        "The form is one of two at the exam."
+      ],
+      "mistakes": [
+        "Reaching for the blade.",
+        "Losing the arm control.",
+        "Practising without an instructor."
+      ],
+      "source": {
+        "title": "Tanto Jitsu No Kata",
+        "channel": "Jiu-Jitsu (España)",
+        "url": "https://www.youtube.com/watch?v=c3XZV5-bxrg",
+        "start": 28
+      },
+      "hero": 2,
+      "order": 162,
+      "frames": [
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/01.jpg",
+          "phase": "1 · Collar grip, blade at left neck → Waki Gatame",
+          "source_time": 28,
+          "step": 1
+        },
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/02.jpg",
+          "phase": "2 · Grip, blade forward at right side → Migi Harai Goshi",
+          "source_time": 48,
+          "step": 2
+        },
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/03.jpg",
+          "phase": "3 · Circular attack → Ude Gatame",
+          "source_time": 64,
+          "step": 3
+        },
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/04.jpg",
+          "phase": "4 · Circular attack → Hidari Gokyo",
+          "source_time": 84,
+          "step": 4
+        },
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/05.jpg",
+          "phase": "5 · Downward attack → Migi Ippon Seoi Nage",
+          "source_time": 104,
+          "step": 5
+        },
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/06.jpg",
+          "phase": "6 · Downward attack → Migi O Soto Otoshi",
+          "source_time": 126,
+          "step": 6
+        },
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/07.jpg",
+          "phase": "7 · Upward attack → Ude Garami",
+          "source_time": 150,
+          "step": 7
+        },
+        {
+          "src": "cards/kata.tanto-jitsu-no-kata/08.jpg",
+          "phase": "8 · Zig-zag attack → Morote Uke, Mune Gatame, Ko Soto Gari",
+          "source_time": 160,
+          "step": 8
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan3",
+      "translation_es": "Kata del cuchillo",
+      "literal_es": "tanto (cuchillo) + jitsu (arte) + no (de) + kata (forma)",
+      "cue_es": "Ocho defensas contra cuchillo, practicadas con réplica de madera y un instructor cualificado. Tori controla el brazo del arma y termina con luxación o proyección. El tribunal pide esta kata o Tambo Jitsu no Kata.",
+      "key_points_es": [
+        "Solo réplica de madera; nunca una hoja real.",
+        "Controla el brazo del arma, no el cuchillo.",
+        "El paso 4 usa la quinta luxación, Gokyo.",
+        "La kata es una de dos en el examen."
+      ],
+      "mistakes_es": [
+        "Ir a por la hoja.",
+        "Perder el control del brazo.",
+        "Practicar sin instructor."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "kata",
+      "examinedAt": [
+        "dan3"
+      ],
+      "sequence": [
+        {
+          "n": 1,
+          "attack": "Collar grip, blade at left neck",
+          "defence": "Waki Gatame",
+          "techId": "katame.waki-gatame"
+        },
+        {
+          "n": 2,
+          "attack": "Grip, blade forward at right side",
+          "defence": "Migi Harai Goshi",
+          "techId": "nage.harai-goshi"
+        },
+        {
+          "n": 3,
+          "attack": "Circular attack, blade forward",
+          "defence": "Ude Gatame",
+          "techId": "katame.ude-gatame"
+        },
+        {
+          "n": 4,
+          "attack": "Circular attack, blade forward",
+          "defence": "Hidari Gokyo",
+          "techId": "katame.gokyo",
+          "note": "Gokyo is the fifth wrist lock."
+        },
+        {
+          "n": 5,
+          "attack": "Downward attack, blade forward",
+          "defence": "Migi Ippon Seoi Nage",
+          "relatedTechId": "nage.seoi-nage"
+        },
+        {
+          "n": 6,
+          "attack": "Downward attack, blade forward",
+          "defence": "Migi O Soto Otoshi",
+          "techId": "nage.o-soto-otoshi"
+        },
+        {
+          "n": 7,
+          "attack": "Upward attack, blade forward",
+          "defence": "Ude Garami",
+          "techId": "katame.ude-garami"
+        },
+        {
+          "n": 8,
+          "attack": "Zig-zag attack, blade back",
+          "defence": "Morote Uke, Mune Gatame, Ko Soto Gari",
+          "techId": "nage.ko-soto-gari"
+        }
+      ],
+      "examChoiceGroup": "dan3-kata",
       "parts": []
     }
   ],
