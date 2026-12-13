@@ -494,6 +494,116 @@ window.ATLAS_DATA = {
           ]
         }
       ]
+    },
+    {
+      "id": "dan5",
+      "label": "5th dan",
+      "belt": "Black",
+      "color": "#1c1c1c",
+      "order": 10,
+      "kind": "dan",
+      "stripes": 5,
+      "cumulative": true,
+      "syllabus": "RFEJYDA Jiu-Jitsu 2022",
+      "source": {
+        "title": "Programa Oficial de Jiu-Jitsu — Cinturones Negros y Hojas de Examen",
+        "url": "https://www.rfejudo.com/documentos/efn/programas/Programa-cinto-negro-1%C2%BA-a-6%C2%BA-Dan-de-Jiu-Jitsu.pdf",
+        "page": 11,
+        "programmePage": 5
+      },
+      "requirements": [
+        {
+          "id": "kihon",
+          "kind": "practice",
+          "label": "Kihon",
+          "label_es": "Kihon",
+          "items": [
+            {
+              "es": "Aplicaciones dinámicas de Go-no-sen con varios ukes",
+              "en": "Dynamic Go-no-sen with several ukes"
+            }
+          ]
+        },
+        {
+          "id": "atemi",
+          "kind": "techniques",
+          "label": "Atemi Waza — inside free work",
+          "label_es": "Atemi Waza — dentro del trabajo libre",
+          "techIds": [
+            "atemi.yama-tsuki"
+          ]
+        },
+        {
+          "id": "uke",
+          "kind": "techniques",
+          "label": "Uke Waza",
+          "label_es": "Uke Waza",
+          "techIds": [
+            "uke.kakete",
+            "uke.kuzure-ashi-bo-uke"
+          ]
+        },
+        {
+          "id": "nage",
+          "kind": "techniques",
+          "label": "Nage Waza",
+          "label_es": "Nage Waza",
+          "techIds": [
+            "nage.yama-arashi",
+            "nage.daki-wakare",
+            "nage.hikikomi-gaeshi"
+          ]
+        },
+        {
+          "id": "katame",
+          "kind": "techniques",
+          "label": "Katame Waza",
+          "label_es": "Katame Waza",
+          "techIds": [
+            "katame.te-gatame",
+            "katame.sankaku-gatame"
+          ]
+        },
+        {
+          "id": "ne-waza",
+          "kind": "practice",
+          "label": "Ne Waza — free technical work",
+          "label_es": "Ne Waza — trabajo técnico libre",
+          "items": [
+            {
+              "es": "Inmovilizaciones",
+              "en": "Pins"
+            },
+            {
+              "es": "Luxaciones",
+              "en": "Locks"
+            },
+            {
+              "es": "Estrangulaciones",
+              "en": "Chokes"
+            },
+            {
+              "es": "Formas de volcar",
+              "en": "Turning methods"
+            }
+          ]
+        },
+        {
+          "id": "free-work",
+          "kind": "practice",
+          "label": "Defence against firearms",
+          "label_es": "Defensa contra armas de fuego"
+        },
+        {
+          "id": "kata",
+          "kind": "forms",
+          "label": "Kata — complete",
+          "label_es": "Kata — completa",
+          "techIds": [
+            "kata.kime-no-kata"
+          ]
+        }
+      ]
     }
   ],
   "categories": [
@@ -13044,6 +13154,812 @@ window.ATLAS_DATA = {
           "n": 8,
           "attack": "Uke face down again",
           "defence": "Tori closes the final control"
+        }
+      ],
+      "parts": []
+    },
+    {
+      "id": "atemi.yama-tsuki",
+      "japanese": "Yama Tsuki",
+      "translation": "Mountain thrust",
+      "literal": "yama (mountain) + tsuki (thrust)",
+      "category": "atemi",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "A two-level thrust: one hand high, one hand low, shaped like a mountain, driven into uke's centre inside free work.",
+      "key_points": [
+        "One high, one low.",
+        "Both hands arrive together.",
+        "Drive from the legs.",
+        "Recover the guard."
+      ],
+      "mistakes": [
+        "Separating the hands in time.",
+        "Leaning in.",
+        "Dropping the guard."
+      ],
+      "source": {
+        "title": "04 - Examenes Judo y Jiu-Jitsu Julio 2017 - Manolo Ruiz 5º Dan",
+        "channel": "Juan Mayoral Jiu-Jitsu",
+        "url": "https://www.youtube.com/watch?v=rsJ1KIFCjOo",
+        "start": 177
+      },
+      "hero": 2,
+      "order": 176,
+      "frames": [
+        {
+          "src": "cards/atemi.yama-tsuki/01.jpg",
+          "phase": "Free work 1",
+          "source_time": 177
+        },
+        {
+          "src": "cards/atemi.yama-tsuki/02.jpg",
+          "phase": "Yama Tsuki",
+          "source_time": 185
+        },
+        {
+          "src": "cards/atemi.yama-tsuki/03.jpg",
+          "phase": "Free work 3",
+          "source_time": 193
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Empuje de montaña",
+      "literal_es": "yama (montaña) + tsuki (empuje)",
+      "cue_es": "Un empuje a dos niveles: una mano arriba y otra abajo, en forma de montaña, clavado en el centro de uke dentro del trabajo libre.",
+      "key_points_es": [
+        "Una arriba, otra abajo.",
+        "Las dos manos llegan juntas.",
+        "Impulsa con las piernas.",
+        "Recupera la guardia."
+      ],
+      "mistakes_es": [
+        "Separar las manos en el tiempo.",
+        "Echarse adelante.",
+        "Bajar la guardia."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "atemi",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "uke.kakete",
+      "japanese": "Kakete",
+      "translation": "Hooking reception",
+      "literal": "kakete (hooking hand)",
+      "category": "uke",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Hook the attacking arm or leg with the hand and redirect it, rather than meeting it head-on.",
+      "key_points": [
+        "Hook, do not block.",
+        "Keep the elbow close.",
+        "Redirect the attack.",
+        "Return to guard."
+      ],
+      "mistakes": [
+        "Reaching for the attack.",
+        "Straight arm.",
+        "Losing the hook."
+      ],
+      "source": {
+        "title": "04 - Examenes Judo y Jiu-Jitsu Julio 2017 - Manolo Ruiz 5º Dan",
+        "channel": "Juan Mayoral Jiu-Jitsu",
+        "url": "https://www.youtube.com/watch?v=rsJ1KIFCjOo",
+        "start": 212
+      },
+      "hero": 2,
+      "order": 177,
+      "frames": [
+        {
+          "src": "cards/uke.kakete/01.jpg",
+          "phase": "Attack",
+          "source_time": 212
+        },
+        {
+          "src": "cards/uke.kakete/02.jpg",
+          "phase": "Hook",
+          "source_time": 226
+        },
+        {
+          "src": "cards/uke.kakete/03.jpg",
+          "phase": "Return",
+          "source_time": 238
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Recepción con gancho",
+      "literal_es": "kakete (mano que engancha)",
+      "cue_es": "Engancha el brazo o la pierna que ataca con la mano y redirígelo, en vez de recibirlo de frente.",
+      "key_points_es": [
+        "Engancha, no bloquees.",
+        "Mantén el codo cerca.",
+        "Redirige el ataque.",
+        "Vuelve a la guardia."
+      ],
+      "mistakes_es": [
+        "Ir a por el ataque.",
+        "Brazo recto.",
+        "Perder el gancho."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "uke",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "uke.kuzure-ashi-bo-uke",
+      "japanese": "Kuzure Ashi Bo Uke",
+      "translation": "Modified leg-staff block",
+      "literal": "kuzure (modified) + ashi (leg) + bo (staff) + uke (block)",
+      "category": "uke",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "The modified version of Ashi Bo Uke: the shin is the bar, but the angle and the receiving line change. Compare it with the kyu Ashi Bo Uke.",
+      "key_points": [
+        "The shin is the bar.",
+        "The angle is modified, not the principle.",
+        "Keep the standing base.",
+        "Return to guard."
+      ],
+      "mistakes": [
+        "Using the knee instead of the shin.",
+        "Losing the base.",
+        "Confusing it with the kyu version."
+      ],
+      "source": {
+        "title": "04 - Examenes Judo y Jiu-Jitsu Julio 2017 - Manolo Ruiz 5º Dan",
+        "channel": "Juan Mayoral Jiu-Jitsu",
+        "url": "https://www.youtube.com/watch?v=rsJ1KIFCjOo",
+        "start": 246
+      },
+      "hero": 2,
+      "order": 178,
+      "frames": [
+        {
+          "src": "cards/uke.kuzure-ashi-bo-uke/01.jpg",
+          "phase": "Attack",
+          "source_time": 246
+        },
+        {
+          "src": "cards/uke.kuzure-ashi-bo-uke/02.jpg",
+          "phase": "Block",
+          "source_time": 258
+        },
+        {
+          "src": "cards/uke.kuzure-ashi-bo-uke/03.jpg",
+          "phase": "Return",
+          "source_time": 268
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Bloqueo modificado de pierna y barra",
+      "literal_es": "kuzure (modificado) + ashi (pierna) + bo (barra) + uke (bloqueo)",
+      "cue_es": "La versión modificada de Ashi Bo Uke: la espinilla es la barra, pero cambian el ángulo y la línea de recepción. Compárala con el Ashi Bo Uke de kyu.",
+      "key_points_es": [
+        "La espinilla es la barra.",
+        "Se modifica el ángulo, no el principio.",
+        "Mantén la base de pie.",
+        "Vuelve a la guardia."
+      ],
+      "mistakes_es": [
+        "Usar la rodilla en vez de la espinilla.",
+        "Perder la base.",
+        "Confundirlo con la versión de kyu."
+      ],
+      "frames_ok": "review",
+      "syllabusGroup": "uke",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "nage.yama-arashi",
+      "japanese": "Yama Arashi",
+      "translation": "Mountain storm",
+      "literal": "yama (mountain) + arashi (storm)",
+      "category": "nage",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "High collar and sleeve grip, pull uke onto the toes and sweep both legs from under them like a storm.",
+      "key_points": [
+        "High grip, uke on the toes.",
+        "Sweep both legs.",
+        "Keep uke close.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Sweeping one leg only.",
+        "Pulling down instead of up.",
+        "Losing the high grip."
+      ],
+      "source": {
+        "title": "山嵐 / Yama-arashi",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=MGlyKmSuzdc",
+        "start": 10
+      },
+      "hero": 2,
+      "order": 179,
+      "frames": [
+        {
+          "src": "cards/nage.yama-arashi/01.jpg",
+          "phase": "Grip",
+          "source_time": 10
+        },
+        {
+          "src": "cards/nage.yama-arashi/02.jpg",
+          "phase": "Pull",
+          "source_time": 23
+        },
+        {
+          "src": "cards/nage.yama-arashi/03.jpg",
+          "phase": "Sweep",
+          "source_time": 39
+        },
+        {
+          "src": "cards/nage.yama-arashi/04.jpg",
+          "phase": "Landing",
+          "source_time": 60
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Tormenta de montaña",
+      "literal_es": "yama (montaña) + arashi (tormenta)",
+      "cue_es": "Agarre alto de solapa y manga, tira de uke sobre las puntas de los pies y barre ambas piernas bajo él como una tormenta.",
+      "key_points_es": [
+        "Agarre alto, uke sobre las puntas.",
+        "Barre las dos piernas.",
+        "Mantén a uke cerca.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Barrer solo una pierna.",
+        "Tirar abajo en vez de arriba.",
+        "Soltar el agarre alto."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "nage.daki-wakare",
+      "japanese": "Daki Wakare",
+      "translation": "Embrace separation",
+      "literal": "daki (embrace) + wakare (separation)",
+      "category": "nage",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "From a bear hug, lift uke and throw them away from you, separating the embrace as they land.",
+      "key_points": [
+        "Break the grip before the lift.",
+        "Lift with the legs.",
+        "Throw away, not down.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Lifting with the back.",
+        "Throwing straight down.",
+        "Losing the grip too early."
+      ],
+      "source": {
+        "title": "抱分 / Daki-wakare",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=Hr0cOMGBDYo",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 180,
+      "frames": [
+        {
+          "src": "cards/nage.daki-wakare/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/nage.daki-wakare/02.jpg",
+          "phase": "Lift",
+          "source_time": 21
+        },
+        {
+          "src": "cards/nage.daki-wakare/03.jpg",
+          "phase": "Throw",
+          "source_time": 37
+        },
+        {
+          "src": "cards/nage.daki-wakare/04.jpg",
+          "phase": "Landing",
+          "source_time": 58
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Separación del abrazo",
+      "literal_es": "daki (abrazo) + wakare (separación)",
+      "cue_es": "Desde un abrazo, levanta a uke y proyéctalo lejos, separando el abrazo al aterrizar.",
+      "key_points_es": [
+        "Rompe el agarre antes de levantar.",
+        "Levanta con las piernas.",
+        "Proyecta lejos, no abajo.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Levantar con la espalda.",
+        "Proyectar recto abajo.",
+        "Soltar demasiado pronto."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "nage.hikikomi-gaeshi",
+      "japanese": "Hikikomi Gaeshi",
+      "translation": "Pulling-in reversal",
+      "literal": "hikikomi (pull in) + gaeshi (reversal)",
+      "category": "nage",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Pull uke down and into you, sit back and roll them over as they follow, turning the pull into a reversal.",
+      "key_points": [
+        "Pull uke's weight onto you first.",
+        "Sit under the centre.",
+        "Roll, do not fall.",
+        "Control the landing."
+      ],
+      "mistakes": [
+        "Sitting before the pull.",
+        "Falling straight back.",
+        "Letting uke post."
+      ],
+      "source": {
+        "title": "引込返 / Hikikomi-gaeshi",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=92zUYWBp5N8",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 181,
+      "frames": [
+        {
+          "src": "cards/nage.hikikomi-gaeshi/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/nage.hikikomi-gaeshi/02.jpg",
+          "phase": "Pull",
+          "source_time": 20
+        },
+        {
+          "src": "cards/nage.hikikomi-gaeshi/03.jpg",
+          "phase": "Roll",
+          "source_time": 33
+        },
+        {
+          "src": "cards/nage.hikikomi-gaeshi/04.jpg",
+          "phase": "Landing",
+          "source_time": 48
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Inversión de atracción",
+      "literal_es": "hikikomi (atraer) + gaeshi (inversión)",
+      "cue_es": "Tira de uke hacia abajo y hacia ti, siéntate atrás y gíralo cuando te siga, convirtiendo el tirón en inversión.",
+      "key_points_es": [
+        "Tira del peso de uke hacia ti primero.",
+        "Siéntate bajo el centro.",
+        "Rueda, no caigas.",
+        "Controla la caída."
+      ],
+      "mistakes_es": [
+        "Sentarse antes de tirar.",
+        "Caer recto atrás.",
+        "Dejar que uke se apoye."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "nage",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "katame.te-gatame",
+      "japanese": "Te Gatame",
+      "translation": "Hand lock",
+      "literal": "te (hand) + gatame (control)",
+      "category": "katame",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Control the hand and wrist, isolate the joint and bend it slowly against its natural line.",
+      "key_points": [
+        "Control the forearm first.",
+        "Bend, do not twist.",
+        "Apply slowly.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Jerking the wrist.",
+        "No forearm control.",
+        "Holding after the tap."
+      ],
+      "source": {
+        "title": "腕挫手固 / Ude-hishigi-te-gatame",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=6DnvhY0tQVM",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 182,
+      "frames": [
+        {
+          "src": "cards/katame.te-gatame/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/katame.te-gatame/02.jpg",
+          "phase": "Control",
+          "source_time": 21
+        },
+        {
+          "src": "cards/katame.te-gatame/03.jpg",
+          "phase": "Lock",
+          "source_time": 36
+        },
+        {
+          "src": "cards/katame.te-gatame/04.jpg",
+          "phase": "Release",
+          "source_time": 52
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Luxación de mano",
+      "literal_es": "te (mano) + gatame (control)",
+      "cue_es": "Controla la mano y la muñeca, aísla la articulación y délobala despacio contra su línea natural.",
+      "key_points_es": [
+        "Controla el antebrazo primero.",
+        "Dobla, no gires.",
+        "Aplica despacio.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Dar tirones a la muñeca.",
+        "Sin control del antebrazo.",
+        "Mantener después de la palmada."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "katame",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "katame.sankaku-gatame",
+      "japanese": "Sankaku Gatame",
+      "translation": "Triangle lock",
+      "literal": "sankaku (triangle) + gatame (control)",
+      "category": "katame",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "technique",
+      "cue": "Triangle the arm and body, isolate the shoulder or elbow and control it with slow pressure.",
+      "key_points": [
+        "Triangle the arm first.",
+        "Control the shoulder.",
+        "Apply slowly.",
+        "Release on the tap."
+      ],
+      "mistakes": [
+        "Cranking the shoulder.",
+        "Losing the triangle.",
+        "Holding after the tap."
+      ],
+      "source": {
+        "title": "腕挫三角固 / Ude-hishigi-sankaku-gatame",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=WefAmW4azhk",
+        "start": 9
+      },
+      "hero": 2,
+      "order": 183,
+      "frames": [
+        {
+          "src": "cards/katame.sankaku-gatame/01.jpg",
+          "phase": "Grip",
+          "source_time": 9
+        },
+        {
+          "src": "cards/katame.sankaku-gatame/02.jpg",
+          "phase": "Triangle",
+          "source_time": 23
+        },
+        {
+          "src": "cards/katame.sankaku-gatame/03.jpg",
+          "phase": "Lock",
+          "source_time": 41
+        },
+        {
+          "src": "cards/katame.sankaku-gatame/04.jpg",
+          "phase": "Release",
+          "source_time": 61
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Luxación en triángulo",
+      "literal_es": "sankaku (triángulo) + gatame (control)",
+      "cue_es": "Forma un triángulo con el brazo y el cuerpo, aísla el hombro o el codo y contrólalo con presión lenta.",
+      "key_points_es": [
+        "Forma el triángulo con el brazo primero.",
+        "Controla el hombro.",
+        "Aplica despacio.",
+        "Suelta con la palmada."
+      ],
+      "mistakes_es": [
+        "Forzar el hombro.",
+        "Perder el triángulo.",
+        "Mantener después de la palmada."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "katame",
+      "examinedAt": [
+        "dan5"
+      ]
+    },
+    {
+      "id": "kata.kime-no-kata",
+      "japanese": "Kime no Kata",
+      "translation": "Form of decision",
+      "literal": "kime (decision) + no (of) + kata (form)",
+      "category": "kata",
+      "grade": "5th dan",
+      "belt": "Black",
+      "kind": "form",
+      "cue": "The complete Kodokan Kime no Kata: eight idori and twelve tachiai, required entire at 5th dan. It is not a choice and not a selection.",
+      "key_points": [
+        "Eight kneeling techniques, twelve standing.",
+        "Required complete, not one of a choice.",
+        "Includes dagger and sword attacks.",
+        "Practise only with a qualified instructor."
+      ],
+      "mistakes": [
+        "Treating it as a selection.",
+        "Skipping the weapon steps.",
+        "Rushing the etiquette."
+      ],
+      "source": {
+        "title": "Kime-no-Kata (English ver.)",
+        "channel": "KODOKAN",
+        "url": "https://www.youtube.com/watch?v=1-YAOozPQNU",
+        "start": 985
+      },
+      "hero": 2,
+      "order": 184,
+      "frames": [
+        {
+          "src": "cards/kata.kime-no-kata/01.jpg",
+          "phase": "1 · Ryote-dori (idori) → Two-hand hold",
+          "source_time": 985,
+          "step": 1
+        },
+        {
+          "src": "cards/kata.kime-no-kata/02.jpg",
+          "phase": "3 · Suri-age (idori) → Forehead thrust",
+          "source_time": 1075,
+          "step": 3
+        },
+        {
+          "src": "cards/kata.kime-no-kata/03.jpg",
+          "phase": "5 · Ushiro-dori (idori) → Hold from behind",
+          "source_time": 1165,
+          "step": 5
+        },
+        {
+          "src": "cards/kata.kime-no-kata/04.jpg",
+          "phase": "7 · Kiri-komi (idori) → Downward slash",
+          "source_time": 1255,
+          "step": 7
+        },
+        {
+          "src": "cards/kata.kime-no-kata/05.jpg",
+          "phase": "9 · Ryote-dori (tachiai) → Two-hand hold",
+          "source_time": 1340,
+          "step": 9
+        },
+        {
+          "src": "cards/kata.kime-no-kata/06.jpg",
+          "phase": "10 · Sode-tori (tachiai) → Sleeve grab",
+          "source_time": 1420,
+          "step": 10
+        },
+        {
+          "src": "cards/kata.kime-no-kata/07.jpg",
+          "phase": "12 · Tsuki-age (tachiai) → Uppercut",
+          "source_time": 1510,
+          "step": 12
+        },
+        {
+          "src": "cards/kata.kime-no-kata/08.jpg",
+          "phase": "14 · Yoko-uchi (tachiai) → Side blow",
+          "source_time": 1600,
+          "step": 14
+        },
+        {
+          "src": "cards/kata.kime-no-kata/09.jpg",
+          "phase": "16 · Ushiro-dori (tachiai) → Hold from behind",
+          "source_time": 1700,
+          "step": 16
+        },
+        {
+          "src": "cards/kata.kime-no-kata/10.jpg",
+          "phase": "18 · Kiri-komi (tachiai) → Downward slash",
+          "source_time": 1810,
+          "step": 18
+        },
+        {
+          "src": "cards/kata.kime-no-kata/11.jpg",
+          "phase": "19 · Nuki-kake (tachiai) → Sword unsheathing",
+          "source_time": 1920,
+          "step": 19
+        },
+        {
+          "src": "cards/kata.kime-no-kata/12.jpg",
+          "phase": "20 · Kiri-oroshi (tachiai) → Downward cut",
+          "source_time": 2020,
+          "step": 20
+        }
+      ],
+      "views": 0,
+      "common": 0,
+      "grade_id": "dan5",
+      "translation_es": "Kata de la decisión",
+      "literal_es": "kime (decisión) + no (de) + kata (forma)",
+      "cue_es": "La Kodokan Kime no Kata completa: ocho idori y doce tachiai, obligatoria entera en 5º dan. No es una elección ni una selección.",
+      "key_points_es": [
+        "Ocho técnicas de rodillas, doce de pie.",
+        "Se pide completa, no una de varias.",
+        "Incluye ataques de daga y espada.",
+        "Practica solo con un instructor cualificado."
+      ],
+      "mistakes_es": [
+        "Tratarla como una selección.",
+        "Saltarse los pasos con arma.",
+        "Correr el protocolo."
+      ],
+      "frames_ok": "ok",
+      "syllabusGroup": "kata",
+      "examinedAt": [
+        "dan5"
+      ],
+      "sequence": [
+        {
+          "n": 1,
+          "attack": "Ryote-dori (idori)",
+          "defence": "Two-hand hold"
+        },
+        {
+          "n": 2,
+          "attack": "Tsukkake (idori)",
+          "defence": "Stomach punch"
+        },
+        {
+          "n": 3,
+          "attack": "Suri-age (idori)",
+          "defence": "Forehead thrust"
+        },
+        {
+          "n": 4,
+          "attack": "Yoko-uchi (idori)",
+          "defence": "Side blow"
+        },
+        {
+          "n": 5,
+          "attack": "Ushiro-dori (idori)",
+          "defence": "Hold from behind"
+        },
+        {
+          "n": 6,
+          "attack": "Tsukkomi (idori)",
+          "defence": "Dagger thrust to stomach"
+        },
+        {
+          "n": 7,
+          "attack": "Kiri-komi (idori)",
+          "defence": "Downward slash"
+        },
+        {
+          "n": 8,
+          "attack": "Yoko-tsuki (idori)",
+          "defence": "Dagger thrust to side"
+        },
+        {
+          "n": 9,
+          "attack": "Ryote-dori (tachiai)",
+          "defence": "Two-hand hold"
+        },
+        {
+          "n": 10,
+          "attack": "Sode-tori (tachiai)",
+          "defence": "Sleeve grab"
+        },
+        {
+          "n": 11,
+          "attack": "Tsukkake (tachiai)",
+          "defence": "Punch to face"
+        },
+        {
+          "n": 12,
+          "attack": "Tsuki-age (tachiai)",
+          "defence": "Uppercut"
+        },
+        {
+          "n": 13,
+          "attack": "Suri-age (tachiai)",
+          "defence": "Forehead thrust"
+        },
+        {
+          "n": 14,
+          "attack": "Yoko-uchi (tachiai)",
+          "defence": "Side blow"
+        },
+        {
+          "n": 15,
+          "attack": "Ke-age (tachiai)",
+          "defence": "Groin kick"
+        },
+        {
+          "n": 16,
+          "attack": "Ushiro-dori (tachiai)",
+          "defence": "Hold from behind"
+        },
+        {
+          "n": 17,
+          "attack": "Tsukkomi (tachiai)",
+          "defence": "Dagger thrust to stomach"
+        },
+        {
+          "n": 18,
+          "attack": "Kiri-komi (tachiai)",
+          "defence": "Downward slash"
+        },
+        {
+          "n": 19,
+          "attack": "Nuki-kake (tachiai)",
+          "defence": "Sword unsheathing"
+        },
+        {
+          "n": 20,
+          "attack": "Kiri-oroshi (tachiai)",
+          "defence": "Downward cut"
         }
       ],
       "parts": []
