@@ -874,6 +874,7 @@
   };
 
   function phaseLabel(frame) {
+    if (state.lang === "es" && frame.phase_es) return frame.phase_es;
     if (state.lang === "es" && PHASE_ES[frame.phase]) return PHASE_ES[frame.phase];
     return frame.phase;
   }

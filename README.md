@@ -370,7 +370,12 @@ node scripts/validate-learn.js   # pack integrity and coverage
 node scripts/test-learn.js       # scheduler, items, migration, boxing fixture
 node scripts/validate-guide.js   # guide chapters, terms, techniques, ES/EN
 node scripts/audit-frames.js     # missing/duplicate frames, repeated phases, source order
+node scripts/test-ui.js          # headless Chrome: tabs, belt picker, search, modal, reset, share links
 ```
+
+`test-ui.js` needs the installed Google Chrome (the same browser the share cards
+use). It starts its own static server, drives the real page with clicks and the
+keyboard, and removes its temporary profile afterwards.
 
 ## Audio
 

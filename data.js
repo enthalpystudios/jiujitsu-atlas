@@ -3015,7 +3015,7 @@ window.ATLAS_DATA = {
       "category": "kata",
       "grade": "5th kyu",
       "belt": "Yellow",
-      "cue": "A pre-arranged two-person form built around thrusting attacks and defences.",
+      "cue": "A pre-arranged two-person form built around thrusting attacks and defences. It is demonstrated as a pre-arranged set; this atlas does not enumerate its steps.",
       "key_points": [
         "From the guard, the attacker steps in and drives a straight right-hand thrust to the chest; the defender parries it off the centre line.",
         "The attacker repeats with a straight right-hand thrust to the face; the defender slips or blocks it.",
@@ -3072,7 +3072,7 @@ window.ATLAS_DATA = {
       "grade_id": "5th",
       "translation_es": "Forma del arte del golpe recto",
       "literal_es": "tsuki (golpe recto) + jitsu (arte) + no (de) + kata (forma)",
-      "cue_es": "Forma a dos personas basada en ataques de estocada y sus defensas.",
+      "cue_es": "Forma a dos personas basada en ataques de estocada y sus defensas. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "key_points_es": [
         "Desde la guardia, el atacante entra y lanza una estocada recta con la derecha al pecho; el defensor la desvía fuera de la línea central.",
         "El atacante repite con una estocada recta con la derecha a la cara; el defensor la esquiva o la bloquea.",
@@ -3219,25 +3219,30 @@ window.ATLAS_DATA = {
       "common": 2,
       "source": {
         "title": "Ushiro Mawari Ukemi",
-        "channel": "Efficient Judo",
-        "url": "https://www.youtube.com/watch?v=_g7rvsxTkz8",
-        "start": 2.28
+        "channel": "Kyushin Ryu School of Jujitsu",
+        "url": "https://www.youtube.com/watch?v=itv21085LTk",
+        "start": 16.8
       },
       "frames": [
         {
           "src": "cards/kihon.ushiro-mawari-ukemi/01.jpg",
           "phase": "Stance",
-          "source_time": 2.28
+          "source_time": 16.8
         },
         {
           "src": "cards/kihon.ushiro-mawari-ukemi/02.jpg",
-          "phase": "Move",
-          "source_time": 9.5
+          "phase": "Sit back",
+          "source_time": 18.3
         },
         {
           "src": "cards/kihon.ushiro-mawari-ukemi/03.jpg",
-          "phase": "Return",
-          "source_time": 16.72
+          "phase": "Roll",
+          "source_time": 20.3
+        },
+        {
+          "src": "cards/kihon.ushiro-mawari-ukemi/04.jpg",
+          "phase": "Recover",
+          "source_time": 23.8
         }
       ],
       "order": 34,
@@ -3265,7 +3270,7 @@ window.ATLAS_DATA = {
         "Caer plano sobre la espalda en lugar de rodar en diagonal sobre el hombro.",
         "Llevar el brazo atrás demasiado tarde y golpear el tatami con el codo."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "kihon.yoko-mawari-ukemi",
@@ -3485,30 +3490,30 @@ window.ATLAS_DATA = {
       "common": 2,
       "source": {
         "title": "Hiza Geri",
-        "channel": "Judo Labaule",
-        "url": "https://www.youtube.com/watch?v=hvSwuUZOWZU",
-        "start": 1.68
+        "channel": "National Karate Kobudo Federation",
+        "url": "https://www.youtube.com/watch?v=JA8uIeC5prQ",
+        "start": 9.2
       },
       "frames": [
         {
           "src": "cards/atemi.hiza-geri/01.jpg",
           "phase": "Guard",
-          "source_time": 1
+          "source_time": 9.2
         },
         {
           "src": "cards/atemi.hiza-geri/02.jpg",
-          "phase": "Chamber",
-          "source_time": 1.5
+          "phase": "Pull",
+          "source_time": 10
         },
         {
           "src": "cards/atemi.hiza-geri/03.jpg",
           "phase": "Strike",
-          "source_time": 2
+          "source_time": 10.62
         },
         {
           "src": "cards/atemi.hiza-geri/04.jpg",
           "phase": "Retract",
-          "source_time": 2.5
+          "source_time": 11.3
         }
       ],
       "order": 39,
@@ -3536,7 +3541,7 @@ window.ATLAS_DATA = {
         "Echarse atrás y perder el equilibrio sobre la pierna de apoyo.",
         "Soltar el cuello de uke antes de que conecte la rodilla."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "atemi.yoko-geri",
@@ -3625,28 +3630,28 @@ window.ATLAS_DATA = {
         "title": "Mawashi Geri",
         "channel": "The Phoenix Way",
         "url": "https://www.youtube.com/watch?v=2A8pN3Kic1E",
-        "start": 8.16
+        "start": 31.95
       },
       "frames": [
         {
           "src": "cards/atemi.mawashi-geri/01.jpg",
           "phase": "Guard",
-          "source_time": 8.16
+          "source_time": 31.95
         },
         {
           "src": "cards/atemi.mawashi-geri/02.jpg",
-          "phase": "Chamber",
-          "source_time": 25.39
+          "phase": "Turn",
+          "source_time": 32.15
         },
         {
           "src": "cards/atemi.mawashi-geri/03.jpg",
           "phase": "Strike",
-          "source_time": 42.61
+          "source_time": 32.35
         },
         {
           "src": "cards/atemi.mawashi-geri/04.jpg",
           "phase": "Retract",
-          "source_time": 59.84
+          "source_time": 32.55
         }
       ],
       "order": 41,
@@ -3674,7 +3679,7 @@ window.ATLAS_DATA = {
         "Echarse atrás y dejar que la pierna de apoyo se desplace.",
         "Bajar la guardia mientras la pierna pasa."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "uke.jodan-uke",
@@ -4358,8 +4363,8 @@ window.ATLAS_DATA = {
       "grade": "4th kyu",
       "grade_id": "4th",
       "belt": "Orange",
-      "cue": "From the opening bow, tori and uke step through a set pattern of advancing, retreating and turning, then return to the start.",
-      "cue_es": "Desde la reverencia inicial, tori y uke recorren un patrón fijo de avances, retrocesos y giros, y vuelven al punto de partida.",
+      "cue": "From the opening bow, tori and uke step through a set pattern of advancing, retreating and turning, then return to the start. It is demonstrated as a pre-arranged set; this atlas does not enumerate its steps.",
+      "cue_es": "Desde la reverencia inicial, tori y uke recorren un patrón fijo de avances, retrocesos y giros, y vuelven al punto de partida. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
         "title": "Shintai Jitsu no Kata",
@@ -5577,8 +5582,8 @@ window.ATLAS_DATA = {
       "grade": "3rd kyu",
       "grade_id": "3rd",
       "belt": "Green",
-      "cue": "Uke steps in with a front kick to your midsection; you turn your hips so the kick passes your side, then answer with your own front kick to the same target and repeat on the other side.",
-      "cue_es": "Uke entra con una patada frontal a tu zona media; giras las caderas para que la patada pase por tu costado y después respondes con tu propia patada frontal al mismo objetivo, repitiendo por el otro lado.",
+      "cue": "Uke steps in with a front kick to your midsection; you turn your hips so the kick passes your side, then answer with your own front kick to the same target and repeat on the other side. It is demonstrated as a pre-arranged set; this atlas does not enumerate its steps.",
+      "cue_es": "Uke entra con una patada frontal a tu zona media; giras las caderas para que la patada pase por tu costado y después respondes con tu propia patada frontal al mismo objetivo, repitiendo por el otro lado. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
         "title": "Geri Jitsu no Kata",
@@ -5656,8 +5661,8 @@ window.ATLAS_DATA = {
       "grade": "3rd kyu",
       "grade_id": "3rd",
       "belt": "Green",
-      "cue": "Uke attacks first with a hold, you keep your hips low to escape and answer with a lock or pin of your own, then repeat the set on the other side.",
-      "cue_es": "Uke ataca primero con una inmovilización; tú mantienes las caderas bajas para escapar y respondes con una luxación o un control propio, y después repites la serie por el otro lado.",
+      "cue": "Uke attacks first with a hold, you keep your hips low to escape and answer with a lock or pin of your own, then repeat the set on the other side. It is demonstrated as a pre-arranged set; this atlas does not enumerate its steps.",
+      "cue_es": "Uke ataca primero con una inmovilización; tú mantienes las caderas bajas para escapar y respondes con una luxación o un control propio, y después repites la serie por el otro lado. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
         "title": "Katame Jitsu no Kata",
@@ -5735,8 +5740,8 @@ window.ATLAS_DATA = {
       "grade": "3rd kyu",
       "grade_id": "3rd",
       "belt": "Green",
-      "cue": "From the opening position, tori sits on the mat with uke lying between his legs, removes one knee to come up to kesa-gatame and repeats on the other side.",
-      "cue_es": "Desde la posición inicial, tori se sienta en el tatami con uke tumbado entre sus piernas, retira una rodilla para subir a kesa-gatame y repite por el otro lado.",
+      "cue": "From the opening position, tori sits on the mat with uke lying between his legs, removes one knee to come up to kesa-gatame and repeats on the other side. It is demonstrated as a pre-arranged set; this atlas does not enumerate its steps.",
+      "cue_es": "Desde la posición inicial, tori se sienta en el tatami con uke tumbado entre sus piernas, retira una rodilla para subir a kesa-gatame y repite por el otro lado. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
         "title": "Seme Kata",
@@ -6690,8 +6695,8 @@ window.ATLAS_DATA = {
       "grade": "2nd kyu",
       "grade_id": "2nd",
       "belt": "Blue",
-      "cue": "A fixed sequence of defences against grabs and chokes, each answered with a throw.",
-      "cue_es": "Secuencia fija de defensas contra agarres y estrangulaciones, cada una respondida con una proyección.",
+      "cue": "A fixed sequence of defences against grabs and chokes, each answered with a throw. It is demonstrated as a pre-arranged set; this atlas does not enumerate its steps.",
+      "cue_es": "Secuencia fija de defensas contra agarres y estrangulaciones, cada una respondida con una proyección. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
         "title": "Nage Jitsu no Kata",
@@ -6902,31 +6907,31 @@ window.ATLAS_DATA = {
       "cue_es": "Gira sobre el pie de apoyo, pasa la pierna por fuera del objetivo y engancha el talón de vuelta en un redondo inverso.",
       "common": 2,
       "source": {
-        "title": "Ura Geri",
-        "channel": "Zen-Shin Martial Arts",
-        "url": "https://www.youtube.com/watch?v=l9azV09ia14",
-        "start": 47
+        "title": "Hook Kick - Ura Mawashi Geri",
+        "channel": "Curran's Karate",
+        "url": "https://www.youtube.com/watch?v=vwZSideV6F0",
+        "start": 57.2
       },
       "frames": [
         {
           "src": "cards/atemi.ura-mawashi-geri/01.jpg",
           "phase": "Guard",
-          "source_time": 48
+          "source_time": 57.2
         },
         {
           "src": "cards/atemi.ura-mawashi-geri/02.jpg",
-          "phase": "Chamber",
-          "source_time": 54
+          "phase": "Turn",
+          "source_time": 57.8
         },
         {
           "src": "cards/atemi.ura-mawashi-geri/03.jpg",
           "phase": "Strike",
-          "source_time": 58
+          "source_time": 58.3
         },
         {
           "src": "cards/atemi.ura-mawashi-geri/04.jpg",
           "phase": "Retract",
-          "source_time": 60
+          "source_time": 58.85
         }
       ],
       "order": 101,
@@ -6954,7 +6959,7 @@ window.ATLAS_DATA = {
         "Balancear la pierna sin pivotar, de modo que la cadera bloquea el arco.",
         "Bajar la guardia o girar de más y perder de vista el objetivo."
       ],
-      "frames_ok": "review"
+      "frames_ok": "ok"
     },
     {
       "id": "uke.mikazuki-uke",
@@ -7562,8 +7567,8 @@ window.ATLAS_DATA = {
       "grade": "1st kyu",
       "grade_id": "1st",
       "belt": "Brown",
-      "cue": "A fixed sequence of frontal attacks and defences, alternating strikes, locks, chokes and throws.",
-      "cue_es": "Secuencia fija de ataques y defensas frontales que alterna golpes, luxaciones, estrangulaciones y proyecciones.",
+      "cue": "A fixed sequence of frontal attacks and defences, alternating strikes, locks, chokes and throws. It is demonstrated as a pre-arranged set; this atlas does not enumerate its steps.",
+      "cue_es": "Secuencia fija de ataques y defensas frontales que alterna golpes, luxaciones, estrangulaciones y proyecciones. Se demuestra como una serie preestablecida; este atlas no enumera sus pasos.",
       "common": 2,
       "source": {
         "title": "Omote Jitsu no Kata",
@@ -8357,7 +8362,7 @@ window.ATLAS_DATA = {
       "category": "atemi",
       "grade": "1st dan",
       "belt": "Black",
-      "cue": "In clinch range, hold uke's collar or arms, tuck your chin and drive the hard flat of your forehead forward with your legs and hips.",
+      "cue": "In clinch range, hold uke's collar or arms, tuck your chin and drive the hard flat of your forehead forward with your legs and hips. The sheet lists the head strikes as a group; this card teaches the basic forehead strike.",
       "key_points": [
         "Close the distance and control uke's posture with the collar and far arm before the strike.",
         "Tuck your chin hard into your chest and hit with the flat forehead, not the crown.",
@@ -8397,9 +8402,9 @@ window.ATLAS_DATA = {
       "views": 0,
       "common": 0,
       "grade_id": "dan1",
-      "translation_es": "Golpe de cabeza",
+      "translation_es": "Golpes de cabeza",
       "literal_es": "atama (cabeza) + waza (técnica)",
-      "cue_es": "En distancia de clinch, sujeta la solapa o los brazos de uke, mete la barbilla y lleva la frente plana hacia delante con las piernas y la cadera.",
+      "cue_es": "En distancia de clinch, sujeta la solapa o los brazos de uke, mete la barbilla y lleva la frente plana hacia delante con las piernas y la cadera. El programa lo lista como grupo de golpes de cabeza; esta ficha enseña el golpe básico de frente.",
       "key_points_es": [
         "Cierra la distancia y controla la postura de uke con solapa y brazo lejano antes del golpe.",
         "Mete la barbilla en el pecho y golpea con la frente plana, no con la coronilla.",
@@ -10549,48 +10554,56 @@ window.ATLAS_DATA = {
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/01.jpg",
           "phase": "1 · Migi Oi Tsuki → Migi O Soto Otoshi",
+          "phase_es": "1 · Migi Oi Tsuki → Migi O Soto Otoshi",
           "source_time": 21,
           "step": 1
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/02.jpg",
           "phase": "2 · Migi Gyaku Tsuki → Migi O Uchi Gari",
+          "phase_es": "2 · Migi Gyaku Tsuki → Migi O Uchi Gari",
           "source_time": 33,
           "step": 2
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/03.jpg",
           "phase": "3 · Migi Mawashi Tsuki → Migi Tai Otoshi",
+          "phase_es": "3 · Migi Mawashi Tsuki → Migi Tai Otoshi",
           "source_time": 42,
           "step": 3
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/04.jpg",
           "phase": "4 · Hidari Mawashi Tsuki → Migi Harai Goshi",
+          "phase_es": "4 · Hidari Mawashi Tsuki → Migi Harai Goshi",
           "source_time": 54,
           "step": 4
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/05.jpg",
           "phase": "5 · Migi Tettsui Uchi → Migi Ushiro Kiri Otoshi",
+          "phase_es": "5 · Migi Tettsui Uchi → Migi Ushiro Kiri Otoshi",
           "source_time": 66,
           "step": 5
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/06.jpg",
           "phase": "6 · Migi Shuto Uchi → Migi Ippon Seoi Nage",
+          "phase_es": "6 · Migi Shuto Uchi → Migi Ippon Seoi Nage",
           "source_time": 75,
           "step": 6
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/07.jpg",
           "phase": "7 · Migi Uraken → Hidari Ko Soto Gari",
+          "phase_es": "7 · Migi Uraken → Hidari Ko Soto Gari",
           "source_time": 84,
           "step": 7
         },
         {
           "src": "cards/kata.ude-ate-jitsu-no-kata/08.jpg",
           "phase": "8 · Migi Age Tsuki → Migi Koshi Guruma",
+          "phase_es": "8 · Migi Age Tsuki → Migi Koshi Guruma",
           "source_time": 96,
           "step": 8
         }
@@ -10721,48 +10734,56 @@ window.ATLAS_DATA = {
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/01.jpg",
           "phase": "1 · Migi Oi Geri → Ushiro Morote Gari",
+          "phase_es": "1 · Migi Oi Geri → Ushiro Morote Gari",
           "source_time": 24,
           "step": 1
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/02.jpg",
           "phase": "2 · Hidari Mae Geri → Ko Soto Gake",
+          "phase_es": "2 · Hidari Mae Geri → Ko Soto Gake",
           "source_time": 36,
           "step": 2
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/03.jpg",
           "phase": "3 · Migi Mawashi Geri → Migi O Uchi Gari",
+          "phase_es": "3 · Migi Mawashi Geri → Migi O Uchi Gari",
           "source_time": 45,
           "step": 3
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/04.jpg",
           "phase": "4 · Hidari Mae Mawashi Geri → Migi Uchi Mata",
+          "phase_es": "4 · Hidari Mae Mawashi Geri → Migi Uchi Mata",
           "source_time": 54,
           "step": 4
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/05.jpg",
           "phase": "5 · Migi Yoko Geri → Ushiro Kiri Otoshi",
+          "phase_es": "5 · Migi Yoko Geri → Ushiro Kiri Otoshi",
           "source_time": 63,
           "step": 5
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/06.jpg",
           "phase": "6 · Hidari Mae Yoko Geri → Hidari Ko Soto Gari",
+          "phase_es": "6 · Hidari Mae Yoko Geri → Hidari Ko Soto Gari",
           "source_time": 72,
           "step": 6
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/07.jpg",
           "phase": "7 · Migi Mae Ura Mawashi Geri → Migi Ushiro Goshi",
+          "phase_es": "7 · Migi Mae Ura Mawashi Geri → Migi Ushiro Goshi",
           "source_time": 81,
           "step": 7
         },
         {
           "src": "cards/kata.ashi-ate-jitsu-no-kata/08.jpg",
           "phase": "8 · Migi Ushiro Geri → Ushiro Hidari O Uchi Gari",
+          "phase_es": "8 · Migi Ushiro Geri → Ushiro Hidari O Uchi Gari",
           "source_time": 90,
           "step": 8
         }
@@ -11916,48 +11937,56 @@ window.ATLAS_DATA = {
         {
           "src": "cards/kata.tambo-jitsu-no-kata/01.jpg",
           "phase": "1 · Grip right wrist → Nikyo with tambo",
+          "phase_es": "1 · Agarre de muñeca derecha → Nikyo con tambo",
           "source_time": 24,
           "step": 1
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/02.jpg",
           "phase": "2 · Migi Oi Tsuki → Migi Shuto Uke with tambo",
+          "phase_es": "2 · Migi Oi Tsuki → Migi Shuto Uke con tambo",
           "source_time": 40,
           "step": 2
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/03.jpg",
           "phase": "3 · Attack from above → Sankyo",
+          "phase_es": "3 · Ataque desde arriba → Sankyo",
           "source_time": 60,
           "step": 3
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/04.jpg",
           "phase": "4 · Attack from above → Migi Ippon Seoi Nage",
+          "phase_es": "4 · Ataque desde arriba → Migi Ippon Seoi Nage",
           "source_time": 79,
           "step": 4
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/05.jpg",
           "phase": "5 · Oblique attack → Shiho Nage",
+          "phase_es": "5 · Ataque oblicuo → Shiho Nage",
           "source_time": 97,
           "step": 5
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/06.jpg",
           "phase": "6 · Oblique attack → Hidari Kata Ude Kansetsu, Migi Koshi Nage",
+          "phase_es": "6 · Ataque oblicuo → Hidari Kata Ude Kansetsu, Migi Koshi Nage",
           "source_time": 113,
           "step": 6
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/07.jpg",
           "phase": "7 · Zig-zag attack → Morote Uke, Migi O Soto Otoshi",
+          "phase_es": "7 · Ataque en zigzag → Morote Uke, Migi O Soto Otoshi",
           "source_time": 130,
           "step": 7
         },
         {
           "src": "cards/kata.tambo-jitsu-no-kata/08.jpg",
           "phase": "8 · Reverse attack → Waki Gatame, Migi Kote Gaeshi",
+          "phase_es": "8 · Ataque inverso → Waki Gatame, Migi Kote Gaeshi",
           "source_time": 142,
           "step": 8
         }
@@ -12085,48 +12114,56 @@ window.ATLAS_DATA = {
         {
           "src": "cards/kata.tanto-jitsu-no-kata/01.jpg",
           "phase": "1 · Collar grip, blade at left neck → Waki Gatame",
+          "phase_es": "1 · Agarre de solapa, hoja al cuello izquierdo → Waki Gatame",
           "source_time": 28,
           "step": 1
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/02.jpg",
           "phase": "2 · Grip, blade forward at right side → Migi Harai Goshi",
+          "phase_es": "2 · Agarre, hoja adelante al costado derecho → Migi Harai Goshi",
           "source_time": 48,
           "step": 2
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/03.jpg",
           "phase": "3 · Circular attack → Ude Gatame",
+          "phase_es": "3 · Ataque circular → Ude Gatame",
           "source_time": 64,
           "step": 3
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/04.jpg",
           "phase": "4 · Circular attack → Hidari Gokyo",
+          "phase_es": "4 · Ataque circular → Hidari Gokyo",
           "source_time": 84,
           "step": 4
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/05.jpg",
           "phase": "5 · Downward attack → Migi Ippon Seoi Nage",
+          "phase_es": "5 · Ataque descendente → Migi Ippon Seoi Nage",
           "source_time": 104,
           "step": 5
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/06.jpg",
           "phase": "6 · Downward attack → Migi O Soto Otoshi",
+          "phase_es": "6 · Ataque descendente → Migi O Soto Otoshi",
           "source_time": 126,
           "step": 6
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/07.jpg",
           "phase": "7 · Upward attack → Ude Garami",
+          "phase_es": "7 · Ataque ascendente → Ude Garami",
           "source_time": 150,
           "step": 7
         },
         {
           "src": "cards/kata.tanto-jitsu-no-kata/08.jpg",
           "phase": "8 · Zig-zag attack → Morote Uke, Mune Gatame, Ko Soto Gari",
+          "phase_es": "8 · Ataque en zigzag → Morote Uke, Mune Gatame, Ko Soto Gari",
           "source_time": 160,
           "step": 8
         }
@@ -13137,48 +13174,56 @@ window.ATLAS_DATA = {
         {
           "src": "cards/kata.ne-jitsu-no-kata/01.jpg",
           "phase": "1 · Uke face down → Tori takes the back",
+          "phase_es": "1 · Uke boca abajo → Tori toma la espalda",
           "source_time": 50,
           "step": 1
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/02.jpg",
           "phase": "2 · Uke turns → Tori follows the arm",
+          "phase_es": "2 · Uke gira → Tori le sigue el brazo",
           "source_time": 95,
           "step": 2
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/03.jpg",
           "phase": "3 · Uke defends → Tori switches to the choke",
+          "phase_es": "3 · Uke defiende → Tori cambia a la estrangulación",
           "source_time": 145,
           "step": 3
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/04.jpg",
           "phase": "4 · Uke rolls → Tori takes the pin",
+          "phase_es": "4 · Uke rueda → Tori toma la inmovilización",
           "source_time": 195,
           "step": 4
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/05.jpg",
           "phase": "5 · Uke bridges → Tori changes the pin",
+          "phase_es": "5 · Uke hace puente → Tori cambia la inmovilización",
           "source_time": 240,
           "step": 5
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/06.jpg",
           "phase": "6 · Uke sits up → Tori takes the back",
+          "phase_es": "6 · Uke se incorpora → Tori toma la espalda",
           "source_time": 290,
           "step": 6
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/07.jpg",
           "phase": "7 · Uke stands → Tori turns them down",
+          "phase_es": "7 · Uke se pone de pie → Tori lo derriba",
           "source_time": 345,
           "step": 7
         },
         {
           "src": "cards/kata.ne-jitsu-no-kata/08.jpg",
           "phase": "8 · Uke face down → Tori closes the control",
+          "phase_es": "8 · Uke boca abajo → Tori cierra el control",
           "source_time": 405,
           "step": 8
         }
@@ -13875,73 +13920,85 @@ window.ATLAS_DATA = {
       "frames": [
         {
           "src": "cards/kata.kime-no-kata/01.jpg",
-          "phase": "1 · Ryote-dori (idori) → Two-hand hold",
+          "phase": "1 · Ryote-dori (idori) → Kick to the stomach, waki-gatame on the left elbow",
+          "phase_es": "1 · Ryote-dori (idori) → Patada al estómago y waki-gatame al codo izquierdo",
           "source_time": 985,
           "step": 1
         },
         {
           "src": "cards/kata.kime-no-kata/02.jpg",
-          "phase": "3 · Suri-age (idori) → Forehead thrust",
+          "phase": "3 · Suri-age (idori) → Kick to the abdomen, take uke down, hiza-gatame on the elbow",
+          "phase_es": "3 · Suri-age (idori) → Patada al abdomen, derribo y hiza-gatame al codo",
           "source_time": 1075,
           "step": 3
         },
         {
           "src": "cards/kata.kime-no-kata/03.jpg",
-          "phase": "5 · Ushiro-dori (idori) → Hold from behind",
+          "phase": "5 · Ushiro-dori (idori) → Free the arms, seoi-nage, ushiro-kesa-gatame, strike to the groin",
+          "phase_es": "5 · Ushiro-dori (idori) → Libra los brazos, seoi-nage, ushiro-kesa-gatame y golpe a la ingle",
           "source_time": 1165,
           "step": 5
         },
         {
           "src": "cards/kata.kime-no-kata/04.jpg",
-          "phase": "7 · Kiri-komi (idori) → Downward slash",
+          "phase": "7 · Kiri-komi (idori) → Capture the wrist, turn away, waki-gatame on the elbow",
+          "phase_es": "7 · Kiri-komi (idori) → Atrapa la muñeca, gira y aplica waki-gatame al codo",
           "source_time": 1255,
           "step": 7
         },
         {
           "src": "cards/kata.kime-no-kata/05.jpg",
-          "phase": "9 · Ryote-dori (tachiai) → Two-hand hold",
+          "phase": "9 · Ryote-dori (tachiai) → Free the hands, kick to the groin, waki-gatame on the left elbow",
+          "phase_es": "9 · Ryote-dori (tachiai) → Libra las manos, patada a la ingle y waki-gatame al codo izquierdo",
           "source_time": 1340,
           "step": 9
         },
         {
           "src": "cards/kata.kime-no-kata/06.jpg",
-          "phase": "10 · Sode-tori (tachiai) → Sleeve grab",
+          "phase": "10 · Sode-tori (tachiai) → Turn uke, kick the knee, o-soto-gari",
+          "phase_es": "10 · Sode-tori (tachiai) → Gira a uke, patada a la rodilla y o-soto-gari",
           "source_time": 1420,
           "step": 10
         },
         {
           "src": "cards/kata.kime-no-kata/07.jpg",
-          "phase": "12 · Tsuki-age (tachiai) → Uppercut",
+          "phase": "12 · Tsuki-age (tachiai) → Catch the wrist, turn in, waki-gatame on the right elbow",
+          "phase_es": "12 · Tsuki-age (tachiai) → Atrapa la muñeca, gira y aplica waki-gatame al codo derecho",
           "source_time": 1510,
           "step": 12
         },
         {
           "src": "cards/kata.kime-no-kata/08.jpg",
-          "phase": "14 · Yoko-uchi (tachiai) → Side blow",
+          "phase": "14 · Yoko-uchi (tachiai) → Duck under the blow, okuri-eri-jime from behind",
+          "phase_es": "14 · Yoko-uchi (tachiai) → Esquiva agachándose y aplica okuri-eri-jime por detrás",
           "source_time": 1600,
           "step": 14
         },
         {
           "src": "cards/kata.kime-no-kata/09.jpg",
-          "phase": "16 · Ushiro-dori (tachiai) → Hold from behind",
+          "phase": "16 · Ushiro-dori (tachiai) → Free the arms, seoi-nage, te-gatana to the brow",
+          "phase_es": "16 · Ushiro-dori (tachiai) → Libra los brazos, seoi-nage y te-gatana a la frente",
           "source_time": 1700,
           "step": 16
         },
         {
           "src": "cards/kata.kime-no-kata/10.jpg",
-          "phase": "18 · Kiri-komi (tachiai) → Downward slash",
+          "phase": "18 · Kiri-komi (tachiai) → Seize the wrist, turn away, waki-gatame on the elbow",
+          "phase_es": "18 · Kiri-komi (tachiai) → Sujeta la muñeca, gira y aplica waki-gatame al codo",
           "source_time": 1810,
           "step": 18
         },
         {
           "src": "cards/kata.kime-no-kata/11.jpg",
-          "phase": "19 · Nuki-kake (tachiai) → Sword unsheathing",
+          "phase": "19 · Nuki-kake (tachiai) → Block the draw, step behind, kataha-jime",
+          "phase_es": "19 · Nuki-kake (tachiai) → Bloquea el desenvaine, pasa por detrás y aplica kataha-jime",
           "source_time": 1920,
           "step": 19
         },
         {
           "src": "cards/kata.kime-no-kata/12.jpg",
-          "phase": "20 · Kiri-oroshi (tachiai) → Downward cut",
+          "phase": "20 · Kiri-oroshi (tachiai) → Step aside, seize the wrist, hara-gatame on the elbow",
+          "phase_es": "20 · Kiri-oroshi (tachiai) → Da un paso lateral, sujeta la muñeca y aplica hara-gatame al codo",
           "source_time": 2020,
           "step": 20
         }
@@ -13973,141 +14030,141 @@ window.ATLAS_DATA = {
           "n": 1,
           "attack": "Ryote-dori (idori)",
           "attack_es": "Ryote-dori (idori)",
-          "defence": "Two-hand hold",
-          "defence_es": "Presa a dos manos"
+          "defence": "Kick to the stomach, waki-gatame on the left elbow",
+          "defence_es": "Patada al estómago y waki-gatame al codo izquierdo"
         },
         {
           "n": 2,
           "attack": "Tsukkake (idori)",
           "attack_es": "Tsukkake (idori)",
-          "defence": "Stomach punch",
-          "defence_es": "Puñetazo al estómago"
+          "defence": "Strike between the eyebrows, hara-gatame on the right elbow",
+          "defence_es": "Golpe entre las cejas y hara-gatame al codo derecho"
         },
         {
           "n": 3,
           "attack": "Suri-age (idori)",
           "attack_es": "Suri-age (idori)",
-          "defence": "Forehead thrust",
-          "defence_es": "Empuje a la frente"
+          "defence": "Kick to the abdomen, take uke down, hiza-gatame on the elbow",
+          "defence_es": "Patada al abdomen, derribo y hiza-gatame al codo"
         },
         {
           "n": 4,
           "attack": "Yoko-uchi (idori)",
           "attack_es": "Yoko-uchi (idori)",
-          "defence": "Side blow",
-          "defence_es": "Golpe lateral"
+          "defence": "Duck under the blow, kata-gatame, elbow strike to the abdomen",
+          "defence_es": "Esquiva agachándose, kata-gatame y golpe de codo al abdomen"
         },
         {
           "n": 5,
           "attack": "Ushiro-dori (idori)",
           "attack_es": "Ushiro-dori (idori)",
-          "defence": "Hold from behind",
-          "defence_es": "Presa por detrás"
+          "defence": "Free the arms, seoi-nage, ushiro-kesa-gatame, strike to the groin",
+          "defence_es": "Libra los brazos, seoi-nage, ushiro-kesa-gatame y golpe a la ingle"
         },
         {
           "n": 6,
           "attack": "Tsukkomi (idori)",
           "attack_es": "Tsukkomi (idori)",
-          "defence": "Dagger thrust to stomach",
-          "defence_es": "Estocada de daga al estómago"
+          "defence": "Evade the dagger, strike the brow, hara-gatame on the elbow",
+          "defence_es": "Esquiva la daga, golpe a la frente y hara-gatame al codo"
         },
         {
           "n": 7,
           "attack": "Kiri-komi (idori)",
           "attack_es": "Kiri-komi (idori)",
-          "defence": "Downward slash",
-          "defence_es": "Corte descendente"
+          "defence": "Capture the wrist, turn away, waki-gatame on the elbow",
+          "defence_es": "Atrapa la muñeca, gira y aplica waki-gatame al codo"
         },
         {
           "n": 8,
           "attack": "Yoko-tsuki (idori)",
           "attack_es": "Yoko-tsuki (idori)",
-          "defence": "Dagger thrust to side",
-          "defence_es": "Estocada de daga al costado"
+          "defence": "Evade the thrust, strike the brow, hara-gatame on the elbow",
+          "defence_es": "Esquiva la estocada, golpe a la frente y hara-gatame al codo"
         },
         {
           "n": 9,
           "attack": "Ryote-dori (tachiai)",
           "attack_es": "Ryote-dori (tachiai)",
-          "defence": "Two-hand hold",
-          "defence_es": "Presa a dos manos"
+          "defence": "Free the hands, kick to the groin, waki-gatame on the left elbow",
+          "defence_es": "Libra las manos, patada a la ingle y waki-gatame al codo izquierdo"
         },
         {
           "n": 10,
           "attack": "Sode-tori (tachiai)",
           "attack_es": "Sode-tori (tachiai)",
-          "defence": "Sleeve grab",
-          "defence_es": "Agarre de manga"
+          "defence": "Turn uke, kick the knee, o-soto-gari",
+          "defence_es": "Gira a uke, patada a la rodilla y o-soto-gari"
         },
         {
           "n": 11,
           "attack": "Tsukkake (tachiai)",
           "attack_es": "Tsukkake (tachiai)",
-          "defence": "Punch to face",
-          "defence_es": "Puñetazo a la cara"
+          "defence": "Evade, slip behind, hadaka-jime",
+          "defence_es": "Esquiva, pasa por detrás y aplica hadaka-jime"
         },
         {
           "n": 12,
           "attack": "Tsuki-age (tachiai)",
           "attack_es": "Tsuki-age (tachiai)",
-          "defence": "Uppercut",
-          "defence_es": "Gancho ascendente"
+          "defence": "Catch the wrist, turn in, waki-gatame on the right elbow",
+          "defence_es": "Atrapa la muñeca, gira y aplica waki-gatame al codo derecho"
         },
         {
           "n": 13,
           "attack": "Suri-age (tachiai)",
           "attack_es": "Suri-age (tachiai)",
-          "defence": "Forehead thrust",
-          "defence_es": "Empuje a la frente"
+          "defence": "Evade, strike the abdomen, uki-goshi",
+          "defence_es": "Esquiva, golpe al abdomen y uki-goshi"
         },
         {
           "n": 14,
           "attack": "Yoko-uchi (tachiai)",
           "attack_es": "Yoko-uchi (tachiai)",
-          "defence": "Side blow",
-          "defence_es": "Golpe lateral"
+          "defence": "Duck under the blow, okuri-eri-jime from behind",
+          "defence_es": "Esquiva agachándose y aplica okuri-eri-jime por detrás"
         },
         {
           "n": 15,
           "attack": "Ke-age (tachiai)",
           "attack_es": "Ke-age (tachiai)",
-          "defence": "Groin kick",
-          "defence_es": "Patada a la ingle"
+          "defence": "Catch the kicking ankle, counter-kick to the groin",
+          "defence_es": "Atrapa el tobillo y contraataca con patada a la ingle"
         },
         {
           "n": 16,
           "attack": "Ushiro-dori (tachiai)",
           "attack_es": "Ushiro-dori (tachiai)",
-          "defence": "Hold from behind",
-          "defence_es": "Presa por detrás"
+          "defence": "Free the arms, seoi-nage, te-gatana to the brow",
+          "defence_es": "Libra los brazos, seoi-nage y te-gatana a la frente"
         },
         {
           "n": 17,
           "attack": "Tsukkomi (tachiai)",
           "attack_es": "Tsukkomi (tachiai)",
-          "defence": "Dagger thrust to stomach",
-          "defence_es": "Estocada de daga al estómago"
+          "defence": "Evade the dagger, strike the brow, hara-gatame on the elbow",
+          "defence_es": "Esquiva la daga, golpe a la frente y hara-gatame al codo"
         },
         {
           "n": 18,
           "attack": "Kiri-komi (tachiai)",
           "attack_es": "Kiri-komi (tachiai)",
-          "defence": "Downward slash",
-          "defence_es": "Corte descendente"
+          "defence": "Seize the wrist, turn away, waki-gatame on the elbow",
+          "defence_es": "Sujeta la muñeca, gira y aplica waki-gatame al codo"
         },
         {
           "n": 19,
           "attack": "Nuki-kake (tachiai)",
           "attack_es": "Nuki-kake (tachiai)",
-          "defence": "Sword unsheathing",
-          "defence_es": "Desenvainar la espada"
+          "defence": "Block the draw, step behind, kataha-jime",
+          "defence_es": "Bloquea el desenvaine, pasa por detrás y aplica kataha-jime"
         },
         {
           "n": 20,
           "attack": "Kiri-oroshi (tachiai)",
           "attack_es": "Kiri-oroshi (tachiai)",
-          "defence": "Downward cut",
-          "defence_es": "Corte descendente"
+          "defence": "Step aside, seize the wrist, hara-gatame on the elbow",
+          "defence_es": "Da un paso lateral, sujeta la muñeca y aplica hara-gatame al codo"
         }
       ],
       "parts": []
@@ -14144,73 +14201,85 @@ window.ATLAS_DATA = {
       "frames": [
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/01.jpg",
-          "phase": "1 · Ryote-dori → Two-hand hold",
+          "phase": "1 · Ryote-dori → Free the arm, te-gatana to the temple, kote-hineri",
+          "phase_es": "1 · Ryote-dori → Libra el brazo, te-gatana a la sien y kote-hineri",
           "source_time": 53,
           "step": 1
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/02.jpg",
-          "phase": "3 · Migi-eri-dori → Right-lapel hold",
+          "phase": "3 · Migi-eri-dori → Uppercut to the chin, kote-gaeshi throw",
+          "phase_es": "3 · Migi-eri-dori → Gancho al mentón y proyección con kote-gaeshi",
           "source_time": 84,
           "step": 3
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/03.jpg",
-          "phase": "5 · Ushiro-eri-dori → Collar hold from behind",
+          "phase": "5 · Ushiro-eri-dori → Pivot free, punch the plexus, ude-gatame on the elbow",
+          "phase_es": "5 · Ushiro-eri-dori → Gira para librarte, puñetazo al plexo y ude-gatame al codo",
           "source_time": 116,
           "step": 5
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/04.jpg",
-          "phase": "7 · Kakae-dori → Seize and hold from behind",
+          "phase": "7 · Kakae-dori → Heel to the instep, break the grip, throw by the elbow",
+          "phase_es": "7 · Kakae-dori → Tacón al empeine, rompe el agarre y proyecta por el codo",
           "source_time": 147,
           "step": 7
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/05.jpg",
-          "phase": "8 · Naname-uchi → Slanting strike",
+          "phase": "8 · Naname-uchi → Evade, uppercut to the chin, o-soto-otoshi",
+          "phase_es": "8 · Naname-uchi → Esquiva, gancho al mentón y o-soto-otoshi",
           "source_time": 162,
           "step": 8
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/06.jpg",
-          "phase": "10 · Ganmen-tsuki → Thrust punch to face",
+          "phase": "10 · Ganmen-tsuki → Slip behind, strike the side, hadaka-jime",
+          "phase_es": "10 · Ganmen-tsuki → Pasa por detrás, golpe al costado y hadaka-jime",
           "source_time": 192,
           "step": 10
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/07.jpg",
-          "phase": "12 · Yoko-geri → Side kick",
+          "phase": "12 · Yoko-geri → Parry the kick, step behind, pull uke down",
+          "phase_es": "12 · Yoko-geri → Desvía la patada, pasa por detrás y derriba tirando",
           "source_time": 222,
           "step": 12
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/08.jpg",
-          "phase": "13 · Tsukkake → Dagger thrust",
+          "phase": "13 · Tsukkake → Control the elbow, strike the eyes, ude-gatame",
+          "phase_es": "13 · Tsukkake → Controla el codo, golpe a los ojos y ude-gatame",
           "source_time": 241,
           "step": 13
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/09.jpg",
-          "phase": "15 · Naname-tsuki → Slanting dagger stab",
+          "phase": "15 · Naname-tsuki → Evade, kote-gaeshi throw, ude-gatame, disarm",
+          "phase_es": "15 · Naname-tsuki → Esquiva, proyección con kote-gaeshi, ude-gatame y desarme",
           "source_time": 291,
           "step": 15
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/10.jpg",
-          "phase": "16 · Furi-age → Stick upswing",
+          "phase": "16 · Furi-age → Close in, push the chin, o-soto-gari",
+          "phase_es": "16 · Furi-age → Acércate, empuja el mentón y aplica o-soto-gari",
           "source_time": 315,
           "step": 16
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/11.jpg",
-          "phase": "18 · Morote-tsuki → Two-hand stick thrust",
+          "phase": "18 · Morote-tsuki → Sweep the staff aside, control the elbow, throw",
+          "phase_es": "18 · Morote-tsuki → Desvía el bastón, controla el codo y proyecta",
           "source_time": 363,
           "step": 18
         },
         {
           "src": "cards/kata.kodokan-goshin-jutsu-no-kata/12.jpg",
-          "phase": "21 · Haimen-zuke → Pistol against the back",
+          "phase": "21 · Haimen-zuke → Duck and pivot, seize the barrel, kote-gaeshi throw",
+          "phase_es": "21 · Haimen-zuke → Agáchate y gira, sujeta el cañón y proyecta con kote-gaeshi",
           "source_time": 435,
           "step": 21
         }
@@ -14242,148 +14311,148 @@ window.ATLAS_DATA = {
           "n": 1,
           "attack": "Ryote-dori",
           "attack_es": "Ryote-dori",
-          "defence": "Two-hand hold",
-          "defence_es": "Presa a dos manos"
+          "defence": "Free the arm, te-gatana to the temple, kote-hineri",
+          "defence_es": "Libra el brazo, te-gatana a la sien y kote-hineri"
         },
         {
           "n": 2,
           "attack": "Hidari-eri-dori",
           "attack_es": "Hidari-eri-dori",
-          "defence": "Left-lapel hold",
-          "defence_es": "Presa de solapa izquierda"
+          "defence": "Open the lapel, poke the eyes, kote-hineri, ude-gatame",
+          "defence_es": "Abre la solapa, golpe a los ojos, kote-hineri y ude-gatame"
         },
         {
           "n": 3,
           "attack": "Migi-eri-dori",
           "attack_es": "Migi-eri-dori",
-          "defence": "Right-lapel hold",
-          "defence_es": "Presa de solapa derecha"
+          "defence": "Uppercut to the chin, kote-gaeshi throw",
+          "defence_es": "Gancho al mentón y proyección con kote-gaeshi"
         },
         {
           "n": 4,
           "attack": "Kataude-dori",
           "attack_es": "Kataude-dori",
-          "defence": "Single-arm hold",
-          "defence_es": "Presa de un brazo"
+          "defence": "Kick the knee, turn out, waki-gatame on the elbow",
+          "defence_es": "Patada a la rodilla, gira y aplica waki-gatame al codo"
         },
         {
           "n": 5,
           "attack": "Ushiro-eri-dori",
           "attack_es": "Ushiro-eri-dori",
-          "defence": "Collar hold from behind",
-          "defence_es": "Presa de cuello por detrás"
+          "defence": "Pivot free, punch the plexus, ude-gatame on the elbow",
+          "defence_es": "Gira para librarte, puñetazo al plexo y ude-gatame al codo"
         },
         {
           "n": 6,
           "attack": "Ushiro-jime",
           "attack_es": "Ushiro-jime",
-          "defence": "Choke from behind",
-          "defence_es": "Estrangulación por detrás"
+          "defence": "Tuck the chin, slip under the arm, ude-gatame take down",
+          "defence_es": "Baja el mentón, pasa bajo el brazo y derriba con ude-gatame"
         },
         {
           "n": 7,
           "attack": "Kakae-dori",
           "attack_es": "Kakae-dori",
-          "defence": "Seize and hold from behind",
-          "defence_es": "Agarre y control por detrás"
+          "defence": "Heel to the instep, break the grip, throw by the elbow",
+          "defence_es": "Tacón al empeine, rompe el agarre y proyecta por el codo"
         },
         {
           "n": 8,
           "attack": "Naname-uchi",
           "attack_es": "Naname-uchi",
-          "defence": "Slanting strike",
-          "defence_es": "Golpe oblicuo"
+          "defence": "Evade, uppercut to the chin, o-soto-otoshi",
+          "defence_es": "Esquiva, gancho al mentón y o-soto-otoshi"
         },
         {
           "n": 9,
           "attack": "Ago-tsuki",
           "attack_es": "Ago-tsuki",
-          "defence": "Uppercut",
-          "defence_es": "Gancho ascendente"
+          "defence": "Parry the uppercut, twist the wrist, throw to the left",
+          "defence_es": "Desvía el gancho, gira la muñeca y proyecta a la izquierda"
         },
         {
           "n": 10,
           "attack": "Ganmen-tsuki",
           "attack_es": "Ganmen-tsuki",
-          "defence": "Thrust punch to face",
-          "defence_es": "Puñetazo directo a la cara"
+          "defence": "Slip behind, strike the side, hadaka-jime",
+          "defence_es": "Pasa por detrás, golpe al costado y hadaka-jime"
         },
         {
           "n": 11,
           "attack": "Mae-geri",
           "attack_es": "Mae-geri",
-          "defence": "Front kick",
-          "defence_es": "Patada frontal"
+          "defence": "Catch the foot, lift and push uke down",
+          "defence_es": "Atrapa el pie, levántalo y derriba a uke"
         },
         {
           "n": 12,
           "attack": "Yoko-geri",
           "attack_es": "Yoko-geri",
-          "defence": "Side kick",
-          "defence_es": "Patada lateral"
+          "defence": "Parry the kick, step behind, pull uke down",
+          "defence_es": "Desvía la patada, pasa por detrás y derriba tirando"
         },
         {
           "n": 13,
           "attack": "Tsukkake",
           "attack_es": "Tsukkake",
-          "defence": "Dagger thrust",
-          "defence_es": "Estocada de daga"
+          "defence": "Control the elbow, strike the eyes, ude-gatame",
+          "defence_es": "Controla el codo, golpe a los ojos y ude-gatame"
         },
         {
           "n": 14,
           "attack": "Choku-tsuki",
           "attack_es": "Choku-tsuki",
-          "defence": "Straight dagger thrust",
-          "defence_es": "Estocada recta de daga"
+          "defence": "Evade, uppercut to the chin, waki-gatame on the elbow",
+          "defence_es": "Esquiva, gancho al mentón y waki-gatame al codo"
         },
         {
           "n": 15,
           "attack": "Naname-tsuki",
           "attack_es": "Naname-tsuki",
-          "defence": "Slanting dagger stab",
-          "defence_es": "Puñalada oblicua"
+          "defence": "Evade, kote-gaeshi throw, ude-gatame, disarm",
+          "defence_es": "Esquiva, proyección con kote-gaeshi, ude-gatame y desarme"
         },
         {
           "n": 16,
           "attack": "Furi-age",
           "attack_es": "Furi-age",
-          "defence": "Stick upswing",
-          "defence_es": "Golpe ascendente con bastón"
+          "defence": "Close in, push the chin, o-soto-gari",
+          "defence_es": "Acércate, empuja el mentón y aplica o-soto-gari"
         },
         {
           "n": 17,
           "attack": "Furi-oroshi",
           "attack_es": "Furi-oroshi",
-          "defence": "Stick downswing",
-          "defence_es": "Golpe descendente con bastón"
+          "defence": "Evade, strike the face, seize the staff, throw back",
+          "defence_es": "Esquiva, golpe a la cara, sujeta el bastón y proyecta atrás"
         },
         {
           "n": 18,
           "attack": "Morote-tsuki",
           "attack_es": "Morote-tsuki",
-          "defence": "Two-hand stick thrust",
-          "defence_es": "Estocada de bastón a dos manos"
+          "defence": "Sweep the staff aside, control the elbow, throw",
+          "defence_es": "Desvía el bastón, controla el codo y proyecta"
         },
         {
           "n": 19,
           "attack": "Shomen-zuke",
           "attack_es": "Shomen-zuke",
-          "defence": "Pistol at the abdomen",
-          "defence_es": "Pistola en el abdomen"
+          "defence": "Turn the hips, seize the barrel and wrist, disarm",
+          "defence_es": "Gira la cadera, sujeta el cañón y la muñeca, desarma"
         },
         {
           "n": 20,
           "attack": "Koshi-gamae",
           "attack_es": "Koshi-gamae",
-          "defence": "Pistol at the side",
-          "defence_es": "Pistola en el costado"
+          "defence": "Turn the hips, seize the barrel, disarm, strike the face",
+          "defence_es": "Gira la cadera, sujeta el cañón, desarma y golpea la cara"
         },
         {
           "n": 21,
           "attack": "Haimen-zuke",
           "attack_es": "Haimen-zuke",
-          "defence": "Pistol against the back",
-          "defence_es": "Pistola en la espalda"
+          "defence": "Duck and pivot, seize the barrel, kote-gaeshi throw",
+          "defence_es": "Agáchate y gira, sujeta el cañón y proyecta con kote-gaeshi"
         }
       ],
       "parts": []
@@ -14413,9 +14482,9 @@ window.ATLAS_DATA = {
       "reading": "受け",
       "group": "basics",
       "meaning": "The person who receives the technique; also the verb 'to receive'.",
-      "note": "In uke waza it means a block or deflection: soto uke, uchi uke, gedan barai.",
+      "note": "In uke waza it means a block or deflection — soto uke, uchi uke, gedan barai — while the plain verb is 'to receive'.",
       "meaning_es": "La persona que recibe la técnica.",
-      "note_es": "También el verbo 'recibir'. En uke waza significa bloqueo o desvío."
+      "note_es": "En uke waza significa bloqueo o desvío —soto uke, uchi uke, gedan barai—, mientras que como verbo simple es «recibir»."
     },
     {
       "term": "Kata",
@@ -14458,18 +14527,18 @@ window.ATLAS_DATA = {
       "reading": "道場",
       "group": "basics",
       "meaning": "Training hall.",
-      "note": "The place where practice happens.",
+      "note": "The place where practice happens, and the group that trains there; the opening and closing rei belong to it.",
       "meaning_es": "Sala de entrenamiento.",
-      "note_es": "El lugar donde se practica."
+      "note_es": "El lugar donde se practica y el grupo que entrena allí; el rei de apertura y cierre forma parte de él."
     },
     {
       "term": "Sensei",
       "reading": "先生",
       "group": "basics",
       "meaning": "Teacher.",
-      "note": "Used for the instructor.",
+      "note": "Used for the instructor, the person who corrects the technique and sets the pace; in address it comes after the name.",
       "meaning_es": "Profesor.",
-      "note_es": "Se usa para el instructor."
+      "note_es": "Se usa para el instructor, la persona que corrige la técnica y marca el ritmo; al dirigirte a él, va después del nombre."
     },
     {
       "term": "Rei",
@@ -14494,54 +14563,54 @@ window.ATLAS_DATA = {
       "reading": "身体",
       "group": "basics",
       "meaning": "Body movement.",
-      "note": "Stepping, turning and pivoting.",
+      "note": "Stepping, turning and pivoting. Shintai Jitsu no Kata drills the footwork that every technique inherits, so the feet move before the hands commit.",
       "meaning_es": "Movimiento del cuerpo.",
-      "note_es": "Paso, giro y pivote."
+      "note_es": "Paso, giro y pivote. Shintai Jitsu no Kata entrena el juego de pies que hereda toda técnica, así que los pies se mueven antes de que las manos entren en acción."
     },
     {
       "term": "Kumikata",
       "reading": "組み方",
       "group": "basics",
       "meaning": "Gripping method.",
-      "note": "How tori and uke take hold of the gi.",
+      "note": "How tori and uke take hold of the gi: lapel at chest height, sleeve just below the elbow. The grip you take decides which techniques are open to you.",
       "meaning_es": "Forma de agarrar.",
-      "note_es": "Cómo tori y uke se agarran el gi."
+      "note_es": "Cómo tori y uke se agarran el gi: solapa a la altura del pecho y manga justo debajo del codo. El agarre que tomas decide qué técnicas tienes abiertas."
     },
     {
       "term": "Ukemi",
       "reading": "受け身",
       "group": "basics",
       "meaning": "Breakfall.",
-      "note": "The safe way to land after a throw.",
+      "note": "The safe way to land after a throw; it is the receiving side of a technique, not the block of uke waza.",
       "meaning_es": "Caída.",
-      "note_es": "La forma segura de caer después de una proyección."
+      "note_es": "La forma segura de caer después de una proyección; es el lado que recibe la técnica, no el bloqueo de uke waza."
     },
     {
       "term": "Kuzushi",
       "reading": "崩し",
       "group": "basics",
       "meaning": "Off-balancing.",
-      "note": "Breaking uke's posture before the throw.",
+      "note": "Breaking uke's posture before the throw. It is the first of kuzushi, tsukuri and kake: without the off-balance, the entry has nothing to turn.",
       "meaning_es": "Desequilibrio.",
-      "note_es": "Romper la postura de uke antes de la proyección."
+      "note_es": "Romper la postura de uke antes de la proyección. Es la primera fase de kuzushi, tsukuri y kake: sin el desequilibrio, la entrada no tiene nada que girar."
     },
     {
       "term": "Tsukuri",
       "reading": "作り",
       "group": "basics",
       "meaning": "Set-up, entry.",
-      "note": "Turning in and fitting your body to uke.",
+      "note": "Turning in and fitting your body to uke. It follows kuzushi in the throw and only works once uke's weight has left their base.",
       "meaning_es": "Preparación.",
-      "note_es": "Entrar y encajar el cuerpo para la proyección."
+      "note_es": "Entrar y encajar el cuerpo para la proyección. Sigue al kuzushi y solo funciona cuando el peso de uke ya salió de su base."
     },
     {
       "term": "Kake",
       "reading": "掛け",
       "group": "basics",
       "meaning": "Execution.",
-      "note": "The final action that completes the throw.",
+      "note": "The final action that completes the throw, after kuzushi and tsukuri. In a name it is the reap, hip turn or drop itself, not the set-up that led there.",
       "meaning_es": "Ejecución.",
-      "note_es": "La acción final que completa la proyección."
+      "note_es": "La acción final que completa la proyección, después de kuzushi y tsukuri. En un nombre es la siega, el giro de cadera o la caída, no la preparación previa."
     },
     {
       "term": "No",
@@ -14755,90 +14824,90 @@ window.ATLAS_DATA = {
       "reading": "当て身技",
       "group": "categories",
       "meaning": "Striking techniques.",
-      "note": "Punches, kicks, elbows and other strikes.",
+      "note": "Punches, kicks, elbows and other strikes. It names the family; one blow is an ate, as in ude ate.",
       "meaning_es": "Técnicas de golpe.",
-      "note_es": "Puñetazos, patadas, codos y otros golpes."
+      "note_es": "Puñetazos, patadas, codos y otros golpes. Nombra la familia; un golpe suelto es un ate, como en ude ate."
     },
     {
       "term": "Uke Waza",
       "reading": "受け技",
       "group": "categories",
       "meaning": "Blocking / receiving techniques.",
-      "note": "Deflecting or absorbing an attack.",
+      "note": "Deflecting or absorbing an attack. It is the blocking family — soto uke, uchi uke, gedan barai — not the breakfall ukemi.",
       "meaning_es": "Técnicas de bloqueo / recepción.",
-      "note_es": "Desviar o absorber un ataque."
+      "note_es": "Desviar o absorber un ataque. Es la familia de bloqueos —soto uke, uchi uke, gedan barai—, no la caída ukemi."
     },
     {
       "term": "Nage Waza",
       "reading": "投げ技",
       "group": "categories",
       "meaning": "Throwing techniques.",
-      "note": "Projecting uke to the ground.",
+      "note": "Projecting uke to the ground. In seoi nage or tomoe nage the ending marks the throw; the word before it says what turns uke over.",
       "meaning_es": "Técnicas de proyección.",
-      "note_es": "Proyectar a uke al suelo."
+      "note_es": "Proyectar a uke al suelo. En seoi nage o tomoe nage el final marca la proyección; la palabra anterior dice qué hace girar a uke."
     },
     {
       "term": "Katame Waza",
       "reading": "固め技",
       "group": "categories",
       "meaning": "Control / locking techniques.",
-      "note": "Holds, locks and ground control.",
+      "note": "Holds, locks and ground control. It gathers osae waza, kansetsu waza and shime waza: the finishing families on the mat.",
       "meaning_es": "Técnicas de control / luxación.",
-      "note_es": "Inmovilizaciones, luxaciones y control en el suelo."
+      "note_es": "Inmovilizaciones, luxaciones y control en el suelo. Reúne osae waza, kansetsu waza y shime waza: las familias que rematan en el tatami."
     },
     {
       "term": "Osae Waza",
       "reading": "押さえ技",
       "group": "categories",
       "meaning": "Pinning techniques.",
-      "note": "Holding uke down on the ground.",
+      "note": "Holding uke down on the ground. In a name, osae marks a press with body weight behind it, as in sokutei osae uke, where the sole stops a low kick.",
       "meaning_es": "Técnicas de inmovilización.",
-      "note_es": "Sujetar a uke en el suelo."
+      "note_es": "Sujetar a uke en el suelo. En un nombre, osae marca una presión respaldada por el peso del cuerpo, como en sokutei osae uke, donde la planta frena una patada baja."
     },
     {
       "term": "Kansetsu Waza",
       "reading": "関節技",
       "group": "categories",
       "meaning": "Joint-locking techniques.",
-      "note": "Controlling a joint to limit movement.",
+      "note": "Controlling a joint to limit movement. In kata ude kansetsu the ending marks the lock, and the pressure stays slow enough for the tap.",
       "meaning_es": "Técnicas de luxación articular.",
-      "note_es": "Controlar una articulación para limitar el movimiento."
+      "note_es": "Controlar una articulación para limitar el movimiento. En kata ude kansetsu el final marca la luxación, y la presión se mantiene lenta hasta que uke palmotea."
     },
     {
       "term": "Shime Waza",
       "reading": "絞め技",
       "group": "categories",
       "meaning": "Choking techniques.",
-      "note": "Attacking the neck or collar.",
+      "note": "Attacking the neck or collar. The -jime ending marks a choke: hadaka jime uses the forearm, okuri eri jime the collar.",
       "meaning_es": "Técnicas de estrangulación.",
-      "note_es": "Atacar el cuello o la solapa."
+      "note_es": "Atacar el cuello o la solapa. El final -jime marca una estrangulación: hadaka jime usa el antebrazo, okuri eri jime la solapa."
     },
     {
       "term": "Ne Waza",
       "reading": "寝技",
       "group": "categories",
       "meaning": "Ground techniques.",
-      "note": "Techniques practised on the mat.",
+      "note": "Techniques practised on the mat. It is the ground family that follows a throw or a failed attack, drilled as a form in Ne Jitsu no Kata.",
       "meaning_es": "Técnicas de suelo.",
-      "note_es": "Trabajo en el tatami."
+      "note_es": "Técnicas que se practican en el tatami. Es la familia de suelo que sigue a una proyección o a un ataque fallido, y Ne Jitsu no Kata la entrena como forma."
     },
     {
       "term": "Tsuki",
       "reading": "突き",
       "group": "name-parts",
       "meaning": "Thrust, punch.",
-      "note": "Mae tsuki, oi tsuki, gyaku tsuki.",
+      "note": "Thrust or punch: mae tsuki, oi tsuki, gyaku tsuki. The ending says the hand drives into the target; the word before it says from where and with which foot.",
       "meaning_es": "Estocada, puñetazo.",
-      "note_es": "Mae tsuki, oi tsuki, gyaku tsuki."
+      "note_es": "Estocada o puñetazo: mae tsuki, oi tsuki, gyaku tsuki. El final dice que la mano entra en el objetivo; la palabra anterior dice desde dónde y con qué pie."
     },
     {
       "term": "Geri",
       "reading": "蹴り",
       "group": "name-parts",
       "meaning": "Kick.",
-      "note": "Mae geri, oi geri.",
+      "note": "Kick: mae geri, oi geri. It follows the direction or the part used — mae, yoko, ushiro, mawashi, hiza — so read the first word to know the line.",
       "meaning_es": "Patada.",
-      "note_es": "Mae geri, oi geri."
+      "note_es": "Patada: mae geri, oi geri. Va detrás de la dirección o de la parte que golpea —mae, yoko, ushiro, mawashi, hiza—, así que lee la primera palabra para saber la línea."
     },
     {
       "term": "Uchi",
@@ -14854,99 +14923,99 @@ window.ATLAS_DATA = {
       "reading": "払い",
       "group": "name-parts",
       "meaning": "Sweep.",
-      "note": "Gedan barai sweeps low.",
+      "note": "Sweep: gedan barai clears a low attack aside. The forearm brushes the attack off its line along the mat rather than stopping it head-on.",
       "meaning_es": "Barrido.",
-      "note_es": "Gedan barai barre a nivel bajo."
+      "note_es": "Barrido: gedan barai desvía un ataque bajo. El antebrazo aparta el ataque de su línea sobre el tatami en vez de frenarlo de frente."
     },
     {
       "term": "Goshi / Koshi",
       "reading": "腰",
       "group": "name-parts",
       "meaning": "Hip.",
-      "note": "Uki goshi, koshi guruma.",
+      "note": "Hip: uki goshi, koshi guruma. In a throw name it marks the hip as the fulcrum uke turns over, as in o goshi and tsuri komi goshi.",
       "meaning_es": "Cadera.",
-      "note_es": "Uki goshi, koshi guruma."
+      "note_es": "Cadera: uki goshi, koshi guruma. En un nombre de proyección marca la cadera como el punto de apoyo sobre el que gira uke, como en o goshi y tsuri komi goshi."
     },
     {
       "term": "Guruma",
       "reading": "車",
       "group": "name-parts",
       "meaning": "Wheel.",
-      "note": "Koshi guruma: the hip acts like a wheel.",
+      "note": "Wheel: koshi guruma, hiza guruma. The body part named before it becomes the axle, and uke rotates over it instead of dropping straight.",
       "meaning_es": "Rueda.",
-      "note_es": "Koshi guruma: la cadera actúa como una rueda."
+      "note_es": "Rueda: koshi guruma, hiza guruma. La parte del cuerpo que va delante se convierte en el eje y uke gira sobre ella en vez de caer en vertical."
     },
     {
       "term": "Otoshi",
       "reading": "落とし",
       "group": "name-parts",
       "meaning": "Drop.",
-      "note": "O soto otoshi drops uke down.",
+      "note": "Drop: o soto otoshi, tai otoshi. It signals a straight downward finish with little rotation — the opposite of a guruma.",
       "meaning_es": "Caída.",
-      "note_es": "O soto otoshi deja caer a uke hacia abajo."
+      "note_es": "Caída: o soto otoshi, tai otoshi. Señala un final recto hacia abajo, con poco o ningún giro: lo contrario de un guruma."
     },
     {
       "term": "Gari",
       "reading": "刈り",
       "group": "name-parts",
       "meaning": "Reap.",
-      "note": "O soto gari, o uchi gari.",
+      "note": "Reap: o soto gari, o uchi gari. The leg cuts the support away with a drawing action, unlike gake, which hooks and holds it.",
       "meaning_es": "Siega.",
-      "note_es": "O soto gari, o uchi gari."
+      "note_es": "Siega: o soto gari, o uchi gari. La pierna corta el apoyo con un gesto de arrastre, a diferencia de gake, que engancha y retiene."
     },
     {
       "term": "Harai",
       "reading": "払い",
       "group": "name-parts",
       "meaning": "Sweep.",
-      "note": "Harai goshi, okuri ashi harai.",
+      "note": "Sweep: harai goshi, okuri ashi harai. The leg or thigh brushes across the mat to take the support away, wider and lighter than a reap.",
       "meaning_es": "Barrido.",
-      "note_es": "Harai goshi, okuri ashi harai."
+      "note_es": "Barrido: harai goshi, okuri ashi harai. La pierna o el muslo barren el tatami para quitar el apoyo, más amplio y ligero que una siega."
     },
     {
       "term": "Gatame",
       "reading": "固め",
       "group": "name-parts",
       "meaning": "Hold, lock.",
-      "note": "Kesa gatame, ude gatame.",
+      "note": "Hold or lock: kesa gatame, ude gatame. The word before it says what is controlled — the scarf position, the arm, the chest.",
       "meaning_es": "Control, inmovilización.",
-      "note_es": "Kesa gatame, ude gatame."
+      "note_es": "Control o inmovilización: kesa gatame, ude gatame. La palabra anterior dice qué se controla: la posición de bufanda, el brazo o el pecho."
     },
     {
       "term": "Jime",
       "reading": "絞め",
       "group": "name-parts",
       "meaning": "Choke.",
-      "note": "Hadaka jime, okuri eri jime.",
+      "note": "Choke: hadaka jime, okuri eri jime. It marks pressure on the neck, from the forearm, the collar or the sleeve.",
       "meaning_es": "Estrangulación.",
-      "note_es": "Hadaka jime, okuri eri jime."
+      "note_es": "Estrangulación: hadaka jime, okuri eri jime. Marca presión en el cuello, con el antebrazo, la solapa o la manga."
     },
     {
       "term": "Kote",
       "reading": "小手",
       "group": "name-parts",
       "meaning": "Wrist, forearm.",
-      "note": "Kote gaeshi turns the wrist over.",
+      "note": "Wrist or forearm: kote gaeshi turns the wrist over. In a name it points to the small joint that steers the whole arm.",
       "meaning_es": "Muñeca, antebrazo.",
-      "note_es": "Kote gaeshi gira la muñeca."
+      "note_es": "Muñeca o antebrazo: kote gaeshi gira la muñeca. En un nombre apunta a la articulación pequeña que dirige todo el brazo."
     },
     {
       "term": "Gaeshi",
       "reading": "返し",
       "group": "name-parts",
       "meaning": "Reversal, turn-over.",
-      "note": "Kote gaeshi reverses the wrist.",
+      "note": "Reversal: kote gaeshi, sumi gaeshi. It says uke's own force or step is turned back on them, not met with a new attack.",
       "meaning_es": "Inversión, giro.",
-      "note_es": "Kote gaeshi invierte la muñeca."
+      "note_es": "Inversión: kote gaeshi, sumi gaeshi. Dice que la fuerza o el paso de uke se le devuelve en contra, no que se responda con un ataque nuevo."
     },
     {
       "term": "Ude",
       "reading": "腕",
       "group": "name-parts",
       "meaning": "Arm.",
-      "note": "Ude gatame controls the arm.",
+      "note": "Arm: ude gatame, ude garami. It names the limb being controlled; the word after says whether the elbow is locked or the shoulder entangled.",
       "meaning_es": "Brazo.",
-      "note_es": "Ude gatame controla el brazo."
+      "note_es": "Brazo: ude gatame, ude garami. Nombra la extremidad que se controla; la palabra siguiente dice si se luxa el codo o se enreda el hombro."
     },
     {
       "term": "Jitsu / Jutsu",
@@ -14955,52 +15024,52 @@ window.ATLAS_DATA = {
       "meaning": "Art, technique, method.",
       "note": "Jiu-jitsu and Tsuki Jitsu no Kata both use it.",
       "meaning_es": "Arte, técnica.",
-      "note_es": "Jiu-Jitsu y Tsuki Jitsu no Kata lo usan."
+      "note_es": "Jiu-Jitsu y Tsuki Jitsu no Kata usan esta palabra."
     },
     {
       "term": "Dachi",
       "reading": "立ち",
       "group": "name-parts",
       "meaning": "Stance.",
-      "note": "Zenkutsu dachi, shiko dachi.",
+      "note": "Stance: zenkutsu dachi, shiko dachi. The prefix describes the shape or purpose of the legs; moving between stances is shintai, not dachi.",
       "meaning_es": "Postura.",
-      "note_es": "Zenkutsu dachi, shiko dachi."
+      "note_es": "Postura: zenkutsu dachi, shiko dachi. El prefijo describe la forma o el propósito de las piernas; cambiar de postura es shintai, no dachi."
     },
     {
       "term": "Mae",
       "reading": "前",
       "group": "name-parts",
       "meaning": "Front.",
-      "note": "Mae tsuki, mae geri.",
+      "note": "Front: mae tsuki, mae geri. It sets the attack straight ahead, so the body has to face uke before it starts.",
       "meaning_es": "Delante.",
-      "note_es": "Mae tsuki, mae geri."
+      "note_es": "Delante: mae tsuki, mae geri. Fija el ataque recto hacia adelante, así que el cuerpo tiene que encarar a uke antes de empezar."
     },
     {
       "term": "Yoko",
       "reading": "横",
       "group": "name-parts",
       "meaning": "Side.",
-      "note": "Yoko shiho gatame.",
+      "note": "Side: yoko shiho gatame, yoko geri. It says the body or the attack works from the side, not down the centre line.",
       "meaning_es": "Lado.",
-      "note_es": "Yoko shiho gatame."
+      "note_es": "Lado: yoko shiho gatame, yoko geri. Dice que el cuerpo o el ataque trabaja desde el costado, no por la línea central."
     },
     {
       "term": "Tate",
       "reading": "縦",
       "group": "name-parts",
       "meaning": "Lengthwise, vertical.",
-      "note": "Tate shiho gatame.",
+      "note": "Lengthwise or vertical: tate shiho gatame, tate tsuki. It describes the line — lying along uke, or a fist driven upright down the centre.",
       "meaning_es": "Vertical, longitudinal.",
-      "note_es": "Tate shiho gatame."
+      "note_es": "Vertical o longitudinal: tate shiho gatame, tate tsuki. Describe la línea: tendido a lo largo de uke o un puño vertical que entra recto por el centro."
     },
     {
       "term": "Kami",
       "reading": "上",
       "group": "name-parts",
       "meaning": "Upper.",
-      "note": "Kami shiho gatame.",
+      "note": "Upper: kami shiho gatame. It places you at uke's head, the top corner of the four-direction hold, rather than at the side.",
       "meaning_es": "Superior.",
-      "note_es": "Kami shiho gatame."
+      "note_es": "Superior: kami shiho gatame. Te coloca a la cabecera de uke, en la esquina alta de la inmovilización de cuatro direcciones, no al lado."
     },
     {
       "term": "Shiho",
@@ -15016,36 +15085,36 @@ window.ATLAS_DATA = {
       "reading": "外",
       "group": "name-parts",
       "meaning": "Outside.",
-      "note": "Soto uke, o soto otoshi.",
+      "note": "Outside: soto uke, o soto otoshi. It says the action passes on the outer side of uke's limb or body, away from the centre line.",
       "meaning_es": "Exterior.",
-      "note_es": "Soto uke, o soto otoshi."
+      "note_es": "Exterior: soto uke, o soto otoshi. Dice que la acción pasa por fuera de la extremidad o del cuerpo de uke, lejos de la línea central."
     },
     {
       "term": "O",
       "reading": "大",
       "group": "name-parts",
       "meaning": "Major, great.",
-      "note": "O soto otoshi, o goshi.",
+      "note": "Major or great: o soto otoshi, o goshi. It marks the larger version of a technique; the o in oi tsuki is a different word, meaning to chase.",
       "meaning_es": "Grande.",
-      "note_es": "O soto otoshi, o goshi."
+      "note_es": "Grande o mayor: o soto otoshi, o goshi. Marca la versión mayor de una técnica; la o de oi tsuki es otra palabra, que significa perseguir."
     },
     {
       "term": "Ko",
       "reading": "小",
       "group": "name-parts",
       "meaning": "Minor, small.",
-      "note": "Ko soto gari, ko uchi gari.",
+      "note": "Minor or small: ko soto gari, ko uchi gari. It marks the smaller version and sits opposite o in the same pair of names.",
       "meaning_es": "Pequeño.",
-      "note_es": "Ko soto gari, ko uchi gari."
+      "note_es": "Pequeño o menor: ko soto gari, ko uchi gari. Marca la versión menor y se opone a o en el mismo par de nombres."
     },
     {
       "term": "Ikkyo",
       "reading": "一教",
       "group": "name-parts",
       "meaning": "First teaching.",
-      "note": "The first control in the ikkyo / nikyo / sankyo series.",
+      "note": "The first control in the ikkyo, nikyo, sankyo series, which runs on to gokyo.",
       "meaning_es": "Primera enseñanza.",
-      "note_es": "La primera de la serie ikkyo, nikyo, sankyo; la serie sigue hasta gokyo."
+      "note_es": "La primera de la serie ikkyo, nikyo, sankyo, que sigue hasta gokyo."
     },
     {
       "term": "Kesa",
@@ -15070,9 +15139,9 @@ window.ATLAS_DATA = {
       "reading": "座",
       "group": "name-parts",
       "meaning": "Seated.",
-      "note": "Za rei is the seated bow performed in seiza.",
+      "note": "Seated: za rei is the bow performed in seiza, sitting back on the heels. It marks the formal seated forms rather than ground technique.",
       "meaning_es": "Sentado.",
-      "note_es": "Za rei es el saludo sentado en seiza."
+      "note_es": "Sentado: za rei es el saludo que se hace en seiza, sentado sobre los talones. Marca las formas sentadas formales, no las técnicas de suelo."
     },
     {
       "term": "Shizen",
@@ -15081,7 +15150,7 @@ window.ATLAS_DATA = {
       "meaning": "Natural.",
       "note": "Shizentai is the natural, relaxed standing posture.",
       "meaning_es": "Natural.",
-      "note_es": "Shizentai es la postura natural relajada."
+      "note_es": "Shizentai es la postura natural y relajada de pie, la base desde la que empieza el movimiento."
     },
     {
       "term": "Jigo",
@@ -15099,16 +15168,16 @@ window.ATLAS_DATA = {
       "meaning": "Sumo stance.",
       "note": "Shiko dachi borrows the wide, turned-out stance of sumo.",
       "meaning_es": "Sumo.",
-      "note_es": "Shiko dachi toma la postura ancha del sumo."
+      "note_es": "Shiko dachi toma del sumo la postura ancha y con los pies girados hacia fuera."
     },
     {
       "term": "Zenkutsu",
       "reading": "前屈",
       "group": "name-parts",
       "meaning": "Forward bend.",
-      "note": "Zenkutsu dachi is the long front stance.",
+      "note": "Forward bend: zenkutsu dachi is the long front stance. The front knee bends over the ankle while the rear leg drives straight.",
       "meaning_es": "Flexión hacia adelante.",
-      "note_es": "Zenkutsu dachi es la postura adelantada larga."
+      "note_es": "Flexión hacia adelante: zenkutsu dachi es la postura adelantada larga. La rodilla delantera se flexiona sobre el tobillo mientras la pierna trasera empuja recta."
     },
     {
       "term": "Seiza",
@@ -15117,7 +15186,7 @@ window.ATLAS_DATA = {
       "meaning": "Formal kneeling sit.",
       "note": "Sit back on the heels with the knees apart and the back tall.",
       "meaning_es": "Sentarse formalmente.",
-      "note_es": "De rodillas, sentado sobre los talones."
+      "note_es": "De rodillas, sentado sobre los talones, con las rodillas separadas y la espalda recta."
     },
     {
       "term": "Choku",
@@ -15126,7 +15195,7 @@ window.ATLAS_DATA = {
       "meaning": "Straight.",
       "note": "Choku ritsu is standing with the body in one straight line.",
       "meaning_es": "Recto.",
-      "note_es": "Choku ritsu es la posición recta de pie."
+      "note_es": "Choku ritsu es estar de pie con el cuerpo en una sola línea recta."
     },
     {
       "term": "Ashi",
@@ -15153,7 +15222,7 @@ window.ATLAS_DATA = {
       "meaning": "Walking.",
       "note": "Ayumi ashi is a normal alternating walking step.",
       "meaning_es": "Caminar.",
-      "note_es": "Ayumi ashi es el paso caminando."
+      "note_es": "Ayumi ashi es el paso normal de caminar, alternando los pies."
     },
     {
       "term": "Tai",
@@ -15171,16 +15240,16 @@ window.ATLAS_DATA = {
       "meaning": "Turning, handling.",
       "note": "Tai sabaki turns the whole body to change angle.",
       "meaning_es": "Giro, manejo.",
-      "note_es": "Tai sabaki gira todo el cuerpo."
+      "note_es": "Tai sabaki gira todo el cuerpo para cambiar de ángulo."
     },
     {
       "term": "Ushiro",
       "reading": "後ろ",
       "group": "name-parts",
       "meaning": "Behind, back.",
-      "note": "Ushiro ukemi is the backward breakfall.",
+      "note": "Behind or back: ushiro ukemi, ushiro geri. It sends the action backwards — the fall, the kick or the throw — so the direction is behind you, not through uke.",
       "meaning_es": "Detrás, atrás.",
-      "note_es": "Ushiro ukemi es la caída de espaldas."
+      "note_es": "Detrás: ushiro ukemi, ushiro geri. Lleva la acción hacia atrás —la caída, la patada o la proyección—, así que la dirección queda a tu espalda, no hacia uke."
     },
     {
       "term": "Mawari",
@@ -15189,106 +15258,106 @@ window.ATLAS_DATA = {
       "meaning": "Turning, rotation.",
       "note": "Mae mawari ukemi is the forward rolling breakfall.",
       "meaning_es": "Giro, rotación.",
-      "note_es": "Mae mawari ukemi es la caída rodando."
+      "note_es": "Mae mawari ukemi es la caída hacia adelante rodando."
     },
     {
       "term": "Kokutsu",
       "reading": "後屈",
       "group": "name-parts",
       "meaning": "Backward bend.",
-      "note": "Kokutsu dachi is the defensive back stance.",
+      "note": "Backward bend: kokutsu dachi is the defensive back stance. Most of the weight sits on the rear leg, which is what makes it a waiting, countering stance.",
       "meaning_es": "Flexión hacia atrás.",
-      "note_es": "Kokutsu dachi es la postura atrasada defensiva."
+      "note_es": "Flexión hacia atrás: kokutsu dachi es la postura atrasada defensiva. La mayor parte del peso va en la pierna trasera, y eso la convierte en una postura de espera y contra."
     },
     {
       "term": "Heiko",
       "reading": "平行",
       "group": "name-parts",
       "meaning": "Parallel.",
-      "note": "Heiko dachi is the parallel waiting stance.",
+      "note": "Parallel: heiko dachi is the waiting stance, with the feet parallel at shoulder width. It is the neutral base you return to between techniques.",
       "meaning_es": "Paralelo.",
-      "note_es": "Heiko dachi es la postura de espera paralela."
+      "note_es": "Paralelo: heiko dachi es la postura de espera, con los pies paralelos a la anchura de los hombros. Es la base neutra a la que vuelves entre técnicas."
     },
     {
       "term": "Uraken",
       "reading": "裏拳",
       "group": "name-parts",
       "meaning": "Backfist.",
-      "note": "Uraken uses the back of the fist.",
+      "note": "Backfist: uraken strikes with the back of the fist. The snap comes from the elbow and retracts at once, so the arm never straightens.",
       "meaning_es": "Puño del revés.",
-      "note_es": "Uraken golpea con el dorso del puño."
+      "note_es": "Puño del revés: uraken golpea con el dorso del puño. El latigazo sale del codo y se recoge enseguida, así que el brazo nunca se estira del todo."
     },
     {
       "term": "Empi",
       "reading": "肘",
       "group": "name-parts",
       "meaning": "Elbow.",
-      "note": "Empi is an elbow strike.",
+      "note": "Elbow: empi is an elbow strike. The point drives along the line of the body with the hips turning into it, not a swing of the arm.",
       "meaning_es": "Codo.",
-      "note_es": "Empi es un golpe con el codo."
+      "note_es": "Codo: empi es un golpe con el codo. La punta entra en la línea del cuerpo con las caderas girando, no con un balanceo del brazo."
     },
     {
       "term": "Hiza",
       "reading": "膝",
       "group": "name-parts",
       "meaning": "Knee.",
-      "note": "Hiza geri is a knee strike.",
+      "note": "Knee: hiza geri is a knee strike, and hiza guruma wheels uke over their own knee. For the strike, pull uke's neck down so the knee meets them.",
       "meaning_es": "Rodilla.",
-      "note_es": "Hiza geri es un golpe con la rodilla."
+      "note_es": "Rodilla: hiza geri es un golpe con la rodilla, y hiza guruma hace girar a uke sobre su propia rodilla. Para el golpe, tira del cuello de uke para que la rodilla lo encuentre."
     },
     {
       "term": "Mawashi",
       "reading": "回し",
       "group": "name-parts",
       "meaning": "Circular, roundhouse.",
-      "note": "Mawashi geri is a roundhouse kick.",
+      "note": "Circular: mawashi geri is a roundhouse kick. The leg travels around from the hip and strikes across the target, so the support foot has to pivot.",
       "meaning_es": "Circular, de ronda.",
-      "note_es": "Mawashi geri es una patada circular."
+      "note_es": "Circular: mawashi geri es una patada circular. La pierna viaja alrededor desde la cadera y golpea cruzando el objetivo, así que el pie de apoyo tiene que pivotar."
     },
     {
       "term": "Kubi",
       "reading": "首",
       "group": "name-parts",
       "meaning": "Neck.",
-      "note": "Kubi nage throws by the neck.",
+      "note": "Neck: kubi nage throws by the neck, kubi kansetsu controls it. In a name it marks the head and neck as the handle for the throw or lock.",
       "meaning_es": "Cuello.",
-      "note_es": "Kubi nage proyecta por el cuello."
+      "note_es": "Cuello: kubi nage proyecta por el cuello y kubi kansetsu lo controla. En un nombre marca la cabeza y el cuello como asa para la proyección o la luxación."
     },
     {
       "term": "Seoi",
       "reading": "背負",
       "group": "name-parts",
       "meaning": "Shoulder, to carry on the back.",
-      "note": "Seoi nage loads uke on the back.",
+      "note": "Shoulder, carrying on the back: seoi nage loads uke over the shoulder. The entry turns your back in and takes uke's arm under yours.",
       "meaning_es": "Hombro, cargar a la espalda.",
-      "note_es": "Seoi nage carga a uke sobre la espalda."
+      "note_es": "Hombro, cargar a la espalda: seoi nage carga a uke sobre el hombro. La entrada gira tu espalda hacia él y toma su brazo bajo el tuyo."
     },
     {
       "term": "Waki",
       "reading": "脇",
       "group": "name-parts",
       "meaning": "Armpit, side.",
-      "note": "Waki gatame locks the arm in the armpit.",
+      "note": "Armpit or side: waki gatame clamps the forearm under the armpit. The lock comes from turning your body, not from squeezing the arm.",
       "meaning_es": "Axila, costado.",
-      "note_es": "Waki gatame luxa el brazo en la axila."
+      "note_es": "Axila o costado: waki gatame atrapa el antebrazo bajo la axila. La luxación sale de girar el cuerpo, no de apretar el brazo."
     },
     {
       "term": "Hon",
       "reading": "本",
       "group": "name-parts",
       "meaning": "Basic, original.",
-      "note": "Hon kesa gatame is the basic scarf hold.",
+      "note": "Basic or original: hon kesa gatame is the basic scarf hold. It marks the reference version before the kuzure variants change the grip.",
       "meaning_es": "Básico, original.",
-      "note_es": "Hon kesa gatame es la inmovilización básica en bufanda."
+      "note_es": "Básico u original: hon kesa gatame es la inmovilización básica en bufanda. Marca la versión de referencia antes de que las variantes kuzure cambien el agarre."
     },
     {
       "term": "Neko",
       "reading": "猫",
       "group": "name-parts",
       "meaning": "Cat.",
-      "note": "Neko ashi dachi is the cat stance.",
+      "note": "Cat: neko ashi dachi is the cat stance. About 90% of the weight sits on the flat rear foot, with only the ball of the front foot touching.",
       "meaning_es": "Gato.",
-      "note_es": "Neko ashi dachi es la postura del gato."
+      "note_es": "Gato: neko ashi dachi es la postura del gato. Cerca del 90% del peso va en el pie trasero plano y solo la punta del pie delantero toca el tatami."
     },
     {
       "term": "Haito",
@@ -15297,7 +15366,7 @@ window.ATLAS_DATA = {
       "meaning": "Ridge hand.",
       "note": "Haito uchi strikes with the inner edge of the hand.",
       "meaning_es": "Canto interno de la mano.",
-      "note_es": "Haito uchi golpea con el canto interno."
+      "note_es": "Haito uchi golpea con el canto interno de la mano."
     },
     {
       "term": "Shuto",
@@ -15306,16 +15375,16 @@ window.ATLAS_DATA = {
       "meaning": "Knife hand.",
       "note": "Shuto uchi strikes with the outer edge of the hand.",
       "meaning_es": "Canto de la mano.",
-      "note_es": "Shuto uchi golpea con el canto externo."
+      "note_es": "Shuto uchi golpea con el canto externo de la mano."
     },
     {
       "term": "Gake",
       "reading": "掛け",
       "group": "name-parts",
       "meaning": "Hook, to hang.",
-      "note": "Ko soto gake hooks the leg from outside.",
+      "note": "Hook: ko soto gake hooks the leg from outside. Unlike a gari, the leg stays hooked and drives uke down rather than reaping through.",
       "meaning_es": "Gancho, colgar.",
-      "note_es": "Ko soto gake engancha la pierna desde fuera."
+      "note_es": "Gancho: ko soto gake engancha la pierna desde fuera. A diferencia de un gari, la pierna queda enganchada y empuja a uke hacia abajo en vez de segar."
     },
     {
       "term": "Sankyo",
@@ -15324,7 +15393,7 @@ window.ATLAS_DATA = {
       "meaning": "Third teaching.",
       "note": "Sankyo is the third joint-lock in the teaching series.",
       "meaning_es": "Tercer control.",
-      "note_es": "Sankyo es la tercera luxación de la serie."
+      "note_es": "Sankyo es la tercera luxación de la serie de enseñanza."
     },
     {
       "term": "Nikyo",
@@ -15333,16 +15402,16 @@ window.ATLAS_DATA = {
       "meaning": "Second teaching.",
       "note": "Nikyo is the second joint-lock in the teaching series.",
       "meaning_es": "Segundo control.",
-      "note_es": "Nikyo es la segunda luxación de la serie."
+      "note_es": "Nikyo es la segunda luxación de la serie de enseñanza."
     },
     {
       "term": "Kuzure",
       "reading": "崩れ",
       "group": "name-parts",
       "meaning": "Modified, broken.",
-      "note": "Kuzure kesa gatame is a modified scarf hold.",
+      "note": "Modified or broken: kuzure kesa gatame is a modified scarf hold. It keeps the family name and changes the grip, so read the ending to know what is still controlled.",
       "meaning_es": "Modificado, roto.",
-      "note_es": "Kuzure kesa gatame es una inmovilización en bufanda modificada."
+      "note_es": "Modificado o roto: kuzure kesa gatame es una inmovilización en bufanda modificada. Conserva el nombre de la familia y cambia el agarre, así que lee el final para saber qué sigue controlado."
     },
     {
       "term": "Juji",
@@ -15358,27 +15427,27 @@ window.ATLAS_DATA = {
       "reading": "鉤",
       "group": "name-parts",
       "meaning": "Hook.",
-      "note": "Kagi tsuki is a hook punch.",
+      "note": "Hook: kagi tsuki is a hook punch. The fist travels a tight arc around the guard, with the elbow high and leading.",
       "meaning_es": "Gancho.",
-      "note_es": "Kagi tsuki es un puñetazo en gancho."
+      "note_es": "Gancho: kagi tsuki es un puñetazo en gancho. El puño recorre un arco corto alrededor de la guardia, con el codo alto y adelantado."
     },
     {
       "term": "Tetsu",
       "reading": "鉄",
       "group": "name-parts",
       "meaning": "Iron.",
-      "note": "Tetsu is the iron in tetsu basami.",
+      "note": "Iron: tetsu basami closes the legs like iron scissors, and tetsui uses the fist as an iron hammer.",
       "meaning_es": "Hierro.",
-      "note_es": "Tetsu aparece en tetsu basami."
+      "note_es": "Hierro: tetsu basami cierra las piernas como unas tijeras de hierro, y tetsui usa el puño como un martillo de hierro."
     },
     {
       "term": "Mikazuki",
       "reading": "三日月",
       "group": "name-parts",
       "meaning": "Crescent moon.",
-      "note": "Mikazuki geri is a crescent kick.",
+      "note": "Crescent moon: mikazuki geri swings the leg in a crescent arc across the centre line. The support foot pivots, and the same arc can deflect as mikazuki geri uke.",
       "meaning_es": "Media luna.",
-      "note_es": "Mikazuki geri es una patada en media luna."
+      "note_es": "Media luna: mikazuki geri lanza la pierna en un arco de media luna que cruza la línea central. El pie de apoyo pivota, y el mismo arco puede desviar como mikazuki geri uke."
     },
     {
       "term": "Hara",
@@ -15394,90 +15463,90 @@ window.ATLAS_DATA = {
       "reading": "送り",
       "group": "name-parts",
       "meaning": "Sliding, sending.",
-      "note": "Okuri ashi harai sweeps both feet together.",
+      "note": "Sliding or sending: okuri ashi harai sweeps both feet together. The prefix says the second foot follows the first, as the hand slides up the collar in okuri eri jime.",
       "meaning_es": "Deslizante, enviar.",
-      "note_es": "Okuri ashi harai barre los dos pies juntos."
+      "note_es": "Deslizante: okuri ashi harai barre los dos pies juntos. El prefijo dice que el segundo pie sigue al primero, como la mano se desliza por la solapa en okuri eri jime."
     },
     {
       "term": "Eri",
       "reading": "襟",
       "group": "name-parts",
       "meaning": "Collar.",
-      "note": "Eri jime is a collar choke.",
+      "note": "Collar: eri jime is a collar choke. In okuri eri jime and sode guruma jime, the collar or sleeve is the material that closes the neck.",
       "meaning_es": "Solapa.",
-      "note_es": "Eri jime es una estrangulación de solapa."
+      "note_es": "Solapa: eri jime es una estrangulación de solapa. En okuri eri jime y sode guruma jime, la solapa o la manga son el material que cierra el cuello."
     },
     {
       "term": "Ha",
       "reading": "羽",
       "group": "name-parts",
       "meaning": "Wing.",
-      "note": "Kata ha jime is the single-wing choke.",
+      "note": "Wing: kata ha jime is the single-wing choke, with one arm threaded under the neck like a wing. It is not the ha of harai, which is part of a sweep.",
       "meaning_es": "Ala.",
-      "note_es": "Kata ha jime es la estrangulación de un ala."
+      "note_es": "Ala: kata ha jime es la estrangulación de un ala, con un brazo pasado bajo el cuello como un ala. No es la ha de harai, que forma parte de un barrido."
     },
     {
       "term": "Omote",
       "reading": "表",
       "group": "name-parts",
       "meaning": "Front, outer.",
-      "note": "Omote jitsu no kata is the front form.",
+      "note": "Front or outer: omote jitsu no kata is the front form. It names the face of the attack you meet, as opposed to ura, the reverse side.",
       "meaning_es": "Frontal, exterior.",
-      "note_es": "Omote jitsu no kata es la forma frontal."
+      "note_es": "Frontal o exterior: omote jitsu no kata es la forma frontal. Nombra la cara del ataque que recibes, frente a ura, el lado inverso."
     },
     {
       "term": "Irimi",
       "reading": "入り身",
       "group": "name-parts",
       "meaning": "Entering body.",
-      "note": "Irimi nage enters past the attack.",
+      "note": "Entering body: irimi nage steps past the attack. The entry takes you off the line first, then the turn brings uke's head down.",
       "meaning_es": "Entrada del cuerpo.",
-      "note_es": "Irimi nage entra pasando el ataque."
+      "note_es": "Entrada del cuerpo: irimi nage entra pasando el ataque. La entrada te saca primero de la línea y después el giro baja la cabeza de uke."
     },
     {
       "term": "De",
       "reading": "出",
       "group": "name-parts",
       "meaning": "Advancing, out.",
-      "note": "De ashi harai sweeps the advancing foot.",
+      "note": "Advancing or out: de ashi harai sweeps the foot as it advances. Timing matters more than the leg — catch the ankle the instant the weight leaves it.",
       "meaning_es": "Adelante, salida.",
-      "note_es": "De ashi harai barre el pie adelantado."
+      "note_es": "Adelante: de ashi harai barre el pie cuando avanza. El tiempo importa más que la pierna: atrapa el tobillo en el instante en que el peso lo abandona."
     },
     {
       "term": "Tsuri",
       "reading": "釣り",
       "group": "name-parts",
       "meaning": "Lifting, fishing.",
-      "note": "Tsuri goshi lifts uke on the hip.",
+      "note": "Lifting: tsuri goshi lifts uke onto the hip. The lift comes from the legs, while the hands keep uke close instead of pulling with the arms.",
       "meaning_es": "Elevar, pescar.",
-      "note_es": "Tsuri goshi eleva a uke sobre la cadera."
+      "note_es": "Elevar: tsuri goshi eleva a uke sobre la cadera. La elevación sale de las piernas, mientras las manos mantienen a uke cerca en vez de tirar con los brazos."
     },
     {
       "term": "Komi",
       "reading": "込み",
       "group": "name-parts",
       "meaning": "Pulling in.",
-      "note": "Tsuri komi goshi pulls uke in while lifting.",
+      "note": "Pulling in: tsuri komi goshi pulls uke tight while lifting. In sasae tsurikomi ashi the same pull-load turns uke over the blocked ankle.",
       "meaning_es": "Tirar hacia dentro.",
-      "note_es": "Tsuri komi goshi atrae a uke mientras eleva."
+      "note_es": "Tirar hacia dentro: tsuri komi goshi atrae a uke mientras eleva. En sasae tsurikomi ashi el mismo tirón de carga gira a uke sobre el tobillo bloqueado."
     },
     {
       "term": "Sukui",
       "reading": "掬い",
       "group": "name-parts",
       "meaning": "Scooping.",
-      "note": "Sukui nage scoops the legs.",
+      "note": "Scooping: sukui nage scoops the legs up. The hands slide behind the knees and lift as you sit back, rather than gripping and dragging.",
       "meaning_es": "Recogida, cuchara.",
-      "note_es": "Sukui nage recoge las piernas."
+      "note_es": "Recogida: sukui nage recoge las piernas. Las manos se deslizan detrás de las rodillas y elevan al sentarte atrás, en vez de agarrar y arrastrar."
     },
     {
       "term": "Kiri",
       "reading": "切り",
       "group": "name-parts",
       "meaning": "Cutting.",
-      "note": "Ushiro kiri otoshi is a rear cutting drop.",
+      "note": "Cutting: ushiro kiri otoshi cuts uke's balance across the line before the drop. In yoko fumikiri the same cutting edge travels across the target.",
       "meaning_es": "Cortar.",
-      "note_es": "Ushiro kiri otoshi es una proyección cortando por detrás."
+      "note_es": "Cortar: ushiro kiri otoshi corta el equilibrio de uke en diagonal antes de la caída. En yoko fumikiri el mismo borde cortante cruza el objetivo."
     },
     {
       "term": "Kansetsu",
@@ -15540,16 +15609,16 @@ window.ATLAS_DATA = {
       "meaning": "Two (long count).",
       "note": "Nihon nukite uses the index and middle fingers.",
       "meaning_es": "Dos (cuenta larga).",
-      "note_es": "Nihon nukite usa los dedos índice y medio."
+      "note_es": "Nihon nukite usa dos dedos, el índice y el medio."
     },
     {
       "term": "Yonhon",
       "reading": "四本",
       "group": "name-parts",
       "meaning": "Four (long count).",
-      "note": "Yonhon nukite uses the four fingers.",
+      "note": "Four, in the long count: yonhon nukite uses the four fingers. The hand is braced and the fingers strike straight, so the count tells you the weapon.",
       "meaning_es": "Cuatro (cuenta larga).",
-      "note_es": "Yonhon nukite usa los cuatro dedos."
+      "note_es": "Cuatro, en la cuenta larga: yonhon nukite usa los cuatro dedos. La mano va reforzada y los dedos golpean rectos, así que la cuenta dice cuál es el arma."
     },
     {
       "term": "Nukite",
@@ -15646,9 +15715,9 @@ window.ATLAS_DATA = {
       "reading": "胸",
       "group": "name-parts",
       "meaning": "Chest.",
-      "note": "Mune gatame controls uke chest-to-chest.",
+      "note": "Chest: mune gatame controls uke chest-to-chest. The hips stay low and the weight settles through the chest, not through the arms.",
       "meaning_es": "Pecho.",
-      "note_es": "Mune gatame controla a uke pecho contra pecho."
+      "note_es": "Pecho: mune gatame controla a uke pecho contra pecho. Las caderas se mantienen bajas y el peso se asienta por el pecho, no por los brazos."
     },
     {
       "term": "Yon",

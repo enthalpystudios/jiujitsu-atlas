@@ -3035,9 +3035,7 @@
       esc(t("teach.back")) +
       "</button>" +
       "</div>" +
-      '<p class="teach-note">' +
-      esc(t("teach.students")) +
-      "</p></div>" +
+      "</div>" +
       '<div class="teach-library">' +
       '<p class="eyebrow">' +
       esc(t("teach.library")) +

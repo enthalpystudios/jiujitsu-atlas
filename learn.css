@@ -1583,6 +1583,12 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 @media (max-width: 719px) {
   .learn-pick-row em { display: none; }
   .learn-source-btn span { display: none; }
+  .learn-pick-row { padding: 3px; }
+  .learn-pick-main { gap: 8px; padding: 3px 4px; }
+  .learn-pick-thumb { width: 38px; height: 38px; }
+  .learn-pick-open { width: 36px; height: 36px; }
+  .learn-pick-open svg { width: 15px; height: 15px; }
+  .learn-pick-list { max-height: 50vh; }
 }
 
 .learn-notice {
@@ -1875,7 +1881,39 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 @media (max-width: 719px) {
   .teach-head h2 { font-size: 1.45rem; }
   .teach-card { padding: 16px; }
-  .teach-lesson { align-items: flex-start; flex-direction: column; }
+  .teach-lesson {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+  }
+  .teach-date {
+    width: 54px;
+    min-width: 54px;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .teach-lesson-text {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .teach-lesson-text b { overflow-wrap: anywhere; }
+  .teach-lesson-actions {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-left: 0;
+    gap: 8px;
+  }
+  .teach-lesson-actions .learn-link {
+    min-height: 40px;
+    padding: 0 2px;
+  }
+  #learn-date {
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
 }
 
 .teach-note { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
@@ -2053,9 +2091,9 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 .teach-lesson-text b { font-family: var(--display); font-size: 1.05rem; }
 
 @media (max-width: 719px) {
-  .teach-lesson { flex-wrap: wrap; }
+  .teach-lesson { flex-wrap: nowrap; }
   .teach-lesson-text { min-width: 0; }
-  .teach-lesson-actions { width: 100%; padding-left: 68px; }
+  .teach-lesson-actions { width: auto; padding-left: 0; }
 }
 
 /* ---------- lesson source cards with a small icon ---------- */

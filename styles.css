@@ -4046,6 +4046,12 @@ html.sheet-open body { overflow: hidden; }
 
   /* Clear the fixed bar. */
   .page { padding: 12px 14px calc(88px + env(safe-area-inset-bottom)); }
+  #learn-date {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
   .footer { padding: 20px 14px calc(96px + env(safe-area-inset-bottom)); }
 
   /* The prelude is a luxury; the technique is the point. */

@@ -402,9 +402,9 @@ function videoId(url) {
   return m ? m[1] : "";
 }
 
-function phaseLabel(phase, lang) {
-  if (lang === "es" && PHASE_ES[phase]) return PHASE_ES[phase];
-  return phase;
+function phaseLabel(frame, lang) {
+  if (lang === "es") return frame.phase_es || PHASE_ES[frame.phase] || frame.phase;
+  return frame.phase;
 }
 
 /* A stable pseudo-random number from a string, so a page never changes art
@@ -480,7 +480,7 @@ function renderPage(tech, slug, lang) {
     : fill(UI[loc].techDesc, { name: String(tech.japanese || ""), trans: clue })).slice(0, 300);
   const gradeKickerEs = isForm ? fill(UI.es.formKicker, { grade: formGradeLabel(tech, "es") }) : UI.es.techKicker;
   const gradeKickerEn = isForm ? fill(UI.en.formKicker, { grade: formGradeLabel(tech, "en") }) : UI.en.techKicker;
-  const phases = (tech.frames || []).map((f) => f.phase).filter(Boolean);
+  const phases = (tech.frames || []).filter((f) => f.phase);
   const seqRows = seq
     .map((step) => {
       /* The Spanish page prefers the `_es` fields, the English page `_en`, each
@@ -575,7 +575,7 @@ function renderPage(tech, slug, lang) {
       "</section>\n"
     : "";
   const phaseHtml = phases
-    .map((p) => '<li><i class="es-only">' + esc(phaseLabel(p, "es")) + '</i><i class="en-only">' + esc(phaseLabel(p, "en")) + "</i></li>")
+    .map((f) => '<li><i class="es-only">' + esc(phaseLabel(f, "es")) + '</i><i class="en-only">' + esc(phaseLabel(f, "en")) + "</i></li>")
     .join("");
 
   const vid = tech.source && tech.source.url && !tech.source.noEmbed ? videoId(tech.source.url) : "";
@@ -656,7 +656,7 @@ function renderPage(tech, slug, lang) {
     "</a>" +
     '<span class="bar-right">' +
     '<a class="applink" href="' + base + '" target="_blank" rel="noopener"><img class="applink-icon" src="' + base + 'favicon.png" alt="" width="18" height="18"><span class="es-only">' + esc(UI.es.appLink) + '</span><span class="en-only">' + esc(UI.en.appLink) + "</span> ↗</a>" +
-    '<button type="button" class="lang" id="lang" aria-label="' + esc(UI[loc].langLabel) + '"><b>ES</b><span>/</span>EN</button>' +
+    '<a class="lang" id="lang" href="' + esc(alt) + '" aria-label="' + esc(UI[loc].langOther) + '"><b>ES</b><span>/</span>EN</a>' +
     "</span>" +
     "</header>\n" +
 
@@ -915,7 +915,7 @@ function renderWordPage(entry, slug, lang) {
     "</a>" +
     '<span class="bar-right">' +
     '<a class="applink" href="' + base + '" target="_blank" rel="noopener"><img class="applink-icon" src="' + base + 'favicon.png" alt="" width="18" height="18"><span class="es-only">' + esc(UI.es.appLink) + '</span><span class="en-only">' + esc(UI.en.appLink) + "</span> ↗</a>" +
-    '<button type="button" class="lang" id="lang" aria-label="' + esc(UI[loc].langLabel) + '"><b>ES</b><span>/</span>EN</button>' +
+    '<a class="lang" id="lang" href="' + esc(alt) + '" aria-label="' + esc(UI[loc].langOther) + '"><b>ES</b><span>/</span>EN</a>' +
     "</span>" +
     "</header>\n" +
 
@@ -1197,7 +1197,7 @@ function pageCss(accent) {
     ".applink{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px 6px 8px;white-space:nowrap}\n" +
     ".applink-icon{width:18px;height:18px;border-radius:5px;display:block}\n" +
     ".applink:hover{border-color:var(--line-strong)}\n" +
-    ".lang{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:3px}\n" +
+    ".lang{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:3px;text-decoration:none}\n" +
     ".lang b{color:var(--text)}\n" +
     "main{max-width:720px;margin:0 auto;padding:18px 18px 64px}\n" +
     ".hero{padding:26px 4px 20px}\n" +

@@ -1,0 +1,1025 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   test-ui.js — browser regression tests for the static app.
+
+   Opens the real index.html in headless Chrome, at 320 px and 1440 px, and
+   drives it the way a reader does: real mouse clicks, real Tab/Escape keys and
+   real localStorage. It covers the things the audit fixed so they cannot
+   silently regress:
+
+     - boot: six tabs, 184 cards, no horizontal overflow
+     - the belt picker: counts, choosing 5th kyu, "All belts"
+     - search that ignores accents (jūji/juji, muneca/muñeca)
+     - the card modal: open, Escape, Tab stays inside the dialog
+     - the ES/EN switch
+     - the reset path in Settings (confirm is answered in the test, not faked)
+     - sampled /t/<slug>/ and /t/<slug>/en/ share pages return HTTP 200
+
+   No dependencies. The only prerequisite is Google Chrome, the same browser
+   scripts/build-share.js already uses.
+
+   Run: node scripts/test-ui.js
+        node scripts/test-ui.js --chrome="/path/to/Google Chrome"
+        node scripts/test-ui.js --verbose
+   ========================================================================== */
+
+"use strict";
+
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const http = require("http");
+const net = require("net");
+const crypto = require("crypto");
+const { spawn } = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+const ARGS = parseArgs(process.argv.slice(2));
+const VERBOSE = Boolean(ARGS.verbose);
+const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = ARGS.chrome || process.env.CHROME || DEFAULT_CHROME;
+
+/* ---------------- tiny test harness ---------------- */
+
+let passed = 0;
+let failed = 0;
+let skipped = 0;
+const failures = [];
+
+function ok(label, condition, detail) {
+  if (condition) {
+    passed += 1;
+    console.log("PASS  " + label + (VERBOSE && detail ? "  (" + detail + ")" : ""));
+    return true;
+  }
+  failed += 1;
+  failures.push(label + (detail ? " — " + detail : ""));
+  console.log("FAIL  " + label + (detail ? "  — " + detail : ""));
+  return false;
+}
+
+function skip(label, why) {
+  skipped += 1;
+  console.log("SKIP  " + label + (why ? "  — " + why : ""));
+}
+
+function group(name) {
+  console.log("\n" + name);
+}
+
+function parseArgs(argv) {
+  const out = {};
+  argv.forEach((arg) => {
+    const m = /^--([^=]+)(?:=(.*))?$/.exec(arg);
+    if (!m) return;
+    out[m[1]] = m[2] == null ? true : m[2];
+  });
+  return out;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/* Node 14.11 has no fs.rmSync (it arrived in 14.14). Prefer it when present,
+   fall back to the recursive rmdir, and retry while Chrome releases the
+   profile. */
+async function removeDir(dir) {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    try {
+      if (typeof fs.rmSync === "function") fs.rmSync(dir, { recursive: true, force: true });
+      else fs.rmdirSync(dir, { recursive: true });
+      return true;
+    } catch (_) {
+      if (attempt === 9) return false;
+      await sleep(150);
+    }
+  }
+  return false;
+}
+
+/* ---------------- static server ---------------- */
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".mp3": "audio/mpeg",
+  ".ico": "image/x-icon",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    } catch (_) {
+      res.writeHead(400).end("bad request");
+      return;
+    }
+    if (pathname.endsWith("/")) pathname += "index.html";
+    const file = path.resolve(ROOT, "." + pathname);
+    if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
+      res.writeHead(403).end("forbidden");
+      return;
+    }
+    fs.stat(file, (err, stat) => {
+      if (err || !stat.isFile()) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("not found");
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+        "Cache-Control": "no-store",
+        "Content-Length": stat.size,
+      });
+      fs.createReadStream(file).pipe(res);
+    });
+  });
+  return new Promise((resolve, reject) => {
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
+  });
+}
+
+function httpGet(port, requestPath) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: "127.0.0.1", port, path: requestPath, method: "GET", timeout: 10000 },
+      (res) => {
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk) => (body += chunk));
+        res.on("end", () => resolve({ status: res.statusCode, body, type: res.headers["content-type"] || "" }));
+      }
+    );
+    req.on("timeout", () => req.destroy(new Error("timeout " + requestPath)));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+/* ---------------- raw CDP client (WebSocket over net, no deps) ---------------- */
+
+function httpJson(port, requestPath, method = "GET") {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: "127.0.0.1", port, path: requestPath, method }, (res) => {
+      let body = "";
+      res.on("data", (d) => (body += d));
+      res.on("end", () => {
+        try {
+          resolve(JSON.parse(body));
+        } catch (_) {
+          resolve(body);
+        }
+      });
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+class WS {
+  constructor(host, port, requestPath) {
+    this.host = host;
+    this.port = port;
+    this.path = requestPath;
+    this.buf = Buffer.alloc(0);
+    this.frag = [];
+    this.id = 0;
+    this.pending = new Map();
+    this.handlers = [];
+  }
+
+  connect() {
+    return new Promise((resolve, reject) => {
+      const key = crypto.randomBytes(16).toString("base64");
+      const sock = net.connect(this.port, this.host, () => {
+        sock.write(
+          `GET ${this.path} HTTP/1.1\r\nHost: ${this.host}:${this.port}\r\nUpgrade: websocket\r\n` +
+            `Connection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`
+        );
+      });
+      this.sock = sock;
+      let handshook = false;
+      let raw = Buffer.alloc(0);
+      sock.on("data", (chunk) => {
+        if (!handshook) {
+          raw = Buffer.concat([raw, chunk]);
+          const idx = raw.indexOf("\r\n\r\n");
+          if (idx < 0) return;
+          const head = raw.slice(0, idx).toString();
+          if (!/ 101 /.test(head.split("\r\n")[0])) {
+            reject(new Error("WebSocket handshake: " + head.split("\r\n")[0]));
+            return;
+          }
+          handshook = true;
+          const rest = raw.slice(idx + 4);
+          if (rest.length) this._data(rest);
+          resolve(this);
+          return;
+        }
+        this._data(chunk);
+      });
+      sock.on("error", reject);
+    });
+  }
+
+  _data(chunk) {
+    this.buf = Buffer.concat([this.buf, chunk]);
+    for (;;) {
+      if (this.buf.length < 2) return;
+      const b0 = this.buf[0];
+      const b1 = this.buf[1];
+      const fin = b0 & 0x80;
+      const op = b0 & 0x0f;
+      const masked = b1 & 0x80;
+      let len = b1 & 0x7f;
+      let off = 2;
+      if (len === 126) {
+        if (this.buf.length < 4) return;
+        len = this.buf.readUInt16BE(2);
+        off = 4;
+      } else if (len === 127) {
+        if (this.buf.length < 10) return;
+        len = Number(this.buf.readBigUInt64BE(2));
+        off = 10;
+      }
+      let mask = null;
+      if (masked) {
+        if (this.buf.length < off + 4) return;
+        mask = this.buf.slice(off, off + 4);
+        off += 4;
+      }
+      if (this.buf.length < off + len) return;
+      const payload = this.buf.slice(off, off + len);
+      if (mask) for (let i = 0; i < payload.length; i++) payload[i] ^= mask[i & 3];
+      this.buf = this.buf.slice(off + len);
+      if (op === 0x8) {
+        this.sock.end();
+        return;
+      }
+      if (op === 0x9) {
+        this._frame(0xa, payload);
+        continue;
+      }
+      if (op === 0xa) continue;
+      if (op === 0x0) {
+        this.frag.push(payload);
+        if (fin) {
+          const full = Buffer.concat(this.frag);
+          this.frag = [];
+          this._msg(full);
+        }
+      } else if (!fin) {
+        this.frag = [payload];
+      } else {
+        this._msg(payload);
+      }
+    }
+  }
+
+  _msg(buf) {
+    let obj;
+    try {
+      obj = JSON.parse(buf.toString());
+    } catch (_) {
+      return;
+    }
+    if (obj.id != null && this.pending.has(obj.id)) {
+      const pending = this.pending.get(obj.id);
+      this.pending.delete(obj.id);
+      if (obj.error) pending.reject(new Error(JSON.stringify(obj.error)));
+      else pending.resolve(obj.result);
+    } else {
+      this.handlers.forEach((handler) => handler(obj));
+    }
+  }
+
+  _frame(op, payload) {
+    const mask = crypto.randomBytes(4);
+    let header;
+    const len = payload.length;
+    if (len < 126) {
+      header = Buffer.alloc(2);
+      header[1] = 0x80 | len;
+    } else if (len < 65536) {
+      header = Buffer.alloc(4);
+      header[1] = 0x80 | 126;
+      header.writeUInt16BE(len, 2);
+    } else {
+      header = Buffer.alloc(10);
+      header[1] = 0x80 | 127;
+      header.writeBigUInt64BE(BigInt(len), 2);
+    }
+    header[0] = 0x80 | op;
+    const masked = Buffer.alloc(len);
+    for (let i = 0; i < len; i++) masked[i] = payload[i] ^ mask[i & 3];
+    this.sock.write(Buffer.concat([header, mask, masked]));
+  }
+
+  send(obj) {
+    this._frame(0x1, Buffer.from(JSON.stringify(obj)));
+  }
+
+  cmd(method, params = {}) {
+    const id = ++this.id;
+    const started = Date.now();
+    this.send({ id, method, params });
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      setTimeout(() => {
+        if (this.pending.has(id)) {
+          this.pending.delete(id);
+          reject(new Error("CDP timeout: " + method));
+        }
+      }, 20000);
+    }).then((result) => {
+      if (VERBOSE && Date.now() - started > 500) console.log("      slow CDP: " + method + " (" + (Date.now() - started) + " ms)");
+      return result;
+    });
+  }
+
+  on(handler) {
+    this.handlers.push(handler);
+  }
+
+  close() {
+    try {
+      this.sock.end();
+    } catch (_) {
+      /* already closed */
+    }
+  }
+}
+
+/* ---------------- Chrome ---------------- */
+
+async function waitForFile(file, timeoutMs) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try {
+      if (fs.existsSync(file)) {
+        const text = fs.readFileSync(file, "utf8").trim();
+        if (text) return text;
+      }
+    } catch (_) {
+      /* still writing */
+    }
+    await sleep(50);
+  }
+  throw new Error("timed out waiting for " + file);
+}
+
+function launchChrome(url, userDataDir) {
+  if (!fs.existsSync(CHROME)) {
+    throw new Error("Chrome not found at " + CHROME + " (pass --chrome=/path/to/Google Chrome)");
+  }
+  const args = [
+    "--headless=new",
+    "--remote-debugging-port=0",
+    "--user-data-dir=" + userDataDir,
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--disable-background-timer-throttling",
+    "--disable-backgrounding-occluded-windows",
+    "--disable-renderer-backgrounding",
+    "--disable-component-update",
+    "--disable-default-apps",
+    "--disable-extensions",
+    "--disable-sync",
+    "--disable-translate",
+    "--metrics-recording-only",
+    "--mute-audio",
+    "--window-size=1440,900",
+    url,
+  ];
+  const child = spawn(CHROME, args, { stdio: "ignore", detached: true });
+  child.unref();
+  return child;
+}
+
+function stopChrome(child) {
+  if (!child || !child.pid) return;
+  /* detached:true makes the browser a group leader, so the negative pid
+     reaches its helpers too. Kill the pid itself as a fallback. */
+  try {
+    process.kill(-child.pid, "SIGKILL");
+  } catch (error) {
+    if (VERBOSE) console.log("      chrome group kill: " + (error.code || error.message));
+  }
+  try {
+    child.kill("SIGKILL");
+  } catch (error) {
+    if (VERBOSE) console.log("      chrome pid kill: " + (error.code || error.message));
+  }
+}
+
+async function waitForGone(pid, timeoutMs) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try {
+      process.kill(pid, 0);
+    } catch (_) {
+      return true;
+    }
+    await sleep(100);
+  }
+  return false;
+}
+
+async function waitForPage(port, timeoutMs) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try {
+      const list = await httpJson(port, "/json/list");
+      const target = (Array.isArray(list) ? list : []).find((item) => item.type === "page");
+      if (target && target.webSocketDebuggerUrl) return target;
+    } catch (_) {
+      /* debugger not up yet */
+    }
+    await sleep(100);
+  }
+  throw new Error("Chrome did not expose a page target");
+}
+
+/* ---------------- page helpers ---------------- */
+
+function makePage(ws) {
+  async function evalPage(expression) {
+    const result = await ws.cmd("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+      userGesture: true,
+    });
+    if (result.exceptionDetails) {
+      const description =
+        (result.exceptionDetails.exception && result.exceptionDetails.exception.description) ||
+        result.exceptionDetails.text ||
+        "evaluation failed";
+      throw new Error(description.split("\n")[0]);
+    }
+    return result.result ? result.result.value : undefined;
+  }
+
+  async function waitFor(expression, timeoutMs = 5000, label = expression) {
+    const started = Date.now();
+    let lastError = null;
+    while (Date.now() - started < timeoutMs) {
+      try {
+        if (await evalPage(expression)) {
+          if (VERBOSE && Date.now() - started > 500) {
+            console.log("      slow wait: " + label + " (" + (Date.now() - started) + " ms)");
+          }
+          return true;
+        }
+      } catch (error) {
+        lastError = error;
+      }
+      await sleep(50);
+    }
+    throw new Error("timed out waiting for " + label + (lastError ? " (" + lastError.message + ")" : ""));
+  }
+
+  async function setViewport(width, height) {
+    await ws.cmd("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: width < 600,
+    });
+    await sleep(120);
+  }
+
+  async function pointFor(selector) {
+    return evalPage(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      if (!el) return { error: "not found" };
+      el.scrollIntoView({ block: "center", inline: "center" });
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return { error: "zero size" };
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    })()`);
+  }
+
+  async function click(selector) {
+    const started = Date.now();
+    const point = await pointFor(selector);
+    if (!point || point.error) throw new Error("cannot click " + selector + ": " + (point && point.error));
+    const x = Math.round(point.x);
+    const y = Math.round(point.y);
+    await ws.cmd("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await ws.cmd("Input.dispatchMouseEvent", {
+      type: "mousePressed",
+      x,
+      y,
+      button: "left",
+      buttons: 1,
+      clickCount: 1,
+    });
+    await ws.cmd("Input.dispatchMouseEvent", {
+      type: "mouseReleased",
+      x,
+      y,
+      button: "left",
+      buttons: 0,
+      clickCount: 1,
+    });
+    if (VERBOSE && Date.now() - started > 500) console.log("      slow click: " + selector + " (" + (Date.now() - started) + " ms)");
+    await sleep(40);
+  }
+
+  async function key(keyName, code, keyCode) {
+    await ws.cmd("Input.dispatchKeyEvent", {
+      type: "keyDown",
+      key: keyName,
+      code,
+      windowsVirtualKeyCode: keyCode,
+      nativeVirtualKeyCode: keyCode,
+    });
+    await ws.cmd("Input.dispatchKeyEvent", {
+      type: "keyUp",
+      key: keyName,
+      code,
+      windowsVirtualKeyCode: keyCode,
+      nativeVirtualKeyCode: keyCode,
+    });
+    await sleep(40);
+  }
+
+  async function setSearch(value) {
+    await evalPage(`(() => {
+      const input = document.querySelector("#search");
+      input.value = ${JSON.stringify(value)};
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      return input.value;
+    })()`);
+    await sleep(250);
+    if (VERBOSE) {
+      const state = await evalPage(`(() => ({ value: document.querySelector("#search").value, cards: document.querySelectorAll("#browse-grid .tech-card").length }))()`);
+      console.log("      search " + JSON.stringify(value) + " -> input " + JSON.stringify(state.value) + ", " + state.cards + " cards");
+    }
+  }
+
+  return { evalPage, waitFor, setViewport, click, key, setSearch };
+}
+
+/* ---------------- data for share-page sampling ---------------- */
+
+function loadTechniques() {
+  global.window = global;
+  require(path.join(ROOT, "data.js"));
+  const data = global.ATLAS_DATA;
+  if (!data || !Array.isArray(data.techniques)) throw new Error("data.js did not expose ATLAS_DATA.techniques");
+  return data.techniques;
+}
+
+function shareSlug(tech) {
+  const id = String((tech && tech.id) || "");
+  return id.indexOf(".") >= 0 ? id.slice(id.indexOf(".") + 1) : id;
+}
+
+function sample(list, count) {
+  if (list.length <= count) return list.slice();
+  const picked = [];
+  const step = (list.length - 1) / (count - 1);
+  for (let i = 0; i < count; i += 1) picked.push(list[Math.round(i * step)]);
+  return picked.filter((item, index, all) => all.indexOf(item) === index);
+}
+
+/* ---------------- the test run ---------------- */
+
+async function run() {
+  if (!fs.existsSync(CHROME)) {
+    throw new Error("Chrome not found at " + CHROME + " (pass --chrome=/path/to/Google Chrome)");
+  }
+
+  const techniques = loadTechniques();
+  const { server, port } = await startServer();
+  const base = "http://127.0.0.1:" + port;
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "jj-atlas-ui-"));
+  let chrome = null;
+  let ws = null;
+
+  try {
+    chrome = launchChrome(base + "/", userDataDir);
+    const devtoolsPort = Number(await waitForFile(path.join(userDataDir, "DevToolsActivePort"), 15000).then((text) => text.split("\n")[0]));
+    const target = await waitForPage(devtoolsPort, 15000);
+    const socketUrl = new URL(target.webSocketDebuggerUrl);
+    ws = new WS(socketUrl.hostname, Number(socketUrl.port), socketUrl.pathname + socketUrl.search);
+    await ws.connect();
+    await ws.cmd("Page.enable");
+    await ws.cmd("Runtime.enable");
+    const pageErrors = [];
+    ws.on((event) => {
+      if (event.method === "Runtime.exceptionThrown") {
+        const details = event.params.exceptionDetails || {};
+        pageErrors.push((details.exception && details.exception.description) || details.text || "exception");
+      }
+      if (event.method === "Runtime.consoleAPICalled" && event.params.type === "error") {
+        pageErrors.push(event.params.args.map((arg) => arg.value || arg.description || "").join(" "));
+      }
+    });
+    const page = makePage(ws);
+
+    /* 1. Boot */
+    group("Boot");
+    let booted = true;
+    try {
+      await page.waitFor("!!window.ATLAS_APP && document.querySelectorAll('.tab').length === 6", 15000, "app boot");
+    } catch (error) {
+      booted = false;
+      let state = "";
+      try {
+        state = await page.evalPage(`location.href + " | " + document.readyState + " | tabs " + document.querySelectorAll(".tab").length + " | cards " + document.querySelectorAll("#browse-grid .tech-card").length`);
+      } catch (_) {
+        /* page is gone */
+      }
+      ok("app boots", false, error.message + (state ? " | " + state : "") + (pageErrors.length ? " | js: " + pageErrors.slice(0, 3).join(" / ") : ""));
+    }
+    if (booted) {
+      const boot = await page.evalPage(`(() => ({
+        tabs: document.querySelectorAll(".tab").length,
+        lang: document.documentElement.lang
+      }))()`);
+      ok("six tabs are present", boot.tabs === 6, String(boot.tabs));
+
+      async function overflow(width) {
+        await page.setViewport(width, 900);
+        return page.evalPage(`(() => {
+          const doc = document.documentElement;
+          const body = document.body;
+          const scrollWidth = Math.max(doc.scrollWidth, body.scrollWidth);
+          const inner = window.innerWidth;
+          if (scrollWidth <= inner + 1) return { ok: true, scrollWidth, inner };
+          const offenders = Array.from(document.querySelectorAll("body *"))
+            .filter((el) => {
+              const style = getComputedStyle(el);
+              if (style.display === "none" || style.visibility === "hidden") return false;
+              const rect = el.getBoundingClientRect();
+              return rect.width > 0 && (rect.right > inner + 1 || rect.left < -1);
+            })
+            .slice(0, 5)
+            .map((el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : ""));
+          return { ok: false, scrollWidth, inner, offenders };
+        })()`);
+      }
+
+      let at320 = await overflow(320);
+      ok("no horizontal overflow at 320 px (boot view)", at320.ok, at320.ok ? "" : "scrollWidth " + at320.scrollWidth + " > " + at320.inner + (at320.offenders && at320.offenders.length ? " · " + at320.offenders.join(", ") : ""));
+      let at1440 = await overflow(1440);
+      ok("no horizontal overflow at 1440 px (boot view)", at1440.ok, at1440.ok ? "" : "scrollWidth " + at1440.scrollWidth + " > " + at1440.inner + (at1440.offenders && at1440.offenders.length ? " · " + at1440.offenders.join(", ") : ""));
+
+      /* 2. Belt picker */
+      group("Belt picker");
+      await page.click(".tab[data-view='browse']");
+      await page.waitFor("document.querySelector('#view-browse') && !document.querySelector('#view-browse').hidden", 3000, "browse view");
+      await page.waitFor("document.querySelectorAll('#browse-grid .tech-card').length === 184", 3000, "184 browse cards");
+      const browseCards = await page.evalPage("document.querySelectorAll('#browse-grid .tech-card').length");
+      ok("#browse-grid renders 184 cards", browseCards === 184, String(browseCards));
+      const shareButtons = await page.evalPage(`(() => {
+        const cards = Array.from(document.querySelectorAll("#browse-grid .tech-card"));
+        return {
+          cards: cards.length,
+          buttons: document.querySelectorAll("#browse-grid .tech-card .card-share[data-share-tech]").length,
+          cardsWithout: cards.filter((card) => !card.querySelector(".card-share[data-share-tech]")).length
+        };
+      })()`);
+      ok("every browse card carries a share button", shareButtons.buttons === 184 && shareButtons.cardsWithout === 0, shareButtons.buttons + " buttons, " + shareButtons.cardsWithout + " cards without");
+
+      at320 = await overflow(320);
+      ok("no horizontal overflow at 320 px (browse)", at320.ok, at320.ok ? "" : "scrollWidth " + at320.scrollWidth + " > " + at320.inner + (at320.offenders && at320.offenders.length ? " · " + at320.offenders.join(", ") : ""));
+      await page.setViewport(1440, 900);
+
+      await page.click("#belt-trigger");
+      await page.waitFor("!document.querySelector('#sheet-belt').hidden", 3000, "belt sheet opens");
+
+      const options = await page.evalPage(`(() => {
+        const rows = {};
+        document.querySelectorAll("#belt-list .belt-option").forEach((row) => {
+          rows[row.getAttribute("data-grade")] = row.querySelector(".belt-option-meta").textContent.trim();
+        });
+        return { count: document.querySelectorAll("#belt-list .belt-option").length, rows };
+      })()`);
+      ok("belt picker lists the full ladder", options.count === 12, options.count + " options");
+
+      const expected = { "5th": 31, "4th": 28, "3rd": 21, "2nd": 18, "1st": 14, dan1: 21 };
+      Object.keys(expected).forEach((grade) => {
+        const text = options.rows[grade] || "";
+        const number = Number((/(\d+)/.exec(text) || [])[1]);
+        ok("belt picker shows " + grade + " = " + expected[grade], number === expected[grade], text || "missing");
+      });
+
+      await page.click("#belt-list .belt-option[data-grade='5th']");
+      await page.waitFor("document.querySelectorAll('#browse-grid .tech-card').length === 31", 3000, "5th kyu cards");
+      const fifth = await page.evalPage(`(() => ({
+        cards: document.querySelectorAll("#browse-grid .tech-card").length,
+        trigger: document.querySelector("#belt-trigger .belt-trigger-label").textContent.trim(),
+        count: document.querySelector("#belt-trigger .belt-trigger-count").textContent.trim()
+      }))()`);
+      ok("choosing 5th kyu scopes Browse to 31 cards", fifth.cards === 31, String(fifth.cards));
+      ok("choosing 5th kyu updates the trigger label", /5[º°o]?\s*kyu/i.test(fifth.trigger) && /Amarillo/i.test(fifth.trigger), fifth.trigger);
+      ok("choosing 5th kyu updates the trigger count", /^31\b/.test(fifth.count), fifth.count);
+
+      await page.click("#belt-trigger");
+      await page.waitFor("!document.querySelector('#sheet-belt').hidden", 3000, "belt sheet reopens");
+      await page.click("#belt-list .belt-option[data-grade='all']");
+      await page.waitFor("document.querySelectorAll('#browse-grid .tech-card').length === 184", 3000, "all cards restored");
+      const all = await page.evalPage(`(() => ({
+        cards: document.querySelectorAll("#browse-grid .tech-card").length,
+        count: document.querySelector("#belt-trigger .belt-trigger-count").textContent.trim()
+      }))()`);
+      ok("\"Todos\" restores all 184 cards", all.cards === 184, String(all.cards));
+      ok("\"Todos\" restores the trigger count", /^184\b/.test(all.count), all.count);
+
+      /* 3. Search accents */
+      group("Search");
+      const countCards = "document.querySelectorAll('#browse-grid .tech-card').length";
+      await page.setSearch("jūji");
+      const jujiAccent = await page.evalPage(countCards);
+      await page.setSearch("juji");
+      const jujiPlain = await page.evalPage(countCards);
+      ok("jūji and juji return the same non-zero count", jujiAccent === jujiPlain && jujiAccent > 0, jujiAccent + " vs " + jujiPlain);
+
+      await page.setSearch("muneca");
+      const munecaPlain = await page.evalPage(countCards);
+      await page.setSearch("muñeca");
+      const munecaAccent = await page.evalPage(countCards);
+      ok("muneca and muñeca return the same non-zero count", munecaPlain === munecaAccent && munecaPlain > 0, munecaPlain + " vs " + munecaAccent);
+
+      await page.setSearch("");
+      await page.waitFor(countCards + " === 184", 3000, "search cleared");
+
+      /* 4. Modal and focus trap */
+      group("Modal");
+      await page.click("#browse-grid .tech-card");
+      await page.waitFor("!document.querySelector('#modal').hidden", 3000, "modal opens");
+      const modalOpen = await page.evalPage(`(() => ({
+        title: (document.querySelector("#modal-title") || {}).textContent || "",
+        closeFocus: document.activeElement === document.querySelector("#modal .modal-close"),
+        panel: Boolean(document.querySelector("#modal .modal-panel"))
+      }))()`);
+      ok("clicking a card opens the modal", Boolean(modalOpen.panel && modalOpen.title.trim()), modalOpen.title.trim().slice(0, 40));
+      ok("the close button takes focus", modalOpen.closeFocus);
+
+      await page.key("Escape", "Escape", 27);
+      await page.waitFor("document.querySelector('#modal').hidden", 3000, "Escape closes the modal");
+      ok("Escape closes the modal", await page.evalPage("document.querySelector('#modal').hidden"));
+
+      await page.click("#browse-grid .tech-card");
+      await page.waitFor("!document.querySelector('#modal').hidden", 3000, "modal reopens");
+      let escaped = false;
+      let presses = 0;
+      for (let i = 0; i < 10; i += 1) {
+        await page.key("Tab", "Tab", 9);
+        presses += 1;
+        const inside = await page.evalPage("Boolean(document.activeElement && document.activeElement.closest('.modal-panel'))");
+        if (!inside) {
+          escaped = true;
+          break;
+        }
+      }
+      ok("Tab stays inside the modal for 10 presses", !escaped, escaped ? "focus left after " + presses + " press(es)" : "10/10");
+      await page.key("Escape", "Escape", 27);
+      await page.waitFor("document.querySelector('#modal').hidden", 3000, "Escape closes the modal again");
+
+      /* 5. Language */
+      group("Language");
+      await page.click("#lang-toggle [data-lang='en']");
+      await page.waitFor("document.documentElement.lang === 'en'", 3000, "English");
+      const english = await page.evalPage(`(() => ({ lang: document.documentElement.lang, tagline: document.querySelector("#tagline").textContent }))()`);
+      ok("the EN switch changes the document language", english.lang === "en", english.lang);
+      ok("the EN switch changes a known string", /techniques/.test(english.tagline) && !/técnicas/.test(english.tagline), english.tagline);
+
+      await page.click("#lang-toggle [data-lang='es']");
+      await page.waitFor("document.documentElement.lang === 'es'", 3000, "Spanish");
+      const spanish = await page.evalPage(`(() => ({ lang: document.documentElement.lang, tagline: document.querySelector("#tagline").textContent }))()`);
+      ok("switching back restores Spanish", spanish.lang === "es" && /técnicas/.test(spanish.tagline), spanish.tagline);
+
+      /* 6. Reset path. Clicking the real Settings button and the real reset
+         button, with confirm answered true by the test (headless has no
+         native dialog). This is the production path, not a stub. */
+      group("Reset");
+      await page.click("#browse-grid .tech-card");
+      await page.waitFor("!document.querySelector('#modal').hidden", 3000, "modal opens for mark");
+      const knownId = await page.evalPage("document.querySelector('#browse-grid .tech-card').getAttribute('data-id')");
+      await page.click("#modal [data-known-toggle]");
+      await page.waitFor("Boolean(JSON.parse(localStorage.getItem('jj_atlas_known') || '{}')[" + JSON.stringify(knownId) + "])", 3000, "known mark saved");
+      const marked = await page.evalPage(`(() => ({
+        stored: Boolean(JSON.parse(localStorage.getItem("jj_atlas_known") || "{}")[${JSON.stringify(knownId)}]),
+        pressed: document.querySelector("#modal [data-known-toggle]").classList.contains("is-known")
+      }))()`);
+      ok("marking a card writes the known store", marked.stored && marked.pressed, knownId);
+      await page.key("Escape", "Escape", 27);
+      await page.waitFor("document.querySelector('#modal').hidden", 3000, "modal closes after mark");
+
+      await page.click("#settings-btn");
+      await page.waitFor("!document.querySelector('#sheet-settings').hidden", 3000, "settings sheet opens");
+      await page.evalPage("window.confirm = function () { return true; }; true");
+      await page.click("#learn-reset");
+      await page.waitFor("localStorage.getItem('jj_atlas_known') === null", 3000, "known store cleared");
+      const reset = await page.evalPage(`(() => ({
+        stored: localStorage.getItem("jj_atlas_known"),
+        known: window.ATLAS_APP.isKnown(${JSON.stringify(knownId)}),
+        markHidden: document.querySelector('.tech-card[data-id="${knownId}"] .known-mark').hidden
+      }))()`);
+      ok("Settings → reset clears the known store", reset.stored === null, String(reset.stored));
+      ok("Settings → reset clears the in-memory known mark", reset.known === false && reset.markHidden === true);
+      await page.key("Escape", "Escape", 27);
+
+      /* 7. Class view on a phone. Two seeded lessons exercise the row layout:
+         the date tile had collapsed and the actions row was forced wider than
+         the screen. Seed the real store, reload, and measure. */
+      group("Class (phone)");
+      const learnKey = "jj_atlas_learn_v1";
+      const seed = await page.evalPage(`(() => {
+        const key = ${JSON.stringify(learnKey)};
+        const original = localStorage.getItem(key);
+        const store = window.ATLAS_LEARN.getStore();
+        const now = Date.now();
+        store.version = 1;
+        store.lessons = store.lessons || {};
+        store.lessons["ui-seed-a"] = {
+          id: "ui-seed-a",
+          title: "Lección de prueba con un título bastante largo para el móvil",
+          date: "2026-09-30",
+          teacher: "Dojo Atlas",
+          techIds: ["kihon.ritsu-rei", "kihon.za-rei"],
+          createdAt: now + 1000
+        };
+        store.lessons["ui-seed-b"] = {
+          id: "ui-seed-b",
+          title: "Otra clase de prueba",
+          date: "2026-10-07",
+          teacher: "Dojo Atlas",
+          techIds: ["kihon.shizentai"],
+          createdAt: now
+        };
+        localStorage.setItem(key, JSON.stringify(store));
+        return { original, lessons: Object.keys(store.lessons) };
+      })()`);
+
+      await page.setViewport(320, 900);
+      await ws.cmd("Page.navigate", { url: base + "/?seeded=1" });
+      await page.waitFor("!!window.ATLAS_APP && !!window.ATLAS_LEARN && Object.keys(window.ATLAS_LEARN.getStore().lessons || {}).indexOf('ui-seed-a') >= 0", 10000, "seeded learn store loads");
+      await page.click(".tab[data-view='teach']");
+      await page.waitFor("!document.querySelector('#view-teach').hidden", 3000, "Class view opens");
+      await page.waitFor("document.querySelectorAll('.teach-lesson').length === 2", 3000, "two lesson rows render");
+
+      async function measureClass(width) {
+        await page.setViewport(width, 900);
+        return page.evalPage(`(() => {
+          const doc = document.documentElement;
+          const inner = window.innerWidth;
+          const rows = Array.from(document.querySelectorAll(".teach-lesson")).map((row) => {
+            const rect = row.getBoundingClientRect();
+            return { left: rect.left, right: rect.right, width: rect.width };
+          });
+          const dates = Array.from(document.querySelectorAll(".teach-date")).map((tile) => {
+            const rect = tile.getBoundingClientRect();
+            const kids = Array.from(tile.children).map((kid) => {
+              const kidRect = kid.getBoundingClientRect();
+              return {
+                tag: kid.tagName.toLowerCase(),
+                clipped: kid.scrollWidth > kid.clientWidth + 1,
+                out: kidRect.right > rect.right + 1 || kidRect.left < rect.left - 1
+              };
+            });
+            return {
+              width: rect.width,
+              scrollWidth: tile.scrollWidth,
+              clientWidth: tile.clientWidth,
+              kids
+            };
+          });
+          const actions = Array.from(document.querySelectorAll(".teach-lesson-actions")).map((node) => getComputedStyle(node).paddingLeft);
+          return { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, inner, rows, dates, actions };
+        })()`);
+      }
+
+      const class320 = await measureClass(320);
+      ok("Class page has no horizontal overflow at 320 px", class320.scrollWidth === class320.clientWidth, class320.scrollWidth + " vs " + class320.clientWidth);
+      ok("every Class lesson row fits at 320 px", class320.rows.length === 2 && class320.rows.every((row) => row.width > 0 && row.left >= -1 && row.right <= class320.inner + 1), JSON.stringify(class320.rows.map((row) => Math.round(row.right))));
+      ok("the Class date tile is at least 50 px at 320 px", class320.dates.length === 2 && class320.dates.every((tile) => tile.width >= 50), class320.dates.map((tile) => Math.round(tile.width)).join(", "));
+      ok("the Class date text is not clipped at 320 px", class320.dates.length === 2 && class320.dates.every((tile) => tile.scrollWidth <= tile.clientWidth + 1 && tile.kids.every((kid) => !kid.clipped && !kid.out)));
+      ok("Class lesson actions have no left padding at 320 px", class320.actions.length === 2 && class320.actions.every((value) => value === "0px"), class320.actions.join(", "));
+
+      const class390 = await measureClass(390);
+      ok("Class page has no horizontal overflow at 390 px", class390.scrollWidth === class390.clientWidth, class390.scrollWidth + " vs " + class390.clientWidth);
+      ok("every Class lesson row fits at 390 px", class390.rows.length === 2 && class390.rows.every((row) => row.width > 0 && row.left >= -1 && row.right <= class390.inner + 1), JSON.stringify(class390.rows.map((row) => Math.round(row.right))));
+      ok("the Class date tile is at least 50 px at 390 px", class390.dates.length === 2 && class390.dates.every((tile) => tile.width >= 50), class390.dates.map((tile) => Math.round(tile.width)).join(", "));
+      ok("the Class date text is not clipped at 390 px", class390.dates.length === 2 && class390.dates.every((tile) => tile.scrollWidth <= tile.clientWidth + 1 && tile.kids.every((kid) => !kid.clipped && !kid.out)));
+      ok("Class lesson actions have no left padding at 390 px", class390.actions.length === 2 && class390.actions.every((value) => value === "0px"), class390.actions.join(", "));
+
+      const duplicate = await page.evalPage(`(() => {
+        const phrase = window.ATLAS_APP.t("teach.students");
+        const text = document.querySelector("#teach-dash").textContent;
+        let count = 0;
+        let index = 0;
+        while ((index = text.indexOf(phrase, index)) >= 0) {
+          count += 1;
+          index += phrase.length;
+        }
+        return { phrase, count };
+      })()`);
+      ok("the Class page does not repeat the students note", duplicate.count <= 1, duplicate.count + " occurrence(s) of " + JSON.stringify(duplicate.phrase));
+
+      await page.setViewport(320, 900);
+      await page.click(".tab[data-view='learn']");
+      await page.waitFor("!document.querySelector('#view-learn').hidden", 3000, "Learn view opens");
+      const longDate = await page.evalPage(`(() => {
+        const el = document.querySelector("#learn-date");
+        el.textContent = "MIÉRCOLES, 30 DE SEPTIEMBRE";
+        const doc = document.documentElement;
+        const rect = el.getBoundingClientRect();
+        return {
+          scrollWidth: doc.scrollWidth,
+          clientWidth: doc.clientWidth,
+          inner: window.innerWidth,
+          width: rect.width,
+          right: rect.right,
+          elScroll: el.scrollWidth,
+          elClient: el.clientWidth
+        };
+      })()`);
+      ok(
+        "a long date fits or wraps at 320 px",
+        (longDate.scrollWidth === longDate.clientWidth) || (longDate.width > 0 && longDate.elScroll <= longDate.elClient + 1 && longDate.right <= longDate.inner + 1),
+        longDate.scrollWidth + " vs " + longDate.clientWidth + " · date " + Math.round(longDate.elScroll) + "/" + Math.round(longDate.elClient)
+      );
+
+      const cleanup = await page.evalPage(`(() => {
+        const key = ${JSON.stringify(learnKey)};
+        const original = ${JSON.stringify(seed.original)};
+        const store = window.ATLAS_LEARN.getStore();
+        delete store.lessons["ui-seed-a"];
+        delete store.lessons["ui-seed-b"];
+        if (original === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, original);
+        return {
+          lessons: Object.keys(store.lessons || {}),
+          restored: localStorage.getItem(key) === original
+        };
+      })()`);
+      ok("seeded Class lessons are cleaned up", cleanup.restored && cleanup.lessons.indexOf("ui-seed-a") < 0 && cleanup.lessons.indexOf("ui-seed-b") < 0, cleanup.lessons.join(", ") || "empty");
+
+      /* 8. Share pages for a sample of techniques. */
+      group("Share pages");
+      const picked = sample(techniques, 10);
+      for (const tech of picked) {
+        const slug = shareSlug(tech);
+        for (const suffix of ["/", "/en/"]) {
+          const sharePath = "/t/" + slug + suffix;
+          const response = await httpGet(port, sharePath);
+          ok("share page " + sharePath + " returns 200", response.status === 200 && /text\/html/.test(response.type) && response.body.length > 0, "HTTP " + response.status);
+        }
+      }
+
+      ok("the page raised no uncaught JavaScript errors", pageErrors.length === 0, pageErrors.slice(0, 2).join(" / "));
+    }
+  } finally {
+    if (ws) ws.close();
+    stopChrome(chrome);
+    const gone = chrome ? await waitForGone(chrome.pid, 4000) : true;
+    if (!gone && VERBOSE) console.log("      chrome did not exit before cleanup");
+    try {
+      server.closeAllConnections && server.closeAllConnections();
+    } catch (_) {
+      /* older Node */
+    }
+    server.close();
+    await removeDir(userDataDir);
+  }
+}
+
+/* ---------------- entry point ---------------- */
+
+const startedAt = process.hrtime.bigint();
+run()
+  .then(() => finalise())
+  .catch((error) => {
+    failed += 1;
+    failures.push("test run crashed — " + (error && error.stack ? error.stack.split("\n").slice(0, 3).join(" | ") : String(error)));
+    console.error("\nFAIL  test run crashed — " + (error && error.message ? error.message : error));
+    if (VERBOSE && error && error.stack) console.error(error.stack);
+    finalise();
+  });
+
+function finalise() {
+  const seconds = Number(process.hrtime.bigint() - startedAt) / 1e9;
+  console.log("\n" + passed + " passed, " + failed + " failed" + (skipped ? ", " + skipped + " skipped" : "") + " (" + seconds.toFixed(1) + "s)");
+  if (failures.length) {
+    console.log("\nFailures:");
+    failures.forEach((failure) => console.log("  - " + failure));
+  }
+  const code = failed ? 1 : 0;
+  /* Exit once, after cleanup has run in the finally block. */
+  process.exit(code);
+}
