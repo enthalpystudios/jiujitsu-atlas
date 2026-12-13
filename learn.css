@@ -1836,6 +1836,48 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 #lesson-sheet-footer .primary { flex: 1 1 auto; min-height: 48px; }
 #lesson-sheet-footer .ghost { flex: 0 0 auto; min-height: 48px; }
 
+/* On a phone the class editor is a full-screen page, not a draggable 88vh
+   sheet: one header, one footer, and only the middle scrolls. */
+@media (max-width: 719px) {
+  #sheet-lesson .sheet-panel {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+    padding: 0 16px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: none;
+  }
+  #sheet-lesson .sheet-grip { display: none; }
+  #sheet-lesson .sheet-head {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  #sheet-lesson .sheet-body {
+    padding: 12px 0 10px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* iOS zooms the whole page when a focused input is under 16px, which made
+     the editor look shifted and clipped. Keep form text at 16px. */
+  #sheet-lesson input,
+  #sheet-lesson textarea,
+  #sheet-lesson select {
+    font-size: 16px;
+  }
+  #lesson-sheet-footer {
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  }
+  /* One scroll container only: the sheet body, never the technique list. */
+  #sheet-lesson .learn-pick-list {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 /* ---------- /teach page ---------- */
 
 .teach-head { max-width: 720px; margin: 0 auto 18px; }

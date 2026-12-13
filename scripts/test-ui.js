@@ -933,6 +933,58 @@ async function run() {
       ok("the Class date text is not clipped at 390 px", class390.dates.length === 2 && class390.dates.every((tile) => tile.scrollWidth <= tile.clientWidth + 1 && tile.kids.every((kid) => !kid.clipped && !kid.out)));
       ok("Class lesson actions have no left padding at 390 px", class390.actions.length === 2 && class390.actions.every((value) => value === "0px"), class390.actions.join(", "));
 
+      /* The lesson editor is a full-screen sheet on a phone: the header and
+         the create button must be visible without scrolling, only the middle
+         scrolls, and iOS must not auto-zoom a sub-16px input. */
+      async function measureBuilder(width) {
+        await page.setViewport(width, 900);
+        /* Reload after changing the emulated viewport: a live-resize can keep
+           the old mobile visual-viewport offset and make a fixed sheet look
+           hundreds of pixels down the document. */
+        await ws.cmd("Page.navigate", { url: base + "/teach?editor=" + width });
+        await page.waitFor("!!window.ATLAS_APP && !document.querySelector('#view-teach').hidden", 10000, "Class view loads at " + width);
+        await page.evalPage("window.scrollTo(0, 0); true");
+        await page.evalPage("document.querySelector('[data-learn-teach]').click(); true");
+        await page.waitFor("!document.querySelector('#sheet-lesson').hidden", 3000, "lesson editor opens at " + width);
+        /* The sheet slides up over 280ms; measure after it has settled. */
+        await sleep(420);
+        await page.evalPage("document.querySelector('#sheet-lesson .sheet-panel').getAnimations().forEach((a) => a.finish()); true");
+        const measured = await page.evalPage(`(() => {
+          const doc = document.documentElement;
+          const panel = document.querySelector("#sheet-lesson .sheet-panel");
+          const head = document.querySelector("#sheet-lesson .sheet-head");
+          const body = document.querySelector("#lesson-sheet-body");
+          const foot = document.querySelector("#lesson-sheet-footer");
+          const rect = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+          const inputs = Array.from(document.querySelectorAll("#sheet-lesson input, #sheet-lesson select, #sheet-lesson textarea"));
+          return {
+            scrollWidth: doc.scrollWidth,
+            clientWidth: doc.clientWidth,
+            inner: window.innerWidth,
+            innerHeight: window.innerHeight, panelTransform: getComputedStyle(panel).transform, anims: panel.getAnimations().map((a) => a.playState),
+            panel: rect(panel),
+            head: rect(head),
+            body: rect(body),
+            foot: rect(foot),
+            bodyScroll: body.scrollHeight,
+            bodyClient: body.clientHeight,
+            inputs: inputs.map((el) => ({ size: parseFloat(getComputedStyle(el).fontSize), left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right }))
+          };
+        })()`);
+        await page.evalPage("document.querySelector('#sheet-lesson [data-sheet-close]').click(); true");
+        await page.waitFor("document.querySelector('#sheet-lesson').hidden", 3000, "lesson editor closes at " + width);
+        return measured;
+      }
+      for (const width of [320, 390]) {
+        const editor = await measureBuilder(width);
+        ok("lesson editor has no horizontal overflow at " + width + " px", editor.scrollWidth === editor.clientWidth, editor.scrollWidth + " vs " + editor.clientWidth);
+        ok("lesson editor panel fits the phone at " + width + " px", editor.panel.left >= -1 && editor.panel.right <= editor.inner + 1 && editor.panel.width <= editor.inner + 1, JSON.stringify(editor.panel));
+        ok("lesson editor header is on screen at " + width + " px", editor.head.top >= -1 && editor.head.bottom <= editor.innerHeight + 1, JSON.stringify({ head: editor.head, innerHeight: editor.innerHeight, panel: editor.panel, transform: editor.panelTransform, anims: editor.anims }));
+        ok("lesson editor footer is on screen at " + width + " px", editor.foot.top >= -1 && editor.foot.bottom <= editor.innerHeight + 1, JSON.stringify(editor.foot));
+        ok("lesson editor body is the scrolling area at " + width + " px", editor.bodyScroll > editor.bodyClient && editor.body.height > 0, editor.bodyScroll + "/" + editor.bodyClient);
+        ok("lesson editor inputs are 16px to stop iOS zoom at " + width + " px", editor.inputs.length > 0 && editor.inputs.every((input) => input.size >= 16 && input.left >= -1 && input.right <= editor.inner + 1), JSON.stringify(editor.inputs.map((input) => input.size)));
+      }
+
       const duplicate = await page.evalPage(`(() => {
         const phrase = window.ATLAS_APP.t("teach.students");
         const text = document.querySelector("#teach-dash").textContent;

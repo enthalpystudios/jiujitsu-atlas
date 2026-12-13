@@ -3860,9 +3860,11 @@
       true
     );
 
-    // Pull a sheet or the card down to dismiss it.
-    enableDragToClose($("#modal"), $(".modal-panel"), closeModal);
+    // Pull a sheet or the card down to dismiss it. (Bound once: a second
+    // listener made every drag apply twice and the sheet wobble.)
+    enableDragToClose($("#modal"), $(".modal-panel"), closeModalOrTab);
     $$(".sheet").forEach((sheet) => {
+      if (sheet.id === "sheet-lesson") return;
       enableDragToClose(sheet, sheet.querySelector(".sheet-panel"), closeSheet);
     });
 
@@ -3895,11 +3897,7 @@
       true
     );
 
-    // Pull a sheet or the card down to dismiss it.
-    enableDragToClose($("#modal"), $(".modal-panel"), closeModalOrTab);
-    $$(".sheet").forEach((sheet) => {
-      enableDragToClose(sheet, sheet.querySelector(".sheet-panel"), closeSheet);
-    });
+    // Pull a sheet or the card down to dismiss it: bound above.
 
     const themeToggle = $("#theme-toggle");
     if (themeToggle) {
