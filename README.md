@@ -118,6 +118,19 @@ it also reloads once when a new shell takes over. Use `?sw=0` to unregister it
 for a debugging session, and `?sw=1` to make sure it is registered for an
 offline test.
 
+## Browser support
+
+The app is dependency-free and targets current evergreen browsers: Chrome/Edge
+111+, Firefox 113+ and Safari 16.2+ (iOS 16.4+). That is the first set that
+supports every visual feature used here (`color-mix()`, `dvh`, `overflow-x:
+clip`, `aspect-ratio`).
+
+Older engines still load and work — the shell, navigation, lessons, cards and
+share pages use plain HTML/CSS/JS with `100vh`/`hidden` fallbacks — but some
+tinted backgrounds and the full-screen sheet height degrade. Internet Explorer
+is not supported. Safari on iOS 15 and earlier is usable but should be treated
+as a degraded target, not a pixel-accurate one.
+
 ## Deep links and URL parameters
 
 Served over http(s) the view is a real path — `/learn`, `/browse`,
