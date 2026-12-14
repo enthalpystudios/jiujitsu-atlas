@@ -3021,6 +3021,11 @@
           '">' +
           esc(t("learn.lessonShare")) +
           "</button>" +
+          '<button type="button" class="learn-link learn-link-danger" data-learn-lesson-delete="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("teach.delete")) +
+          "</button>" +
           "</div></div>"
         );
       })

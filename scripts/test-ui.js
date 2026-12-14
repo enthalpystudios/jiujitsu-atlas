@@ -938,6 +938,24 @@ async function run() {
       ok("the Class date text is not clipped at 390 px", class390.dates.length === 2 && class390.dates.every((tile) => tile.scrollWidth <= tile.clientWidth + 1 && tile.kids.every((kid) => !kid.clipped && !kid.out)));
       ok("Class lesson actions have no left padding at 390 px", class390.actions.length === 2 && class390.actions.every((value) => value === "0px"), class390.actions.join(", "));
 
+      /* Every row in the Class list can delete its lesson, with confirm. */
+      const deleteRow = await page.evalPage(`(() => {
+        const rows = Array.from(document.querySelectorAll(".teach-lesson"));
+        const row = rows.find((node) => (node.querySelector(".teach-lesson-text b")?.innerText || "") === "Otra clase de prueba");
+        const btn = row && row.querySelector("[data-learn-lesson-delete]");
+        if (!btn) return { found: false, label: "" };
+        window.confirm = function () { return true; };
+        btn.click();
+        return { found: true, label: btn.innerText };
+      })()`);
+      await page.waitFor("document.querySelectorAll('.teach-lesson').length === 1", 3000, "deleted class row disappears");
+      const afterDelete = await page.evalPage(`(() => ({
+        gone: !window.ATLAS_LEARN.getStore().lessons["ui-seed-b"],
+        remaining: Array.from(document.querySelectorAll(".teach-lesson-text b")).map((b) => b.innerText)
+      }))()`);
+      ok("each Class row has a Delete action", deleteRow.found && /Eliminar|Delete/.test(deleteRow.label), deleteRow.label);
+      ok("deleting a Class row removes the lesson", afterDelete.gone && afterDelete.remaining.length === 1, afterDelete.remaining.join(", "));
+
       /* The lesson editor is a full-screen sheet on a phone: the header and
          the create button must be visible without scrolling, only the middle
          scrolls, and iOS must not auto-zoom a sub-16px input. */

@@ -204,6 +204,9 @@
 
 .learn-link:hover { color: var(--accent); }
 
+.learn-link-danger { color: var(--bad); }
+.learn-link-danger:hover { color: var(--bad); text-decoration: underline; text-underline-offset: 3px; }
+
 .learn-hero-links {
   display: flex;
   flex-wrap: wrap;
