@@ -998,7 +998,7 @@
       .map(
         (frame) => `
         <div class="strip-cell">
-          <img src="${thumbSrc(frame.src)}"${thumbFallback(frame.src)} alt="${escapeHtml(tech.japanese)} — ${escapeHtml(phaseLabel(frame))}" loading="lazy">
+          <img src="${thumbSrc(frame.src)}"${thumbFallback(frame.src)} alt="${escapeHtml(tech.japanese)} — ${escapeHtml(phaseLabel(frame))}" loading="lazy" decoding="async">
           ${labels ? `<span class="phase">${escapeHtml(phaseLabel(frame))}</span>` : ""}
         </div>`
       )
@@ -1575,8 +1575,12 @@
         const known = isKnown(tech.id);
         const common = tech.common === 1 ? t("common.core") : t("common.also");
         const hasFrames = tech.frames && tech.frames.length > 0;
+        const compactBrowse =
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(max-width: 719px)").matches;
+        const frameLimit = compactBrowse ? 1 : 3;
         const strip = hasFrames
-          ? `<div class="card-strip ${stripClass(tech.frames.length)}">${frameCells(tech, true, 6)}</div>`
+          ? `<div class="card-strip ${compactBrowse ? "strip-single" : stripClass(tech.frames.length)}">${frameCells(tech, true, frameLimit)}</div>`
           : `<div class="card-strip empty"><span class="empty-name">${escapeHtml(tech.japanese)}</span><span class="empty-note">${t("card.noFrames")}</span></div>`;
         const frameText = isForm(tech)
           ? escapeHtml(t("dan.stepsCount", { n: (tech.sequence || []).length }))

@@ -1020,6 +1020,7 @@ h2 {
 .strip-4 { grid-template-columns: repeat(4, 1fr); }
 .strip-5 { grid-template-columns: repeat(5, 1fr); }
 .strip-6 { grid-template-columns: repeat(6, 1fr); }
+.strip-single { grid-template-columns: 1fr; }
 
 .strip-cell {
   position: relative;
