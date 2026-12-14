@@ -48,8 +48,9 @@ The whole app is static: no build step, no server, no dependencies. Open
   holds the technique families, how a name is read, and the five kyus and six dan grades as a tickable **exam checklist** — each grade shows what you have signed
   off.
 - **Clase / Class** — the sixth tab (`data-view="teach"`, `teach.nav`, also at
-  `/teach`): create a class, view/edit/delete the lessons on the device, share
-  their links, and return to Learn. Students can use it too.
+  `/teach`): create a class with its group name and note, view/edit/delete the
+  lessons on the device, share their links, and return to Learn. Students can
+  use it too.
 - **Guía / Guide** — a short read-before-you-train book at `guide.html` (or
   `/guide`): the room, the foundation, how names work, the core words, the five
   kyus, the six dan grades, and how to import and study a class shared by your
@@ -325,20 +326,22 @@ resets progress; it changes what comes first.
 - **Shared lessons** — one or more lessons sent by a teacher. The teacher can use
   the **Teach** link on the dashboard to reach the teacher page, then **New
   lesson** to pick tonight's techniques and create a link. The link carries the
-  date, teacher/club, note and official technique ids; there is no server and no
-  account. The date is the lesson’s title, shown with its weekday (`Fri 12 Dec`)
-  so students can recognise the session. The creator asks for the teacher/club
-  once and remembers it. Opening the link shows a preview with the teacher’s
-  note and every technique, and asks **which ones you already know**; the rest
-  are the ones left to study. **Add and study** adds it and opens the class study
-  list, **Add only** adds it without opening a list, and **Not now** leaves the
-  device untouched. Known techniques start ticked, and the eye on a row opens
-  its real card without changing the selection. The same link can be pasted
-  under **Paste a lesson link** and gets the same preview. Each lesson also has
-  a **Copy link** action.
+  class/group, date, teacher/club, note and official technique ids; there is no
+  server and no account. A class/group name (`3C`, `Infants A`) tells several
+  classes on the same day apart; without one, the date (`Fri 12 Dec`) is the
+  title. The creator asks for the teacher/club once and remembers it. On a
+  phone, creating a lesson opens the native share sheet immediately; on a
+  desktop, use **Share** or **Copy link**. Opening the link shows a preview with
+  the class/group, date, teacher, note and every technique, and asks **which ones
+  you already know**; the rest are the ones left to study. **Add and study** adds
+  it and opens the class study list, **Add only** adds it without opening a list,
+  and **Not now** leaves the device untouched. Known techniques start ticked,
+  and the eye on a row opens its real card without changing the selection. The
+  same link can be pasted under **Paste a lesson link** and gets the same
+  preview. Each lesson also has a **Copy link** action.
 
-  An imported class stays on Learn as a class panel: teacher, date, note,
-  `2 of 5 studied`, **Study the class** and **Guided lesson**. Studying opens a
+  An imported class stays on Learn as a class panel: class/group, teacher, date,
+  note, `2 of 5 studied`, **Study the class** and **Guided lesson**. Studying opens a
   compact list of the class techniques; tapping a technique marks it studied or
   unmarks it, and the eye opens the real card (frames, cue, key points, audio)
   without changing the selection. The guided lesson uses the normal teaching

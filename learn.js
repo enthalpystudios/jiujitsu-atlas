@@ -863,9 +863,11 @@
   function updateLesson(store, id, patch) {
     const lesson = store.lessons && store.lessons[id];
     if (!lesson) return null;
+    if (patch.title !== undefined) lesson.title = String(patch.title || "").trim().slice(0, 80);
     if (patch.teacher) lesson.teacher = patch.teacher;
     if (patch.date) lesson.date = patch.date;
     if (Array.isArray(patch.techIds) && patch.techIds.length) lesson.techIds = patch.techIds.slice();
+    if (patch.note !== undefined) lesson.note = String(patch.note || "").trim().slice(0, 240);
     return lesson;
   }
 
@@ -2918,8 +2920,10 @@
   let lessonSheetMode = "source";
   let lessonPick = new Set();
   let lessonPickQuery = "";
+  let lessonDraftTitle = "";
   let lessonDraftTeacher = "";
   let lessonDraftDate = "";
+  let lessonDraftNote = "";
   let lessonNotice = "";
   let lessonTeachOnly = false;
   let lessonEditId = null;
@@ -3563,7 +3567,7 @@
           ? t("learn.sourceAppNote")
           : context.source === "shared" && lessons.length === 1
             ? [
-                formatLessonDate(lessons[0].date),
+                lessons[0].title ? formatLessonDate(lessons[0].date) : "",
                 lessons[0].teacher,
                 t("learn.sourceCount", { n: context.total })
               ]
@@ -3761,12 +3765,16 @@
     if (lessonEditId && store.lessons[lessonEditId]) {
       const lesson = store.lessons[lessonEditId];
       lessonPick = new Set(lesson.techIds);
+      lessonDraftTitle = lesson.title || "";
       lessonDraftTeacher = lesson.teacher || store.settings.teacher || "";
       lessonDraftDate = lesson.date || todayISO();
+      lessonDraftNote = lesson.note || "";
     } else {
       lessonPick = new Set(lessonSheetMode === "manual" ? store.manual || [] : []);
+      lessonDraftTitle = "";
       lessonDraftTeacher = store.settings.teacher || "";
       lessonDraftDate = todayISO();
+      lessonDraftNote = "";
     }
     lessonPickQuery = "";
     renderLessonSheet();
@@ -4013,6 +4021,13 @@
     return (
       (create
         ? '<label class="learn-sheet-label">' +
+          esc(t("learn.lessonGroup")) +
+          '<input id="lesson-title-input" class="learn-input" type="text" maxlength="80" value="' +
+          esc(lessonDraftTitle) +
+          '" placeholder="' +
+          esc(t("learn.lessonGroupPlaceholder")) +
+          '"></label>' +
+          '<label class="learn-sheet-label">' +
           esc(t("learn.lessonTeacher")) +
           '<input id="lesson-teacher-input" class="learn-input" type="text" maxlength="60" autocomplete="organization" value="' +
           esc(lessonDraftTeacher) +
@@ -4029,6 +4044,13 @@
           '<input id="lesson-date-input" class="date-field-native" type="date" value="' +
           esc(lessonDraftDate) +
           '"></span></label>' +
+          '<label class="learn-sheet-label">' +
+          esc(t("learn.lessonNote")) +
+          '<textarea id="lesson-note-input" class="learn-input learn-textarea" maxlength="240" rows="3" placeholder="' +
+          esc(t("learn.lessonNotePlaceholder")) +
+          '">' +
+          esc(lessonDraftNote) +
+          "</textarea></label>" +
           '<p class="learn-sheet-note">' +
           esc(editing ? t("teach.editHint") : t("learn.teachHint")) +
           "</p>"
@@ -4179,7 +4201,9 @@
       return;
     }
     const date = /^\d{4}-\d{2}-\d{2}$/.test(lessonDraftDate) ? lessonDraftDate : todayISO();
+    const title = (lessonDraftTitle || "").trim().slice(0, 80);
     const teacher = (lessonDraftTeacher || store.settings.teacher || "").trim();
+    const note = (lessonDraftNote || "").trim().slice(0, 240);
     if (!teacher) {
       alert(t("learn.teacherRequired"));
       const field = $("#lesson-teacher-input");
@@ -4189,9 +4213,11 @@
     store.settings.teacher = teacher;
     if (lessonSheetMode === "edit" && lessonEditId) {
       const updated = updateLesson(store, lessonEditId, {
+        title: title,
         teacher: teacher,
         date: date,
-        techIds: ids
+        techIds: ids,
+        note: note
       });
       if (!updated) return;
       lessonNotice = t("learn.lessonUpdated", { title: lessonTitleOf(updated) });
@@ -4204,12 +4230,12 @@
       return;
     }
     const lesson = {
-      id: lessonId({ title: "", date: date, techIds: ids, teacher: teacher }),
-      title: "",
+      id: lessonId({ title: title, date: date, techIds: ids, teacher: teacher }),
+      title: title,
       date: date,
       teacher: teacher,
       techIds: ids,
-      note: "",
+      note: note,
       createdAt: Date.now()
     };
     const saved = addLesson(store, lesson);
@@ -4220,6 +4246,7 @@
     }
     lessonNotice = t("learn.lessonCreated", { title: lessonTitleOf(saved) });
     saveStore(store);
+    if (shouldShareAfterCreate()) shareLesson(saved, { auto: true });
     renderDashboard();
     renderTeach();
     if (app().closeSheet) app().closeSheet();
@@ -4285,15 +4312,42 @@
     }
   }
 
-  async function shareLesson(lesson) {
+  function lessonShareText(lesson) {
+    const lines = [lessonTitleOf(lesson)];
+    const meta = [
+      lesson.title ? formatLessonDate(lesson.date) : "",
+      lesson.teacher,
+      t("learn.sourceCount", { n: (lesson.techIds || []).length })
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    if (meta) lines.push(meta);
+    const note = String(lesson.note || "").trim();
+    if (note) lines.push(note);
+    return lines.join("\n");
+  }
+
+  /* On a phone the share sheet is the natural next step after creating a
+     class. On a desktop it would interrupt the teacher, so it stays manual. */
+  function shouldShareAfterCreate() {
+    return (
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function" &&
+      window.matchMedia("(max-width: 719px)").matches
+    );
+  }
+
+  async function shareLesson(lesson, options) {
     if (!lesson) return;
+    const opts = options || {};
     const url = lessonLink(lesson);
     const title = lessonTitleOf(lesson);
     if (navigator.share) {
       try {
-        await navigator.share({ title: title, text: title, url: url });
+        await navigator.share({ title: title, text: lessonShareText(lesson), url: url });
         return url;
-      } catch (_) {
+      } catch (error) {
+        if (opts.auto && error && error.name === "AbortError") return url;
         /* cancelled or unsupported; fall through to copying */
       }
     }
@@ -4595,6 +4649,13 @@
       '<p class="learn-sheet-note">' +
       esc(meta) +
       "</p>" +
+      (lesson.note
+        ? '<div class="learn-import-teacher-note"><b>' +
+          esc(t("learn.teacherNote")) +
+          "</b><p>" +
+          esc(lesson.note) +
+          "</p></div>"
+        : "") +
       '<div class="learn-import-list">' +
       techs
         .map(
@@ -4653,6 +4714,7 @@
     const lessons = context.lessons || [];
     if (title) title.textContent = t("learn.classStudyTitle");
     const meta = [
+      lessons.length === 1 ? lessons[0].title || "" : "",
       lessons.length === 1 ? formatLessonDate(lessons[0].date) : "",
       lessons.length === 1 ? lessons[0].teacher : t("learn.sourceShared", { n: lessons.length }),
       t("learn.sourceCount", { n: context.ids.length })
@@ -6912,12 +6974,18 @@
         if (lessonSearchTimer) clearTimeout(lessonSearchTimer);
         lessonSearchTimer = setTimeout(renderLessonPickList, 80);
       }
+      if (el && el.id === "lesson-title-input") {
+        lessonDraftTitle = el.value || "";
+      }
       if (el && el.id === "lesson-teacher-input") {
         lessonDraftTeacher = el.value || "";
       }
       if (el && el.id === "lesson-date-input") {
         lessonDraftDate = el.value || "";
         syncLessonDateField();
+      }
+      if (el && el.id === "lesson-note-input") {
+        lessonDraftNote = el.value || "";
       }
     });
 

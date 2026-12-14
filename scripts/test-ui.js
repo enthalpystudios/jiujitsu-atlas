@@ -1042,6 +1042,92 @@ async function run() {
       })()`);
       ok("seeded Class lessons are cleaned up", cleanup.restored && cleanup.lessons.indexOf("ui-seed-a") < 0 && cleanup.lessons.indexOf("ui-seed-b") < 0, cleanup.lessons.join(", ") || "empty");
 
+      /* 7b. Create a class on a phone: group name, note and immediate share. */
+      group("Class creation");
+      await page.setViewport(320, 844);
+      await ws.cmd("Page.navigate", { url: base + "/teach?create=1" });
+      await page.waitFor("!!window.ATLAS_APP && !document.querySelector('#view-teach').hidden", 10000, "Class view loads for creation");
+      const shareStub = await page.evalPage(`(() => {
+        window.__shared = null;
+        try {
+          Object.defineProperty(navigator, "share", {
+            configurable: true,
+            value: (data) => {
+              window.__shared = data;
+              return Promise.resolve();
+            }
+          });
+          return typeof navigator.share === "function";
+        } catch (_) {
+          return false;
+        }
+      })()`);
+      await page.evalPage("document.querySelector('[data-learn-teach]').click(); true");
+      await page.waitFor("!document.querySelector('#sheet-lesson').hidden", 3000, "lesson editor opens for creation");
+      const fields = await page.evalPage(`(() => ({
+        title: Boolean(document.querySelector('#lesson-title-input')),
+        teacher: Boolean(document.querySelector('#lesson-teacher-input')),
+        date: Boolean(document.querySelector('#lesson-date-input')),
+        note: Boolean(document.querySelector('#lesson-note-input'))
+      }))()`);
+      ok("lesson editor asks for a class/group name", fields.title, JSON.stringify(fields));
+      ok("lesson editor asks for a note", fields.note, JSON.stringify(fields));
+      await page.evalPage(`(() => {
+        const set = (selector, value) => {
+          const el = document.querySelector(selector);
+          el.value = value;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        set('#lesson-title-input', '3C');
+        set('#lesson-teacher-input', 'Dojo Atlas');
+        set('#lesson-note-input', 'Entrada y salida.');
+        return true;
+      })()`);
+      await page.evalPage("document.querySelector('[data-learn-pick]').click(); true");
+      await page.evalPage("document.querySelector('[data-learn-lesson-confirm]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-lesson').hidden", 3000, "lesson editor closes after creation");
+      await page.waitFor("document.querySelector('.teach-lesson-text b')?.innerText.indexOf('3C') >= 0", 3000, "created class appears in the list");
+      const created = await page.evalPage(`(() => {
+        const store = window.ATLAS_LEARN.getStore();
+        const lesson = Object.keys(store.lessons || {})
+          .map((id) => store.lessons[id])
+          .find((item) => item.title === '3C') || null;
+        return {
+          lesson: lesson ? {
+            title: lesson.title,
+            teacher: lesson.teacher,
+            note: lesson.note,
+            techniques: (lesson.techIds || []).length
+          } : null,
+          shared: window.__shared ? {
+            title: window.__shared.title,
+            text: window.__shared.text,
+            url: window.__shared.url
+          } : null,
+          label: document.querySelector('.teach-lesson-text b')?.innerText || ""
+        };
+      })()`);
+      ok("a class is saved with its group name and note", Boolean(created.lesson && created.lesson.title === "3C" && created.lesson.teacher === "Dojo Atlas" && created.lesson.note === "Entrada y salida." && created.lesson.techniques === 1), JSON.stringify(created.lesson));
+      ok("the Class list shows the group name", /3C/.test(created.label), created.label);
+      if (shareStub) {
+        ok("creating a class on a phone opens the share sheet", Boolean(created.shared && /3C/.test(created.shared.title || "")), JSON.stringify(created.shared));
+        ok("the shared message carries the class details", Boolean(created.shared && /3C/.test(created.shared.text) && /Dojo Atlas/.test(created.shared.text) && /Entrada y salida/.test(created.shared.text) && /técnica/.test(created.shared.text)), created.shared && created.shared.text);
+      } else {
+        skip("creating a class on a phone opens the share sheet", "navigator.share cannot be stubbed");
+        skip("the shared message carries the class details", "navigator.share cannot be stubbed");
+      }
+      const createdCleanup = await page.evalPage(`(() => {
+        const store = window.ATLAS_LEARN.getStore();
+        Object.keys(store.lessons || {}).forEach((id) => {
+          if (store.lessons[id] && store.lessons[id].title === '3C') delete store.lessons[id];
+        });
+        store.settings.lessonSource = "app";
+        store.settings.lessonIds = [];
+        localStorage.setItem("jj_atlas_learn_v1", JSON.stringify(store));
+        return Object.keys(store.lessons || {}).filter((id) => store.lessons[id] && store.lessons[id].title === '3C');
+      })()`);
+      ok("the created class is cleaned up", createdCleanup.length === 0, JSON.stringify(createdCleanup));
+
       /* 8. Imported lesson: preview, study list, progress, completion. */
       group("Imported lesson");
       const flowStore = await page.evalPage(`localStorage.getItem("jj_atlas_learn_v1")`);
@@ -1049,7 +1135,7 @@ async function run() {
       await ws.cmd("Page.navigate", { url: base + "/learn?flow=1" });
       await page.waitFor("!!window.ATLAS_LEARN", 10000, "app ready for import");
       const lessonCode = await page.evalPage(`ATLAS_LEARN.encodeLesson({
-        title: "Clase de prueba",
+        title: "3C",
         date: "2026-12-15",
         teacher: "Dojo Atlas",
         techIds: ["kihon.ritsu-rei", "nage.o-soto-gari", "osae.kesa-gatame"],
@@ -1089,11 +1175,15 @@ async function run() {
       ok("technique names wrap instead of clipping at 320 px", importFit.names.length === 3 && importFit.names.every((name) => name.scrollWidth <= name.clientWidth + 1), JSON.stringify(importFit.names));
       const preview = await page.evalPage(`(() => ({
         note: document.querySelector('#lesson-import-body .learn-import-teacher-note')?.innerText || "",
+        heading: document.querySelector('#lesson-import-body .learn-import-title')?.innerText || "",
+        meta: document.querySelector('#lesson-import-body .learn-sheet-note')?.innerText || "",
         buttons: Array.from(document.querySelectorAll('#lesson-import-body .learn-import-actions button')).map((b) => b.innerText),
         rows: document.querySelectorAll('#lesson-import-body [data-import-known]').length,
         hint: document.querySelector('#lesson-import-body .learn-import-known-head')?.innerText || ""
       }))()`);
       ok("import preview shows the teacher note", /entrada y la salida/.test(preview.note), preview.note);
+      ok("import preview title shows the class group", /3C/.test(preview.heading), preview.heading);
+      ok("import preview shows date, teacher and count", /15/.test(preview.meta) && /Dojo Atlas/.test(preview.meta) && /3 técnicas/.test(preview.meta), preview.meta);
       ok("import preview shows every technique", preview.rows === 3, String(preview.rows));
       ok("import preview leads with Add and study", /estudiar/i.test(preview.buttons[0] || ""), preview.buttons.join(" / "));
       ok("import preview asks which techniques are already known", /sabes/i.test(preview.hint), preview.hint);

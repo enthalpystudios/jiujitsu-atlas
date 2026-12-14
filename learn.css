@@ -1084,6 +1084,12 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 
 .learn-input::placeholder { color: var(--faint); }
 
+.learn-textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
 /* A native date input cannot be trusted to respect width on iOS: it keeps an
    intrinsic width and clips itself. The visible row is a normal box; the real
    date control sits transparently over it, so the layout can never grow. */
