@@ -64,6 +64,7 @@ window.ATLAS_GUIDE = {
         { type: "list", items: [
           { es: "Un mapa de los cinco kyus y los seis grados dan.", en: "A map of the five kyus and the six dan grades." },
           { es: "Una forma de leer un nombre que no has visto antes.", en: "A way to read a name you have never seen before." },
+          { es: "Una forma de traer a la aplicación la clase de tu profesor.", en: "A way to bring your teacher's class into the app." },
           { es: "Una guía para usar la aplicación sin convertirla en deberes.", en: "A guide to using the app without turning it into homework." }
         ] },
         { type: "h", text: { es: "Lo que no es", en: "What it is not" } },
@@ -222,6 +223,55 @@ window.ATLAS_GUIDE = {
       ]
     },
     {
+      id: "class",
+      minutes: 5,
+      title: { es: "Tu clase", en: "Your class" },
+      blocks: [
+        { type: "p", text: {
+          es: "La lección de la aplicación es tuya. Una clase es el plan de otra persona: tu profesor elige las técnicas, pone la fecha, el club y una nota, y comparte un enlace. No hace falta cuenta: el enlace es la clase.",
+          en: "The app lesson is yours. A class is someone else's plan: your teacher picks the techniques, adds the date, the club and a note, and shares a link. No account is needed: the link is the class."
+        } },
+        { type: "h", text: { es: "Si tu profesor comparte una clase", en: "If your teacher shares a class" } },
+        { type: "p", text: {
+          es: "Pídele el enlace después de entrenar. Si tu dojo todavía no lo usa, pídele los nombres de las técnicas de la clase y añádelos tú con Mi selección; también puedes pedirle que cree la lección, que le llevará un minuto.",
+          en: "Ask for the link after training. If your dojo does not use it yet, ask for the names of the class techniques and add them yourself with My picks; you can also ask your teacher to create the lesson, which takes a minute."
+        } },
+        { type: "list", items: [
+          { es: "Abre el enlace, o pégalo en Pegar un enlace de lección, dentro de Aprender.", en: "Open the link, or paste it under Paste a lesson link on Learn." },
+          { es: "La vista previa muestra la nota del profesor y todas las técnicas. Marca las que ya te sabes; el resto queda para estudiar.", en: "The preview shows the teacher's note and every technique. Tick the ones you already know; the rest are left to study." },
+          { es: "Añadir y estudiar guarda la clase y abre la lista. Solo añadir la guarda sin abrirla. Ahora no no toca el dispositivo.", en: "Add and study saves the class and opens the list. Add only saves it without opening it. Not now leaves the device untouched." },
+          { es: "El ojo de cada técnica abre su ficha, para que decidas antes de marcarla.", en: "The eye on each technique opens its card, so you can decide before ticking it." }
+        ] },
+        { type: "h", text: { es: "Estudia la clase", en: "Study the class" } },
+        { type: "p", text: {
+          es: "La clase se queda en Aprender con su profesor, su fecha y su progreso. Abre Estudiar la clase: toca una técnica para marcarla como estudiada o quitar la marca; el ojo abre la ficha. La lección guiada usa la misma columna vertebral que el resto de la aplicación, pero con las técnicas de la clase.",
+          en: "The class stays on Learn with its teacher, date and progress. Open Study the class: tap a technique to mark it studied or unmark it; the eye opens the card. The guided lesson uses the same teaching spine as the rest of the app, but on the class techniques."
+        } },
+        { type: "p", text: {
+          es: "Cuando todas las técnicas estén estudiadas, cerrar la lista te devuelve a tu propio plan. La clase sigue disponible en Lecciones compartidas, y lo que estudiaste entra en el mismo repaso espaciado.",
+          en: "When every technique is studied, closing the list returns you to your own plan. The class remains available under Shared lessons, and what you studied feeds the same spaced review."
+        } },
+        { type: "h", text: { es: "Si enseñas", en: "If you teach" } },
+        { type: "list", items: [
+          { es: "Abre Clase y elige Nueva lección.", en: "Open Class and choose New lesson." },
+          { es: "Escribe tu nombre o club una vez, pon la fecha y marca hasta doce técnicas del atlas.", en: "Enter your name or club once, set the date, and tick up to twelve techniques from the atlas." },
+          { es: "Crea la lección y comparte el enlace con Compartir o Copiar enlace.", en: "Create the lesson and share the link with Share or Copy link." },
+          { es: "La lección se queda en este dispositivo; puedes verla, editarla o eliminarla cuando quieras.", en: "The lesson stays on this device; you can view, edit or delete it whenever you like." }
+        ] },
+        { type: "note", text: {
+          es: "El enlace lleva la clase; no hay servidor ni cuenta. Compártelo solo con las personas de la clase.",
+          en: "The link carries the class; there is no server and no account. Share it only with the people in the class."
+        } },
+        { type: "p", text: {
+          es: "Una clase puede ser tan corta como un saludo, una proyección y un control, o tan larga como quiera el profesor.",
+          en: "A class can be as short as a bow, a throw and a hold, or as long as the teacher likes."
+        } },
+        { type: "techniques", ids: ["kihon.ritsu-rei", "nage.o-soto-gari", "osae.kesa-gatame"] },
+        { type: "cta", label: { es: "Abrir Aprender", en: "Open Learn" }, href: "#learn" },
+        { type: "cta", label: { es: "Abrir Clase", en: "Open Class" }, href: "#teach" }
+      ]
+    },
+    {
       id: "next",
       minutes: 2,
       title: { es: "Ahora empieza", en: "Now start" },
@@ -232,6 +282,7 @@ window.ATLAS_GUIDE = {
         } },
         { type: "list", items: [
           { es: "Aprender: la lección corta y el repaso espaciado.", en: "Learn: the short lesson and spaced review." },
+          { es: "Clase: crea una lección o estudia la que te comparta tu profesor.", en: "Class: create a lesson or study the one your teacher shares." },
           { es: "Explorar: todas las técnicas, con sus fotogramas y fuentes.", en: "Browse: every technique, with its frames and sources." },
           { es: "Glosario: las palabras, las familias y la lista de examen.", en: "Glossary: the words, the families and the exam checklist." }
         ] },

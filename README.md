@@ -52,7 +52,8 @@ The whole app is static: no build step, no server, no dependencies. Open
   their links, and return to Learn. Students can use it too.
 - **Guía / Guide** — a short read-before-you-train book at `guide.html` (or
   `/guide`): the room, the foundation, how names work, the core words, the five
-  kyus and the six dan grades. It is a reading page, not one of the six tabs; its
+  kyus, the six dan grades, and how to import and study a class shared by your
+  teacher. It is a reading page, not one of the six tabs; its
   term and technique links open the real glossary/card in the app, with a **Back
   to the guide** return, while the share pages remain for sending to someone
   else.
