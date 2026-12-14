@@ -3696,6 +3696,7 @@
       return;
     }
     host.innerHTML = renderLessonPicker();
+    syncLessonDateField();
     host.scrollLeft = 0;
     if (footer) {
       footer.innerHTML =
@@ -3852,6 +3853,25 @@
     );
   }
 
+  function dateFieldText(iso) {
+    const date = new Date(String(iso || "") + "T12:00:00");
+    if (isNaN(date.getTime())) return String(iso || "");
+    try {
+      return new Intl.DateTimeFormat(lang() === "es" ? "es-ES" : "en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).format(date);
+    } catch (_) {
+      return String(iso || "");
+    }
+  }
+
+  function syncLessonDateField() {
+    const value = $("#lesson-date-value");
+    if (value) value.textContent = dateFieldText(lessonDraftDate);
+  }
+
   function renderLessonPicker() {
     const editing = lessonSheetMode === "edit";
     const create = lessonSheetMode === "create" || editing;
@@ -3864,11 +3884,16 @@
           '" placeholder="' +
           esc(t("learn.lessonTeacherPlaceholder")) +
           '"></label>' +
-          '<label class="learn-sheet-label">' +
+          '<label class="learn-sheet-label" for="lesson-date-input">' +
           esc(t("learn.lessonDate")) +
-          '<input id="lesson-date-input" class="learn-input" type="date" value="' +
+          '<span class="date-field">' +
+          '<span class="date-field-value" id="lesson-date-value">' +
+          esc(dateFieldText(lessonDraftDate)) +
+          "</span>" +
+          '<svg class="date-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>' +
+          '<input id="lesson-date-input" class="date-field-native" type="date" value="' +
           esc(lessonDraftDate) +
-          '"></label>' +
+          '"></span></label>' +
           '<p class="learn-sheet-note">' +
           esc(editing ? t("teach.editHint") : t("learn.teachHint")) +
           "</p>"
@@ -6482,6 +6507,7 @@
       }
       if (el && el.id === "lesson-date-input") {
         lessonDraftDate = el.value || "";
+        syncLessonDateField();
       }
     });
 

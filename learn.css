@@ -1084,6 +1084,60 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 
 .learn-input::placeholder { color: var(--faint); }
 
+/* A native date input cannot be trusted to respect width on iOS: it keeps an
+   intrinsic width and clips itself. The visible row is a normal box; the real
+   date control sits transparently over it, so the layout can never grow. */
+.date-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  padding: 14px 16px;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.date-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.date-field-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(1.3rem * var(--learn-scale, 1));
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.date-field-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  color: var(--muted);
+}
+.date-field-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .learn-input:focus-visible {
   outline: none;
   border-color: var(--accent);
