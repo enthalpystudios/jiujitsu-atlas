@@ -1045,7 +1045,7 @@ async function run() {
       /* 8. Imported lesson: preview, study list, progress, completion. */
       group("Imported lesson");
       const flowStore = await page.evalPage(`localStorage.getItem("jj_atlas_learn_v1")`);
-      await page.setViewport(390, 844);
+      await page.setViewport(320, 844);
       await ws.cmd("Page.navigate", { url: base + "/learn?flow=1" });
       await page.waitFor("!!window.ATLAS_LEARN", 10000, "app ready for import");
       const lessonCode = await page.evalPage(`ATLAS_LEARN.encodeLesson({
@@ -1057,40 +1057,116 @@ async function run() {
       })`);
       await ws.cmd("Page.navigate", { url: base + "/learn?flow=2&l=" + lessonCode });
       await page.waitFor("!document.querySelector('#sheet-lesson-import').hidden", 5000, "import preview opens");
+      await page.evalPage("document.querySelector('#sheet-lesson-import .sheet-panel').getAnimations().forEach((a) => a.finish()); true");
+      const importFit = await page.evalPage(`(() => {
+        const doc = document.documentElement;
+        const inner = window.innerWidth;
+        const panel = document.querySelector("#sheet-lesson-import .sheet-panel");
+        const panelRect = panel.getBoundingClientRect();
+        const rows = Array.from(document.querySelectorAll("#lesson-import-body .learn-pick-row")).map((row) => {
+          const rect = row.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width, scrollWidth: row.scrollWidth, clientWidth: row.clientWidth };
+        });
+        const eyes = Array.from(document.querySelectorAll("#lesson-import-body [data-learn-open-tech]")).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width };
+        });
+        const names = Array.from(document.querySelectorAll("#lesson-import-body .learn-pick-text b")).map((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }));
+        return {
+          scrollWidth: doc.scrollWidth,
+          clientWidth: doc.clientWidth,
+          inner,
+          panel: { left: panelRect.left, right: panelRect.right, width: panelRect.width },
+          rows,
+          eyes,
+          names
+        };
+      })()`);
+      ok("import sheet has no horizontal overflow at 320 px", importFit.scrollWidth === importFit.clientWidth, importFit.scrollWidth + " vs " + importFit.clientWidth);
+      ok("import sheet panel fits at 320 px", importFit.panel.left >= -1 && importFit.panel.right <= importFit.inner + 1 && importFit.panel.width <= importFit.inner + 1, JSON.stringify(importFit.panel));
+      ok("every import row fits at 320 px", importFit.rows.length === 3 && importFit.rows.every((row) => row.width > 0 && row.left >= -1 && row.right <= importFit.inner + 1), JSON.stringify(importFit.rows.map((row) => Math.round(row.right))));
+      ok("the eye buttons stay on screen at 320 px", importFit.eyes.length === 3 && importFit.eyes.every((eye) => eye.width > 0 && eye.left >= -1 && eye.right <= importFit.inner + 1), JSON.stringify(importFit.eyes.map((eye) => Math.round(eye.right))));
+      ok("technique names wrap instead of clipping at 320 px", importFit.names.length === 3 && importFit.names.every((name) => name.scrollWidth <= name.clientWidth + 1), JSON.stringify(importFit.names));
       const preview = await page.evalPage(`(() => ({
         note: document.querySelector('#lesson-import-body .learn-import-teacher-note')?.innerText || "",
-        buttons: Array.from(document.querySelectorAll('#lesson-import-body button')).map((b) => b.innerText),
-        rows: document.querySelectorAll('#lesson-import-body .learn-import-item').length
+        buttons: Array.from(document.querySelectorAll('#lesson-import-body .learn-import-actions button')).map((b) => b.innerText),
+        rows: document.querySelectorAll('#lesson-import-body [data-import-known]').length,
+        hint: document.querySelector('#lesson-import-body .learn-import-known-head')?.innerText || ""
       }))()`);
       ok("import preview shows the teacher note", /entrada y la salida/.test(preview.note), preview.note);
       ok("import preview shows every technique", preview.rows === 3, String(preview.rows));
       ok("import preview leads with Add and study", /estudiar/i.test(preview.buttons[0] || ""), preview.buttons.join(" / "));
+      ok("import preview asks which techniques are already known", /sabes/i.test(preview.hint), preview.hint);
+
+      await page.evalPage("document.querySelector('[data-import-known]').click(); true");
+      const knownPreview = await page.evalPage(`(() => ({
+        summary: document.querySelector('[data-import-known-summary]')?.innerText || "",
+        pressed: document.querySelector('[data-import-known]')?.getAttribute('aria-pressed'),
+        modal: !document.querySelector('#modal').hidden
+      }))()`);
+      ok("known techniques are counted separately", /1 ya sabidas/.test(knownPreview.summary) && /2 por estudiar/.test(knownPreview.summary), knownPreview.summary);
+      ok("a known technique is pressed", knownPreview.pressed === "true", String(knownPreview.pressed));
+      ok("selecting a known technique does not open the card", !knownPreview.modal, String(knownPreview.modal));
 
       await page.evalPage("document.querySelector('[data-learn-import-study]').click(); true");
       await page.waitFor("!document.querySelector('#sheet-class-study').hidden", 3000, "class study sheet opens");
+      await page.evalPage("document.querySelector('#sheet-class-study .sheet-panel').getAnimations().forEach((a) => a.finish()); true");
+      const studyFit = await page.evalPage(`(() => {
+        const inner = window.innerWidth;
+        const rows = Array.from(document.querySelectorAll(".class-study-row")).map((row) => {
+          const rect = row.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width };
+        });
+        const mains = Array.from(document.querySelectorAll(".class-study-main")).map((main) => ({
+          scrollWidth: main.scrollWidth,
+          clientWidth: main.clientWidth
+        }));
+        const eyes = Array.from(document.querySelectorAll("[data-class-study-open]")).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width };
+        });
+        return { inner, rows, mains, eyes };
+      })()`);
+      ok("class study rows fit at 320 px", studyFit.rows.length === 3 && studyFit.rows.every((row) => row.width > 0 && row.left >= -1 && row.right <= studyFit.inner + 1), JSON.stringify(studyFit.rows.map((row) => Math.round(row.right))));
+      ok("class study eye buttons stay on screen at 320 px", studyFit.eyes.length === 3 && studyFit.eyes.every((eye) => eye.width > 0 && eye.left >= -1 && eye.right <= studyFit.inner + 1), JSON.stringify(studyFit.eyes.map((eye) => Math.round(eye.right))));
+      ok("class study names do not clip at 320 px", studyFit.mains.length === 3 && studyFit.mains.every((main) => main.scrollWidth <= main.clientWidth + 1), JSON.stringify(studyFit.mains));
       const studyStart = await page.evalPage(`(() => ({
         rows: document.querySelectorAll('[data-class-study-tech]').length,
+        openers: document.querySelectorAll('[data-class-study-open]').length,
         progress: document.querySelector('.learn-class-study-progress')?.innerText || "",
-        panel: document.querySelector('.learn-class-panel')?.innerText || ""
+        panel: document.querySelector('.learn-class-panel')?.innerText || "",
+        hint: document.querySelector('.learn-class-study-hint')?.innerText || ""
       }))()`);
       ok("class study lists the shared techniques", studyStart.rows === 3, String(studyStart.rows));
-      ok("class study starts at zero", /0 de 3/.test(studyStart.progress), studyStart.progress);
-      ok("class panel appears on Learn", /0 de 3/.test(studyStart.panel), studyStart.panel);
+      ok("class study gives every row an eye to open the card", studyStart.openers === 3, String(studyStart.openers));
+      ok("known techniques start studied", /1 de 3/.test(studyStart.progress), studyStart.progress);
+      ok("class panel appears on Learn", /1 de 3/.test(studyStart.panel), studyStart.panel);
+      ok("class study explains the tap and the eye", /ojo/i.test(studyStart.hint), studyStart.hint);
 
-      await page.evalPage("document.querySelector('[data-class-study-tech]').click(); true");
-      await page.waitFor("!document.querySelector('#modal').hidden", 3000, "technique card opens");
+      await page.evalPage("document.querySelector('[data-class-study-tech][aria-pressed=\"false\"]').click(); true");
+      const tapped = await page.evalPage(`(() => ({
+        progress: document.querySelector('.learn-class-study-progress')?.innerText || "",
+        modal: !document.querySelector('#modal').hidden
+      }))()`);
+      ok("tapping a class technique marks it studied", /2 de 3/.test(tapped.progress), tapped.progress);
+      ok("tapping a class technique does not open the card", !tapped.modal, String(tapped.modal));
+
+      await page.evalPage("document.querySelector('[data-class-study-open]').click(); true");
+      await page.waitFor("!document.querySelector('#modal').hidden", 3000, "class eye opens the card");
+      const eyeProgress = await page.evalPage("document.querySelector('.learn-class-study-progress')?.innerText || ''");
+      ok("opening the card from the eye does not change progress", /2 de 3/.test(eyeProgress), eyeProgress);
       await page.evalPage("document.querySelector('.modal-close').click(); true");
       await page.waitFor("document.querySelector('#modal').hidden", 3000, "technique card closes");
-      const oneStudied = await page.evalPage("document.querySelector('.learn-class-study-progress')?.innerText || ''");
-      ok("opening a class card marks it studied", /1 de 3/.test(oneStudied), oneStudied);
+
+      await page.evalPage("document.querySelector('[data-class-study-tech][aria-pressed=\"true\"]').click(); true");
+      const unstudied = await page.evalPage("document.querySelector('.learn-class-study-progress')?.innerText || ''");
+      ok("tapping a studied technique takes it back out", /1 de 3/.test(unstudied), unstudied);
+      await page.evalPage("document.querySelector('[data-class-study-tech][aria-pressed=\"false\"]').click(); true");
 
       for (let i = 0; i < 5; i += 1) {
-        const left = await page.evalPage("document.querySelectorAll('[data-class-study-tech]:not(.is-studied)').length");
+        const left = await page.evalPage("document.querySelectorAll('[data-class-study-tech][aria-pressed=\"false\"]').length");
         if (!left) break;
-        await page.evalPage("document.querySelector('[data-class-study-tech]:not(.is-studied)').click(); true");
-        await page.waitFor("!document.querySelector('#modal').hidden", 3000, "class card opens");
-        await page.evalPage("document.querySelector('.modal-close').click(); true");
-        await page.waitFor("document.querySelector('#modal').hidden", 3000, "class card closes");
+        await page.evalPage("document.querySelector('[data-class-study-tech][aria-pressed=\"false\"]').click(); true");
       }
       const complete = await page.evalPage("document.querySelector('.learn-class-study-progress')?.innerText || ''");
       ok("class reaches completion", /3 de 3/.test(complete), complete);

@@ -622,6 +622,7 @@ group("Forgetting and resetting", () => {
   const tech = Core.PACK.techniques.find((t) => t.id === "nage.o-soto-gari") || Core.PACK.techniques[0];
   store.items["tech:" + tech.id] = Core.Scheduler.newState({ today: "2026-01-01" });
   store.mastery[tech.id] = { read: 2, say: 1, see: 2, apply: 0 };
+  store.studied[tech.id] = Date.now();
 
   ok("forget clears the word", Core.forgetSenses(store, Core.PACK, "gari"));
   ok("the word's schedule is gone", !store.items["term:" + sense.id]);
@@ -631,6 +632,11 @@ group("Forgetting and resetting", () => {
 
   ok("forget clears the technique", Core.forgetTechnique(store, tech.id));
   ok("the technique's mastery is gone", !store.mastery[tech.id]);
+  ok("the technique's class study mark is gone", !store.studied[tech.id]);
+
+  store.studied[tech.id] = false;
+  Core.markTechniqueKnown(store, tech.id, "2026-01-01");
+  ok("marking a technique known clears an explicit unstudy", store.studied[tech.id] === undefined);
 
   store.settings.minutes = 15;
   store.settings.textScale = 1.3;

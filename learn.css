@@ -1495,23 +1495,33 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   margin-top: 4px;
 }
 .class-study-row {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto 20px;
-  align-items: center;
-  gap: 10px;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
   width: 100%;
-  padding: 9px;
+  padding: 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 .class-study-row.is-studied {
   border-color: color-mix(in srgb, var(--good) 45%, var(--line));
   background: color-mix(in srgb, var(--good) 8%, var(--panel));
+}
+.class-study-main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 52px minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .class-study-thumb {
   width: 52px;
@@ -1546,11 +1556,18 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   font-size: 0.82rem;
   font-weight: 600;
 }
+.learn-class-study-hint {
+  margin: 2px 0 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
 
 @media (max-width: 420px) {
   .class-study-state { display: none; }
-  .class-study-row { grid-template-columns: 46px minmax(0, 1fr) 20px; }
+  .class-study-main { grid-template-columns: 46px minmax(0, 1fr) 20px; }
   .class-study-thumb { width: 46px; height: 46px; }
+  .class-study-open { width: 36px; height: 36px; }
 }
 
 .learn-import-teacher-note {
@@ -1777,8 +1794,10 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 
 .learn-pick-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; }
 
-.learn-pick-open {
+.learn-pick-open,
+.class-study-open {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   width: 40px;
   height: 40px;
@@ -1791,7 +1810,8 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   cursor: pointer;
 }
 
-.learn-pick-open:hover { border-color: var(--line-strong); color: var(--text); }
+.learn-pick-open:hover,
+.class-study-open:hover { border-color: var(--line-strong); color: var(--text); }
 
 @media (max-width: 719px) {
   .learn-pick-row em { display: none; }
@@ -1963,6 +1983,21 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 /* ---------- shared lesson import + desktop dialogs ---------- */
 
 .learn-import-title { margin: 0 0 4px; font-size: 1.15rem; letter-spacing: -0.01em; }
+
+.learn-import-known-head {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 8px;
+}
+.learn-import-known-head b { font-size: 0.9rem; }
+.learn-import-known-head span { color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+
+.learn-import-known-summary {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
 
 .learn-import-list {
   display: grid;

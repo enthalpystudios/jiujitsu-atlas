@@ -748,6 +748,10 @@
       delete store.mastery[techId];
       changed = true;
     }
+    if (store.studied && Object.prototype.hasOwnProperty.call(store.studied, techId)) {
+      delete store.studied[techId];
+      changed = true;
+    }
     return changed;
   }
 
@@ -1013,6 +1017,7 @@
       difficulty: 5,
       due: addDays(day, 5)
     });
+    if (store.studied && store.studied[techId] === false) delete store.studied[techId];
     return true;
   }
 
@@ -2921,6 +2926,7 @@
   let lessonViewId = null;
   let lessonSearchTimer = null;
   let pendingLesson = null;
+  let pendingKnown = new Set();
 
   function applySettings() {
     if (!store) return;
@@ -3062,11 +3068,12 @@
 
   function classStudied(id) {
     if (!store || !id) return false;
-    return Boolean(
-      (store.studied && store.studied[id]) ||
-        store.items["tech:" + id] ||
-        store.mastery[id]
-    );
+    /* An explicit class mark wins, so tapping a practised technique can take it
+       back out of the class list. Practising it again clears the explicit mark. */
+    if (store.studied && Object.prototype.hasOwnProperty.call(store.studied, id)) {
+      return Boolean(store.studied[id]);
+    }
+    return Boolean(store.items["tech:" + id] || store.mastery[id]);
   }
 
   function classStudiedCount(context) {
@@ -3079,11 +3086,10 @@
     return ids.length > 0 && ids.every((id) => classStudied(id));
   }
 
-  function markClassStudied(id) {
+  function toggleClassStudied(id) {
     if (!store || !id) return;
     store.studied = store.studied || {};
-    if (store.studied[id]) return;
-    store.studied[id] = Date.now();
+    store.studied[id] = classStudied(id) ? false : Date.now();
     saveStore(store);
   }
 
@@ -4124,7 +4130,9 @@
           esc(t("learn.openCard")) +
           '" title="' +
           esc(t("learn.openCard")) +
-          '"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.6"></circle></svg></button>' +
+          '">' +
+          openCardIcon() +
+          "</button>" +
           "</span></div>"
         );
       })
@@ -4341,6 +4349,7 @@
   function openImportPreview(lesson) {
     if (!lesson) return;
     pendingLesson = lesson;
+    pendingKnown = new Set((lesson.techIds || []).filter((id) => classStudied(id)));
     renderImportSheet();
     if (app().setView) app().setView("learn");
     if (app().openSheet) app().openSheet("sheet-lesson-import");
@@ -4373,6 +4382,30 @@
       .catch(() => alert(t("learn.lessonError")));
   }
 
+  function openCardIcon() {
+    return (
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>' +
+      '<circle cx="12" cy="12" r="2.6"></circle></svg>'
+    );
+  }
+
+  function importCounts() {
+    const ids = pendingLesson ? pendingLesson.techIds : [];
+    const known = ids.filter((id) => pendingKnown.has(id)).length;
+    return { total: ids.length, known: known, study: ids.length - known };
+  }
+
+  function importStudyLabel(study) {
+    return study > 0 ? t("learn.importStudyCount", { n: study }) : t("learn.importAddClass");
+  }
+
+  function importSummary(counts) {
+    return counts.study > 0
+      ? t("learn.importKnownCount", { known: counts.known, n: counts.study })
+      : t("learn.importAllKnown", { total: counts.total });
+  }
+
   function renderImportSheet() {
     const host = $("#lesson-import-body");
     if (!host || !pendingLesson) return;
@@ -4382,6 +4415,7 @@
       .map((id) => PACK.techById[id])
       .filter(Boolean);
     const already = Boolean(store.lessons && store.lessons[pendingLesson.id]);
+    const counts = importCounts();
     host.innerHTML =
       '<h3 class="learn-import-title">' +
       esc(lessonTitleOf(pendingLesson)) +
@@ -4404,22 +4438,53 @@
           esc(pendingLesson.note) +
           "</p></div>"
         : "") +
+      '<div class="learn-import-known-head">' +
+      "<b>" +
+      esc(t("learn.importKnownTitle")) +
+      "</b><span>" +
+      esc(t("learn.importKnownNote")) +
+      "</span></div>" +
       '<div class="learn-import-list">' +
       techs
-        .map(
-          (tech) =>
-            '<div class="learn-import-item">' +
+        .map((tech) => {
+          const known = pendingKnown.has(tech.id);
+          return (
+            '<div class="learn-pick-row' +
+            (known ? " is-picked" : "") +
+            '">' +
+            '<button type="button" class="learn-pick-main" data-import-known="' +
+            esc(tech.id) +
+            '" aria-pressed="' +
+            known +
+            '">' +
             (tech.media && tech.media[0]
-              ? '<img class="learn-import-thumb" src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
+              ? '<img class="learn-pick-thumb" src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
               : "") +
-            "<b>" +
+            '<span class="learn-pick-check" aria-hidden="true">' +
+            (known ? "✓" : "") +
+            "</span>" +
+            '<span class="learn-pick-text"><b>' +
             esc(tech.name) +
-            "</b><span>" +
+            "</b><i>" +
             esc(textOf(tech.translation, lang())) +
-            "</span></div>"
-        )
+            "</i></span></button>" +
+            '<span class="learn-pick-actions">' +
+            '<button type="button" class="learn-pick-open" data-learn-open-tech="' +
+            esc(tech.id) +
+            '" aria-label="' +
+            esc(t("learn.openCard")) +
+            '" title="' +
+            esc(t("learn.openCard")) +
+            '">' +
+            openCardIcon() +
+            "</button></span></div>"
+          );
+        })
         .join("") +
       "</div>" +
+      '<p class="learn-import-known-summary" data-import-known-summary>' +
+      esc(importSummary(counts)) +
+      "</p>" +
       (already
         ? '<p class="learn-import-already">' + esc(t("learn.importAlready")) + "</p>"
         : "") +
@@ -4428,7 +4493,7 @@
       "</p>" +
       '<div class="learn-sheet-actions learn-import-actions">' +
       '<button type="button" class="primary" data-learn-import-study>' +
-      esc(t("learn.importStudy")) +
+      esc(importStudyLabel(counts.study)) +
       "</button>" +
       '<button type="button" class="ghost" data-learn-import-add>' +
       esc(t("learn.importAdd")) +
@@ -4439,11 +4504,46 @@
       "</div>";
   }
 
+  function syncImportKnown() {
+    const host = $("#lesson-import-body");
+    if (!host || !pendingLesson) return;
+    $$("[data-import-known]", host).forEach((button) => {
+      const id = button.getAttribute("data-import-known");
+      const known = pendingKnown.has(id);
+      button.setAttribute("aria-pressed", String(known));
+      const row = button.closest(".learn-pick-row");
+      if (row) row.classList.toggle("is-picked", known);
+      const check = $(".learn-pick-check", button);
+      if (check) check.textContent = known ? "✓" : "";
+    });
+    const counts = importCounts();
+    const summary = $("[data-import-known-summary]", host);
+    if (summary) summary.textContent = importSummary(counts);
+    const primary = $("[data-learn-import-study]", host);
+    if (primary) primary.textContent = importStudyLabel(counts.study);
+  }
+
+  function toggleImportKnown(id) {
+    if (!pendingLesson || !id) return;
+    if (pendingKnown.has(id)) pendingKnown.delete(id);
+    else pendingKnown.add(id);
+    syncImportKnown();
+  }
+
   function addPendingLesson(mode) {
     if (!pendingLesson) return;
+    const incoming = pendingLesson.techIds.slice();
     const already = Boolean(store.lessons && store.lessons[pendingLesson.id]);
     const saved = addLesson(store, pendingLesson);
     if (!saved) return;
+    store.studied = store.studied || {};
+    incoming.forEach((id) => {
+      if (pendingKnown.has(id)) {
+        if (!store.studied[id]) store.studied[id] = Date.now();
+      } else {
+        store.studied[id] = false;
+      }
+    });
     store.settings.lessonSource = "shared";
     store.settings.lessonIds = [saved.id];
     lessonNotice = t(already ? "learn.lessonAlreadyAdded" : "learn.lessonAdded", {
@@ -4451,6 +4551,7 @@
     });
     saveStore(store);
     pendingLesson = null;
+    pendingKnown = new Set();
     renderDashboard();
     renderTeach();
     if (app().closeSheet) app().closeSheet();
@@ -4461,6 +4562,7 @@
 
   function cancelPendingLesson() {
     pendingLesson = null;
+    pendingKnown = new Set();
     if (app().closeSheet) app().closeSheet();
   }
 
@@ -4564,10 +4666,13 @@
         if (!tech) return "";
         const studied = classStudied(id);
         return (
-          '<button type="button" class="class-study-row' +
+          '<div class="class-study-row' +
           (studied ? " is-studied" : "") +
-          '" data-class-study-tech="' +
+          '">' +
+          '<button type="button" class="class-study-main" data-class-study-tech="' +
           esc(id) +
+          '" aria-pressed="' +
+          studied +
           '">' +
           (tech.media && tech.media[0]
             ? '<img class="class-study-thumb" src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
@@ -4582,7 +4687,16 @@
           "</span>" +
           '<span class="class-study-check" aria-hidden="true">' +
           (studied ? "✓" : "") +
-          "</span></button>"
+          "</span></button>" +
+          '<button type="button" class="class-study-open" data-class-study-open="' +
+          esc(id) +
+          '" aria-label="' +
+          esc(t("learn.openCard")) +
+          '" title="' +
+          esc(t("learn.openCard")) +
+          '">' +
+          openCardIcon() +
+          "</button></div>"
         );
       })
       .join("");
@@ -4600,6 +4714,9 @@
         : "") +
       '<p class="learn-class-study-progress">' +
       esc(t("learn.classProgress", { n: classStudiedCount(context), total: context.ids.length })) +
+      "</p>" +
+      '<p class="learn-class-study-hint">' +
+      esc(t("learn.classStudyHint")) +
       "</p>" +
       '<div class="class-study-list">' +
       rows +
@@ -5727,6 +5844,7 @@
       const strand = item.strand || "see";
       mastery[strand] = clamp((mastery[strand] || 0) + (grade === "again" ? -1 : 1), 0, 3);
       store.mastery[item.techId] = mastery;
+      if (store.studied && store.studied[item.techId] === false) delete store.studied[item.techId];
       if ((item.kind === "build_name" || item.kind === "type_name") && grade !== "again") {
         (item.senseIds || []).forEach((senseId) => {
           const termMastery = store.termMastery[senseId] || { recognize: 0, produce: 0, hear: 0 };
@@ -6494,7 +6612,12 @@
         return;
       }
       if (event.target.closest("[data-learn-import-study]")) {
-        addPendingLesson("study");
+        addPendingLesson(importCounts().study > 0 ? "study" : false);
+        return;
+      }
+      const importKnown = event.target.closest("[data-import-known]");
+      if (importKnown) {
+        toggleImportKnown(importKnown.getAttribute("data-import-known"));
         return;
       }
       if (event.target.closest("[data-class-study]")) {
@@ -6517,13 +6640,23 @@
         finishClass();
         return;
       }
+      const classOpen = event.target.closest("[data-class-study-open]");
+      if (classOpen) {
+        if (app().openModal) {
+          app().openModal(classOpen.getAttribute("data-class-study-open"), { updateHash: false });
+        }
+        return;
+      }
       const classTech = event.target.closest("[data-class-study-tech]");
       if (classTech) {
         const id = classTech.getAttribute("data-class-study-tech");
-        markClassStudied(id);
+        toggleClassStudied(id);
         renderDashboard();
         renderClassStudy();
-        if (app().openModal) app().openModal(id, { updateHash: false });
+        const next = $$("[data-class-study-tech]").find(
+          (button) => button.getAttribute("data-class-study-tech") === id
+        );
+        if (next) next.focus({ preventScroll: true });
         return;
       }
       const openTech = event.target.closest("[data-learn-open-tech]");
