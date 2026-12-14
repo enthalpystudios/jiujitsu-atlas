@@ -1134,8 +1134,6 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   opacity: 0;
   cursor: pointer;
   font-size: 16px;
-  -webkit-appearance: none;
-  appearance: none;
 }
 
 .learn-input:focus-visible {
