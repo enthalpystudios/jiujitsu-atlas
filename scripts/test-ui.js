@@ -709,6 +709,11 @@ async function run() {
         };
       })()`);
       ok("every browse card carries a share button", shareButtons.buttons === 184 && shareButtons.cardsWithout === 0, shareButtons.buttons + " buttons, " + shareButtons.cardsWithout + " cards without");
+      const blurLayers = await page.evalPage(`(() => Array.from(document.querySelectorAll("#browse-grid *")).filter((el) => {
+        const style = getComputedStyle(el);
+        return style.backdropFilter && style.backdropFilter !== "none";
+      }).length)()`);
+      ok("browse grid paints no backdrop-filter layers", blurLayers === 0, blurLayers + " blurred elements");
 
       at320 = await overflow(320);
       ok("no horizontal overflow at 320 px (browse)", at320.ok, at320.ok ? "" : "scrollWidth " + at320.scrollWidth + " > " + at320.inner + (at320.offenders && at320.offenders.length ? " · " + at320.offenders.join(", ") : ""));
