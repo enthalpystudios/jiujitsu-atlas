@@ -333,13 +333,15 @@ resets progress; it changes what comes first.
   phone, creating a lesson opens the native share sheet immediately; on a
   desktop, use **Share** or **Copy message**. Opening the link shows a preview
   with the class/group, date, teacher, note and every technique, and asks **which
-  ones you already know**; the rest are the ones left to study. **Add and study**
-  adds it and opens the class study list, **Add only** adds it without opening a
-  list, and **Not now** leaves the device untouched. Known techniques start
-  ticked, and the eye on a row opens its real card without changing the
-  selection. The same link can be pasted under **Paste a lesson link** and gets
-  the same preview. Each lesson also has a **Copy message** action that copies
-  the readable details and the link together, in the current app language.
+  ones you already know**; the rest are the ones left to study. It starts with
+  none ticked: the learner marks the ones they know. **Add and study** adds it
+  and opens the class study list, **Add only** adds it without opening a list,
+  and **Not now** leaves the device untouched. When everything is ticked the
+  primary action becomes **Add class** and **Add only** is hidden, because there
+  is nothing left to study. The eye on a row opens its real card without changing
+  the selection. The same link can be pasted under **Paste a lesson link** and
+  gets the same preview. Each lesson also has a **Copy message** action that
+  copies the readable details and the link together, in the current app language.
 
   An imported class stays on Learn as a class panel: class/group, teacher, date,
   note, `2 of 5 studied`, **Study the class** and **Guided lesson**. Studying opens a

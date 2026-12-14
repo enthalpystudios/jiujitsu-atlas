@@ -1214,12 +1214,14 @@ async function run() {
         meta: document.querySelector('#lesson-import-body .learn-sheet-note')?.innerText || "",
         buttons: Array.from(document.querySelectorAll('#lesson-import-body .learn-import-actions button')).map((b) => b.innerText),
         rows: document.querySelectorAll('#lesson-import-body [data-import-known]').length,
+        selected: document.querySelectorAll('#lesson-import-body [data-import-known][aria-pressed="true"]').length,
         hint: document.querySelector('#lesson-import-body .learn-import-known-head')?.innerText || ""
       }))()`);
       ok("import preview shows the teacher note", /entrada y la salida/.test(preview.note), preview.note);
       ok("import preview title shows the class group", /3C/.test(preview.heading), preview.heading);
       ok("import preview shows date, teacher and count", /15/.test(preview.meta) && /Dojo Atlas/.test(preview.meta) && /3 técnicas/.test(preview.meta), preview.meta);
       ok("import preview shows every technique", preview.rows === 3, String(preview.rows));
+      ok("import preview starts with no techniques assumed known", preview.selected === 0, String(preview.selected));
       ok("import preview leads with Add and study", /estudiar/i.test(preview.buttons[0] || ""), preview.buttons.join(" / "));
       ok("import preview asks which techniques are already known", /sabes/i.test(preview.hint), preview.hint);
 
@@ -1232,10 +1234,34 @@ async function run() {
       ok("known techniques are counted separately", /1 ya sabidas/.test(knownPreview.summary) && /2 por estudiar/.test(knownPreview.summary), knownPreview.summary);
       ok("a known technique is pressed", knownPreview.pressed === "true", String(knownPreview.pressed));
       ok("selecting a known technique does not open the card", !knownPreview.modal, String(knownPreview.modal));
+      ok("Add only stays available while there are new techniques", !(await page.evalPage("document.querySelector('[data-learn-import-add]')?.hidden === true")), "hidden");
+
+      await page.evalPage(`(() => {
+        Array.from(document.querySelectorAll('#lesson-import-body [data-import-known][aria-pressed="false"]')).forEach((row) => row.click());
+        return true;
+      })()`);
+      const allKnown = await page.evalPage(`(() => ({
+        primary: document.querySelector('[data-learn-import-study]')?.innerText || "",
+        addHidden: document.querySelector('[data-learn-import-add]')?.hidden === true,
+        summary: document.querySelector('[data-import-known-summary]')?.innerText || ""
+      }))()`);
+      ok("an all-known class offers one add action", /añadir clase/i.test(allKnown.primary) && allKnown.addHidden, JSON.stringify(allKnown));
+      await page.evalPage(`(() => {
+        Array.from(document.querySelectorAll('#lesson-import-body [data-import-known][aria-pressed="true"]')).slice(1).forEach((row) => row.click());
+        return true;
+      })()`);
 
       await page.evalPage("document.querySelector('[data-learn-import-study]').click(); true");
       await page.waitFor("!document.querySelector('#sheet-class-study').hidden", 3000, "class study sheet opens");
       await page.evalPage("document.querySelector('#sheet-class-study .sheet-panel').getAnimations().forEach((a) => a.finish()); true");
+      const importedLesson = await page.evalPage(`(() => {
+        const store = window.ATLAS_LEARN.getStore();
+        const lesson = Object.keys(store.lessons || {})
+          .map((id) => store.lessons[id])
+          .find((item) => item.title === '3C') || null;
+        return lesson ? { title: lesson.title, note: lesson.note } : null;
+      })()`);
+      ok("importing keeps the class name and note", Boolean(importedLesson && importedLesson.title === "3C" && /entrada y la salida/.test(importedLesson.note)), JSON.stringify(importedLesson));
       const studyFit = await page.evalPage(`(() => {
         const inner = window.innerWidth;
         const rows = Array.from(document.querySelectorAll(".class-study-row")).map((row) => {

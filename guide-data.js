@@ -238,8 +238,8 @@ window.ATLAS_GUIDE = {
         } },
         { type: "list", items: [
           { es: "Abre el enlace, o pégalo en Pegar un enlace de lección, dentro de Aprender.", en: "Open the link, or paste it under Paste a lesson link on Learn." },
-          { es: "La vista previa muestra la clase o grupo, la fecha, el profesor, la nota y todas las técnicas. Marca las que ya te sabes; el resto queda para estudiar.", en: "The preview shows the class or group, the date, the teacher, the note and every technique. Tick the ones you already know; the rest are left to study." },
-          { es: "Añadir y estudiar guarda la clase y abre la lista. Solo añadir la guarda sin abrirla. Ahora no no toca el dispositivo.", en: "Add and study saves the class and opens the list. Add only saves it without opening it. Not now leaves the device untouched." },
+          { es: "La vista previa muestra la clase o grupo, la fecha, el profesor, la nota y todas las técnicas. Empieza sin marcar ninguna: marca las que ya te sabes; el resto queda para estudiar.", en: "The preview shows the class or group, the date, the teacher, the note and every technique. It starts with none ticked: tick the ones you already know; the rest are left to study." },
+          { es: "Añadir y estudiar guarda la clase y abre la lista. Solo añadir la guarda sin abrirla. Si ya te sabes todas, el botón principal es Añadir clase y no hay lista que abrir.", en: "Add and study saves the class and opens the list. Add only saves it without opening it. If you already know them all, the primary button is Add class and there is no list to open." },
           { es: "El ojo de cada técnica abre su ficha, para que decidas antes de marcarla.", en: "The eye on each technique opens its card, so you can decide before ticking it." }
         ] },
         { type: "p", text: {

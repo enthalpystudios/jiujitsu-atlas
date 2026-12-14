@@ -4402,7 +4402,11 @@
   function openImportPreview(lesson) {
     if (!lesson) return;
     pendingLesson = lesson;
-    pendingKnown = new Set((lesson.techIds || []).filter((id) => classStudied(id)));
+    /* Only an explicit class mark is pre-selected. Techniques known from the
+       app's own plan are not assumed to be known for this class. */
+    pendingKnown = new Set(
+      (lesson.techIds || []).filter((id) => Boolean(store.studied && store.studied[id]))
+    );
     renderImportSheet();
     if (app().setView) app().setView("learn");
     if (app().openSheet) app().openSheet("sheet-lesson-import");
@@ -4548,7 +4552,9 @@
       '<button type="button" class="primary" data-learn-import-study>' +
       esc(importStudyLabel(counts.study)) +
       "</button>" +
-      '<button type="button" class="ghost" data-learn-import-add>' +
+      '<button type="button" class="ghost" data-learn-import-add' +
+      (counts.study === 0 ? " hidden" : "") +
+      ">" +
       esc(t("learn.importAdd")) +
       "</button>" +
       '<button type="button" class="ghost" data-learn-import-cancel>' +
@@ -4574,6 +4580,8 @@
     if (summary) summary.textContent = importSummary(counts);
     const primary = $("[data-learn-import-study]", host);
     if (primary) primary.textContent = importStudyLabel(counts.study);
+    const addOnly = $("[data-learn-import-add]", host);
+    if (addOnly) addOnly.hidden = counts.study === 0;
   }
 
   function toggleImportKnown(id) {
