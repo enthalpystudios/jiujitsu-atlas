@@ -1037,7 +1037,76 @@ async function run() {
       })()`);
       ok("seeded Class lessons are cleaned up", cleanup.restored && cleanup.lessons.indexOf("ui-seed-a") < 0 && cleanup.lessons.indexOf("ui-seed-b") < 0, cleanup.lessons.join(", ") || "empty");
 
-      /* 8. Share pages for a sample of techniques. */
+      /* 8. Imported lesson: preview, study list, progress, completion. */
+      group("Imported lesson");
+      const flowStore = await page.evalPage(`localStorage.getItem("jj_atlas_learn_v1")`);
+      await page.setViewport(390, 844);
+      await ws.cmd("Page.navigate", { url: base + "/learn?flow=1" });
+      await page.waitFor("!!window.ATLAS_LEARN", 10000, "app ready for import");
+      const lessonCode = await page.evalPage(`ATLAS_LEARN.encodeLesson({
+        title: "Clase de prueba",
+        date: "2026-12-15",
+        teacher: "Dojo Atlas",
+        techIds: ["kihon.ritsu-rei", "nage.o-soto-gari", "osae.kesa-gatame"],
+        note: "Repasad la entrada y la salida."
+      })`);
+      await ws.cmd("Page.navigate", { url: base + "/learn?flow=2&l=" + lessonCode });
+      await page.waitFor("!document.querySelector('#sheet-lesson-import').hidden", 5000, "import preview opens");
+      const preview = await page.evalPage(`(() => ({
+        note: document.querySelector('#lesson-import-body .learn-import-teacher-note')?.innerText || "",
+        buttons: Array.from(document.querySelectorAll('#lesson-import-body button')).map((b) => b.innerText),
+        rows: document.querySelectorAll('#lesson-import-body .learn-import-item').length
+      }))()`);
+      ok("import preview shows the teacher note", /entrada y la salida/.test(preview.note), preview.note);
+      ok("import preview shows every technique", preview.rows === 3, String(preview.rows));
+      ok("import preview leads with Add and study", /estudiar/i.test(preview.buttons[0] || ""), preview.buttons.join(" / "));
+
+      await page.evalPage("document.querySelector('[data-learn-import-study]').click(); true");
+      await page.waitFor("!document.querySelector('#sheet-class-study').hidden", 3000, "class study sheet opens");
+      const studyStart = await page.evalPage(`(() => ({
+        rows: document.querySelectorAll('[data-class-study-tech]').length,
+        progress: document.querySelector('.learn-class-study-progress')?.innerText || "",
+        panel: document.querySelector('.learn-class-panel')?.innerText || ""
+      }))()`);
+      ok("class study lists the shared techniques", studyStart.rows === 3, String(studyStart.rows));
+      ok("class study starts at zero", /0 de 3/.test(studyStart.progress), studyStart.progress);
+      ok("class panel appears on Learn", /0 de 3/.test(studyStart.panel), studyStart.panel);
+
+      await page.evalPage("document.querySelector('[data-class-study-tech]').click(); true");
+      await page.waitFor("!document.querySelector('#modal').hidden", 3000, "technique card opens");
+      await page.evalPage("document.querySelector('.modal-close').click(); true");
+      await page.waitFor("document.querySelector('#modal').hidden", 3000, "technique card closes");
+      const oneStudied = await page.evalPage("document.querySelector('.learn-class-study-progress')?.innerText || ''");
+      ok("opening a class card marks it studied", /1 de 3/.test(oneStudied), oneStudied);
+
+      for (let i = 0; i < 5; i += 1) {
+        const left = await page.evalPage("document.querySelectorAll('[data-class-study-tech]:not(.is-studied)').length");
+        if (!left) break;
+        await page.evalPage("document.querySelector('[data-class-study-tech]:not(.is-studied)').click(); true");
+        await page.waitFor("!document.querySelector('#modal').hidden", 3000, "class card opens");
+        await page.evalPage("document.querySelector('.modal-close').click(); true");
+        await page.waitFor("document.querySelector('#modal').hidden", 3000, "class card closes");
+      }
+      const complete = await page.evalPage("document.querySelector('.learn-class-study-progress')?.innerText || ''");
+      ok("class reaches completion", /3 de 3/.test(complete), complete);
+      await page.evalPage("document.querySelector('#sheet-class-study [data-sheet-close]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-class-study').hidden", 3000, "study sheet closes");
+      const afterClass = await page.evalPage(`(() => ({
+        notice: document.querySelector('.learn-notice')?.innerText || "",
+        panel: Boolean(document.querySelector('.learn-class-panel')),
+        start: Boolean(document.querySelector('[data-learn-start]'))
+      }))()`);
+      ok("completion returns to the app plan", afterClass.start && !afterClass.panel, JSON.stringify(afterClass));
+      ok("completion is announced", /completada/i.test(afterClass.notice), afterClass.notice);
+      await page.evalPage(`(() => {
+        const key = "jj_atlas_learn_v1";
+        const original = ${JSON.stringify(flowStore)};
+        if (original === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, original);
+        return true;
+      })()`);
+
+      /* 9. Share pages for a sample of techniques. */
       group("Share pages");
       const picked = sample(techniques, 10);
       for (const tech of picked) {

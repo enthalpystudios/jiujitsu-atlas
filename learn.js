@@ -622,6 +622,7 @@
       items: {},
       mastery: {},
       termMastery: {},
+      studied: {},
       lessons: {},
       manual: [],
       settings: {
@@ -676,6 +677,7 @@
     store.items = store.items || {};
     store.mastery = store.mastery || {};
     store.termMastery = store.termMastery || {};
+    store.studied = store.studied && typeof store.studied === "object" ? store.studied : {};
     store.lessons = store.lessons && typeof store.lessons === "object" ? store.lessons : {};
     store.manual = Array.isArray(store.manual) ? store.manual : [];
     store.settings.lessonIds = Array.isArray(store.settings.lessonIds) ? store.settings.lessonIds : [];
@@ -3055,6 +3057,44 @@
     return context;
   }
 
+  function classStudied(id) {
+    if (!store || !id) return false;
+    return Boolean(
+      (store.studied && store.studied[id]) ||
+        store.items["tech:" + id] ||
+        store.mastery[id]
+    );
+  }
+
+  function classStudiedCount(context) {
+    const ids = (context && context.ids) || [];
+    return ids.filter((id) => classStudied(id)).length;
+  }
+
+  function classIsComplete(context) {
+    const ids = (context && context.ids) || [];
+    return ids.length > 0 && ids.every((id) => classStudied(id));
+  }
+
+  function markClassStudied(id) {
+    if (!store || !id) return;
+    store.studied = store.studied || {};
+    if (store.studied[id]) return;
+    store.studied[id] = Date.now();
+    saveStore(store);
+  }
+
+  function finishClass() {
+    const context = currentLessonContext();
+    if (context.source !== "shared") return;
+    const title = context.lessons.length === 1 ? lessonTitleOf(context.lessons[0]) : "";
+    store.settings.lessonSource = "app";
+    store.settings.lessonIds = [];
+    saveStore(store);
+    lessonNotice = t("learn.classComplete", { title: title || t("learn.classStudyTitle") });
+    renderDashboard();
+  }
+
   /* The guide is the map; the dashboard is the drill. Keep the map visible
      instead of burying it among secondary links. */
   function renderGuideBanner() {
@@ -3192,9 +3232,11 @@
       renderSourceRow(context) +
       (lessonNotice ? '<p class="learn-notice">' + esc(lessonNotice) + "</p>" : "") +
       renderPlan(planned) +
-      '<button type="button" class="primary big learn-start" data-learn-start>' +
-      esc(open ? t("learn.startOpen") : t("learn.startMinutes", { n: minutes })) +
-      "</button>" +
+      (context.source === "shared"
+        ? ""
+        : '<button type="button" class="primary big learn-start" data-learn-start>' +
+          esc(open ? t("learn.startOpen") : t("learn.startMinutes", { n: minutes })) +
+          "</button>") +
       '<div class="learn-hero-meta">' +
       '<div class="learn-lengths" role="group" aria-label="' +
       esc(t("learn.length")) +
@@ -3239,7 +3281,10 @@
       heroVisual +
       "</section>";
 
-    host.innerHTML = renderGuideBanner() + hero + renderTally(stats, due) + renderGrading();
+    host.innerHTML =
+      (context.source === "shared" ? hero + renderGuideBanner() : renderGuideBanner() + hero) +
+      renderTally(stats, due) +
+      renderGrading();
   }
 
   /* Progress as one quiet line, and only once there is something to show. */
@@ -3507,9 +3552,21 @@
         ? t("learn.startHint")
         : context.source === "app"
           ? t("learn.sourceAppNote")
-          : context.source === "shared" && lessons.length === 1 && lessons[0].teacher
-            ? lessons[0].teacher + " · " + t("learn.sourceCount", { n: context.total })
+          : context.source === "shared" && lessons.length === 1
+            ? [
+                formatLessonDate(lessons[0].date),
+                lessons[0].teacher,
+                t("learn.sourceCount", { n: context.total })
+              ]
+                .filter(Boolean)
+                .join(" · ")
             : t("learn.sourceCount", { n: context.total });
+    const note =
+      context.source === "shared" && lessons.length === 1 ? lessons[0].note || "" : "";
+    const shared = context.source === "shared" && context.ids.length > 0;
+    const studied = shared ? classStudiedCount(context) : 0;
+    const complete = shared && classIsComplete(context);
+    const percent = shared ? Math.round((studied / context.ids.length) * 100) : 0;
     return (
       '<div class="learn-source-row">' +
       '<span class="learn-source-label">' +
@@ -3523,6 +3580,44 @@
       "</span><i>" +
       esc(t("learn.change")) +
       "</i></button>" +
+      (shared
+        ? '<div class="learn-class-panel">' +
+          '<div class="learn-class-progress">' +
+          '<span>' +
+          esc(
+            complete
+              ? t("learn.classCompleteShort")
+              : t("learn.classProgress", { n: studied, total: context.ids.length })
+          ) +
+          "</span>" +
+          '<span class="learn-class-bar" aria-hidden="true"><i style="width:' +
+          percent +
+          '%"></i></span>' +
+          "</div>" +
+          '<div class="learn-class-actions">' +
+          (complete
+            ? '<button type="button" class="primary" data-class-finish>' +
+              esc(t("learn.classBack")) +
+              "</button>" +
+              '<button type="button" class="ghost" data-class-study>' +
+              esc(t("learn.classStudyAgain")) +
+              "</button>"
+            : '<button type="button" class="primary" data-class-study>' +
+              esc(t("learn.classStudy")) +
+              "</button>" +
+              '<button type="button" class="ghost" data-learn-start-guided>' +
+              esc(t("learn.classGuided")) +
+              "</button>") +
+          "</div>" +
+          (note
+            ? '<p class="learn-class-note"><b>' +
+              esc(t("learn.teacherNote")) +
+              "</b> " +
+              esc(note) +
+              "</p>"
+            : "") +
+          "</div>"
+        : "") +
       "</div>"
     );
   }
@@ -3853,6 +3948,37 @@
     );
   }
 
+  /* Selecting one or several lessons must not rebuild and jump the sheet to
+     the top. Update the existing rows in place. */
+  function syncLessonSourceSelection() {
+    const source = store.settings.lessonSource || "app";
+    const selected = new Set(store.settings.lessonIds || []);
+    $$(".learn-source-option").forEach((button) => {
+      const active = button.getAttribute("data-learn-source") === source;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+      let check = button.querySelector(".learn-source-current");
+      if (active && !check) {
+        check = document.createElement("em");
+        check.className = "learn-source-current";
+        check.setAttribute("aria-hidden", "true");
+        check.textContent = "✓";
+        button.appendChild(check);
+      } else if (!active && check) {
+        check.remove();
+      }
+    });
+    $$(".learn-lesson-card").forEach((card) => {
+      const button = card.querySelector("[data-learn-lesson-toggle]");
+      if (!button) return;
+      const on = source === "shared" && selected.has(button.getAttribute("data-learn-lesson-toggle"));
+      card.classList.toggle("is-selected", on);
+      button.setAttribute("aria-pressed", String(on));
+      const check = button.querySelector(".learn-lesson-check");
+      if (check) check.textContent = on ? "✓" : "";
+    });
+  }
+
   function dateFieldText(iso) {
     const date = new Date(String(iso || "") + "T12:00:00");
     if (isNaN(date.getTime())) return String(iso || "");
@@ -4129,7 +4255,7 @@
     store.settings.lessonSource = selected.length ? "shared" : "app";
     saveStore(store);
     renderDashboard();
-    renderLessonSheet();
+    syncLessonSourceSelection();
   }
 
   function removeLessonById(id) {
@@ -4201,14 +4327,20 @@
       if (input) input.focus();
       return;
     }
-    importLessonCode(value)
+    decodeLessonCode(value)
       .then((lesson) => {
-        lessonNotice = t("learn.lessonAdded", { title: lessonTitleOf(lesson) });
-        renderDashboard();
-        if (app().setView) app().setView("learn");
-        if (app().closeSheet) app().closeSheet();
+        if (!lesson) throw new Error("invalid lesson");
+        openImportPreview(lesson);
       })
       .catch(() => alert(t("learn.lessonError")));
+  }
+
+  function openImportPreview(lesson) {
+    if (!lesson) return;
+    pendingLesson = lesson;
+    renderImportSheet();
+    if (app().setView) app().setView("learn");
+    if (app().openSheet) app().openSheet("sheet-lesson-import");
   }
 
   function checkLessonLink() {
@@ -4233,10 +4365,7 @@
     decodeLessonCode(code)
       .then((lesson) => {
         if (!lesson) throw new Error("invalid lesson");
-        pendingLesson = lesson;
-        renderImportSheet();
-        if (app().setView) app().setView("learn");
-        if (app().openSheet) app().openSheet("sheet-lesson-import");
+        openImportPreview(lesson);
       })
       .catch(() => alert(t("learn.lessonError")));
   }
@@ -4249,8 +4378,7 @@
     const techs = pendingLesson.techIds
       .map((id) => PACK.techById[id])
       .filter(Boolean);
-    const shown = techs.slice(0, 8);
-    const more = techs.length - shown.length;
+    const already = Boolean(store.lessons && store.lessons[pendingLesson.id]);
     host.innerHTML =
       '<h3 class="learn-import-title">' +
       esc(lessonTitleOf(pendingLesson)) +
@@ -4266,8 +4394,15 @@
           .join(" · ")
       ) +
       "</p>" +
+      (pendingLesson.note
+        ? '<div class="learn-import-teacher-note"><b>' +
+          esc(t("learn.teacherNote")) +
+          "</b><p>" +
+          esc(pendingLesson.note) +
+          "</p></div>"
+        : "") +
       '<div class="learn-import-list">' +
-      shown
+      techs
         .map(
           (tech) =>
             '<div class="learn-import-item">' +
@@ -4282,35 +4417,43 @@
         )
         .join("") +
       "</div>" +
-      (more
-        ? '<p class="learn-sheet-note">' + esc(t("learn.importMore", { n: more })) + "</p>"
+      (already
+        ? '<p class="learn-import-already">' + esc(t("learn.importAlready")) + "</p>"
         : "") +
       '<p class="learn-sheet-note">' +
       esc(t("learn.importNote")) +
       "</p>" +
-      '<div class="learn-sheet-actions">' +
+      '<div class="learn-sheet-actions learn-import-actions">' +
+      '<button type="button" class="primary" data-learn-import-study>' +
+      esc(t("learn.importStudy")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-learn-import-add>' +
+      esc(t("learn.importAdd")) +
+      "</button>" +
       '<button type="button" class="ghost" data-learn-import-cancel>' +
       esc(t("learn.importCancel")) +
-      "</button>" +
-      '<button type="button" class="primary" data-learn-import-add>' +
-      esc(t("learn.importAdd")) +
       "</button>" +
       "</div>";
   }
 
-  function addPendingLesson() {
+  function addPendingLesson(mode) {
     if (!pendingLesson) return;
+    const already = Boolean(store.lessons && store.lessons[pendingLesson.id]);
     const saved = addLesson(store, pendingLesson);
     if (!saved) return;
     store.settings.lessonSource = "shared";
     store.settings.lessonIds = [saved.id];
-    lessonNotice = t("learn.lessonAdded", { title: lessonTitleOf(saved) });
+    lessonNotice = t(already ? "learn.lessonAlreadyAdded" : "learn.lessonAdded", {
+      title: lessonTitleOf(saved)
+    });
     saveStore(store);
     pendingLesson = null;
     renderDashboard();
     renderTeach();
     if (app().closeSheet) app().closeSheet();
     if (app().setView) app().setView("learn");
+    if (mode === "start") openSession(store.settings.minutes);
+    else if (mode === "study") openClassStudy();
   }
 
   function cancelPendingLesson() {
@@ -4385,6 +4528,92 @@
       esc(t("teach.delete")) +
       "</button>" +
       "</div>";
+  }
+
+  let classGuidedStarting = false;
+
+  function openClassStudy() {
+    const context = currentLessonContext();
+    if (context.source !== "shared" || !context.ids.length) return;
+    renderClassStudy();
+    if (app().openSheet) app().openSheet("sheet-class-study");
+  }
+
+  function renderClassStudy() {
+    const host = $("#class-study-body");
+    const footer = $("#class-study-footer");
+    const title = $("#sheet-class-study-title");
+    const context = currentLessonContext();
+    if (!host || context.source !== "shared" || !context.ids.length) return;
+    const lessons = context.lessons || [];
+    if (title) title.textContent = t("learn.classStudyTitle");
+    const meta = [
+      lessons.length === 1 ? formatLessonDate(lessons[0].date) : "",
+      lessons.length === 1 ? lessons[0].teacher : t("learn.sourceShared", { n: lessons.length }),
+      t("learn.sourceCount", { n: context.ids.length })
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const note = lessons.length === 1 ? lessons[0].note || "" : "";
+    const rows = context.ids
+      .map((id) => {
+        const tech = PACK.techById[id];
+        if (!tech) return "";
+        const studied = classStudied(id);
+        return (
+          '<button type="button" class="class-study-row' +
+          (studied ? " is-studied" : "") +
+          '" data-class-study-tech="' +
+          esc(id) +
+          '">' +
+          (tech.media && tech.media[0]
+            ? '<img class="class-study-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+            : '<span class="class-study-thumb" aria-hidden="true"></span>') +
+          '<span class="class-study-text"><b>' +
+          esc(tech.name) +
+          "</b><i>" +
+          esc(textOf(tech.translation, lang())) +
+          "</i></span>" +
+          '<span class="class-study-state">' +
+          esc(studied ? t("learn.classStudied") : t("learn.classNotStudied")) +
+          "</span>" +
+          '<span class="class-study-check" aria-hidden="true">' +
+          (studied ? "✓" : "") +
+          "</span></button>"
+        );
+      })
+      .join("");
+    const complete = classIsComplete(context);
+    host.innerHTML =
+      '<p class="learn-sheet-note">' +
+      esc(meta) +
+      "</p>" +
+      (note
+        ? '<div class="learn-import-teacher-note"><b>' +
+          esc(t("learn.teacherNote")) +
+          "</b><p>" +
+          esc(note) +
+          "</p></div>"
+        : "") +
+      '<p class="learn-class-study-progress">' +
+      esc(t("learn.classProgress", { n: classStudiedCount(context), total: context.ids.length })) +
+      "</p>" +
+      '<div class="class-study-list">' +
+      rows +
+      "</div>";
+    if (footer) {
+      footer.innerHTML =
+        (complete
+          ? '<button type="button" class="primary" data-class-finish>' +
+            esc(t("learn.classBack")) +
+            "</button>"
+          : '<button type="button" class="primary" data-class-study-guided>' +
+            esc(t("learn.classGuided")) +
+            "</button>") +
+        '<button type="button" class="ghost" data-sheet-close>' +
+        esc(t("sheet.close")) +
+        "</button>";
+    }
   }
 
   function openSession(minutes) {
@@ -6228,6 +6457,14 @@
   }
 
   function bindEvents() {
+    /* Closing the study sheet is the natural end of a class session. If every
+       technique has been studied, return to the learner's own programme. */
+    window.addEventListener("atlas:sheetclosed", (event) => {
+      if (classGuidedStarting) return;
+      if (!event.detail || event.detail.id !== "sheet-class-study") return;
+      const context = currentLessonContext();
+      if (context.source === "shared" && classIsComplete(context)) finishClass();
+    });
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-learn-open-lessons]")) {
         openLessonSheet("source");
@@ -6245,8 +6482,45 @@
         if (app().setView) app().setView("learn");
         return;
       }
+      if (event.target.closest("[data-learn-import-start]")) {
+        addPendingLesson("start");
+        return;
+      }
       if (event.target.closest("[data-learn-import-add]")) {
-        addPendingLesson();
+        addPendingLesson(false);
+        return;
+      }
+      if (event.target.closest("[data-learn-import-study]")) {
+        addPendingLesson("study");
+        return;
+      }
+      if (event.target.closest("[data-class-study]")) {
+        openClassStudy();
+        return;
+      }
+      if (event.target.closest("[data-class-study-guided]")) {
+        classGuidedStarting = true;
+        if (app().closeSheet) app().closeSheet();
+        openSession(store.settings.minutes);
+        classGuidedStarting = false;
+        return;
+      }
+      if (event.target.closest("[data-learn-start-guided]")) {
+        openSession(store.settings.minutes);
+        return;
+      }
+      if (event.target.closest("[data-class-finish]")) {
+        if (app().closeSheet) app().closeSheet();
+        finishClass();
+        return;
+      }
+      const classTech = event.target.closest("[data-class-study-tech]");
+      if (classTech) {
+        const id = classTech.getAttribute("data-class-study-tech");
+        markClassStudied(id);
+        renderDashboard();
+        renderClassStudy();
+        if (app().openModal) app().openModal(id, { updateHash: false });
         return;
       }
       const openTech = event.target.closest("[data-learn-open-tech]");

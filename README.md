@@ -323,14 +323,25 @@ resets progress; it changes what comes first.
 - **My picks** — search the catalogue and choose any techniques yourself.
 - **Shared lessons** — one or more lessons sent by a teacher. The teacher can use
   the **Teach** link on the dashboard to reach the teacher page, then **New
-  lesson** to pick tonight's techniques and create a link. The link
-  carries the date, teacher/club and official technique ids; there is no server
-  and no account. The date is the lesson’s title, shown with its weekday
-  (`Fri 12 Dec`) so students can recognise the session. The creator asks for the
-  teacher/club once and remembers it. Opening the link shows a confirmation with
-  the date and techniques; **Add lesson** imports it and selects it, **Not now**
-  leaves the device untouched. The same link can be pasted under
-  **Paste a lesson link**; each lesson also has a **Copy link** action.
+  lesson** to pick tonight's techniques and create a link. The link carries the
+  date, teacher/club, note and official technique ids; there is no server and no
+  account. The date is the lesson’s title, shown with its weekday (`Fri 12 Dec`)
+  so students can recognise the session. The creator asks for the teacher/club
+  once and remembers it. Opening the link shows a preview with the teacher’s
+  note and every technique; **Add and study** adds it and opens the class study
+  list, **Add only** adds it without opening a list, and **Not now** leaves the
+  device untouched. The same link can be pasted under **Paste a lesson link**
+  and gets the same preview. Each lesson also has a **Copy link** action.
+
+  An imported class stays on Learn as a class panel: teacher, date, note,
+  `2 of 5 studied`, **Study the class** and **Guided lesson**. Studying opens a
+  compact list of the class techniques; opening a technique marks it studied and
+  shows the real card (frames, cue, key points, audio). The guided lesson uses
+  the normal teaching spine on the class techniques. When every technique has
+  been studied, closing the list returns the learner to the app’s own plan and
+  announces that the class is complete; the class remains available under
+  **Shared lessons**. Studying never resets progress and feeds the normal
+  spaced-review queue.
 
 The **Teach** link in Learn (and in Settings) opens a real page at `/teach` with
 **New lesson**, the **On this device** list, and **Back to Learn**. The list is

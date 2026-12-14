@@ -1740,6 +1740,7 @@
   function closeSheet() {
     if (!openSheetId) return;
     const sheet = document.getElementById(openSheetId);
+    const closedId = openSheetId;
     if (sheet) sheet.hidden = true;
     if (sheetTrigger) {
       sheetTrigger.setAttribute("aria-expanded", "false");
@@ -1748,6 +1749,7 @@
     sheetTrigger = null;
     openSheetId = null;
     unlockPageScroll();
+    window.dispatchEvent(new CustomEvent("atlas:sheetclosed", { detail: { id: closedId } }));
   }
 
   /* Sheets are pulled, not only tapped. A downward drag on the sheet *or* on
