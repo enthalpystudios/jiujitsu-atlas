@@ -2878,6 +2878,9 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  const thumbOf = (src) =>
+    /\.jpe?g$/i.test(String(src || "")) ? String(src).replace(/\.jpe?g$/i, ".thumb.jpg") : src;
+  const thumbFallback = (src) => ` onerror="this.onerror=null;this.src='${esc(src)}'"`;
   const lang = () => (app().getLang ? app().getLang() : "es");
   const loc = (obj, field) => textOf(obj ? obj[field] : "", lang());
   const listOf = (obj, field) => {
@@ -3197,7 +3200,7 @@
     const heroVisual = heroFrames.length
       ? '<div class="learn-hero-visual">' +
         '<figure class="learn-hero-frame">' +
-        '<img src="' + esc(heroMain.src) + '" alt="" loading="lazy">' +
+        '<img src="' + esc(thumbOf(heroMain.src)) + '"' + thumbFallback(heroMain.src) + ' alt="" loading="lazy">' +
         "</figure>" +
         (heroFrames.length > 1
           ? '<div class="learn-hero-strip">' +
@@ -3205,7 +3208,7 @@
               .slice(0, 3)
               .map(
                 (frame) =>
-                  '<figure><img src="' + esc(frame.src) + '" alt="" loading="lazy"></figure>'
+                  '<figure><img src="' + esc(thumbOf(frame.src)) + '"' + thumbFallback(frame.src) + ' alt="" loading="lazy"></figure>'
               )
               .join("") +
             "</div>"
@@ -4098,7 +4101,7 @@
           on +
           '">' +
           (tech.media && tech.media[0]
-            ? '<img class="learn-pick-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+            ? '<img class="learn-pick-thumb" src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
             : "") +
           '<span class="learn-pick-check" aria-hidden="true">' +
           (on ? "✓" : "") +
@@ -4407,7 +4410,7 @@
           (tech) =>
             '<div class="learn-import-item">' +
             (tech.media && tech.media[0]
-              ? '<img class="learn-import-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+              ? '<img class="learn-import-thumb" src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
               : "") +
             "<b>" +
             esc(tech.name) +
@@ -4496,7 +4499,7 @@
           (tech) =>
             '<div class="learn-import-item">' +
             (tech.media && tech.media[0]
-              ? '<img class="learn-import-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+              ? '<img class="learn-import-thumb" src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
               : "") +
             "<b>" +
             esc(tech.name) +
@@ -4567,7 +4570,7 @@
           esc(id) +
           '">' +
           (tech.media && tech.media[0]
-            ? '<img class="class-study-thumb" src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+            ? '<img class="class-study-thumb" src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
             : '<span class="class-study-thumb" aria-hidden="true"></span>') +
           '<span class="class-study-text"><b>' +
           esc(tech.name) +
@@ -4945,7 +4948,7 @@
           esc(tech.id) +
           '">' +
           (tech.media[0]
-            ? '<img src="' + esc(tech.media[0].src) + '" alt="" loading="lazy">'
+            ? '<img src="' + esc(thumbOf(tech.media[0].src)) + '"' + thumbFallback(tech.media[0].src) + ' alt="" loading="lazy">'
             : "") +
           '<span class="learn-example-body"><b>' +
           esc(tech.name) +

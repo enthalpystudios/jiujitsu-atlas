@@ -249,7 +249,7 @@ learn.js        learning engine (pack, scheduler, items, session UI)
 learn-data.js   Jiu-Jitsu learning content: families, grammar, starter set
 i18n.js         English/Spanish interface strings
 data.js         all technique, category and glossary content
-cards/<id>/     technique frame images (01.jpg … 05.jpg)
+cards/<id>/     technique frames (01.jpg …) plus 01.thumb.jpg grid thumbnails
 t/<slug>/       technique share page + og.jpg card (generated, see below)
 t/en/           English technique hub (generated)
 w/<slug>/       glossary word share page + og.jpg card (generated, see below)
@@ -395,6 +395,7 @@ node scripts/test-learn.js       # scheduler, items, migration, boxing fixture
 node scripts/validate-guide.js   # guide chapters, terms, techniques, ES/EN
 node scripts/audit-frames.js     # missing/duplicate frames, repeated phases, source order
 node scripts/test-ui.js          # headless Chrome: tabs, belt picker, search, modal, reset, share links
+node scripts/build-thumbs.js     # 360px grid thumbnails for cards (sips; run after adding frames)
 ```
 
 `test-ui.js` needs the installed Google Chrome (the same browser the share cards

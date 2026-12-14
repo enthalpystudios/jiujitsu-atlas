@@ -998,7 +998,7 @@
       .map(
         (frame) => `
         <div class="strip-cell">
-          <img src="${frame.src}" alt="${escapeHtml(tech.japanese)} — ${escapeHtml(phaseLabel(frame))}" loading="lazy">
+          <img src="${thumbSrc(frame.src)}"${thumbFallback(frame.src)} alt="${escapeHtml(tech.japanese)} — ${escapeHtml(phaseLabel(frame))}" loading="lazy">
           ${labels ? `<span class="phase">${escapeHtml(phaseLabel(frame))}</span>` : ""}
         </div>`
       )
@@ -1018,7 +1018,7 @@
       .map(
         (frame, index) => `
         <figure class="flash-slide">
-          <img src="${frame.src}" alt="${escapeHtml(tech.japanese)} — ${escapeHtml(phaseLabel(frame))}" loading="${index === 0 ? "eager" : "lazy"}">
+          <img src="${thumbSrc(frame.src)}"${thumbFallback(frame.src)} alt="${escapeHtml(tech.japanese)} — ${escapeHtml(phaseLabel(frame))}" loading="${index === 0 ? "eager" : "lazy"}">
           <figcaption class="flash-slide-label">${escapeHtml(phaseLabel(frame))}</figcaption>
         </figure>`
       )
@@ -1075,6 +1075,17 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  /* Grids and lists use a 360px thumbnail; only the stage and the card use the
+     full frame. Loading six 1280×720 stills per card is what pushes mobile
+     Safari into memory pressure. */
+  function thumbSrc(src) {
+    return /\.jpe?g$/i.test(String(src || "")) ? String(src).replace(/\.jpe?g$/i, ".thumb.jpg") : src;
+  }
+
+  function thumbFallback(src) {
+    return ` onerror="this.onerror=null;this.src='${escapeHtml(src)}'"`;
   }
 
   function foldText(value) {
@@ -2587,7 +2598,7 @@
         : null;
       if (tech) {
         const hero = heroFrame(tech);
-        target.innerHTML = `${isRest ? `<span class="rounds-next">${escapeHtml(t("rounds.nextUp"))}</span>` : ""}${hero ? `<img src="${hero.src}" alt="">` : ""}<span class="rounds-target-name">${escapeHtml(tech.japanese)}</span><span class="rounds-target-sub">${escapeHtml(pick(tech, "translation"))}</span>`;
+        target.innerHTML = `${isRest ? `<span class="rounds-next">${escapeHtml(t("rounds.nextUp"))}</span>` : ""}${hero ? `<img src="${thumbSrc(hero.src)}"${thumbFallback(hero.src)} alt="">` : ""}<span class="rounds-target-name">${escapeHtml(tech.japanese)}</span><span class="rounds-target-sub">${escapeHtml(pick(tech, "translation"))}</span>`;
       } else {
         target.innerHTML = "";
       }
@@ -2746,7 +2757,7 @@
       const hero = tech ? heroFrame(tech) : null;
       techHost.innerHTML = tech
         ? `<p class="today-card-label">${escapeHtml(t("learnView.technique"))}</p>
-           ${hero ? `<button type="button" class="today-thumb" data-open-card="${tech.id}"><img src="${hero.src}" alt="" loading="lazy"></button>` : ""}
+           ${hero ? `<button type="button" class="today-thumb" data-open-card="${tech.id}"><img src="${thumbSrc(hero.src)}"${thumbFallback(hero.src)} alt="" loading="lazy"></button>` : ""}
            <h3 class="today-word">${escapeHtml(tech.japanese)} ${speakButton(tech.japanese)}</h3>
            <p class="today-meaning">${escapeHtml(pick(tech, "translation"))}</p>
            <p class="today-note">${escapeHtml(pick(tech, "cue"))}</p>
@@ -3213,7 +3224,7 @@
       if (eyebrow) eyebrow.textContent = t("speed.whichName");
       if (imgWrap) imgWrap.hidden = false;
       if (img && correct.frame) {
-        img.src = correct.frame.src;
+        img.src = thumbSrc(correct.frame.src);
         img.alt = `${correct.name} — ${phaseLabel(correct.frame)}`;
       }
     } else {
@@ -3258,7 +3269,7 @@
         }
         return `
           <button class="speed-option" data-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(label)}">
-            <img src="${item.frame.src}" alt="${escapeHtml(label)}" loading="eager">
+            <img src="${thumbSrc(item.frame.src)}"${thumbFallback(item.frame.src)} alt="${escapeHtml(label)}" loading="eager">
             <span class="option-key">${letter}</span>
             <span class="option-name">${escapeHtml(item.name)}</span>
           </button>`;
@@ -3362,7 +3373,7 @@
       missedHost.innerHTML = state.speed.missed
         .map(
           (item) => `<span class="missed-item">${
-            item.frame ? `<img src="${item.frame.src}" alt="">` : ""
+            item.frame ? `<img src="${thumbSrc(item.frame.src)}"${thumbFallback(item.frame.src)} alt="">` : ""
           }<span class="missed-text">${escapeHtml(item.name)}<small>${escapeHtml(item.meaning)}</small></span></span>`
         )
         .join("");
@@ -4382,6 +4393,7 @@
     speak: speak,
     speakButton: speakButton,
     heroFrame: heroFrame,
+    thumbSrc: thumbSrc,
     openModal: openModal,
     closeModal: closeModal,
     openSheet: openSheet,

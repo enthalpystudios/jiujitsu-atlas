@@ -62,6 +62,7 @@ node scripts/test-learn.js       # scheduler, items, migration, boxing fixture
 node scripts/audit-frames.js     # missing/duplicate frames, repeated phases
 node scripts/validate-guide.js   # guide chapters, terms and ES/EN coverage
 node scripts/test-ui.js          # headless Chrome: tabs, belt picker, search, modal, reset, share links
+node scripts/build-thumbs.js     # 360px grid thumbnails for cards (sips; run after adding frames)
 ```
 
 ## Dan grades (1st–6th)
