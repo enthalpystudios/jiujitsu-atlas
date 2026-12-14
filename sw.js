@@ -1,7 +1,7 @@
 /* Offline for the mat: the shell is served fresh when online and from the
    cache when not; the card images are cache-first, since they never change
    once a technique's frames are set. */
-const CACHE = "jj-atlas-v98";
+const CACHE = "jj-atlas-v99";
 const CORE = [
   "./",
   "./index.html",
@@ -78,6 +78,8 @@ self.addEventListener("fetch", (event) => {
   // The shell is revalidated (no-cache) so a new build is never masked by the
   // cached copy — which is exactly what makes a stale shell ship with fresh JS.
   if (request.mode === "navigate") {
+    const path = url.pathname;
+    const isRealPage = path.endsWith("/") || /\.html?$/i.test(path);
     const shell = () =>
       fetch("./index.html", { cache: "no-cache" })
         .then((response) => {
@@ -85,8 +87,11 @@ self.addEventListener("fetch", (event) => {
           return caches.match("./index.html").then((hit) => hit || response);
         })
         .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")));
+    /* /learn and /teach are app routes, not files on the host: go straight to
+       the shell instead of asking GitHub Pages for a 404 first. Real pages
+       (/, /index.html, /guide.html, /t/…, /w/…) are fetched normally. */
     event.respondWith(
-      fetch(request, { cache: "no-cache" })
+      (isRealPage ? fetch(request, { cache: "no-cache" }) : Promise.resolve(null))
         .then((response) => (response && response.ok ? cachePut(response) : shell()))
         .catch(() => shell())
     );

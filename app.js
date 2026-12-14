@@ -4286,8 +4286,8 @@
     if (location.protocol !== "http:" && location.protocol !== "https:") return;
 
     /* Keep the worker: it is what makes /learn and /teach resolve on a static
-       host. ?sw=0 unregisters it for a debugging session. The worker itself is
-       network-first and the app reloads once when a new shell takes over. */
+       host. ?sw=0 unregisters it for a debugging session. The worker is
+       network-first, so a normal refresh gets the fresh shell. */
     if (queryParam("sw") === "0") {
       navigator.serviceWorker
         .getRegistrations()
@@ -4296,24 +4296,20 @@
       return;
     }
 
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!hadController || window.__jjSwReloaded) return;
-      window.__jjSwReloaded = true;
-      location.reload();
-    });
+    /* Do not force a reload when a new worker claims the page: on some
+       browsers that can loop when a deep link is served through the shell.
+       The worker is network-first, so the next ordinary navigation gets the
+       fresh shell without a scripted reload. */
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  function init() {
     window.addEventListener("atlas:reset", () => {
       state.known = {};
       renderBrowse();
       renderFlash();
       syncTagline();
     });
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-
-  function init() {
     /* Opened from a shared landing page in its own tab: the card's close will
        give the tab back to that page. */
     state.fromShare = queryParam("from") === "share";
