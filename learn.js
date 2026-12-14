@@ -3696,6 +3696,7 @@
       return;
     }
     host.innerHTML = renderLessonPicker();
+    host.scrollLeft = 0;
     if (footer) {
       footer.innerHTML =
         '<button type="button" class="ghost" data-learn-lesson-back>' +

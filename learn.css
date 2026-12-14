@@ -1863,6 +1863,7 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   #sheet-lesson .sheet-body {
     padding: 12px 0 10px;
     overflow-x: hidden;
+    overflow-x: clip;
     touch-action: pan-y;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -1880,6 +1881,14 @@ button.learn-part-lg:hover { border-color: var(--accent); }
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    text-align: left;
+  }
+  #lesson-date-input::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
+  }
+  #lesson-date-input::-webkit-datetime-edit {
+    padding: 0;
   }
   /* iOS zooms the whole page when a focused input is under 16px, which made
      the editor look shifted and clipped. Keep form text at 16px. */

@@ -3868,6 +3868,18 @@
       enableDragToClose(sheet, sheet.querySelector(".sheet-panel"), closeSheet);
     });
 
+    /* iOS can keep a horizontal offset in the editor body after focusing a
+       native date field. The body is clipped horizontally; force it back to
+       zero so labels never sit off-screen. */
+    const lessonBody = $("#lesson-sheet-body");
+    if (lessonBody) {
+      const resetLessonScroll = () => {
+        if (lessonBody.scrollLeft) lessonBody.scrollLeft = 0;
+      };
+      lessonBody.addEventListener("focusin", resetLessonScroll);
+      lessonBody.addEventListener("scroll", resetLessonScroll, { passive: true });
+    }
+
     /* The card is a layer above the lesson and above any sheet. Capture
        Escape before the learning layer's own capture handler, so one press
        closes the card and does not also close the lesson underneath. */
