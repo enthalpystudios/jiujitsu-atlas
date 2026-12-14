@@ -20,6 +20,8 @@ t/en/index.html          the same hub in English
 w/<slug>/                the same layout for every glossary term
 w/index.html             glossary hub (Spanish)
 w/en/index.html          the same hub in English
+robots.txt               generated crawl policy, points at the sitemap
+sitemap.xml              generated index of every page, both languages (hreflang)
 ```
 
 Every page links to the hub of its own language, and its **ES/EN** control goes

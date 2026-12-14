@@ -209,8 +209,11 @@ node scripts/build-share.js --grade=dan2      # one grade (dan2 … dan6, or a k
   `data.js` and writes `t/<slug>/index.html` and `w/<slug>/index.html` (each with
   an `en/` twin) plus a 1200×630 `og.jpg` share card per page, and a hub per
   language: `t/index.html` and `t/en/index.html`, `w/index.html` and
-  `w/en/index.html`. The kana map and the Spanish phase
-  names are read straight out of `app.js`, so the pages and the app agree.
+  `w/en/index.html`, plus `robots.txt` and `sitemap.xml` at the site root so
+  search engines can discover every page. The sitemap and each page head carry
+  the `es` / `en` / `x-default` hreflang alternates. The kana map and the
+  Spanish phase names are read straight out of `app.js`, so the pages and the
+  app agree.
 - **Incremental.** A card is only redrawn when `data.js` is newer than the
   existing image; otherwise the build is instant. Chrome is used only to rasterise
   the cards (`sips` converts them to JPEG); without Chrome, `--no-images` still

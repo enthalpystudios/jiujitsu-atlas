@@ -327,6 +327,11 @@ function main() {
     fs.writeFileSync(path.join(WORD_OUT, "en", "index.html"), renderWordHub(words, "en"));
   }
 
+  /* The crawler front door: robots.txt points at sitemap.xml, and the sitemap
+     lists every generated page in both languages (with hreflang alternates).
+     A partial build must not shrink either file to one entry. */
+  if (!only && !onlyWord && !gradeFilter) writeCrawlFiles();
+
   if (profile) rmrf(profile);
 
   const note = chrome
@@ -447,6 +452,27 @@ function optionsFor(tech) {
 }
 
 /* ----------------------------------------------------------- page render */
+
+/* Every generated page has a Spanish URL and an English twin; point search
+   engines at both so they are treated as translations, not duplicates. */
+function hreflang(esUrl, enUrl) {
+  return (
+    '<link rel="alternate" hreflang="es" href="' + esc(esUrl) + '">\n' +
+    '<link rel="alternate" hreflang="en" href="' + esc(enUrl) + '">\n' +
+    '<link rel="alternate" hreflang="x-default" href="' + esc(esUrl) + '">\n'
+  );
+}
+
+/* Structured data in a <script type="application/ld+json"> block. Keep it to
+   plain schema.org types so search engines can describe each page without
+   needing rich-result extras (dates, authors) the atlas does not have. */
+function jsonLd(data) {
+  return (
+    '<script type="application/ld+json">' +
+    JSON.stringify(data).replace(/</g, "\\u003c") +
+    "</script>\n"
+  );
+}
 
 function renderPage(tech, slug, lang) {
   const isEn = lang === "en";
@@ -629,6 +655,17 @@ function renderPage(tech, slug, lang) {
     '<link rel="apple-touch-icon" sizes="180x180" href="' + base + 'apple-touch-icon.png">\n' +
     '<meta name="description" content="' + esc(desc) + '">\n' +
     '<link rel="canonical" href="' + esc(canonical) + '">\n' +
+    hreflang(BASE + "t/" + slug + "/", BASE + "t/" + slug + "/en/") +
+    jsonLd({
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      name: titleName,
+      description: desc,
+      inLanguage: loc,
+      url: canonical,
+      about: { "@type": "Thing", name: cat.name },
+      isPartOf: { "@type": "WebSite", name: UI[loc].brand, url: BASE },
+    }) +
     '<meta property="og:type" content="article">\n' +
     '<meta property="og:site_name" content="' + esc(UI[loc].brand) + '">\n' +
     '<meta property="og:title" content="' + esc(titleName) + '">\n' +
@@ -800,6 +837,16 @@ function renderHub(list, lang) {
     '<link rel="apple-touch-icon" sizes="180x180" href="' + base + 'apple-touch-icon.png">\n' +
     '<meta name="description" content="' + esc(UI[loc].hubTechDesc) + '">\n' +
     '<link rel="canonical" href="' + esc(canonical) + '">\n' +
+    hreflang(BASE + "t/", BASE + "t/en/") +
+    jsonLd({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: UI[loc].brand + " · " + UI[loc].share,
+      description: UI[loc].hubTechDesc,
+      inLanguage: loc,
+      url: canonical,
+      isPartOf: { "@type": "WebSite", name: UI[loc].brand, url: BASE },
+    }) +
     '<meta property="og:type" content="website">\n' +
     '<meta property="og:site_name" content="' + esc(UI[loc].brand) + '">\n' +
     '<meta property="og:title" content="' + esc(UI[loc].brand) + " · " + esc(UI[loc].share) + '">\n' +
@@ -888,6 +935,20 @@ function renderWordPage(entry, slug, lang) {
     '<link rel="apple-touch-icon" sizes="180x180" href="' + base + 'apple-touch-icon.png">\n' +
     '<meta name="description" content="' + esc(desc) + '">\n' +
     '<link rel="canonical" href="' + esc(canonical) + '">\n' +
+    hreflang(BASE + "w/" + slug + "/", BASE + "w/" + slug + "/en/") +
+    jsonLd({
+      "@context": "https://schema.org",
+      "@type": "DefinedTerm",
+      name: term,
+      description: desc,
+      inLanguage: loc,
+      url: canonical,
+      inDefinedTermSet: {
+        "@type": "DefinedTermSet",
+        name: UI[loc].brand + " · " + UI[loc].glossary,
+        url: BASE + "w/" + (isEn ? "en/" : ""),
+      },
+    }) +
     '<meta property="og:type" content="article">\n' +
     '<meta property="og:site_name" content="' + esc(UI[loc].brand) + '">\n' +
     '<meta property="og:title" content="' + esc(term) + " — " + esc(meaningClean) + '">\n' +
@@ -1049,6 +1110,16 @@ function renderWordHub(list, lang) {
     '<link rel="apple-touch-icon" sizes="180x180" href="' + base + 'apple-touch-icon.png">\n' +
     '<meta name="description" content="' + esc(UI[loc].hubWordDesc) + '">\n' +
     '<link rel="canonical" href="' + esc(canonical) + '">\n' +
+    hreflang(BASE + "w/", BASE + "w/en/") +
+    jsonLd({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: UI[loc].brand + " · " + UI[loc].glossary,
+      description: UI[loc].hubWordDesc,
+      inLanguage: loc,
+      url: canonical,
+      isPartOf: { "@type": "WebSite", name: UI[loc].brand, url: BASE },
+    }) +
     '<meta property="og:type" content="website">\n' +
     '<meta property="og:site_name" content="' + esc(UI[loc].brand) + '">\n' +
     '<meta property="og:title" content="' + esc(UI[loc].brand) + " · " + esc(UI[loc].glossary) + '">\n' +
@@ -1071,6 +1142,57 @@ function renderWordHub(list, lang) {
     '<footer class="foot"><p><a href="' + base + '">← ' + esc(UI[loc].brand) + "</a></p></footer>\n" +
     "</body>\n</html>\n"
   );
+}
+
+/* ---------------------------------------------------------- crawl files */
+
+/* robots.txt and sitemap.xml at the site root. The sitemap lists every
+   generated page in both languages so a crawler discovers the whole tree
+   without having to run the app, and carries the same hreflang alternates
+   as each page head. */
+function writeCrawlFiles() {
+  const pairs = [
+    { es: BASE + "t/", en: BASE + "t/en/" },
+    { es: BASE + "w/", en: BASE + "w/en/" },
+  ];
+  for (const tech of TECHNIQUES) {
+    const slug = slugOf(tech);
+    pairs.push({ es: BASE + "t/" + slug + "/", en: BASE + "t/" + slug + "/en/" });
+  }
+  for (const entry of GLOSSARY) {
+    const slug = wordSlug(entry);
+    pairs.push({ es: BASE + "w/" + slug + "/", en: BASE + "w/" + slug + "/en/" });
+  }
+
+  const urlNode = (loc, pair) => {
+    let out = "  <url>\n    <loc>" + esc(loc) + "</loc>\n";
+    if (pair) {
+      out +=
+        '    <xhtml:link rel="alternate" hreflang="es" href="' + esc(pair.es) + '"/>\n' +
+        '    <xhtml:link rel="alternate" hreflang="en" href="' + esc(pair.en) + '"/>\n' +
+        '    <xhtml:link rel="alternate" hreflang="x-default" href="' + esc(pair.es) + '"/>\n';
+    }
+    return out + "  </url>\n";
+  };
+
+  let urls = "";
+  urls += urlNode(BASE, null);
+  urls += urlNode(BASE + "guide.html", null);
+  for (const pair of pairs) {
+    urls += urlNode(pair.es, pair);
+    urls += urlNode(pair.en, pair);
+  }
+
+  const sitemap =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    urls +
+    "</urlset>\n";
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
+
+  const robots =
+    "User-agent: *\nAllow: /\n\nSitemap: " + BASE + "sitemap.xml\n";
+  fs.writeFileSync(path.join(ROOT, "robots.txt"), robots);
 }
 
 /* ------------------------------------------------------ OG card (Chrome) */
