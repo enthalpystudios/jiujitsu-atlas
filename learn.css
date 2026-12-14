@@ -1065,7 +1065,10 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 .learn-type { display: block; }
 
 .learn-input {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 58px;
   padding: 14px 16px;
   border: 2px solid var(--line-strong);
@@ -1848,6 +1851,7 @@ button.learn-part-lg:hover { border-color: var(--accent); }
     border-radius: 0;
     padding: 0 16px calc(10px + env(safe-area-inset-bottom));
     box-shadow: none;
+    overflow-x: hidden;
   }
   #sheet-lesson .sheet-grip { display: none; }
   #sheet-lesson .sheet-head {
@@ -1858,8 +1862,24 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   }
   #sheet-lesson .sheet-body {
     padding: 12px 0 10px;
+    overflow-x: hidden;
+    touch-action: pan-y;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+  }
+  #sheet-lesson .learn-sheet-label,
+  #sheet-lesson .search-wrap,
+  #sheet-lesson .learn-pick-row,
+  #sheet-lesson .learn-pick-main {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+  #sheet-lesson input[type="date"] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
   /* iOS zooms the whole page when a focused input is under 16px, which made
      the editor look shifted and clipped. Keep form text at 16px. */
