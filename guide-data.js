@@ -243,8 +243,8 @@ window.ATLAS_GUIDE = {
           { es: "El ojo de cada técnica abre su ficha, para que decidas antes de marcarla.", en: "The eye on each technique opens its card, so you can decide before ticking it." }
         ] },
         { type: "p", text: {
-          es: "Al compartir, el mensaje lleva el nombre de la clase, la fecha, el profesor y el número de técnicas, además del enlace.",
-          en: "When you share, the message carries the class name, the date, the teacher and the technique count, as well as the link."
+          es: "Al compartir o copiar el mensaje, el texto sale en el idioma de la aplicación y lleva el nombre de la clase, la fecha, el profesor y el número de técnicas, además del enlace.",
+          en: "When you share or copy the message, the text is in the app's language and carries the class name, the date, the teacher and the technique count, as well as the link."
         } },
         { type: "h", text: { es: "Estudia la clase", en: "Study the class" } },
         { type: "p", text: {
@@ -260,7 +260,7 @@ window.ATLAS_GUIDE = {
           { es: "Abre Clase y elige Nueva lección.", en: "Open Class and choose New lesson." },
           { es: "Pon un nombre de clase o grupo, como 3C o Infantiles A, para distinguir varias clases del mismo día.", en: "Name the class or group, such as 3C or Infants A, to tell several classes on the same day apart." },
           { es: "Escribe tu nombre o club una vez, pon la fecha, añade una nota si quieres y marca hasta doce técnicas del atlas.", en: "Enter your name or club once, set the date, add a note if you like, and tick up to twelve techniques from the atlas." },
-          { es: "Crea la lección: en el móvil se abre la hoja de compartir; en el escritorio, usa Compartir o Copiar enlace.", en: "Create the lesson: on a phone the share sheet opens; on a desktop, use Share or Copy link." },
+          { es: "Crea la lección: en el móvil se abre la hoja de compartir; en el escritorio, usa Compartir o Copiar mensaje.", en: "Create the lesson: on a phone the share sheet opens; on a desktop, use Share or Copy message." },
           { es: "La lección se queda en este dispositivo; puedes verla, editarla o eliminarla cuando quieras.", en: "The lesson stays on this device; you can view, edit or delete it whenever you like." }
         ] },
         { type: "note", text: {

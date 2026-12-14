@@ -1116,6 +1116,41 @@ async function run() {
         skip("creating a class on a phone opens the share sheet", "navigator.share cannot be stubbed");
         skip("the shared message carries the class details", "navigator.share cannot be stubbed");
       }
+      await page.evalPage("window.alert = function () { return true; }; true");
+      const clipStub = await page.evalPage(`(() => {
+        window.__copied = null;
+        try {
+          const clipboard = navigator.clipboard || {};
+          Object.defineProperty(clipboard, "writeText", {
+            configurable: true,
+            value: (text) => {
+              window.__copied = text;
+              return Promise.resolve();
+            }
+          });
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: clipboard
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      })()`);
+      await page.evalPage("document.querySelector('[data-learn-lesson-view]').click(); true");
+      await page.waitFor("!document.querySelector('#sheet-lesson-view').hidden", 3000, "lesson view opens for copy");
+      await page.evalPage("document.querySelector('[data-learn-lesson-copy]').click(); true");
+      await page.waitFor("window.__copied && window.__copied.indexOf('3C') >= 0", 3000, "copy message runs");
+      const copied = await page.evalPage("window.__copied || ''");
+      if (clipStub) {
+        ok("copy message uses the app language", /técnicas/.test(copied), copied);
+        ok("copy message carries the details and the link", /3C/.test(copied) && /Dojo Atlas/.test(copied) && /Entrada y salida\./.test(copied) && /https?:\/\//.test(copied), copied);
+      } else {
+        skip("copy message uses the app language", "clipboard cannot be stubbed");
+        skip("copy message carries the details and the link", "clipboard cannot be stubbed");
+      }
+      await page.evalPage("document.querySelector('#sheet-lesson-view [data-sheet-close]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-lesson-view').hidden", 3000, "lesson view closes");
       const createdCleanup = await page.evalPage(`(() => {
         const store = window.ATLAS_LEARN.getStore();
         Object.keys(store.lessons || {}).forEach((id) => {

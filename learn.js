@@ -4337,6 +4337,25 @@
     );
   }
 
+  function lessonMessage(lesson) {
+    return lessonShareText(lesson) + "\n" + lessonLink(lesson);
+  }
+
+  async function copyLessonMessage(lesson) {
+    const text = lessonMessage(lesson);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        alert(t("learn.lessonMessageCopied"));
+        return true;
+      } catch (_) {
+        /* fall through to the prompt */
+      }
+    }
+    window.prompt(t("learn.lessonMessagePrompt"), text);
+    return false;
+  }
+
   async function shareLesson(lesson, options) {
     if (!lesson) return;
     const opts = options || {};
@@ -4351,16 +4370,7 @@
         /* cancelled or unsupported; fall through to copying */
       }
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(url);
-        alert(t("learn.lessonLinkCopied"));
-        return url;
-      } catch (_) {
-        /* fall through */
-      }
-    }
-    window.prompt(t("learn.lessonLinkPrompt"), url);
+    await copyLessonMessage(lesson);
     return url;
   }
 
@@ -4371,18 +4381,7 @@
 
   async function copyLessonById(id) {
     const lesson = store.lessons && store.lessons[id];
-    if (!lesson) return;
-    const url = lessonLink(lesson);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(url);
-        alert(t("learn.lessonLinkCopied"));
-        return;
-      } catch (_) {
-        /* fall through to the prompt */
-      }
-    }
-    window.prompt(t("learn.lessonLinkPrompt"), url);
+    if (lesson) await copyLessonMessage(lesson);
   }
 
   function joinLessonFromForm(form) {
