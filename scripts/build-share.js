@@ -130,6 +130,14 @@ const UI = {
     openApp: "Aprende los {n} nombres",
     openAppSub: "Los {n} nombres, en tu móvil y sin conexión",
     openCta: "Abrir la técnica",
+    recapKicker: "Resumen de clase",
+    recapCta: "Añadir esta clase",
+    recapNote: "Se añade a la app sin borrar tu progreso.",
+    recapCount: "{n} técnicas",
+    recapPrev: "Anterior",
+    recapNext: "Siguiente",
+    recapPos: "{i} de {n}",
+    recapNav: "Técnicas de la clase",
     also: "También con",
     familyEyebrow: "La familia",
     familyIs: "<b>{name}</b> es una técnica de <b>{family}</b>.",
@@ -190,6 +198,14 @@ const UI = {
     openApp: "Learn all {n} names",
     openAppSub: "All {n} names, on your phone and offline",
     openCta: "Open the technique",
+    recapKicker: "Class recap",
+    recapCta: "Add this class",
+    recapNote: "Adds to the app without resetting your progress.",
+    recapCount: "{n} techniques",
+    recapPrev: "Previous",
+    recapNext: "Next",
+    recapPos: "{i} of {n}",
+    recapNav: "Class techniques",
     also: "Also with",
     familyEyebrow: "The family",
     familyIs: "<b>{name}</b> is a <b>{family}</b> technique.",
@@ -256,6 +272,7 @@ function main() {
 
   fs.mkdirSync(OUT, { recursive: true });
   if (words.length) fs.mkdirSync(WORD_OUT, { recursive: true });
+  writeAtlasMap();
 
   let images = 0;
   let kept = 0;
@@ -421,6 +438,41 @@ function hash(str) {
     h = Math.imul(h, 16777619);
   }
   return (h >>> 0) / 4294967295;
+}
+
+/* The same 5-char technique code as learn.js. A recap code carries only these
+   short codes; the generated atlas-map.js turns them into slug + name. */
+const TECH_CODE_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz";
+const TECH_CODE_SPACE = 60466176; /* 36^5 */
+function techCode(id) {
+  const text = String(id || "");
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h = (h >>> 0) % TECH_CODE_SPACE;
+  let out = "";
+  for (let j = 0; j < 5; j += 1) {
+    out = TECH_CODE_CHARS[h % 36] + out;
+    h = Math.floor(h / 36);
+  }
+  return out;
+}
+
+function writeAtlasMap() {
+  const map = {};
+  const seen = {};
+  for (const tech of TECHNIQUES) {
+    const code = techCode(tech.id);
+    if (seen[code] && seen[code] !== tech.id) fail("technique code collision: " + seen[code] + " / " + tech.id);
+    seen[code] = tech.id;
+    map[code] = [slugOf(tech), String(tech.japanese || "")];
+  }
+  fs.writeFileSync(
+    path.join(OUT, "atlas-map.js"),
+    "window.ATLAS_SHARE_MAP=" + JSON.stringify(map) + ";\n"
+  );
 }
 
 function distractors(tech) {
@@ -778,7 +830,27 @@ function renderPage(tech, slug, lang) {
     '<p><span class="es-only">' + esc(UI.es.private) + '</span><span class="en-only">' + esc(UI.en.private) + "</span></p>" +
     "</footer>\n" +
 
-    "<script>\n" + clientJs(tech.japanese, { quiz: !isForm, audioBase: base + "audio/", alt: alt }) + "</script>\n" +
+    '<script src="' + esc(base + "t/atlas-map.js") + '"></script>\n' +
+    "<script>\n" +
+    clientJs(tech.japanese, {
+      quiz: !isForm,
+      audioBase: base + "audio/",
+      alt: alt,
+      recap: {
+        base: base,
+        loc: loc,
+        selfSlug: slug,
+        kicker: UI[loc].recapKicker,
+        cta: UI[loc].recapCta,
+        note: UI[loc].recapNote,
+        count: UI[loc].recapCount,
+        prev: UI[loc].recapPrev,
+        next: UI[loc].recapNext,
+        pos: UI[loc].recapPos,
+        nav: UI[loc].recapNav,
+      },
+    }) +
+    "</script>\n" +
     "</body>\n</html>\n"
   );
 }
@@ -1397,7 +1469,38 @@ function pageCss(accent) {
     ".foot-hub{margin:0 0 8px;font-size:14px;font-weight:600}\n" +
     ".foot-brand{margin:0 0 8px;font-weight:700;font-size:14px}\n" +
     ".foot-brand a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line-strong)}\n" +
-    "@media (max-width:600px){.bar{padding:10px 12px;gap:8px}.mark-art{display:none}.mark-name{font-size:14px}.mark-logo{width:26px;height:26px}.bar-right{gap:6px}.applink{padding:6px 10px 6px 7px;font-size:12px;gap:5px}.applink-icon{width:16px;height:16px}.lang{padding:6px 9px;font-size:12px}}\n" +
+    ".recap{margin:6px 0 16px;padding:22px;border:1px solid color-mix(in srgb, var(--accent) 36%, var(--line));border-radius:var(--radius);background:linear-gradient(155deg, color-mix(in srgb, var(--accent) 11%, var(--panel)), var(--panel) 72%);box-shadow:var(--shadow)}\n" +
+    ".recap-kicker{margin:0 0 8px;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}\n" +
+    ".recap-title{margin:0;font-size:clamp(25px,6vw,34px);line-height:1.08;letter-spacing:-.02em;font-weight:800;overflow-wrap:anywhere}\n" +
+    ".recap-meta{margin:7px 0 0;color:var(--muted);font-size:14px}\n" +
+    ".recap-list{list-style:none;display:grid;gap:6px;margin:16px 0 0;padding:0}\n" +
+    ".recap-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-size:15px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}\n" +
+    ".recap-list a::after{content:'↗';flex:none;color:var(--muted);font-weight:500}\n" +
+    ".recap-list a:hover{border-color:color-mix(in srgb, var(--accent) 46%, transparent)}\n" +
+    ".recap-list a.is-current{border-color:color-mix(in srgb, var(--accent) 55%, transparent);background:color-mix(in srgb, var(--accent) 13%, var(--panel2))}\n" +
+    ".recap-list.is-rail{display:flex;gap:8px;margin:14px -22px 0;padding:2px 22px 6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}\n" +
+    ".recap-list.is-rail::-webkit-scrollbar{display:none}\n" +
+    ".recap-list.is-rail li{flex:0 0 auto;min-width:0;scroll-snap-align:center}\n" +
+    ".recap-list.is-rail a{justify-content:flex-start;gap:8px;min-width:120px;max-width:210px;min-height:48px;padding:9px 12px;font-size:14px;font-weight:650;text-align:left}\n" +
+    ".recap-list.is-rail a::after{display:none}\n" +
+    ".recap-num{display:grid;flex:0 0 24px;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--accent);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n" +
+    ".recap-list.is-rail a.is-current .recap-num{background:var(--accent);border-color:var(--accent);color:#fff}\n" +
+    ".recap-name{display:block;line-height:1.25;overflow-wrap:anywhere}\n" +
+    ".recap-memo{margin:12px 0 0;color:var(--soft);font-size:14px;line-height:1.45;white-space:pre-line}\n" +
+    ".recap-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}\n" +
+    ".recap-cta{display:inline-block;padding:12px 19px;border-radius:999px;background:var(--text);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}\n" +
+    ".recap-note{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.4}\n" +
+    ".recap-pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:18px 0 4px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow-soft)}\n" +
+    ".recap-step{display:grid;gap:2px;min-width:0;color:var(--text);text-decoration:none}\n" +
+    ".recap-step span{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}\n" +
+    ".recap-step b{font-size:15px;font-weight:700;overflow-wrap:anywhere}\n" +
+    ".recap-step.next{text-align:right}\n" +
+    ".recap-step:hover b{color:var(--accent)}\n" +
+    ".recap-pos{color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}\n" +
+    ".recap-pager-add{grid-column:1/-1;width:100%;padding-top:10px;border-top:1px solid var(--line);color:var(--accent);font-size:13px;font-weight:700;text-align:center;text-decoration:none}\n" +
+    ".recap-pager-add:hover{text-decoration:underline}\n" +
+    "@media (min-width:720px){.recap-list.is-rail{flex-wrap:wrap;overflow:visible;margin:14px 0 0;padding:0}.recap-list.is-rail li{flex:1 1 190px}.recap-list.is-rail a{max-width:none}}\n" +
+    "@media (max-width:600px){.bar{padding:10px 12px;gap:8px}.mark-art{display:none}.mark-name{font-size:14px}.mark-logo{width:26px;height:26px}.bar-right{gap:6px}.applink{padding:6px 10px 6px 7px;font-size:12px;gap:5px}.applink-icon{width:16px;height:16px}.lang{padding:6px 9px;font-size:12px}.recap{padding:18px}.recap-list.is-rail{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}.recap-pager{padding:12px;gap:8px}}\n" +
     "@media (prefers-reduced-motion:reduce){.opt{transition:none}}"
   );
 }
@@ -1440,10 +1543,15 @@ function clientJs(title, options) {
        rather than only repainting: a reader who shares or copies after
        switching must send the URL of the language they are reading. */
     "  var alt=" + JSON.stringify(String(opts.alt || "")) + ";",
+    /* A recap link carries the class in ?r=. Language switches keep it. */
+    "  var rcode=null;",
+    "  try{ rcode=new URLSearchParams(location.search).get('r'); }catch(e){}",
+    "  if(rcode && !/^[A-Za-z0-9_-]+$/.test(rcode)) rcode=null;",
+    "  var keep=rcode?'?r='+rcode:'';",
     "  function current(){ return root.lang==='en'?'en':'es'; }",
     "  var want=null;",
     "  try{ want=new URLSearchParams(location.search).get('lang'); }catch(e){}",
-    "  if((want==='en'||want==='es')&&want!==current()&&alt){ location.replace(alt+location.hash); return; }",
+    "  if((want==='en'||want==='es')&&want!==current()&&alt){ location.replace(alt+keep+location.hash); return; }",
     "  var lang=document.getElementById('lang');",
     "  function paintLang(){",
     "    var es=current()!=='en';",
@@ -1454,8 +1562,8 @@ function clientJs(title, options) {
     "    var a=document.querySelector('[data-app]');",
     "    if(a) a.href=a.getAttribute('data-app')+'&lang='+current()+a.getAttribute('data-app-hash');",
     "  }",
-    "  lang.addEventListener('click',function(){",
-    "    if(alt){ location.href=alt+location.hash; return; }",
+    "  lang.addEventListener('click',function(ev){",
+    "    if(alt){ if(ev&&ev.preventDefault) ev.preventDefault(); location.href=alt+keep+location.hash; return; }",
     "    root.lang=root.lang==='en'?'es':'en'; paintLang(); paintApp();",
     "  });",
     "  paintLang(); paintApp();",
@@ -1482,6 +1590,7 @@ function clientJs(title, options) {
         "  });",
       ]
     : [];
+  const recap = opts.recap ? recapJs(opts.recap) : [];
   const tail = [
     /* The committed clip in the language being read (English voice in the
        English page, Spanish phonetics in the Spanish one); the live synth is
@@ -1531,7 +1640,183 @@ function clientJs(title, options) {
     "  });",
     "})();",
   ];
-  return head.concat(quiz, tail).join("\n");
+  return head.concat(quiz, recap, tail).join("\n");
+}
+
+/* Draw the class recap above the host technique when the URL carries ?r=.
+   The code carries short technique codes; atlas-map.js turns them into names
+   and slugs, so this script needs no data.js and every text goes in through
+   textContent. Older long-form links still decode. */
+function recapJs(opts) {
+  return [
+    "  (function(){",
+    "    if(!rcode || rcode.charAt(0)!=='u') return;",
+    "    var data=null;",
+    "    try{",
+    "      var body=rcode.slice(1).replace(/-/g,'+').replace(/_/g,'/');",
+    "      while(body.length%4) body+='=';",
+    "      var bin=atob(body);",
+    "      var bytes=new Uint8Array(bin.length);",
+    "      for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);",
+    "      var text;",
+    "      if(typeof TextDecoder==='function'){ text=new TextDecoder().decode(bytes); }",
+    "      else { var enc=''; for(var j=0;j<bytes.length;j++) enc+='%'+('00'+bytes[j].toString(16)).slice(-2); text=decodeURIComponent(enc); }",
+    "      data=JSON.parse(text);",
+    "    }catch(e){ return; }",
+    "    if(!data) return;",
+    "    var items=[];",
+    "    var atlasMap=window.ATLAS_SHARE_MAP||{};",
+    /* Current payload: short technique codes; atlas-map.js holds slug + name. */
+    "    if(Array.isArray(data.c)){",
+    "      for(var kc=0;kc<data.c.length && items.length<30;kc++){",
+    "        var entry=atlasMap[String(data.c[kc]||'')];",
+    "        if(!entry) continue;",
+    "        var slugc=String(entry[0]||'');",
+    "        var nmc=String(entry[1]||'').trim().slice(0,90);",
+    "        if(!nmc || !/^[a-z0-9-]+$/.test(slugc)) continue;",
+    "        items.push({name:nmc,slug:slugc});",
+    "      }",
+    "    } else if(Array.isArray(data.techIds) && Array.isArray(data.names)){",
+    "      for(var k=0;k<data.techIds.length && items.length<30;k++){",
+    "        var id=String(data.techIds[k]||'');",
+    "        var dot=id.indexOf('.');",
+    "        var slug=dot>=0?id.slice(dot+1):id;",
+    "        var nm=String(data.names[k]||'').trim().slice(0,90);",
+    "        if(!nm || !/^[a-z0-9-]+$/.test(slug)) continue;",
+    "        items.push({name:nm,slug:slug});",
+    "      }",
+    "    } else if(Array.isArray(data.items)){",
+    "      for(var k2=0;k2<data.items.length && items.length<30;k2++){",
+    "        var it=data.items[k2]||{};",
+    "        var slug2=Array.isArray(it)?String(it[0]||''):String(it.slug||'');",
+    "        var nm2=(Array.isArray(it)?String(it[1]||''):String(it.name||'')).trim().slice(0,90);",
+    "        if(!nm2 || !/^[a-z0-9-]+$/.test(slug2)) continue;",
+    "        items.push({name:nm2,slug:slug2});",
+    "      }",
+    "    }",
+    "    if(!items.length) return;",
+    "    var selfSlug=" + JSON.stringify(String(opts.selfSlug || "")) + ";",
+    "    var currentIndex=-1;",
+    "    for(var c=0;c<items.length;c++){ if(items[c].slug===selfSlug){ currentIndex=c; break; } }",
+    "    var date=/^\\d{4}-\\d{2}-\\d{2}$/.test(String(data.date||''))?String(data.date):'';",
+    "    var title=String(data.title||'').trim().slice(0,80);",
+    "    var teacher=String(data.teacher||'').trim().slice(0,60);",
+    "    var memo=String(data.note||'').trim().slice(0,240);",
+    "    var base=" + JSON.stringify(String(opts.base || "")) + ";",
+    "    var loc=" + JSON.stringify(String(opts.loc || "es")) + ";",
+    "    function fmtDate(iso){",
+    "      var d=new Date(iso+'T12:00:00');",
+    "      if(isNaN(d.getTime())) return iso;",
+    "      try{ return new Intl.DateTimeFormat(loc==='en'?'en-GB':'es-ES',{weekday:'short',day:'numeric',month:'short'}).format(d); }catch(e){ return iso; }",
+    "    }",
+    "    function countText(n){ return " + JSON.stringify(String(opts.count || "{n}")) + ".replace('{n}',String(n)); }",
+    "    var main=document.querySelector('main');",
+    "    if(!main) return;",
+    "    var sec=document.createElement('section');",
+    "    sec.className='recap';",
+    "    sec.setAttribute('aria-labelledby','recap-title');",
+    "    var kicker=document.createElement('p');",
+    "    kicker.className='recap-kicker';",
+    "    kicker.textContent=" + JSON.stringify(String(opts.kicker || "")) + ";",
+    "    sec.appendChild(kicker);",
+    "    var h=document.createElement('h2');",
+    "    h.className='recap-title';",
+    "    h.id='recap-title';",
+    "    h.textContent=title || (date ? fmtDate(date) : countText(items.length));",
+    "    sec.appendChild(h);",
+    "    var metaParts=[];",
+    "    if(title && date) metaParts.push(fmtDate(date));",
+    "    if(teacher) metaParts.push(teacher);",
+    "    metaParts.push(countText(items.length));",
+    "    var meta=document.createElement('p');",
+    "    meta.className='recap-meta';",
+    "    meta.textContent=metaParts.join(' · ');",
+    "    sec.appendChild(meta);",
+    "    var useRail=items.length>4;",
+    "    var list=document.createElement('ol');",
+    "    list.className='recap-list'+(useRail?' is-rail':'');",
+    "    for(var m=0;m<items.length;m++){",
+    "      var li=document.createElement('li');",
+    "      var a=document.createElement('a');",
+    "      a.href=base+'t/'+items[m].slug+'/'+(loc==='en'?'en/':'')+'?r='+encodeURIComponent(rcode);",
+    "      if(m===currentIndex){ a.className='is-current'; a.setAttribute('aria-current','page'); }",
+    "      if(useRail){",
+    "        var num=document.createElement('span');",
+    "        num.className='recap-num';",
+    "        num.textContent=String(m+1);",
+    "        a.appendChild(num);",
+    "        var nm3=document.createElement('b');",
+    "        nm3.className='recap-name';",
+    "        nm3.textContent=items[m].name;",
+    "        a.appendChild(nm3);",
+    "      } else {",
+    "        a.textContent=items[m].name;",
+    "      }",
+    "      li.appendChild(a);",
+    "      list.appendChild(li);",
+    "    }",
+    "    sec.appendChild(list);",
+    "    if(memo){ var memoP=document.createElement('p'); memoP.className='recap-memo'; memoP.textContent=memo; sec.appendChild(memoP); }",
+    "    var actions=document.createElement('div');",
+    "    actions.className='recap-actions';",
+    "    var cta=document.createElement('a');",
+    "    cta.className='recap-cta';",
+    "    cta.href=base+'?from=recap&lang='+loc+'&l='+encodeURIComponent(rcode);",
+    "    cta.textContent=" + JSON.stringify(String(opts.cta || "")) + ";",
+    "    actions.appendChild(cta);",
+    "    sec.appendChild(actions);",
+    "    var noteP=document.createElement('p');",
+    "    noteP.className='recap-note';",
+    "    noteP.textContent=" + JSON.stringify(String(opts.note || "")) + ";",
+    "    sec.appendChild(noteP);",
+    "    main.insertBefore(sec,main.firstChild);",
+    /* Keep the current chip in view in the horizontal rail without scrolling
+       the page itself. */
+    "    if(useRail){",
+    "      var cur=list.querySelector('a.is-current');",
+    "      if(cur && list.scrollWidth>list.clientWidth){",
+    "        var rr=list.getBoundingClientRect();",
+    "        var cr=cur.getBoundingClientRect();",
+    "        list.scrollLeft += (cr.left-rr.left)-(rr.width-cr.width)/2;",
+    "      }",
+    "    }",
+    /* The class travels with the session: previous/next and the list links all
+       keep ?r= so the reader can move through the class and add it at any point. */
+    "    if(items.length>1 && currentIndex>=0){",
+    "      function stepLink(item,dir){",
+    "        var link=document.createElement('a');",
+    "        link.className='recap-step '+dir;",
+    "        link.href=base+'t/'+item.slug+'/'+(loc==='en'?'en/':'')+'?r='+encodeURIComponent(rcode);",
+    "        var label=document.createElement('span');",
+    "        label.textContent=dir==='prev'?'← '+dirLabel('prev'):dirLabel('next')+' →';",
+    "        var name=document.createElement('b');",
+    "        name.textContent=item.name;",
+    "        link.appendChild(label);",
+    "        link.appendChild(name);",
+    "        return link;",
+    "      }",
+    "      function dirLabel(dir){",
+    "        return dir==='prev'?" + JSON.stringify(String(opts.prev || "")) + ":" + JSON.stringify(String(opts.next || "")) + ";",
+    "      }",
+    "      var pager=document.createElement('nav');",
+    "      pager.className='recap-pager';",
+    "      pager.setAttribute('aria-label'," + JSON.stringify(String(opts.nav || "")) + ");",
+    "      if(currentIndex>0){ pager.appendChild(stepLink(items[currentIndex-1],'prev')); } else { pager.appendChild(document.createElement('span')); }",
+    "      var pos=document.createElement('span');",
+    "      pos.className='recap-pos';",
+    "      pos.textContent=" + JSON.stringify(String(opts.pos || "{i}/{n}")) + ".replace('{i}',String(currentIndex+1)).replace('{n}',String(items.length));",
+    "      pager.appendChild(pos);",
+    "      if(currentIndex<items.length-1){ pager.appendChild(stepLink(items[currentIndex+1],'next')); } else { pager.appendChild(document.createElement('span')); }",
+    "      var pagerAdd=document.createElement('a');",
+    "      pagerAdd.className='recap-pager-add';",
+    "      pagerAdd.href=base+'?from=recap&lang='+loc+'&l='+encodeURIComponent(rcode);",
+    "      pagerAdd.textContent=" + JSON.stringify(String(opts.cta || "")) + ";",
+    "      pager.appendChild(pagerAdd);",
+    "      var band=main.querySelector('.band');",
+    "      if(band){ main.insertBefore(pager,band); } else { main.appendChild(pager); }",
+    "    }",
+    "  })();",
+  ];
 }
 
 /* --------------------------------------------------------------- helpers */

@@ -9,7 +9,7 @@
          lands here as a 404. Send it back to the app, carrying the view in the
          hash; the app then restores the clean path. */
       (function () {
-        var views = ["learn", "browse", "flashcards", "glossary", "speed"];
+        var views = ["today", "learn", "browse", "flashcards", "glossary", "speed"];
         var seg = location.pathname.replace(/\/+$/, "").split("/").pop() || "";
         if (seg === "teach") {
           location.replace("./index.html?teach=1");

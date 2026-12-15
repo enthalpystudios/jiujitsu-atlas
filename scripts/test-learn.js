@@ -420,6 +420,13 @@ group("Lessons and focus", () => {
   ok("a lesson keeps only official techniques", lesson && lesson.techIds.length === 2, lesson ? String(lesson.techIds.length) : "null");
   ok("a lesson records its title and date", lesson && lesson.title === "Tuesday" && lesson.date === "2026-01-01");
   ok("an empty lesson is rejected", Core.normalizeLesson({ techIds: [] }, Core.PACK) === null);
+  const seventeen = Core.PACK.techniques.map((tech) => tech.id).slice(0, 17);
+  const capped = Core.normalizeLesson({ techIds: seventeen, date: "2026-01-01" }, Core.PACK);
+  ok("a lesson holds at most 16 techniques", capped && capped.techIds.length === 16, capped ? String(capped.techIds.length) : "null");
+  const techCode = Core.techCode("nage.o-soto-gari");
+  ok("a technique code is compact and stable", /^[0-9a-z]{5}$/.test(techCode) && techCode === Core.techCode("nage.o-soto-gari"), techCode);
+  const coded = Core.normalizeLesson({ c: [techCode, "notacode"], date: "2026-01-01" }, Core.PACK);
+  ok("a coded lesson resolves back to its technique ids", Boolean(coded && coded.techIds.length === 1 && coded.techIds[0] === "nage.o-soto-gari"), JSON.stringify(coded && coded.techIds));
 
   const store = Core.createStore(Core.PACK.id);
   const saved = Core.addLesson(store, lesson);
@@ -465,6 +472,7 @@ group("Lessons and focus", () => {
   ok("a five-minute lesson takes one technique", five.focus && five.focus.ids.length === 1, five.focus ? String(five.focus.ids.length) : "null");
 
   ok("a lesson link is recognised", Core.lessonCodeFromInput("https://x/y?l=abc_-123") === "abc_-123");
+  ok("a recap link is recognised", Core.lessonCodeFromInput("https://x/t/o-soto-gari/?r=uabc_-123") === "uabc_-123");
   ok("a bare code passes through", Core.lessonCodeFromInput("abc_-123") === "abc_-123");
 });
 

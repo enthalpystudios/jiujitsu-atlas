@@ -74,7 +74,11 @@
       </button>
 
       <nav class="tabs" role="tablist" aria-label="Secciones" data-i18n-aria="sections">
-        <button class="tab active" role="tab" aria-selected="true" data-view="learn">
+        <button class="tab active" role="tab" aria-selected="true" data-view="today">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="m8 12.2 2.6 2.6 5.4-5.6"></path></svg>
+          <span class="tab-label" data-i18n="tab.today">Hoy</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-view="learn">
           <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"></circle></svg>
           <span class="tab-label" data-i18n="tab.learn">Aprender</span>
         </button>
@@ -93,10 +97,6 @@
         <button class="tab" role="tab" aria-selected="false" data-view="glossary">
           <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5Z"></path><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5Z"></path></svg>
           <span class="tab-label" data-i18n="tab.glossary">Glosario</span>
-        </button>
-        <button class="tab" role="tab" aria-selected="false" data-view="teach">
-          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="2.4"></circle><path d="M4 20v-1.8A4.2 4.2 0 0 1 8.2 14h1.6A4.2 4.2 0 0 1 14 18.2V20"></path><path d="M16 4.5a2.4 2.4 0 0 1 0 5M17.5 14.2A4.2 4.2 0 0 1 20 18.2V20"></path></svg>
-          <span class="tab-label" data-i18n="teach.nav">Clase</span>
         </button>
       </nav>
       <div class="header-controls">
@@ -149,8 +149,13 @@
     <div class="guide-return-banner" id="guide-return-banner" hidden>
       <a href="./guide.html">← <span data-i18n="guide.backToGuide">Back to the guide</span></a>
     </div>
-    <!-- TODAY / LEARN -->
-    <section id="view-learn" class="view active" role="tabpanel" aria-label="Aprender" data-i18n-aria="tab.learn">
+    <!-- TODAY -->
+    <section id="view-today" class="view active" role="tabpanel" aria-label="Hoy" data-i18n-aria="tab.today">
+      <div id="today-dash"></div>
+    </section>
+
+    <!-- LEARN -->
+    <section id="view-learn" class="view" role="tabpanel" aria-label="Aprender" data-i18n-aria="tab.learn" hidden>
       <div class="today-head">
         <p class="eyebrow" id="learn-date">—</p>
         <h2 data-i18n="learnView.title">Aprender</h2>
@@ -544,7 +549,7 @@
           <span data-i18n="learn.audio">Pronunciar en voz alta</span>
         </label>
         <p class="sheet-label" data-i18n="teach.settingsLabel">Teaching</p>
-        <button type="button" class="ghost sheet-reset" data-learn-teach-page data-i18n="teach.open">Share a class</button>
+        <button type="button" class="ghost sheet-reset" data-learn-teach data-i18n="teach.open">Share a class</button>
         <a class="ghost sheet-reset" href="./guide.html" data-i18n="guide.readBook">Read the book first</a>
         <p class="learn-setting-note" data-i18n="teach.students">Los alumnos también pueden compartir una clase que recuerden.</p>
         <p class="learn-setting-label" data-i18n="learn.dataLabel">Mis datos</p>

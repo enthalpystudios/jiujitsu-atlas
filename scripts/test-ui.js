@@ -117,7 +117,7 @@ function startServer() {
   /* In production the service worker serves the shell at the path routes
      (/learn, /teach). The test server mirrors that so a direct navigation to
      /teach exercises the same URL the app rewrites to. */
-  const APP_ROUTES = new Set(["/learn", "/teach"]);
+  const APP_ROUTES = new Set(["/today", "/learn", "/teach"]);
   const server = http.createServer((req, res) => {
     let pathname;
     try {
@@ -855,6 +855,468 @@ async function run() {
       ok("Settings → reset clears the in-memory known mark", reset.known === false && reset.markHidden === true);
       await page.key("Escape", "Escape", 27);
 
+      /* 6b. Today: the landing view, saving a class, and its recap link. */
+      group("Today");
+      const todayLearnKey = "jj_atlas_learn_v1";
+      const todayOriginal = await page.evalPage(`localStorage.getItem(${JSON.stringify(todayLearnKey)})`);
+      await page.setViewport(320, 844);
+      await ws.cmd("Page.navigate", { url: base + "/" });
+      await page.waitFor("!!window.ATLAS_APP && !!window.ATLAS_LEARN && !!document.querySelector('#today-dash .today-pane')", 10000, "Today view renders");
+      const todayBoot = await page.evalPage(`(() => ({
+        path: location.pathname,
+        views: Array.from(document.querySelectorAll(".tab")).map((tab) => tab.getAttribute("data-view")),
+        active: document.querySelector(".tab.active")?.getAttribute("data-view") || "",
+        visible: !document.querySelector("#view-today").hidden && document.querySelector("#view-learn").hidden,
+        title: document.querySelector("#today-dash h2")?.innerText || "",
+        rows: document.querySelectorAll(".today-row").length,
+        saveDisabled: document.querySelector("[data-today-save]")?.disabled === true
+      }))()`);
+      ok("the landing view is Today", /\/today$/.test(todayBoot.path) && todayBoot.active === "today" && todayBoot.visible, JSON.stringify(todayBoot));
+      ok("the six tabs lead with Today and Learn second", todayBoot.views.join(",") === "today,learn,browse,flashcards,speed,glossary", todayBoot.views.join(","));
+      ok("Today shows the picker and a disabled save", /Hoy/.test(todayBoot.title) && todayBoot.rows > 0 && todayBoot.saveDisabled, JSON.stringify(todayBoot));
+
+      async function measureToday(width) {
+        await page.setViewport(width, 900);
+        return page.evalPage(`(() => {
+          const doc = document.documentElement;
+          return { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, inner: window.innerWidth };
+        })()`);
+      }
+      const today320 = await measureToday(320);
+      ok("Today has no horizontal overflow at 320 px", today320.scrollWidth === today320.clientWidth, today320.scrollWidth + " vs " + today320.clientWidth);
+      const today1440 = await measureToday(1440);
+      ok("Today has no horizontal overflow at 1440 px", today1440.scrollWidth === today1440.clientWidth, today1440.scrollWidth + " vs " + today1440.clientWidth);
+      await page.click("#lang-toggle [data-lang='en']");
+      await page.waitFor("document.documentElement.lang === 'en' && /Today/.test(document.querySelector('#today-dash h2').innerText)", 3000, "Today speaks English");
+      const todayEn = await page.evalPage(`(() => ({
+        title: document.querySelector('#today-dash h2')?.innerText || "",
+        pick: document.querySelector('#today-pick-title')?.innerText || "",
+        placeholder: document.querySelector('#today-search')?.getAttribute('placeholder') || ''
+      }))()`);
+      ok("Today follows the language switch", /Today/.test(todayEn.title) && /drill today/i.test(todayEn.pick) && /technique/i.test(todayEn.placeholder), JSON.stringify(todayEn));
+      await page.click("#lang-toggle [data-lang='es']");
+      await page.waitFor("document.documentElement.lang === 'es' && /Hoy/.test(document.querySelector('#today-dash h2').innerText)", 3000, "Today back in Spanish");
+      await page.setViewport(320, 844);
+
+      const todayShareStub = await page.evalPage(`(() => {
+        window.__todayShared = null;
+        try {
+          Object.defineProperty(navigator, "share", {
+            configurable: true,
+            value: (data) => {
+              window.__todayShared = data;
+              return Promise.resolve();
+            }
+          });
+          return typeof navigator.share === "function";
+        } catch (_) {
+          return false;
+        }
+      })()`);
+      async function todaySearch(value) {
+        await page.evalPage(`(() => {
+          const input = document.querySelector("#today-search");
+          input.value = ${JSON.stringify(value)};
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          return true;
+        })()`);
+        await sleep(150);
+      }
+      await todaySearch("o-soto-gari");
+      await page.waitFor("!!document.querySelector('[data-today-pick=\"nage.o-soto-gari\"]')", 3000, "search finds O Soto Gari");
+      const todaySearchState = await page.evalPage(`(() => ({
+        label: document.querySelector("#today-list-label")?.innerText || "",
+        rows: document.querySelectorAll(".today-row").length,
+        first: document.querySelector(".today-row-text b")?.innerText || ""
+      }))()`);
+      ok("Today search finds a technique across the atlas", todaySearchState.rows >= 1 && /O Soto Gari/.test(todaySearchState.first), JSON.stringify(todaySearchState));
+      await page.click("[data-today-pick='nage.o-soto-gari']");
+      await todaySearch("kesa");
+      await page.waitFor("!!document.querySelector('[data-today-pick=\"osae.kesa-gatame\"]')", 3000, "search finds Kesa Gatame");
+      await page.click("[data-today-pick='osae.kesa-gatame']");
+      const todayPicked = await page.evalPage(`(() => ({
+        chips: Array.from(document.querySelectorAll(".today-chip")).map((chip) => chip.innerText.replace("×", "").trim()),
+        count: document.querySelector("#today-count")?.innerText || "",
+        disabled: document.querySelector("[data-today-save]")?.disabled === true
+      }))()`);
+      ok("picking techniques fills the chips and enables save", todayPicked.chips.length === 2 && !todayPicked.disabled && /2 seleccionadas/.test(todayPicked.count), JSON.stringify(todayPicked));
+
+      await page.click("[data-today-save]");
+      await page.waitFor("!!document.querySelector('.today-pane-saved')", 3000, "saved receipt renders");
+      await page.click(".today-pane-saved [data-today-share]");
+      await page.waitFor("Boolean(window.__todayShared && window.__todayShared.url)", 3000, "saved receipt shares the recap");
+      const todaySaved = await page.evalPage(`(() => {
+        const store = window.ATLAS_LEARN.getStore();
+        const lessons = Object.keys(store.lessons || {}).map((id) => store.lessons[id]);
+        const lesson = lessons.find((item) => item.origin === "self") || null;
+        return {
+          lesson: lesson ? { title: lesson.title, date: lesson.date, origin: lesson.origin, techIds: lesson.techIds, teacher: lesson.teacher, id: lesson.id } : null,
+          selected: Boolean(lesson && store.settings.lessonSource === "shared" && (store.settings.lessonIds || []).indexOf(lesson.id) >= 0),
+          shared: window.__todayShared ? { title: window.__todayShared.title, text: window.__todayShared.text, url: window.__todayShared.url } : null,
+          receipt: document.querySelector(".today-pane-saved .today-saved-title")?.innerText || "",
+          history: document.querySelectorAll(".today-history .today-lesson").length,
+          savedButton: document.querySelector(".today-pane-saved [data-today-share]")?.innerText || "",
+          studyButton: document.querySelector(".today-pane-saved [data-today-study]")?.innerText || ""
+        };
+      })()`);
+      const todayISO = new Date();
+      const todayDate = todayISO.getFullYear() + "-" + String(todayISO.getMonth() + 1).padStart(2, "0") + "-" + String(todayISO.getDate()).padStart(2, "0");
+      ok(
+        "saving a class stores it on this device with today's date",
+        Boolean(todaySaved.lesson && todaySaved.lesson.origin === "self" && todaySaved.lesson.date === todayDate && todaySaved.lesson.techIds.join(",") === "nage.o-soto-gari,osae.kesa-gatame"),
+        JSON.stringify(todaySaved.lesson)
+      );
+      ok("saving selects the class for Learn", todaySaved.selected, JSON.stringify(todaySaved.selected));
+      ok("the saved receipt offers Share recap and Review", /Compartir resumen/.test(todaySaved.savedButton) && /Repasar/.test(todaySaved.studyButton), JSON.stringify({ share: todaySaved.savedButton, study: todaySaved.studyButton }));
+      ok("the saved class joins the Recent classes list", todaySaved.history >= 1 && Boolean(todaySaved.receipt), JSON.stringify({ history: todaySaved.history, receipt: todaySaved.receipt }));
+      ok(
+        "the recap link points at the first technique's static page",
+        Boolean(todaySaved.shared && /\/t\/o-soto-gari\/\?r=u[A-Za-z0-9_-]+$/.test(todaySaved.shared.url)),
+        todaySaved.shared && todaySaved.shared.url
+      );
+      ok(
+        "the recap link stays short enough for chat apps",
+        Boolean(todaySaved.shared && todaySaved.shared.url.length < 400),
+        todaySaved.shared ? String(todaySaved.shared.url.length) : "missing"
+      );
+      ok(
+        "the recap message carries the class and its technique names",
+        Boolean(todaySaved.shared && /2 técnicas/.test(todaySaved.shared.text) && /O Soto Gari/.test(todaySaved.shared.text) && /Kesa Gatame/.test(todaySaved.shared.text)),
+        todaySaved.shared && todaySaved.shared.text
+      );
+      const todaySavedFit = await page.evalPage(`(() => {
+        const doc = document.documentElement;
+        const inner = window.innerWidth;
+        const pane = document.querySelector('.today-pane-saved')?.getBoundingClientRect();
+        const rows = Array.from(document.querySelectorAll('.today-history .today-lesson')).map((row) => {
+          const rect = row.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width };
+        });
+        return {
+          scrollWidth: doc.scrollWidth,
+          clientWidth: doc.clientWidth,
+          inner,
+          pane: pane ? { left: pane.left, right: pane.right, width: pane.width } : null,
+          rows
+        };
+      })()`);
+      ok(
+        "Today saved state and class history fit at 320 px",
+        todaySavedFit.scrollWidth === todaySavedFit.clientWidth && todaySavedFit.pane && todaySavedFit.pane.left >= -1 && todaySavedFit.pane.right <= todaySavedFit.inner + 1 && todaySavedFit.rows.length >= 1 && todaySavedFit.rows.every((row) => row.width > 0 && row.left >= -1 && row.right <= todaySavedFit.inner + 1),
+        JSON.stringify(todaySavedFit)
+      );
+
+      await page.click(".today-pane-saved [data-today-study]");
+      await page.waitFor("!document.querySelector('#sheet-class-study').hidden", 3000, "study sheet opens from Today");
+      const todayStudy = await page.evalPage(`(() => ({
+        rows: document.querySelectorAll("#class-study-body .class-study-row").length,
+        progress: document.querySelector("#class-study-body .learn-class-study-progress")?.innerText || ""
+      }))()`);
+      ok("Review from Today opens its class study list", todayStudy.rows === 2 && /de 2/.test(todayStudy.progress), JSON.stringify(todayStudy));
+      await page.evalPage("document.querySelector('#sheet-class-study [data-sheet-close]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-class-study').hidden", 3000, "study sheet closes");
+      await page.click(".today-pane-saved [data-today-more]");
+      await page.waitFor("!!document.querySelector('.today-pane:not(.today-pane-saved)') && document.querySelectorAll('.today-chip').length === 2", 3000, "Add techniques returns to the picker with picks");
+      ok("Add techniques returns to the picker with the class selected", true, "");
+
+      await page.evalPage(`(() => {
+        const original = ${JSON.stringify(todayOriginal)};
+        if (original === null) localStorage.removeItem(${JSON.stringify(todayLearnKey)});
+        else localStorage.setItem(${JSON.stringify(todayLearnKey)}, original);
+        return true;
+      })()`);
+
+      /* A class with more than four techniques keeps the receipt compact. */
+      await ws.cmd("Page.navigate", { url: base + "/today?big=1" });
+      await page.waitFor("!!window.ATLAS_LEARN && !!document.querySelector('#today-dash .today-pane')", 10000, "Today reloads for a large class");
+      await page.evalPage(`(() => {
+        try {
+          Object.defineProperty(navigator, "share", { configurable: true, value: () => Promise.resolve() });
+        } catch (_) {}
+        return true;
+      })()`);
+      await page.evalPage("Array.from(document.querySelectorAll('.today-row')).slice(0, 5).forEach((row) => row.click()); true");
+      await page.waitFor("document.querySelectorAll('.today-chip').length === 5", 3000, "five techniques selected");
+      await page.click("[data-today-save]");
+      await page.waitFor("!!document.querySelector('.today-pane-saved')", 3000, "large-class receipt renders");
+      const bigReceipt = await page.evalPage(`(() => {
+        const pane = document.querySelector('.today-pane-saved');
+        const details = pane.querySelector('details.today-saved-details');
+        const actions = pane.querySelector('.today-saved-actions');
+        const meta = pane.querySelector('.today-saved-meta');
+        const detailsRect = details ? details.getBoundingClientRect() : null;
+        const actionsRect = actions ? actions.getBoundingClientRect() : null;
+        return {
+          count: pane.querySelectorAll('.today-saved-list li').length,
+          hasDetails: Boolean(details),
+          open: details ? details.open : null,
+          summary: details ? details.querySelector('summary')?.textContent || '' : '',
+          actionsBeforeDetails: Boolean(details && actions && (actions.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          actionsTop: actionsRect ? actionsRect.top : 0,
+          viewport: window.innerHeight,
+          detailsHeight: detailsRect ? detailsRect.height : 0,
+          meta: meta?.textContent || ''
+        };
+      })()`);
+      ok(
+        "a large class receipt keeps actions first and folds the technique list",
+        bigReceipt.count === 5 && bigReceipt.hasDetails && bigReceipt.open === false && /Ver las 5 técnicas/.test(bigReceipt.summary) && bigReceipt.actionsBeforeDetails && bigReceipt.actionsTop < bigReceipt.viewport,
+        JSON.stringify(bigReceipt)
+      );
+      const bigOpened = await page.evalPage(`(() => {
+        const details = document.querySelector('.today-saved-details');
+        details.open = true;
+        return details.querySelectorAll('.today-saved-list li').length;
+      })()`);
+      ok("the folded receipt list opens on demand", bigOpened === 5, String(bigOpened));
+      await page.evalPage(`(() => {
+        const original = ${JSON.stringify(todayOriginal)};
+        if (original === null) localStorage.removeItem(${JSON.stringify(todayLearnKey)});
+        else localStorage.setItem(${JSON.stringify(todayLearnKey)}, original);
+        return true;
+      })()`);
+
+      /* Recap page: a static technique page with ?r= draws the class band. */
+      group("Recap page");
+      const todayRecapUrl = todaySaved.shared ? todaySaved.shared.url : "";
+      const todayRecapCode = (/[?&]r=([A-Za-z0-9_-]+)/.exec(todayRecapUrl) || [])[1] || "";
+      ok("the share sheet was stubbed for the recap flow", todayShareStub && Boolean(todayRecapCode), JSON.stringify({ stub: todayShareStub, url: todayRecapUrl }));
+      const recapStatic = await httpGet(port, "/t/o-soto-gari/?r=" + todayRecapCode);
+      ok(
+        "a recap URL serves the static technique page with its own preview",
+        recapStatic.status === 200 && /property="og:title" content="O Soto Gari — Gran siega exterior"/.test(recapStatic.body),
+        "HTTP " + recapStatic.status
+      );
+      await ws.cmd("Page.navigate", { url: todayRecapUrl });
+      await page.waitFor("!!document.querySelector('.recap')", 10000, "recap band renders");
+      const recapBand = await page.evalPage(`(() => {
+        const band = document.querySelector('.recap');
+        const links = Array.from(band.querySelectorAll('.recap-list a')).map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href') }));
+        const cta = band.querySelector('.recap-cta');
+        return {
+          kicker: band.querySelector('.recap-kicker')?.textContent || '',
+          title: band.querySelector('.recap-title')?.textContent || '',
+          meta: band.querySelector('.recap-meta')?.textContent || '',
+          list: links,
+          ctaText: cta?.textContent || '',
+          ctaHref: cta?.href || '',
+          hero: document.querySelector('.hero h1')?.textContent || '',
+          first: band === document.querySelector('main').firstElementChild
+        };
+      })()`);
+      ok("the recap band sits above the host technique", recapBand.first && /O Soto Gari/.test(recapBand.hero), JSON.stringify({ first: recapBand.first, hero: recapBand.hero }));
+      ok(
+        "the recap names the class and lists its techniques",
+        /Resumen de clase/.test(recapBand.kicker) && /2 técnicas/.test(recapBand.meta) && recapBand.list.length === 2 && /O Soto Gari/.test(recapBand.list[0].text) && /Kesa Gatame/.test(recapBand.list[1].text),
+        JSON.stringify(recapBand)
+      );
+      ok(
+        "the recap rows link to each technique page and keep the session",
+        /(^|\/)t\/o-soto-gari\/\?r=u[A-Za-z0-9_-]+$/.test(recapBand.list[0].href) && /(^|\/)t\/kesa-gatame\/\?r=u[A-Za-z0-9_-]+$/.test(recapBand.list[1].href),
+        JSON.stringify(recapBand.list)
+      );
+      ok(
+        "the recap offers to add the class to the app",
+        /Añadir esta clase/.test(recapBand.ctaText) && /[?&]l=u/.test(recapBand.ctaHref),
+        recapBand.ctaHref.slice(0, 140)
+      );
+      const recapPagerStart = await page.evalPage(`(() => {
+        const pager = document.querySelector('.recap-pager');
+        return {
+          exists: Boolean(pager),
+          next: pager?.querySelector('.recap-step.next')?.getAttribute('href') || '',
+          prev: Boolean(pager?.querySelector('.recap-step.prev')),
+          pos: pager?.querySelector('.recap-pos')?.textContent || ''
+        };
+      })()`);
+      ok(
+        "the recap has a next link to continue through the class",
+        recapPagerStart.exists && /\/t\/kesa-gatame\/\?r=u/.test(recapPagerStart.next) && !recapPagerStart.prev && recapPagerStart.pos === "1 de 2",
+        JSON.stringify(recapPagerStart)
+      );
+      await page.click(".recap-list li:nth-child(2) a");
+      await page.waitFor("location.pathname.indexOf('/t/kesa-gatame/') >= 0 && !!document.querySelector('.recap')", 10000, "class list opens Kesa Gatame with the recap");
+      const recapSecond = await page.evalPage(`(() => ({
+        path: location.pathname + location.search,
+        hero: document.querySelector('.hero h1')?.textContent || '',
+        current: document.querySelector('.recap-list a[aria-current="page"]')?.textContent.trim() || '',
+        prev: document.querySelector('.recap-pager .recap-step.prev')?.getAttribute('href') || '',
+        hasNext: Boolean(document.querySelector('.recap-pager .recap-step.next')),
+        pos: document.querySelector('.recap-pager .recap-pos')?.textContent || ''
+      }))()`);
+      ok(
+        "choosing a technique keeps the class session",
+        /\/t\/kesa-gatame\/\?r=u/.test(recapSecond.path) && /Kesa Gatame/.test(recapSecond.hero) && /Kesa Gatame/.test(recapSecond.current) && /\/t\/o-soto-gari\/\?r=u/.test(recapSecond.prev) && !recapSecond.hasNext && recapSecond.pos === "2 de 2",
+        JSON.stringify(recapSecond)
+      );
+      await page.click(".recap-pager .recap-step.prev");
+      await page.waitFor("location.pathname.indexOf('/t/o-soto-gari/') >= 0 && !!document.querySelector('.recap')", 10000, "Previous returns to O Soto Gari with the recap");
+      const recapBack = await page.evalPage("location.pathname + location.search");
+      ok("Previous moves within the class without losing the recap", /\/t\/o-soto-gari\/\?r=u/.test(recapBack), recapBack);
+
+      await page.click("#lang");
+      await page.waitFor("location.pathname.indexOf('/en/') >= 0 && !!document.querySelector('.recap')", 10000, "recap follows the language switch");
+      const recapEn = await page.evalPage(`(() => ({
+        path: location.pathname + location.search,
+        kicker: document.querySelector('.recap-kicker')?.textContent || '',
+        cta: document.querySelector('.recap-cta')?.textContent || '',
+        items: document.querySelectorAll('.recap-list li').length,
+        next: document.querySelector('.recap-pager .recap-step.next')?.textContent || ''
+      }))()`);
+      ok(
+        "the language switch keeps the recap on the English page",
+        /\/t\/o-soto-gari\/en\/\?r=/.test(recapEn.path) && recapEn.kicker === "Class recap" && recapEn.items === 2 && /Add this class/.test(recapEn.cta) && /Next/.test(recapEn.next),
+        JSON.stringify(recapEn)
+      );
+      const recapImportHref = await page.evalPage("document.querySelector('.recap-cta').href");
+      await ws.cmd("Page.navigate", { url: recapImportHref });
+      await page.waitFor("!document.querySelector('#sheet-class-study').hidden", 10000, "recap CTA adds the class and opens its study list");
+      const recapImport = await page.evalPage(`(() => {
+        const store = window.ATLAS_LEARN.getStore();
+        const saved = Object.keys(store.lessons || {}).map((id) => store.lessons[id]).find((item) => (item.techIds || []).length === 2) || null;
+        return {
+          lang: document.documentElement.lang,
+          view: window.ATLAS_APP.getView(),
+          previewOpen: !document.querySelector('#sheet-lesson-import').hidden,
+          rows: document.querySelectorAll('#class-study-body .class-study-row').length,
+          saved: saved ? { techIds: saved.techIds, selected: store.settings.lessonSource === 'shared' && (store.settings.lessonIds || []).indexOf(saved.id) >= 0 } : null
+        };
+      })()`);
+      ok(
+        "the recap CTA adds the class in one tap without a preview sheet",
+        recapImport.lang === "en" && recapImport.view === "learn" && !recapImport.previewOpen && recapImport.rows === 2 && Boolean(recapImport.saved && recapImport.saved.selected && recapImport.saved.techIds.indexOf("nage.o-soto-gari") >= 0 && recapImport.saved.techIds.indexOf("osae.kesa-gatame") >= 0),
+        JSON.stringify(recapImport)
+      );
+      await page.evalPage("document.querySelector('#sheet-class-study [data-sheet-close]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-class-study').hidden", 3000, "recap study sheet closes");
+      const sharedGap = await page.evalPage(`(() => {
+        const hero = document.querySelector('#view-learn .learn-hero');
+        const guide = document.querySelector('#view-learn .learn-guide-banner');
+        if (!hero || !guide) return { found: false };
+        const a = hero.getBoundingClientRect();
+        const b = guide.getBoundingClientRect();
+        return { found: true, order: a.bottom <= b.top, gap: Math.round(b.top - a.bottom) };
+      })()`);
+      ok(
+        "the Learn hero and guide banner have a gap when a class is selected",
+        sharedGap.found && sharedGap.order && sharedGap.gap >= 10,
+        JSON.stringify(sharedGap)
+      );
+      await page.evalPage(`(() => {
+        const original = ${JSON.stringify(todayOriginal)};
+        if (original === null) localStorage.removeItem(${JSON.stringify(todayLearnKey)});
+        else localStorage.setItem(${JSON.stringify(todayLearnKey)}, original);
+        return true;
+      })()`);
+      await ws.cmd("Page.navigate", { url: base + "/t/o-soto-gari/?r=uAAAA" });
+      await page.waitFor("!!document.querySelector('.hero h1')", 10000, "host page loads with a bad recap code");
+      const badRecap = await page.evalPage(`(() => ({ band: Boolean(document.querySelector('.recap')), hero: document.querySelector('.hero h1')?.textContent || '' }))()`);
+      ok("a broken recap code falls back to the normal technique page", !badRecap.band && /O Soto Gari/.test(badRecap.hero), JSON.stringify(badRecap));
+      await ws.cmd("Page.navigate", { url: base + "/learn" });
+      await page.waitFor("!!window.ATLAS_LEARN", 10000, "app ready for a titled recap");
+      const titledCode = await page.evalPage(`ATLAS_LEARN.encodeLesson({
+        title: "3C",
+        date: "2026-12-15",
+        teacher: "Dojo Atlas",
+        techIds: ["kihon.ritsu-rei", "nage.o-soto-gari", "osae.kesa-gatame"],
+        note: "Entrada y salida."
+      })`);
+      await ws.cmd("Page.navigate", { url: base + "/t/ritsu-rei/?r=" + titledCode });
+      await page.waitFor("!!document.querySelector('.recap')", 10000, "titled recap band renders");
+      const titledBand = await page.evalPage(`(() => {
+        const band = document.querySelector('.recap');
+        return {
+          title: band.querySelector('.recap-title')?.textContent || '',
+          meta: band.querySelector('.recap-meta')?.textContent || '',
+          memo: band.querySelector('.recap-memo')?.textContent || '',
+          items: band.querySelectorAll('.recap-list li').length
+        };
+      })()`);
+      ok(
+        "a titled class recap shows its name, date, teacher and note",
+        titledBand.title === "3C" && /15/.test(titledBand.meta) && /Dojo Atlas/.test(titledBand.meta) && /3 técnicas/.test(titledBand.meta) && /Entrada y salida\./.test(titledBand.memo) && titledBand.items === 3,
+        JSON.stringify(titledBand)
+      );
+
+      await ws.cmd("Page.navigate", { url: base + "/learn" });
+      await page.waitFor("!!window.ATLAS_LEARN", 10000, "app ready for a large class recap");
+      const manyCode = await page.evalPage(`ATLAS_LEARN.encodeLesson({
+        title: "6C",
+        date: "2026-12-15",
+        teacher: "Dojo Atlas",
+        techIds: ["kihon.ritsu-rei", "kihon.za-rei", "kihon.shizentai", "kihon.jigotai", "kihon.shiko-dachi", "nage.o-soto-gari"]
+      })`);
+      const sixteenCode = await page.evalPage(`ATLAS_LEARN.encodeLesson({
+        title: "",
+        date: "2026-12-15",
+        teacher: "",
+        techIds: window.ATLAS_DATA.techniques.slice(0, 16).map((tech) => tech.id)
+      })`);
+      ok(
+        "a 16-technique recap code stays short enough to share",
+        manyCode.length < 400 && sixteenCode.length < 500,
+        JSON.stringify({ six: manyCode.length, sixteen: sixteenCode.length })
+      );
+      await page.setViewport(320, 844);
+      await ws.cmd("Page.navigate", { url: base + "/t/ritsu-rei/?r=" + manyCode });
+      await page.waitFor("!!document.querySelector('.recap-list.is-rail')", 10000, "large class band uses a horizontal rail");
+      const railStart = await page.evalPage(`(() => {
+        const band = document.querySelector('.recap');
+        const rail = band.querySelector('.recap-list.is-rail');
+        const links = Array.from(rail.querySelectorAll('a'));
+        const cur = rail.querySelector('a.is-current');
+        const pager = document.querySelector('.recap-pager');
+        return {
+          links: links.length,
+          nums: links.filter((a) => a.querySelector('.recap-num')).length,
+          current: cur ? cur.textContent.trim() : '',
+          scrollable: rail.scrollWidth > rail.clientWidth,
+          overflow: getComputedStyle(rail).overflowX,
+          bandHeight: band.getBoundingClientRect().height,
+          heroTop: document.querySelector('.hero').getBoundingClientRect().top,
+          viewport: window.innerHeight,
+          pos: pager?.querySelector('.recap-pos')?.textContent || '',
+          add: pager?.querySelector('.recap-pager-add')?.textContent || '',
+          ctaHref: band.querySelector('.recap-cta')?.href || ''
+        };
+      })()`);
+      ok(
+        "a large class shows a compact horizontal rail with numbered chips",
+        railStart.links === 6 && railStart.nums === 6 && /Ritsu Rei/.test(railStart.current) && railStart.scrollable && railStart.overflow === "auto" && railStart.bandHeight < 380,
+        JSON.stringify(railStart)
+      );
+      ok(
+        "the technique stays on the first screen below a large class band",
+        railStart.heroTop < railStart.viewport,
+        JSON.stringify({ heroTop: railStart.heroTop, bandHeight: railStart.bandHeight, viewport: railStart.viewport })
+      );
+      ok(
+        "the large class pager keeps position, previous/next and add",
+        railStart.pos === "1 de 6" && /Añadir esta clase/.test(railStart.add) && /[?&]l=u/.test(railStart.ctaHref),
+        JSON.stringify(railStart)
+      );
+      await page.click(".recap-list.is-rail li:nth-child(5) a");
+      await page.waitFor("location.pathname.indexOf('/t/shiko-dachi/') >= 0 && !!document.querySelector('.recap-list.is-rail')", 10000, "a middle technique opens from the rail with the recap");
+      const railMid = await page.evalPage(`(() => {
+        const rail = document.querySelector('.recap-list.is-rail');
+        return {
+          path: location.pathname + location.search,
+          current: rail.querySelector('a.is-current')?.textContent.trim() || '',
+          scrollLeft: rail.scrollLeft,
+          pos: document.querySelector('.recap-pos')?.textContent || '',
+          prev: Boolean(document.querySelector('.recap-pager .recap-step.prev')),
+          next: Boolean(document.querySelector('.recap-pager .recap-step.next'))
+        };
+      })()`);
+      ok(
+        "opening a middle technique centres it in the rail and keeps the session",
+        /\/t\/shiko-dachi\/\?r=u/.test(railMid.path) && /Shiko Dachi/.test(railMid.current) && railMid.scrollLeft > 0 && railMid.pos === "5 de 6" && railMid.prev && railMid.next,
+        JSON.stringify(railMid)
+      );
+      await page.evalPage("localStorage.setItem('jj_atlas_lang', 'es'); true");
+      await ws.cmd("Page.navigate", { url: base + "/today" });
+      await page.waitFor("!!window.ATLAS_APP && !!window.ATLAS_LEARN && document.documentElement.lang === 'es'", 10000, "app reloads before the class tests");
+
       /* 7. Class view on a phone. Two seeded lessons exercise the row layout:
          the date tile had collapsed and the actions row was forced wider than
          the screen. Seed the real store, reload, and measure. */
@@ -1007,6 +1469,65 @@ async function run() {
         ok("lesson editor body is the scrolling area at " + width + " px", editor.bodyScroll > editor.bodyClient && editor.body.height > 0, editor.bodyScroll + "/" + editor.bodyClient);
         ok("lesson editor inputs are 16px to stop iOS zoom at " + width + " px", editor.inputs.length > 0 && editor.inputs.every((input) => input.size >= 16 && input.left >= -1 && input.right <= editor.inner + 1), JSON.stringify(editor.inputs.map((input) => input.size)));
       }
+
+      /* A phone keyboard shrinks the visual viewport; the editor must shrink
+         with it and lift the focused search field above the keys. */
+      await page.setViewport(320, 640);
+      await ws.cmd("Page.navigate", { url: base + "/teach?keyboard=1" });
+      await page.waitFor("!!window.ATLAS_APP && !document.querySelector('#view-teach').hidden", 10000, "Class view loads for keyboard test");
+      await page.evalPage("document.querySelector('[data-learn-teach]').click(); true");
+      await page.waitFor("!document.querySelector('#sheet-lesson').hidden", 3000, "lesson editor opens for keyboard test");
+      await sleep(420);
+      await page.evalPage("document.querySelector('#sheet-lesson .sheet-panel').getAnimations().forEach((a) => a.finish()); true");
+      const editorKeyboardHeight = await page.evalPage(`(() => {
+        document.documentElement.style.setProperty("--app-vh", "380px");
+        document.documentElement.style.setProperty("--app-vtop", "0px");
+        window.__focusCount = 0;
+        document.querySelector("#lesson-sheet-body").addEventListener("focusin", () => { window.__focusCount += 1; });
+        const panel = document.querySelector("#sheet-lesson .sheet-panel");
+        return panel.getBoundingClientRect().height;
+      })()`);
+      await page.click("#lesson-pick-search");
+      await sleep(420);
+      const keyboardFit = await page.evalPage(`(() => {
+        const panel = document.querySelector("#sheet-lesson .sheet-panel").getBoundingClientRect();
+        const body = document.querySelector("#lesson-sheet-body");
+        const bodyRect = body.getBoundingClientRect();
+        const searchWrap = document.querySelector("#sheet-lesson .sheet-body .search-wrap");
+        const input = document.querySelector("#lesson-pick-search").getBoundingClientRect();
+        const state = {
+          panelHeight: panel.height,
+          panelTop: panel.top,
+          bodyTop: bodyRect.top,
+          bodyBottom: bodyRect.bottom,
+          inputTop: input.top,
+          inputBottom: input.bottom,
+          inputHeight: input.height,
+          sticky: getComputedStyle(searchWrap).position,
+          scrollTop: body.scrollTop,
+          scrollHeight: body.scrollHeight,
+          clientHeight: body.clientHeight,
+          listHeight: document.querySelector("#lesson-pick-list").getBoundingClientRect().height,
+          rows: document.querySelectorAll("#lesson-pick-list .learn-pick-row").length,
+          focusCount: window.__focusCount,
+          active: document.activeElement === document.querySelector("#lesson-pick-search")
+        };
+        document.documentElement.style.removeProperty("--app-vh");
+        document.documentElement.style.removeProperty("--app-vtop");
+        return state;
+      })()`);
+      ok(
+        "the lesson editor follows the keyboard-shrunk visual viewport",
+        Math.abs(editorKeyboardHeight - 380) <= 1 && Math.abs(keyboardFit.panelHeight - 380) <= 1,
+        JSON.stringify({ before: editorKeyboardHeight, after: keyboardFit.panelHeight })
+      );
+      ok(
+        "focusing search lifts it above the keyboard and keeps it sticky",
+        keyboardFit.sticky === "sticky" && keyboardFit.inputHeight > 0 && keyboardFit.inputTop >= keyboardFit.bodyTop - 1 && keyboardFit.inputBottom <= keyboardFit.panelTop + 380 && keyboardFit.inputTop - keyboardFit.bodyTop <= 32,
+        JSON.stringify(keyboardFit)
+      );
+      await page.evalPage("document.querySelector('#sheet-lesson [data-sheet-close]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-lesson').hidden", 3000, "keyboard editor closes");
 
       const duplicate = await page.evalPage(`(() => {
         const phrase = window.ATLAS_APP.t("teach.students");

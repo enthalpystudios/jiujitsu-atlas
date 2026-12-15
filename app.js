@@ -166,7 +166,7 @@
   }
 
   const state = {
-    view: "learn",
+    view: "today",
     lang: initialLang(),
     theme: initialTheme(),
     filterCategory: "all",
@@ -367,6 +367,7 @@
       renderKyuGuide();
     }
     renderGlossaryMode();
+    if (state.view === "today") renderToday();
     if (state.view === "learn") renderLearn();
     if (state.view === "teach") renderTeach();
     renderSpeedDir();
@@ -388,6 +389,7 @@
     if (state.view === "flashcards") renderFlash();
     if (glossaryReady || state.view === "glossary") renderGlossaryCategories();
     if (glossaryGuideReady) renderKyuGuide();
+    if (state.view === "today") renderToday();
     if (state.view === "learn") renderLearn();
     renderSpeedDir();
     applyI18n();
@@ -1157,10 +1159,11 @@
 
   /* ---------------- view switching ---------------- */
 
-  /* Everything that can be shown, then the subset that owns a tab. The
-     speed round is launched from Hoy rather than sitting in the bar. */
-  const VIEWS = ["learn", "browse", "flashcards", "glossary", "speed", "teach"];
-  const TABS = ["learn", "browse", "flashcards", "speed", "glossary", "teach"];
+  /* Everything that can be shown, then the subset that owns a tab. Today is
+     the landing view; Learn keeps the full tutor; the old teacher page still
+     resolves at /teach even though its tab moved into Today. */
+  const VIEWS = ["today", "learn", "browse", "flashcards", "glossary", "speed", "teach"];
+  const TABS = ["today", "learn", "browse", "flashcards", "speed", "glossary"];
 
   /* The URL for a view. Over http(s) it is a real path (/learn); a technique
      card is kept in the hash so the path never nests (nested paths would break
@@ -1242,6 +1245,7 @@
       tab.classList.toggle("active", active);
       tab.setAttribute("aria-selected", String(active));
     });
+    if (view === "today") renderToday();
     if (view === "learn") renderLearn();
     if (view === "teach") renderTeach();
     if (view === "browse") renderBrowse();
@@ -1694,6 +1698,17 @@
     const left = Math.max(16, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 16));
     panel.style.setProperty("--belt-panel-left", left + "px");
     panel.style.setProperty("--belt-panel-top", Math.round(rect.bottom + 8) + "px");
+  }
+
+  /* On iOS the keyboard shrinks the visual viewport without shrinking the
+     layout viewport. Expose its real height and offset so fixed sheets (the
+     class editor in particular) can stay above the keyboard. */
+  function syncVisualViewport() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    root.style.setProperty("--app-vh", Math.round(vv.height) + "px");
+    root.style.setProperty("--app-vtop", Math.round(Math.max(0, vv.offsetTop)) + "px");
   }
 
   /* The picker lands on the grade in force. Focus scrolls only if the row is
@@ -2711,6 +2726,12 @@
   function dailyPick(list, offset) {
     if (!list.length) return null;
     return list[(dayIndex() * 7 + offset * 13) % list.length];
+  }
+
+  function renderToday() {
+    if (window.ATLAS_LEARN && typeof window.ATLAS_LEARN.renderToday === "function") {
+      window.ATLAS_LEARN.renderToday();
+    }
   }
 
   function renderTeach() {
@@ -3887,15 +3908,53 @@
 
     /* iOS can keep a horizontal offset in the editor body after focusing a
        native date field. The body is clipped horizontally; force it back to
-       zero so labels never sit off-screen. */
+       zero so labels never sit off-screen. The same focus handler lifts the
+       focused field to the top of the visible body when the keyboard opens. */
     const lessonBody = $("#lesson-sheet-body");
+    let lessonInput = null;
+    let lessonInputTop = false;
+    let lessonRevealTimers = [];
+    function revealLessonInput(forceTop) {
+      if (!lessonBody || !lessonInput || !document.contains(lessonInput)) return;
+      if (window.matchMedia && !window.matchMedia("(max-width: 719px)").matches) return;
+      const bodyRect = lessonBody.getBoundingClientRect();
+      const inputRect = lessonInput.getBoundingClientRect();
+      if (!bodyRect.height || !inputRect.height) return;
+      if (forceTop || lessonInputTop) {
+        lessonBody.scrollTop += inputRect.top - bodyRect.top - 8;
+      } else if (inputRect.top < bodyRect.top + 4 || inputRect.bottom > bodyRect.bottom - 12) {
+        lessonBody.scrollTop += inputRect.top - bodyRect.top - 12;
+      }
+      if (lessonBody.scrollLeft) lessonBody.scrollLeft = 0;
+    }
     if (lessonBody) {
       const resetLessonScroll = () => {
         if (lessonBody.scrollLeft) lessonBody.scrollLeft = 0;
       };
-      lessonBody.addEventListener("focusin", resetLessonScroll);
+      lessonBody.addEventListener("focusin", (event) => {
+        resetLessonScroll();
+        const target = event.target;
+        if (!target || !/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || "")) return;
+        lessonInput = target;
+        lessonInputTop = target.id === "lesson-pick-search";
+        lessonRevealTimers.forEach((timer) => clearTimeout(timer));
+        revealLessonInput(lessonInputTop);
+        lessonRevealTimers = [120, 320].map((delay) =>
+          setTimeout(() => revealLessonInput(lessonInputTop), delay)
+        );
+      });
       lessonBody.addEventListener("scroll", resetLessonScroll, { passive: true });
     }
+    const onViewportChange = () => {
+      syncVisualViewport();
+      revealLessonInput(false);
+    };
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", onViewportChange);
+      window.visualViewport.addEventListener("scroll", onViewportChange);
+    }
+    window.addEventListener("resize", onViewportChange);
+    syncVisualViewport();
 
     /* The card is a layer above the lesson and above any sheet. Capture
        Escape before the learning layer's own capture handler, so one press
@@ -4267,8 +4326,6 @@
     const raw = location.hash.replace(/^#/, "");
     const hash = raw ? decodeURIComponent(raw) : "";
     let view = pathView();
-    /* The landing view used to be linked as #today; keep those links alive. */
-    if (!view && hash === "today") view = "learn";
     if (!view && VIEWS.includes(hash)) view = hash;
     /* A shared link such as /#card/nage.o-soto-gari names no view. Put the
        card over Browse so closing it lands in the app where the technique

@@ -2105,14 +2105,20 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 #lesson-sheet-footer .ghost { flex: 0 0 auto; min-height: 48px; }
 
 /* On a phone the class editor is a full-screen page, not a draggable 88vh
-   sheet: one header, one footer, and only the middle scrolls. */
+   sheet: one header, one footer, and only the middle scrolls. The height
+   follows the visual viewport so an open keyboard shrinks the sheet instead
+   of covering its search field and results. */
 @media (max-width: 719px) {
+  #sheet-lesson {
+    top: var(--app-vtop, 0px);
+    bottom: auto;
+    height: var(--app-vh, 100vh);
+    height: var(--app-vh, 100dvh);
+  }
   #sheet-lesson .sheet-panel {
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100vh;
-    max-height: 100dvh;
+    height: 100%;
+    max-height: 100%;
     border-radius: 0;
     padding: 0 16px calc(10px + env(safe-area-inset-bottom));
     box-shadow: none;
@@ -2131,7 +2137,19 @@ button.learn-part-lg:hover { border-color: var(--accent); }
     overflow-x: clip;
     touch-action: pan-y;
     overscroll-behavior: contain;
+    scroll-padding: 64px 0 80px;
     -webkit-overflow-scrolling: touch;
+  }
+  /* The technique search stays at the top of the scrolling body, above the
+     keyboard, while the results move underneath it. */
+  #sheet-lesson .sheet-body .search-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    max-width: none;
+    margin: 0 0 6px;
+    padding: 6px 0;
+    background: var(--bg-2);
   }
   #sheet-lesson .learn-sheet-label,
   #sheet-lesson .search-wrap,
@@ -2492,6 +2510,10 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   background: var(--accent-soft);
 }
 
+/* With a class selected the hero comes first and the guide follows it; keep
+   the same gap the banner already has below. */
+.learn-hero + .learn-guide-banner { margin-top: 14px; }
+
 .learn-guide-banner-eyebrow {
   margin: 0 0 3px;
   color: var(--accent);
@@ -2551,5 +2573,525 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 
   .learn-guide-banner-action {
     align-items: flex-start;
+  }
+}
+
+/* ==========================================================================
+   Today — one question, one action
+   ========================================================================== */
+
+#today-dash {
+  display: grid;
+  gap: 20px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.today-top {
+  display: grid;
+  gap: 4px;
+}
+
+.today-top .eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.today-top h2 {
+  margin: 0;
+  font-size: 2.1rem;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.today-lede {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  max-width: 48ch;
+}
+
+.today-pane {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--glow-1), transparent 60%),
+    var(--panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.today-pane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.today-pane-head h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.today-count {
+  flex: none;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.today-search {
+  max-width: none;
+}
+
+/* One scrolling row, so a long class never climbs over the picker. */
+.today-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.today-chips::-webkit-scrollbar { display: none; }
+
+.today-chips[hidden] { display: none; }
+
+.today-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 8px 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background 150ms var(--ease);
+}
+
+.today-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.today-chip span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.today-list-label {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.today-list {
+  display: grid;
+  gap: 6px;
+}
+
+.today-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+
+.today-row:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-soft);
+}
+
+.today-row.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.today-row-thumb {
+  display: grid;
+  flex: 0 0 46px;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+.today-row-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.today-row-text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.today-row-text b {
+  font-size: 0.94rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.today-row-text i {
+  color: var(--muted);
+  font-size: 0.79rem;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.today-row-check {
+  display: grid;
+  flex: 0 0 22px;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: transparent;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.today-row.is-picked .today-row-check {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.today-save {
+  width: 100%;
+}
+
+.today-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.today-fineprint {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.73rem;
+  text-align: center;
+}
+
+.today-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+/* Saved state: the same card, now a receipt with one next step. */
+.today-pane-saved .eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.today-saved-title {
+  margin: -6px 0 0;
+  font-size: 1.55rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.today-saved-meta {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.today-saved-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-saved-details summary {
+  width: fit-content;
+  padding: 6px 0;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.today-saved-details summary::-webkit-details-marker { display: none; }
+
+.today-saved-details summary::before {
+  display: inline-block;
+  width: 1.1em;
+  content: "+";
+}
+
+.today-saved-details[open] summary::before { content: "−"; }
+
+.today-saved-details .today-saved-list { margin-top: 4px; }
+
+.today-saved-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.today-saved-thumb {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  object-fit: cover;
+}
+
+.today-saved-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.today-saved-text b {
+  font-size: 0.9rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.today-saved-text i {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.today-saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.today-saved-actions .primary {
+  flex: 1 1 180px;
+}
+
+.today-again {
+  justify-self: start;
+}
+
+/* Recent classes: the class log, with the teacher tools one tap away. */
+.today-history {
+  display: grid;
+  gap: 12px;
+}
+
+.today-history-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.today-history-head .eyebrow {
+  margin: 0 0 3px;
+  color: var(--faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.today-history-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.today-new {
+  min-height: 40px;
+  padding: 7px 13px;
+  font-size: 0.8rem;
+}
+
+.today-lessons {
+  display: grid;
+  gap: 8px;
+}
+
+.today-lesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.today-lesson-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.today-lesson-main:hover .today-lesson-text b { color: var(--accent); }
+
+.today-date {
+  display: grid;
+  flex: 0 0 54px;
+  place-items: center;
+  padding: 7px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+  text-align: center;
+}
+
+.today-date b {
+  color: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.today-date span {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.today-date i {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-style: normal;
+}
+
+.today-lesson-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-lesson-text b {
+  font-family: var(--display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition: color 150ms var(--ease);
+}
+
+.today-lesson-text i {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.today-lesson-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 719px) {
+  #today-dash {
+    gap: 16px;
+  }
+
+  .today-top h2 {
+    font-size: 1.55rem;
+  }
+
+  .today-lede {
+    font-size: 0.88rem;
+  }
+
+  .today-pane {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .today-pane-head h3 {
+    font-size: 1.15rem;
+  }
+
+  .today-lesson {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .today-lesson-actions {
+    gap: 12px;
+  }
+
+  .today-lesson-actions .learn-link {
+    min-height: 40px;
+    padding: 0 2px;
   }
 }

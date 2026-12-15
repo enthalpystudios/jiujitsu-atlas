@@ -8,6 +8,7 @@
   const EXTRA = global.ATLAS_LEARN_DATA || {};
   const DAY = 86400000;
   const STORAGE_KEY = "jj_atlas_learn_v1";
+  const MAX_CLASS_TECHS = 16;
 
   /* ---------------- small helpers ---------------- */
 
@@ -54,6 +55,27 @@
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "");
+  }
+
+  /* A short, stable 5-char code per technique (FNV-1a → base36). Both the app
+     and the share pages use the same function; build-share writes the lookup
+     map the static page needs, so a 16-technique recap link stays tiny. */
+  const TECH_CODE_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz";
+  const TECH_CODE_SPACE = 60466176; /* 36^5 */
+  function techCode(id) {
+    const text = String(id || "");
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h = (h >>> 0) % TECH_CODE_SPACE;
+    let out = "";
+    for (let j = 0; j < 5; j += 1) {
+      out = TECH_CODE_CHARS[h % 36] + out;
+      h = Math.floor(h / 36);
+    }
+    return out;
   }
 
   function levenshtein(a, b) {
@@ -796,14 +818,22 @@
   function normalizeLesson(payload, pack) {
     const data = pack || PACK;
     if (!payload || typeof payload !== "object" || !data) return null;
-    const raw = Array.isArray(payload.techIds)
+    let incoming = Array.isArray(payload.techIds)
       ? payload.techIds
       : Array.isArray(payload.ids)
         ? payload.ids
-        : [];
+        : null;
+    if ((!incoming || !incoming.length) && Array.isArray(payload.c)) {
+      const byCode = {};
+      (data.techniques || []).forEach((tech) => {
+        byCode[techCode(tech.id)] = tech.id;
+      });
+      incoming = payload.c.map((code) => byCode[String(code)]).filter(Boolean);
+    }
+    const raw = Array.isArray(incoming) ? incoming : [];
     const techIds = [];
     raw.forEach((id) => {
-      if (typeof id === "string" && data.techById[id] && techIds.indexOf(id) < 0 && techIds.length < 30) {
+      if (typeof id === "string" && data.techById[id] && techIds.indexOf(id) < 0 && techIds.length < MAX_CLASS_TECHS) {
         techIds.push(id);
       }
     });
@@ -945,8 +975,13 @@
   function lessonCodeFromInput(input) {
     const text = String(input || "").trim();
     if (!text) return "";
-    const match = text.match(/[?&#](?:l|lesson)=([A-Za-z0-9\-_]+)/);
+    const match = text.match(/[?&#](?:l|lesson|r)=([A-Za-z0-9\-_]+)/);
     return match ? match[1] : text;
+  }
+
+  function techSlug(id) {
+    const text = String(id || "");
+    return text.indexOf(".") >= 0 ? text.slice(text.indexOf(".") + 1) : text;
   }
 
   async function encodeLessonCode(lesson) {
@@ -966,8 +1001,8 @@
             title: lesson.title || "",
             date: lesson.date || todayISO(),
             teacher: lesson.teacher || "",
-            techIds: lesson.techIds || [],
-            note: lesson.note || ""
+            note: lesson.note || "",
+            c: (lesson.techIds || []).map(techCode)
           })
         )
       )
@@ -979,8 +1014,19 @@
     return normalizeLesson(JSON.parse(text));
   }
 
+  /* A recap link lives on the first technique's static page, so the chat
+     preview is that technique's card instead of a bare app URL. The code in
+     ?r= is the same lesson payload used by ?l=, so the page can draw the list
+     and the app can still import it. */
   function lessonLink(lesson) {
-    return pageBase() + "?l=" + lessonCode(lesson);
+    const ids = (lesson && lesson.techIds) || [];
+    const firstId = ids.find((id) => PACK && PACK.techById && PACK.techById[id]);
+    const slug = firstId ? techSlug(firstId) : "";
+    if (!slug) {
+      return pageBase() + "?l=" + lessonCode(lesson);
+    }
+    const langPath = lang() === "en" ? "en/" : "";
+    return pageBase() + "t/" + slug + "/" + langPath + "?r=" + lessonCode(lesson);
   }
 
   async function importLessonCode(input) {
@@ -2793,6 +2839,7 @@
     PACK: PACK,
     GRAPH: GRAPH,
     slug: slug,
+    techCode: techCode,
     todayISO: todayISO,
     addDays: addDays,
     daysBetween: daysBetween,
@@ -2931,6 +2978,10 @@
   let lessonSearchTimer = null;
   let pendingLesson = null;
   let pendingKnown = new Set();
+  let todayPick = new Set();
+  let todayQuery = "";
+  let todaySearchTimer = null;
+  let todaySavedId = null;
 
   function applySettings() {
     if (!store) return;
@@ -2977,6 +3028,418 @@
     const selected = app().getGrade ? app().getGrade() : "all";
     if (selected === "all" && PACK && store) return startGrade(PACK, store) || "all";
     return selected;
+  }
+
+  /* ---------------- Today (the landing view) ----------------
+     The first screen is a single question: what did you train today? Pick
+     the techniques, save the class on this device, and share its recap. */
+
+  function formatTodayHeading() {
+    try {
+      return new Intl.DateTimeFormat(lang() === "es" ? "es-ES" : "en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      }).format(new Date());
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function sortedLessonsByDate() {
+    return Object.keys(store.lessons || {})
+      .map((id) => store.lessons[id])
+      .filter(Boolean)
+      .sort((a, b) => {
+        const da = String(a.date || "");
+        const db = String(b.date || "");
+        if (da !== db) return da < db ? 1 : -1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+  }
+
+  function todayVisibleTechs() {
+    const query = todayQuery.trim();
+    if (query) {
+      const ranked = PACK.techniques
+        .map((tech, index) => ({ tech: tech, index: index, score: lessonSearchScore(tech, query) }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score || a.index - b.index)
+        .slice(0, 6);
+      return { label: t("today.results"), techs: ranked.map((entry) => entry.tech) };
+    }
+    const recent = [];
+    sortedLessonsByDate().forEach((lesson) => {
+      (lesson.techIds || []).forEach((id) => {
+        if (recent.length < 5 && recent.indexOf(id) < 0 && PACK.techById[id]) recent.push(id);
+      });
+    });
+    if (recent.length) {
+      return { label: t("today.recent"), techs: recent.map((id) => PACK.techById[id]) };
+    }
+    const grade = app().getGrade ? app().getGrade() : "all";
+    const pool = PACK.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
+    return { label: t("today.suggested"), techs: (pool.length ? pool : PACK.techniques).slice(0, 5) };
+  }
+
+  function todayRowHtml(tech) {
+    const picked = todayPick.has(tech.id);
+    const thumb = tech.media && tech.media[0];
+    return (
+      '<button type="button" class="today-row' +
+      (picked ? " is-picked" : "") +
+      '" data-today-pick="' +
+      esc(tech.id) +
+      '" aria-pressed="' +
+      picked +
+      '">' +
+      (thumb
+        ? '<span class="today-row-thumb"><img src="' +
+          esc(thumbOf(thumb.src)) +
+          '"' +
+          thumbFallback(thumb.src) +
+          ' alt="" loading="lazy"></span>'
+        : '<span class="today-row-thumb" aria-hidden="true"></span>') +
+      '<span class="today-row-text"><b>' +
+      esc(tech.name) +
+      "</b><i>" +
+      esc(textOf(tech.translation, lang())) +
+      "</i></span>" +
+      '<span class="today-row-check" aria-hidden="true">' +
+      (picked ? "✓" : "") +
+      "</span></button>"
+    );
+  }
+
+  function renderTodayPickList() {
+    const host = $("#today-pick-list");
+    if (!host) return;
+    const visible = todayVisibleTechs();
+    const label = $("#today-list-label");
+    if (label) label.textContent = visible.label;
+    host.innerHTML = visible.techs.length
+      ? visible.techs.map(todayRowHtml).join("")
+      : '<p class="today-empty">' + esc(t("today.empty")) + "</p>";
+  }
+
+  function renderTodaySelected() {
+    const chips = $("#today-chips");
+    const count = $("#today-count");
+    const save = $("[data-today-save]");
+    if (count) {
+      count.textContent = todayPick.size
+        ? t(todayPick.size === 1 ? "today.countOne" : "today.count", { n: todayPick.size })
+        : "";
+    }
+    if (chips) {
+      const ids = Array.from(todayPick);
+      chips.hidden = ids.length === 0;
+      chips.innerHTML = ids
+        .map((id) => {
+          const tech = PACK.techById[id];
+          if (!tech) return "";
+          return (
+            '<button type="button" class="today-chip" data-today-remove="' +
+            esc(id) +
+            '" aria-label="' +
+            esc(t("today.remove", { name: tech.name })) +
+            '">' +
+            esc(tech.name) +
+            '<span aria-hidden="true">×</span></button>'
+          );
+        })
+        .join("");
+    }
+    if (save) {
+      save.disabled = todayPick.size === 0;
+      save.setAttribute("aria-disabled", String(todayPick.size === 0));
+    }
+  }
+
+  function toggleTodayPick(id) {
+    if (!id || !PACK.techById[id]) return;
+    if (todayPick.has(id)) {
+      todayPick.delete(id);
+    } else {
+      if (todayPick.size >= MAX_CLASS_TECHS) {
+        alert(t("learn.lessonMax"));
+        return;
+      }
+      todayPick.add(id);
+    }
+    const row = document.querySelector('[data-today-pick="' + id + '"]');
+    const on = todayPick.has(id);
+    if (row) {
+      row.classList.toggle("is-picked", on);
+      row.setAttribute("aria-pressed", String(on));
+      const check = row.querySelector(".today-row-check");
+      if (check) check.textContent = on ? "✓" : "";
+    }
+    renderTodaySelected();
+  }
+
+  function removeTodayPick(id) {
+    if (!id) return;
+    todayPick.delete(id);
+    const row = document.querySelector('[data-today-pick="' + id + '"]');
+    if (row) {
+      row.classList.remove("is-picked");
+      row.setAttribute("aria-pressed", "false");
+      const check = row.querySelector(".today-row-check");
+      if (check) check.textContent = "";
+    }
+    renderTodaySelected();
+  }
+
+  function renderTodayPicker() {
+    return (
+      '<section class="today-pane" aria-labelledby="today-pick-title">' +
+      '<div class="today-pane-head">' +
+      '<h3 id="today-pick-title">' +
+      esc(t("today.pickTitle")) +
+      "</h3>" +
+      '<span class="today-count" id="today-count"></span>' +
+      "</div>" +
+      '<div class="search-wrap today-search">' +
+      '<span class="search-icon" aria-hidden="true">⌕</span>' +
+      '<input id="today-search" type="search" autocomplete="off" placeholder="' +
+      esc(t("today.searchPlaceholder")) +
+      '" aria-label="' +
+      esc(t("today.searchLabel")) +
+      '" value="' +
+      esc(todayQuery) +
+      '">' +
+      '<button type="button" class="search-clear" data-clear="today-search" aria-label="' +
+      esc(t("search.clear")) +
+      '"' +
+      (todayQuery ? "" : " hidden") +
+      ">" +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"></path></svg>' +
+      "</button></div>" +
+      '<div class="today-chips" id="today-chips" hidden></div>' +
+      '<p class="today-list-label" id="today-list-label"></p>' +
+      '<div class="today-list" id="today-pick-list"></div>' +
+      '<button type="button" class="primary big today-save" data-today-save disabled aria-disabled="true">' +
+      esc(t("today.save")) +
+      "</button>" +
+      '<p class="today-fineprint">' +
+      esc(t("today.fineprint")) +
+      "</p></section>"
+    );
+  }
+
+  function renderTodaySaved(lesson) {
+    const techs = (lesson.techIds || []).map((id) => PACK.techById[id]).filter(Boolean);
+    const rows = techs
+      .map((tech) => {
+        const thumb = tech.media && tech.media[0];
+        return (
+          "<li>" +
+          (thumb
+            ? '<img class="today-saved-thumb" src="' +
+              esc(thumbOf(thumb.src)) +
+              '"' +
+              thumbFallback(thumb.src) +
+              ' alt="" loading="lazy">'
+            : '<span class="today-saved-thumb" aria-hidden="true"></span>') +
+          '<span class="today-saved-text"><b>' +
+          esc(tech.name) +
+          "</b><i>" +
+          esc(textOf(tech.translation, lang())) +
+          "</i></span></li>"
+        );
+      })
+      .join("");
+    return (
+      '<section class="today-pane today-pane-saved" aria-live="polite">' +
+      '<p class="eyebrow">' +
+      esc(t("today.savedEyebrow")) +
+      "</p>" +
+      '<h3 class="today-saved-title">' +
+      esc(lessonTitleOf(lesson)) +
+      "</h3>" +
+      '<p class="today-saved-meta">' +
+      esc(t("learn.sourceCount", { n: techs.length })) +
+      "</p>" +
+      '<div class="today-saved-actions">' +
+      '<button type="button" class="primary big" data-today-share="' +
+      esc(lesson.id) +
+      '">' +
+      esc(t("today.share")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-today-study="' +
+      esc(lesson.id) +
+      '">' +
+      esc(t("today.study")) +
+      "</button>" +
+      "</div>" +
+      (techs.length > 4
+        ? '<details class="today-saved-details"><summary>' +
+          esc(t("today.seeAll", { n: techs.length })) +
+          '</summary><ul class="today-saved-list">' +
+          rows +
+          "</ul></details>"
+        : '<ul class="today-saved-list">' + rows + "</ul>") +
+      '<button type="button" class="learn-link today-again" data-today-more>' +
+      esc(t("today.more")) +
+      "</button>" +
+      "</section>"
+    );
+  }
+
+  function renderTodayHistory() {
+    const lessons = sortedLessonsByDate();
+    const rows = lessons
+      .map((lesson) => {
+        const label = lessonTitleOf(lesson);
+        const parts = lessonDateParts(lesson.date);
+        const meta = [
+          lesson.title ? formatLessonDate(lesson.date) : "",
+          lesson.teacher,
+          t("learn.sourceCount", { n: (lesson.techIds || []).length })
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return (
+          '<div class="today-lesson">' +
+          '<button type="button" class="today-lesson-main" data-today-study="' +
+          esc(lesson.id) +
+          '" aria-label="' +
+          esc(t("today.studyAria", { title: label })) +
+          '">' +
+          '<span class="today-date"><b>' +
+          esc(parts.weekday) +
+          "</b><span>" +
+          esc(parts.day) +
+          "</span><i>" +
+          esc(parts.month) +
+          "</i></span>" +
+          '<span class="today-lesson-text"><b>' +
+          esc(label) +
+          "</b><i>" +
+          esc(meta) +
+          "</i></span></button>" +
+          '<div class="today-lesson-actions">' +
+          '<button type="button" class="learn-link" data-today-view="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("teach.view")) +
+          "</button>" +
+          '<button type="button" class="learn-link" data-learn-lesson-share="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("learn.lessonShare")) +
+          "</button>" +
+          '<button type="button" class="learn-link learn-link-danger" data-learn-lesson-delete="' +
+          esc(lesson.id) +
+          '">' +
+          esc(t("teach.delete")) +
+          "</button>" +
+          "</div></div>"
+        );
+      })
+      .join("");
+    return (
+      '<section class="today-history" aria-labelledby="today-history-title">' +
+      '<div class="today-history-head">' +
+      '<div><p class="eyebrow">' +
+      esc(t("today.historyEyebrow", { n: lessons.length })) +
+      "</p>" +
+      '<h3 id="today-history-title">' +
+      esc(t("today.historyTitle")) +
+      "</h3></div>" +
+      '<button type="button" class="ghost today-new" data-learn-teach><span aria-hidden="true">+</span> ' +
+      esc(t("today.teachNew")) +
+      "</button></div>" +
+      (rows
+        ? '<div class="today-lessons">' + rows + "</div>"
+        : '<p class="today-empty">' + esc(t("today.emptyHistory")) + "</p>") +
+      "</section>"
+    );
+  }
+
+  function renderToday() {
+    const host = $("#today-dash");
+    if (!host || !store || !PACK) return;
+    if (todaySavedId && !(store.lessons && store.lessons[todaySavedId])) todaySavedId = null;
+    const savedLesson = todaySavedId ? store.lessons[todaySavedId] : null;
+    host.innerHTML =
+      '<header class="today-top">' +
+      '<p class="eyebrow">' +
+      esc(formatTodayHeading()) +
+      "</p>" +
+      "<h2>" +
+      esc(t("today.title")) +
+      "</h2>" +
+      '<p class="today-lede">' +
+      esc(t("today.lede")) +
+      "</p></header>" +
+      (savedLesson ? renderTodaySaved(savedLesson) : renderTodayPicker()) +
+      renderTodayHistory();
+    if (!savedLesson) {
+      renderTodayPickList();
+      renderTodaySelected();
+    }
+  }
+
+  function saveTodayClass() {
+    const ids = Array.from(todayPick)
+      .filter((id) => PACK.techById[id])
+      .slice(0, MAX_CLASS_TECHS);
+    if (!ids.length) return null;
+    const day = todayISO();
+    const existing = Object.keys(store.lessons || {})
+      .map((id) => store.lessons[id])
+      .filter(Boolean)
+      .find((lesson) => lesson.origin === "self" && lesson.date === day);
+    let saved = null;
+    let skipped = false;
+    if (existing) {
+      const merged = existing.techIds.slice();
+      ids.forEach((id) => {
+        if (merged.indexOf(id) >= 0) return;
+        if (merged.length < MAX_CLASS_TECHS) merged.push(id);
+        else skipped = true;
+      });
+      saved = updateLesson(store, existing.id, { techIds: merged });
+    } else {
+      saved = addLesson(store, {
+        id: lessonId({ title: "", date: day, techIds: ids, teacher: "" }),
+        title: "",
+        date: day,
+        teacher: "",
+        techIds: ids,
+        note: "",
+        createdAt: Date.now(),
+        origin: "self"
+      });
+    }
+    if (!saved) return null;
+    saved.origin = "self";
+    store.settings.lessonSource = "shared";
+    store.settings.lessonIds = [saved.id];
+    saveStore(store);
+    todayPick = new Set();
+    todayQuery = "";
+    todaySavedId = saved.id;
+    lessonNotice = t("learn.lessonCreated", { title: lessonTitleOf(saved) });
+    renderDashboard();
+    renderTeach();
+    renderToday();
+    if (skipped) alert(t("learn.lessonMax"));
+    return saved;
+  }
+
+  function studyLessonById(id) {
+    const lesson = store.lessons && store.lessons[id];
+    if (!lesson) return;
+    store.settings.lessonSource = "shared";
+    store.settings.lessonIds = [id];
+    saveStore(store);
+    lessonNotice = "";
+    renderDashboard();
+    renderToday();
+    openClassStudy();
   }
 
   /* The teacher's own page: /teach. It is a real view with a way back, not a
@@ -3111,6 +3574,7 @@
     saveStore(store);
     lessonNotice = t("learn.classComplete", { title: title || t("learn.classStudyTitle") });
     renderDashboard();
+    renderToday();
   }
 
   /* The guide is the map; the dashboard is the drill. Keep the map visible
@@ -4082,25 +4546,38 @@
     );
   }
 
+  function foldSearch(value) {
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[-_/]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function lessonSearchScore(tech, query) {
     if (!query) return 0;
-    const name = String(tech.name || "").toLowerCase();
-    const translation = textOf(tech.translation, lang()).toLowerCase();
-    const words = (tech.parts || []).map((part) => String(part.word || "").toLowerCase());
-    if (name === query) return 100;
-    if (name.startsWith(query)) return 90;
-    if (name.split(/\s+/).some((word) => word.startsWith(query))) return 80;
-    if (translation === query) return 70;
-    if (translation.startsWith(query)) return 60;
-    if (words.some((word) => word === query)) return 50;
-    if (words.some((word) => word.startsWith(query))) return 40;
-    if (name.includes(query)) return 30;
-    if (translation.includes(query)) return 20;
-    if (words.some((word) => word.includes(query))) return 10;
+    const q = foldSearch(query);
+    const name = foldSearch(tech.name);
+    const translation = foldSearch(textOf(tech.translation, lang()));
+    const translationEn = foldSearch(textOf(tech.translation, "en"));
+    const translationEs = foldSearch(textOf(tech.translation, "es"));
+    const words = (tech.parts || []).map((part) => foldSearch(part.word));
+    if (name === q) return 100;
+    if (name.startsWith(q)) return 90;
+    if (name.split(/\s+/).some((word) => word.startsWith(q))) return 80;
+    if (translation === q || translationEn === q || translationEs === q) return 70;
+    if (translation.startsWith(q) || translationEn.startsWith(q) || translationEs.startsWith(q)) return 60;
+    if (words.some((word) => word === q)) return 50;
+    if (words.some((word) => word.startsWith(q))) return 40;
+    if (name.includes(q)) return 30;
+    if (translation.includes(q) || translationEn.includes(q) || translationEs.includes(q)) return 20;
+    if (words.some((word) => word.includes(q))) return 10;
     const category = PACK.categories.find((entry) => entry.id === tech.categoryId);
-    if (category && String(category.name || "").toLowerCase().includes(query)) return 5;
+    if (category && foldSearch(category.name).includes(q)) return 5;
     const grade = PACK.grades.find((entry) => entry.id === tech.gradeId);
-    if (grade && String(grade.label || "").toLowerCase().includes(query)) return 5;
+    if (grade && foldSearch(grade.label).includes(q)) return 5;
     return 0;
   }
 
@@ -4173,7 +4650,7 @@
     if (!id) return;
     if (lessonPick.has(id)) lessonPick.delete(id);
     else {
-      if (lessonPick.size >= 12) {
+      if (lessonPick.size >= MAX_CLASS_TECHS) {
         alert(t("learn.lessonMax"));
         return;
       }
@@ -4191,7 +4668,7 @@
   }
 
   function confirmLessonPicks() {
-    const ids = Array.from(lessonPick).slice(0, 12);
+    const ids = Array.from(lessonPick).slice(0, MAX_CLASS_TECHS);
     if (!ids.length) {
       alert(t("learn.lessonNone"));
       return;
@@ -4229,6 +4706,7 @@
       saveStore(store);
       renderDashboard();
       renderTeach();
+      renderToday();
       if (app().closeSheet) app().closeSheet();
       lessonEditId = null;
       lessonTeachOnly = false;
@@ -4254,6 +4732,7 @@
     if (shouldShareAfterCreate()) shareLesson(saved, { auto: true });
     renderDashboard();
     renderTeach();
+    renderToday();
     if (app().closeSheet) app().closeSheet();
     lessonTeachOnly = false;
   }
@@ -4309,6 +4788,7 @@
     saveStore(store);
     renderDashboard();
     renderTeach();
+    renderToday();
     if (lessonViewId === id) {
       lessonViewId = null;
       if (app().closeSheet) app().closeSheet();
@@ -4329,6 +4809,10 @@
     if (meta) lines.push(meta);
     const note = String(lesson.note || "").trim();
     if (note) lines.push(note);
+    const names = (lesson.techIds || [])
+      .map((id) => PACK.techById[id] && PACK.techById[id].name)
+      .filter(Boolean);
+    if (names.length) lines.push(names.join(" · "));
     return lines.join("\n");
   }
 
@@ -4417,11 +4901,40 @@
     if (app().openSheet) app().openSheet("sheet-lesson-import");
   }
 
+  /* A recap's "Add this class" button is the whole confirmation: the class is
+     added straight away and its study list opens. Pasting or opening a plain
+     ?l= lesson link keeps the preview with the "which do you know?" step. */
+  function importRecapLesson(lesson) {
+    if (!lesson) return;
+    const already = Boolean(store.lessons && store.lessons[lesson.id]);
+    const saved = addLesson(store, lesson);
+    if (!saved) return;
+    store.studied = store.studied || {};
+    (lesson.techIds || []).forEach((id) => {
+      if (!Object.prototype.hasOwnProperty.call(store.studied, id)) store.studied[id] = false;
+    });
+    store.settings.lessonSource = "shared";
+    store.settings.lessonIds = [saved.id];
+    lessonNotice = t(already ? "learn.lessonAlreadyAdded" : "learn.lessonAdded", {
+      title: lessonTitleOf(saved)
+    });
+    saveStore(store);
+    pendingLesson = null;
+    pendingKnown = new Set();
+    renderDashboard();
+    renderTeach();
+    renderToday();
+    if (app().setView) app().setView("learn");
+    openClassStudy();
+  }
+
   function checkLessonLink() {
     let code = null;
+    let fromRecap = false;
     try {
       const params = new URLSearchParams(location.search);
       code = params.get("l") || params.get("lesson");
+      fromRecap = params.get("from") === "recap";
     } catch (_) {
       code = null;
     }
@@ -4432,6 +4945,7 @@
       const url = new URL(location.href);
       url.searchParams.delete("l");
       url.searchParams.delete("lesson");
+      if (fromRecap) url.searchParams.delete("from");
       history.replaceState(null, "", url.pathname + url.search + url.hash);
     } catch (_) {
       /* leave the URL alone if it cannot be rewritten */
@@ -4439,7 +4953,8 @@
     decodeLessonCode(code)
       .then((lesson) => {
         if (!lesson) throw new Error("invalid lesson");
-        openImportPreview(lesson);
+        if (fromRecap) importRecapLesson(lesson);
+        else openImportPreview(lesson);
       })
       .catch(() => alert(t("learn.lessonError")));
   }
@@ -4620,6 +5135,7 @@
     pendingKnown = new Set();
     renderDashboard();
     renderTeach();
+    renderToday();
     if (app().closeSheet) app().closeSheet();
     if (app().setView) app().setView("learn");
     if (mode === "start") openSession(store.settings.minutes);
@@ -6550,6 +7066,7 @@
     saveStore(store);
     applySettings();
     renderDashboard();
+    renderToday();
     syncSettingsUI();
   }
 
@@ -6661,6 +7178,47 @@
       if (context.source === "shared" && classIsComplete(context)) finishClass();
     });
     document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-today-save]")) {
+        const saved = saveTodayClass();
+        if (saved && shouldShareAfterCreate()) shareLesson(saved, { auto: true });
+        return;
+      }
+      const todayPickBtn = event.target.closest("[data-today-pick]");
+      if (todayPickBtn) {
+        toggleTodayPick(todayPickBtn.getAttribute("data-today-pick"));
+        return;
+      }
+      const todayRemove = event.target.closest("[data-today-remove]");
+      if (todayRemove) {
+        removeTodayPick(todayRemove.getAttribute("data-today-remove"));
+        return;
+      }
+      const todayShare = event.target.closest("[data-today-share]");
+      if (todayShare) {
+        const lesson = store.lessons && store.lessons[todayShare.getAttribute("data-today-share")];
+        if (lesson) shareLesson(lesson);
+        return;
+      }
+      const todayStudy = event.target.closest("[data-today-study]");
+      if (todayStudy) {
+        studyLessonById(todayStudy.getAttribute("data-today-study"));
+        return;
+      }
+      const todayView = event.target.closest("[data-today-view]");
+      if (todayView) {
+        openLessonView(todayView.getAttribute("data-today-view"));
+        return;
+      }
+      if (event.target.closest("[data-today-more]")) {
+        const lesson = todaySavedId && store.lessons ? store.lessons[todaySavedId] : null;
+        todayPick = new Set(lesson ? lesson.techIds : []);
+        todaySavedId = null;
+        todayQuery = "";
+        renderToday();
+        const input = $("#today-search");
+        if (input) input.focus();
+        return;
+      }
       if (event.target.closest("[data-learn-open-lessons]")) {
         openLessonSheet("source");
         return;
@@ -6670,7 +7228,7 @@
         return;
       }
       if (event.target.closest("[data-learn-teach-page]")) {
-        if (app().setView) app().setView("teach");
+        if (app().setView) app().setView("today");
         return;
       }
       if (event.target.closest("[data-learn-back-learn]")) {
@@ -6979,6 +7537,13 @@
 
     document.addEventListener("input", (event) => {
       const el = event.target;
+      if (el && el.id === "today-search") {
+        todayQuery = el.value || "";
+        const clear = document.querySelector('[data-clear="today-search"]');
+        if (clear) clear.hidden = !el.value;
+        if (todaySearchTimer) clearTimeout(todaySearchTimer);
+        todaySearchTimer = setTimeout(renderTodayPickList, 60);
+      }
       if (el && el.id === "lesson-pick-search") {
         lessonPickQuery = el.value || "";
         const clear = document.querySelector('[data-clear="lesson-pick-search"]');
@@ -7095,6 +7660,7 @@
         window.dispatchEvent(new CustomEvent("atlas:reset"));
         applySettings();
         renderDashboard();
+        renderToday();
         syncSettingsUI();
       }
     });
@@ -7158,6 +7724,7 @@
   function initUI() {
     store = loadStore();
     applySettings();
+    renderToday();
     renderDashboard();
     if (app().getView && app().getView() === "teach") renderTeach();
     bindEvents();
@@ -7168,6 +7735,7 @@
 
   /* Called by app.js after a language or grade change. */
   function onLangChange() {
+    renderToday();
     renderDashboard();
     if (session.active && !session.answered) renderCurrent();
   }
@@ -7180,6 +7748,7 @@
     },
     openSession: openSession,
     openPrimer: openPrimer,
+    renderToday: renderToday,
     renderTeach: renderTeach,
     forgetTerm: function (termText) {
       const changed = forgetSenses(store, PACK, slug(termText));

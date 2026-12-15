@@ -28,6 +28,16 @@ Every page links to the hub of its own language, and its **ES/EN** control goes
 to the sibling page (`../` / `en/`), so the URL commits to the language being
 read.
 
+A technique page also renders a class recap when opened with `?r=<code>`: the
+code carries short 5-char technique codes (same hash in `learn.js` and
+`build-share.js`), and the generated `t/atlas-map.js` maps them to slug + name.
+The inline script draws the band above the technique (vertical list for up to
+four, horizontal rail above that), keeps `?r=` across the class list and the
+previous/next pager, and offers a one-tap add. That CTA
+(`?from=recap&l=<code>`) adds the lesson directly and opens its study list; a
+plain `?l=` link keeps the import preview. Lessons hold at most 16 techniques.
+Regenerate the share pages after changing that template.
+
 The app's **Compartir** button — on a technique card, the Explorer cards, and
 every glossary card — links here, so a technique or term without a generated
 page has a dead share link.
@@ -88,6 +98,14 @@ Rules that must not regress:
   “Everything below” is `cumulative: true`, not duplicated rows.
 - “All grades” resolves to the learner’s start level in the lesson and daily
   card; a kyu lesson must never contain a dan row.
+
+## Today and class recaps
+
+The default view is **Hoy / Today** (`data-view="today"`, `/today`). It records
+what was drilled as a lesson with `origin: "self"` and shares its recap link
+(`t/<first-slug>/?r=<code>`). The old `/teach` page and lesson editor remain;
+the **Comparte una clase** action lives in Today. Six tabs: Today, Learn,
+Browse, Flashcards, Speed, Glossary.
 
 ## Service worker
 

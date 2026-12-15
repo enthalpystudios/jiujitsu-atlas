@@ -7,6 +7,11 @@ sequences**, **738 phase frames**, each with a card and a credited source, plus
 a **178-term glossary**. The interface is bilingual
 (neutral Spanish by default, English toggle); Japanese names stay Japanese.
 
+It opens on **Hoy / Today**: mark what you drilled in class, save it on the
+device and share its recap link. The link points at the first technique's
+static page with the whole class in `?r=`, so the chat preview is a real
+technique card and the page draws the class list above it.
+
 It is also a small **learning tutor**: it teaches the Japanese words as
 building blocks, then the techniques those blocks assemble, in short sessions
 you can stop at any time. The learning engine is generic — the Jiu-Jitsu
@@ -17,7 +22,16 @@ The whole app is static: no build step, no server, no dependencies. Open
 
 ## Views
 
-- **Aprender / Learn** — the default view. One button starts a lesson. A lesson
+- **Hoy / Today** — the default view (`data-view="today"`, `/today`). One
+  question — *what did you drill today?* — with recent techniques, search across
+  the atlas, selected chips and one Save action (up to 16 techniques per class).
+  Saving creates a lesson with
+  `origin: "self"` for today (adding to the same day's class if there is one),
+  selects it for Learn, and shows a receipt with **Share recap** and **Review**.
+  **Últimas clases** lists the lessons on this device; tapping one opens its
+  class study list, and **Comparte una clase** opens the teacher lesson editor
+  as a secondary action. The old `/teach` page still resolves for bookmarks.
+- **Aprender / Learn** — the tutor. One button starts a lesson. A lesson
   is a short spine — **Words** (the Japanese atoms, shown then practised),
   **Combine** (building a name from them), **Techniques** (binding names to
   frames, with the card's steps and mistakes), **Produce** (writing a name from
@@ -47,10 +61,10 @@ The whole app is static: no build step, no server, no dependencies. Open
   with its kanji and its kana reading, and the techniques it builds. *Guide*
   holds the technique families, how a name is read, and the five kyus and six dan grades as a tickable **exam checklist** — each grade shows what you have signed
   off.
-- **Clase / Class** — the sixth tab (`data-view="teach"`, `teach.nav`, also at
-  `/teach`): create a class with its group name and note, view/edit/delete the
-  lessons on the device, share their links, and return to Learn. Students can
-  use it too.
+- **Clase / Class** — now part of **Hoy**: the class history and the
+  **Comparte una clase** action open the existing lesson editor (group name,
+  note, techniques) and its share/copy/delete actions. `/teach` and `?teach=1`
+  still open the standalone class page. Students can use it too.
 - **Guía / Guide** — a short read-before-you-train book at `guide.html` (or
   `/guide`): the room, the foundation, how names work, the core words, the five
   kyus, the six dan grades, and how to import and study a class shared by your
@@ -75,8 +89,8 @@ reduced and the controls move to where a thumb can reach them:
 - **One row of chrome.** The header is a single 60 px bar: the mark, a scope
   chip showing the active belt, and two icon buttons. On desktop the belt rail
   and the theme/language controls stay inline; on a phone they move into sheets.
-- **Bottom tab bar.** The six tabs — Learn, Browse, Flashcards, Ronda,
-  Glossary and Clase — live in the thumb zone, with 54 px targets
+- **Bottom tab bar.** The six tabs — Hoy, Aprender, Explorar, Fichas, Ronda
+  and Glosario — live in the thumb zone, with 54 px targets
   and safe-area padding, instead of a rail under the chin.
 - **Scope chip → belt sheet.** Tapping the chip opens a sheet of full-width belt
   rows with colour dots and counts. Picking one closes the sheet and rescopes
@@ -135,11 +149,12 @@ as a degraded target, not a pixel-accurate one.
 
 ## Deep links and URL parameters
 
-Served over http(s) the view is a real path — `/learn`, `/browse`,
-`/flashcards`, `/speed`, `/glossary` — and an open technique card is
-`/browse#card/<id>`. `404.html` plus the service worker forward unknown paths
-back to the app, so reloads and shared links work on a static host. Opened
-straight from disk (`file://`) the same places are hashes: `#learn`, `#card/<id>`.
+Served over http(s) the view is a real path — `/today`, `/learn`, `/browse`,
+`/flashcards`, `/speed`, `/glossary` (and `/teach` for the old class page) —
+and an open technique card is `/browse#card/<id>`. `404.html` plus the service
+worker forward unknown paths back to the app, so reloads and shared links work
+on a static host. Opened straight from disk (`file://`) the same places are
+hashes: `#today`, `#learn`, `#card/<id>`.
 
 - `?lang=en|es`, `?sort=syllabus|teaching|views`, `?grade=all|5th|4th|3rd|2nd|1st|dan1|dan2|dan3|dan4|dan5|dan6`
 - `?theme=light|dark|auto` — Light is **Sand Smooth**; Dark is **Dusk**.
@@ -159,6 +174,34 @@ English toggle.
 
 Every glossary term has its own page too, at `w/<slug>/`: what the word means,
 where it shows up in technique names, and the rest of its group.
+
+### Class recap links
+
+A lesson's **Share** / **Copy message** link is the first technique's share
+page with the class in `?r=<code>`, e.g. `t/o-soto-gari/?r=u…`. The code is the
+small base64url lesson payload (title, date, teacher, note and each technique's
+5-character code). Every technique has a stable code (FNV-1a → base36);
+`t/atlas-map.js`, generated by the same build, maps each code to its share slug
+and name so the static page needs no `data.js`. A 16-technique link stays
+around 300 characters, so chat apps do not split it; older links carrying
+`techIds`/`names` or the former `items` array still decode.
+
+A crawler that ignores the query string previews the host technique's card —
+real title, description and `og.jpg`. When a browser opens the page, the
+generated inline script (no `data.js` needed) decodes the class and draws a
+**Resumen de clase / Class recap** band above the technique: date, class name,
+teacher, technique links and a button that adds the class in one tap (the app
+opens its study list; no extra "which ones do you know?" preview) and offers
+**Añadir esta clase**. Classes of up to four keep a vertical list; five or more
+switch to a compact horizontal rail (wrapping on wide screens) with numbered
+chips and the current technique centred, so the technique stays on the first
+screen. Every recap link — the band list, the previous / next pager placed
+before the final app band, and a small add link in the pager — keeps `?r=`, so
+the reader can move through the class and add it at any point without losing
+the session. Language switches keep `?r=` too. Malformed codes are ignored and
+leave the normal technique page intact. Because the payload is inside a query
+string, the preview cannot list all techniques or say "Class recap" before
+opening; that would require a page per recap (a server or a deploy per share).
 
 Both trees are generated in **two languages** — `t/<slug>/` and `w/<slug>/` in
 Spanish, `t/<slug>/en/` and `w/<slug>/en/` in English — because a link preview is
@@ -255,6 +298,7 @@ learn-data.js   Jiu-Jitsu learning content: families, grammar, starter set
 i18n.js         English/Spanish interface strings
 data.js         all technique, category and glossary content
 cards/<id>/     technique frames (01.jpg …) plus 01.thumb.jpg grid thumbnails
+t/atlas-map.js  short technique code → slug + name map (generated)
 t/<slug>/       technique share page + og.jpg card (generated, see below)
 t/en/           English technique hub (generated)
 w/<slug>/       glossary word share page + og.jpg card (generated, see below)

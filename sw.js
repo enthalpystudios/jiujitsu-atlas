@@ -1,7 +1,7 @@
 /* Offline for the mat: the shell is served fresh when online and from the
    cache when not; the card images are cache-first, since they never change
    once a technique's frames are set. */
-const CACHE = "jj-atlas-v109";
+const CACHE = "jj-atlas-v116";
 const CORE = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const CORE = [
   "./favicon.png",
   "./apple-touch-icon.png",
   "./icon-512.png",
+  "./t/atlas-map.js",
   "./count/bell.wav",
   "./count/blip.wav",
   "./count/en-n1.wav",
@@ -87,13 +88,24 @@ self.addEventListener("fetch", (event) => {
           return caches.match("./index.html").then((hit) => hit || response);
         })
         .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")));
+    /* A recap link adds ?r= to a real share page; when offline, look that
+       page up with or without the query before falling back to the shell. */
+    const cachedPage = () => {
+      if (!isRealPage) return Promise.resolve(null);
+      const clean = new URL(url.href);
+      clean.search = "";
+      return caches
+        .match(request)
+        .then((hit) => hit || caches.match(clean.href))
+        .then((hit) => hit || null);
+    };
     /* /learn and /teach are app routes, not files on the host: go straight to
        the shell instead of asking GitHub Pages for a 404 first. Real pages
        (/, /index.html, /guide.html, /t/…, /w/…) are fetched normally. */
     event.respondWith(
       (isRealPage ? fetch(request, { cache: "no-cache" }) : Promise.resolve(null))
-        .then((response) => (response && response.ok ? cachePut(response) : shell()))
-        .catch(() => shell())
+        .then((response) => (response && response.ok ? cachePut(response) : cachedPage().then((hit) => hit || shell())))
+        .catch(() => cachedPage().then((hit) => hit || shell()))
     );
     return;
   }
