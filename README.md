@@ -24,13 +24,15 @@ The whole app is static: no build step, no server, no dependencies. Open
 
 - **Hoy / Today** — the default view (`data-view="today"`, `/today`). One
   question — *what did you drill today?* — with recent techniques, search across
-  the atlas, selected chips and one Save action (up to 16 techniques per class).
-  Saving creates a lesson with
+  the atlas, selected chips and two actions (up to 16 techniques per class):
+  **Guardar y compartir** saves and opens the share sheet/copies the recap,
+  while **Solo guardar** saves without sharing. Saving creates a lesson with
   `origin: "self"` for today (adding to the same day's class if there is one),
   selects it for Learn, and shows a receipt with **Share recap** and **Review**.
   **Últimas clases** lists the lessons on this device; tapping one opens its
-  class study list, and **Comparte una clase** opens the teacher lesson editor
-  as a secondary action. The old `/teach` page still resolves for bookmarks.
+  class study list. The teacher lesson editor stays in Settings / the Learn
+  **Clase** link and at `/teach` for classes that need a group name, note or
+  custom date.
 - **Aprender / Learn** — the tutor. One button starts a lesson. A lesson
   is a short spine — **Words** (the Japanese atoms, shown then practised),
   **Combine** (building a name from them), **Techniques** (binding names to
@@ -61,10 +63,11 @@ The whole app is static: no build step, no server, no dependencies. Open
   with its kanji and its kana reading, and the techniques it builds. *Guide*
   holds the technique families, how a name is read, and the five kyus and six dan grades as a tickable **exam checklist** — each grade shows what you have signed
   off.
-- **Clase / Class** — now part of **Hoy**: the class history and the
-  **Comparte una clase** action open the existing lesson editor (group name,
-  note, techniques) and its share/copy/delete actions. `/teach` and `?teach=1`
-  still open the standalone class page. Students can use it too.
+- **Clase / Class** — the class history lives in **Hoy**; the lesson editor
+  for a titled class (group name, note, custom date, techniques) opens from the
+  Learn **Clase** link, Settings **Comparte una clase**, or `/teach` /
+  `?teach=1`. Its share/copy/delete actions are unchanged. Students can use it
+  too.
 - **Guía / Guide** — a short read-before-you-train book at `guide.html` (or
   `/guide`): the room, the foundation, how names work, the core words, the five
   kyus, the six dan grades, and how to import and study a class shared by your

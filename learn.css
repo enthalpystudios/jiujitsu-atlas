@@ -2801,11 +2801,24 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   color: var(--accent-ink);
 }
 
-.today-save {
-  width: 100%;
+.today-save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.today-save:disabled {
+.today-save-actions .primary {
+  flex: 1 1 200px;
+}
+
+.today-save-actions .ghost {
+  flex: 1 1 130px;
+  min-height: 48px;
+  border-radius: 13px;
+  font-weight: 650;
+}
+
+.today-save-actions button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
   box-shadow: none;
@@ -2957,12 +2970,6 @@ button.learn-part-lg:hover { border-color: var(--accent); }
   font-size: 1.25rem;
   line-height: 1.2;
   letter-spacing: -0.015em;
-}
-
-.today-new {
-  min-height: 40px;
-  padding: 7px 13px;
-  font-size: 0.8rem;
 }
 
 .today-lessons {

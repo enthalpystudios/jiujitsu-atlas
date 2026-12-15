@@ -937,11 +937,20 @@ async function run() {
       const todayPicked = await page.evalPage(`(() => ({
         chips: Array.from(document.querySelectorAll(".today-chip")).map((chip) => chip.innerText.replace("×", "").trim()),
         count: document.querySelector("#today-count")?.innerText || "",
-        disabled: document.querySelector("[data-today-save]")?.disabled === true
+        disabled: document.querySelector("[data-today-save]")?.disabled === true,
+        buttons: Array.from(document.querySelectorAll("[data-today-save]")).map((button) => ({
+          action: button.getAttribute("data-today-save"),
+          label: button.innerText
+        }))
       }))()`);
       ok("picking techniques fills the chips and enables save", todayPicked.chips.length === 2 && !todayPicked.disabled && /2 seleccionadas/.test(todayPicked.count), JSON.stringify(todayPicked));
+      ok(
+        "the picker offers Save and share and Save only",
+        todayPicked.buttons.length === 2 && todayPicked.buttons[0].action === "share" && /Guardar y compartir/.test(todayPicked.buttons[0].label) && todayPicked.buttons[1].action === "save" && /Solo guardar/.test(todayPicked.buttons[1].label),
+        JSON.stringify(todayPicked.buttons)
+      );
 
-      await page.click("[data-today-save]");
+      await page.click("[data-today-save='share']");
       await page.waitFor("!!document.querySelector('.today-pane-saved')", 3000, "saved receipt renders");
       await page.click(".today-pane-saved [data-today-share]");
       await page.waitFor("Boolean(window.__todayShared && window.__todayShared.url)", 3000, "saved receipt shares the recap");
@@ -1037,7 +1046,7 @@ async function run() {
       })()`);
       await page.evalPage("Array.from(document.querySelectorAll('.today-row')).slice(0, 5).forEach((row) => row.click()); true");
       await page.waitFor("document.querySelectorAll('.today-chip').length === 5", 3000, "five techniques selected");
-      await page.click("[data-today-save]");
+      await page.click("[data-today-save='save']");
       await page.waitFor("!!document.querySelector('.today-pane-saved')", 3000, "large-class receipt renders");
       const bigReceipt = await page.evalPage(`(() => {
         const pane = document.querySelector('.today-pane-saved');

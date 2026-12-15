@@ -102,10 +102,11 @@ Rules that must not regress:
 ## Today and class recaps
 
 The default view is **Hoy / Today** (`data-view="today"`, `/today`). It records
-what was drilled as a lesson with `origin: "self"` and shares its recap link
-(`t/<first-slug>/?r=<code>`). The old `/teach` page and lesson editor remain;
-the **Comparte una clase** action lives in Today. Six tabs: Today, Learn,
-Browse, Flashcards, Speed, Glossary.
+what was drilled as a lesson with `origin: "self"` and offers **Guardar y
+compartir** / **Solo guardar**; sharing uses the recap link
+(`t/<first-slug>/?r=<code>`). The old `/teach` page and lesson editor remain
+reachable from Settings, the Learn **Clase** link and `/teach` for a titled
+class. Six tabs: Today, Learn, Browse, Flashcards, Speed, Glossary.
 
 ## Service worker
 

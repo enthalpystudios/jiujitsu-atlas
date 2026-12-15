@@ -3125,7 +3125,6 @@
   function renderTodaySelected() {
     const chips = $("#today-chips");
     const count = $("#today-count");
-    const save = $("[data-today-save]");
     if (count) {
       count.textContent = todayPick.size
         ? t(todayPick.size === 1 ? "today.countOne" : "today.count", { n: todayPick.size })
@@ -3150,10 +3149,10 @@
         })
         .join("");
     }
-    if (save) {
+    $$("[data-today-save]").forEach((save) => {
       save.disabled = todayPick.size === 0;
       save.setAttribute("aria-disabled", String(todayPick.size === 0));
-    }
+    });
   }
 
   function toggleTodayPick(id) {
@@ -3219,9 +3218,14 @@
       '<div class="today-chips" id="today-chips" hidden></div>' +
       '<p class="today-list-label" id="today-list-label"></p>' +
       '<div class="today-list" id="today-pick-list"></div>' +
-      '<button type="button" class="primary big today-save" data-today-save disabled aria-disabled="true">' +
+      '<div class="today-save-actions">' +
+      '<button type="button" class="primary big" data-today-save="share" disabled aria-disabled="true">' +
+      esc(t("today.saveShare")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-today-save="save" disabled aria-disabled="true">' +
       esc(t("today.save")) +
       "</button>" +
+      "</div>" +
       '<p class="today-fineprint">' +
       esc(t("today.fineprint")) +
       "</p></section>"
@@ -3347,10 +3351,7 @@
       "</p>" +
       '<h3 id="today-history-title">' +
       esc(t("today.historyTitle")) +
-      "</h3></div>" +
-      '<button type="button" class="ghost today-new" data-learn-teach><span aria-hidden="true">+</span> ' +
-      esc(t("today.teachNew")) +
-      "</button></div>" +
+      "</h3></div></div>" +
       (rows
         ? '<div class="today-lessons">' + rows + "</div>"
         : '<p class="today-empty">' + esc(t("today.emptyHistory")) + "</p>") +
@@ -7178,9 +7179,11 @@
       if (context.source === "shared" && classIsComplete(context)) finishClass();
     });
     document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-today-save]")) {
+      const todaySave = event.target.closest("[data-today-save]");
+      if (todaySave) {
+        const shareNow = todaySave.getAttribute("data-today-save") === "share";
         const saved = saveTodayClass();
-        if (saved && shouldShareAfterCreate()) shareLesson(saved, { auto: true });
+        if (saved && shareNow) shareLesson(saved);
         return;
       }
       const todayPickBtn = event.target.closest("[data-today-pick]");
@@ -7228,7 +7231,7 @@
         return;
       }
       if (event.target.closest("[data-learn-teach-page]")) {
-        if (app().setView) app().setView("today");
+        openLessonSheet("create", { teach: true });
         return;
       }
       if (event.target.closest("[data-learn-back-learn]")) {
