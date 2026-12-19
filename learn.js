@@ -8,6 +8,8 @@
   const EXTRA = global.ATLAS_LEARN_DATA || {};
   const DAY = 86400000;
   const STORAGE_KEY = "jj_atlas_learn_v1";
+  const SESSION_KEY = "jj_atlas_learn_session_v1";
+  const SESSION_VERSION = 1;
   const MAX_CLASS_TECHS = 16;
 
   /* ---------------- small helpers ---------------- */
@@ -655,6 +657,7 @@
         audio: true,
         lessonSeed: 0,
         lessonSource: "app",
+        lessonCategory: "",
         lessonIds: []
       },
       stats: { sessions: 0, minutes: 0, lastSession: null, streak: 0, lastDay: null },
@@ -706,10 +709,13 @@
     if (
       store.settings.lessonSource !== "manual" &&
       store.settings.lessonSource !== "shared" &&
-      store.settings.lessonSource !== "start"
+      store.settings.lessonSource !== "start" &&
+      store.settings.lessonSource !== "category"
     ) {
       store.settings.lessonSource = "app";
     }
+    store.settings.lessonCategory =
+      typeof store.settings.lessonCategory === "string" ? store.settings.lessonCategory : "";
     if (!store.migrated) migrateKnown(store, s);
     return store;
   }
@@ -722,6 +728,102 @@
     } catch (_) {
       /* Private mode can refuse writes; the session still works in memory. */
     }
+  }
+
+  /* ---------------- resumable session ----------------
+     An unfinished lesson is machine state, not learning progress: it lives
+     under its own key so backup links stay small and resetting progress can
+     leave it alone (well, a reset starts from scratch anyway). The snapshot
+     carries the exact queue so resuming asks the same items in the same order.
+     An answered item is recorded as the next position: the grade is already
+     saved, so the learner never repeats a question just to reach the next one. */
+  function normalizeSessionFocus(value) {
+    if (!value || typeof value !== "object") return null;
+    const ids = Array.isArray(value.ids)
+      ? value.ids.filter((id) => typeof id === "string").slice(0, 200)
+      : [];
+    const total = Number(value.total);
+    return {
+      source: String(value.source || ""),
+      ids: ids,
+      label: String(value.label || "").slice(0, 80),
+      total: Number.isFinite(total) && total >= ids.length ? total : ids.length
+    };
+  }
+
+  function captureSession(s) {
+    if (!s || !Array.isArray(s.queue) || !s.queue.length) return null;
+    const total = s.queue.length;
+    const base = Math.max(0, Math.min(total, Number(s.index) || 0));
+    const index = s.answered && base < total ? base + 1 : base;
+    return {
+      v: SESSION_VERSION,
+      minutes: Number(s.minutes) || 0,
+      grade: String(s.grade || ""),
+      open: Boolean(s.open),
+      primer: Boolean(s.primer),
+      proof: Boolean(s.proof),
+      exam: Boolean(s.exam),
+      passMark: s.passMark,
+      label: String(s.label || "").slice(0, 80),
+      focus: normalizeSessionFocus(s.focus),
+      phases: Array.isArray(s.phases) ? s.phases.slice() : uniquePhases(s.queue),
+      queue: s.queue,
+      index: index,
+      correct: Number(s.correct) || 0,
+      total: Number(s.total) || 0,
+      missed: Array.isArray(s.missed) ? s.missed.slice(0, 50) : [],
+      startedAt: Number(s.startedAt) || Date.now(),
+      estimate: Number(s.estimate) || 0,
+      mix: s.mix || null,
+      savedAt: Date.now()
+    };
+  }
+
+  function restoreSessionSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== "object" || snapshot.v !== SESSION_VERSION) return null;
+    if (!Array.isArray(snapshot.queue) || !snapshot.queue.length || snapshot.queue.length > 500) {
+      return null;
+    }
+    if (
+      !snapshot.queue.every(
+        (item) => item && typeof item === "object" && typeof item.kind === "string"
+      )
+    ) {
+      return null;
+    }
+    const queue = snapshot.queue;
+    const index = Number(snapshot.index);
+    if (!Number.isFinite(index) || index < 0 || index > queue.length) return null;
+    return {
+      active: true,
+      minutes: Number(snapshot.minutes) || 0,
+      grade: String(snapshot.grade || ""),
+      open: Boolean(snapshot.open),
+      primer: Boolean(snapshot.primer),
+      proof: Boolean(snapshot.proof),
+      exam: Boolean(snapshot.exam),
+      passMark: Number(snapshot.passMark) || 0.8,
+      label: String(snapshot.label || "").slice(0, 80),
+      focus: normalizeSessionFocus(snapshot.focus),
+      phases:
+        Array.isArray(snapshot.phases) && snapshot.phases.length
+          ? snapshot.phases.slice()
+          : uniquePhases(queue),
+      queue: queue,
+      index: Math.floor(index),
+      answered: false,
+      selected: null,
+      built: [],
+      correct: Number(snapshot.correct) || 0,
+      total: Number(snapshot.total) || 0,
+      missed: Array.isArray(snapshot.missed) ? snapshot.missed.slice(0, 50) : [],
+      startedAt: Number(snapshot.startedAt) || Date.now(),
+      estimate: Number(snapshot.estimate) || 0,
+      mix: snapshot.mix || null,
+      savedAt: Number(snapshot.savedAt) || 0,
+      finished: false
+    };
   }
 
   function serialize(store) {
@@ -949,6 +1051,26 @@
       );
       if (!ids.length) return { source: "app", ids: [], total: 0, label: "", lessons: [] };
       return { source: "manual", ids: orderFocusTechs(data, store, ids), total: ids.length, label: "", lessons: [] };
+    }
+    if (source === "category") {
+      const categoryId = (store.settings && store.settings.lessonCategory) || "";
+      const category = (data.categories || []).find((entry) => entry.id === categoryId);
+      const ids = category
+        ? (data.techniques || [])
+            .filter((tech) => tech.categoryId === category.id)
+            .map((tech) => tech.id)
+        : [];
+      if (!category || !ids.length) {
+        return { source: "app", ids: [], total: 0, label: "", lessons: [] };
+      }
+      return {
+        source: "category",
+        ids: orderFocusTechs(data, store, ids),
+        total: ids.length,
+        label: category.name,
+        categoryId: category.id,
+        lessons: []
+      };
     }
     if (source === "shared") {
       const lessons = (store.settings.lessonIds || [])
@@ -2227,15 +2349,28 @@
        one to two; the rest wait for the next session. */
     const requested = Array.isArray(opts.focusTechIds) ? opts.focusTechIds : [];
     const lessonCap = minutes === 0 ? 8 : Math.max(1, Math.floor(minutes / 6));
-    const lessonTechs = requested
+    /* A focused lesson may be a named technique or a form; a form is taught by
+       its words and sequence, never by an invented name. */
+    const selectedTechs = requested
       .map((id) => pack.techById[id])
-      .filter((tech) => tech && tech.parts.length)
+      .filter(
+        (tech) =>
+          tech &&
+          (tech.kind === "form"
+            ? Boolean(tech.sequence && tech.sequence.length)
+            : tech.parts.length)
+      )
       .slice(0, lessonCap);
-    const hasLesson = lessonTechs.length > 0;
+    const lessonTechs = selectedTechs.filter((tech) => tech.kind !== "form");
+    const lessonForms = selectedTechs.filter((tech) => tech.kind === "form");
+    const hasLesson = selectedTechs.length > 0;
     const lessonTechSet = new Set(lessonTechs.map((tech) => tech.id));
     const lessonSenseSet = new Set();
     lessonTechs.forEach((tech) => {
       tech.parts.forEach((part) => lessonSenseSet.add(part.senseId));
+    });
+    lessonForms.forEach((form) => {
+      formWordSenses(pack, form).forEach((sense) => lessonSenseSet.add(sense.id));
     });
     const freeDueSenses = dueSenses.filter((sense) => !lessonSenseSet.has(sense.id));
     const freeDueTechs = dueTechs.filter((tech) => !lessonTechSet.has(tech.id));
@@ -2333,6 +2468,22 @@
     if (hasLesson) {
       inFocus = true;
       lessonTechs.forEach((tech, index) => addLessonTech(tech, index === 0));
+      if (lessonForms.length) {
+        phase = "words";
+        lessonForms.forEach((form) => {
+          formWordSenses(pack, form)
+            .slice(0, 4)
+            .forEach((sense) => {
+              addTerm(sense, "teach_term");
+              addTerm(sense, "term_meaning");
+            });
+        });
+        phase = "techniques";
+        lessonForms.forEach((form) => {
+          addTech(form, "teach_tech");
+          formSequenceItems(pack, form, rng, lang, 2).forEach(add);
+        });
+      }
       inFocus = false;
     } else if ((start || grade === "all") && Object.keys(store.items).length === 0) {
       /* The very first lesson opens with the primer: the words, then how they
@@ -2395,6 +2546,9 @@
     focusSenses.forEach((sense) => knownSenseIds.add(sense.id));
     foundationSenses.forEach((sense) => knownSenseIds.add(sense.id));
     lessonTechs.forEach((tech) => tech.parts.forEach((part) => knownSenseIds.add(part.senseId)));
+    lessonForms.forEach((form) => {
+      formWordSenses(pack, form).forEach((sense) => knownSenseIds.add(sense.id));
+    });
     if (!hasLesson && (start || grade === "all") && Object.keys(store.items).length === 0) {
       primerItems(pack).forEach((item) => {
         if (item.kind === "teach_term") knownSenseIds.add(item.senseId);
@@ -2538,8 +2692,10 @@
     }
 
     /* A selected grade's forms are not names: teach the words in the title,
-       then ask the sequence. Dan 6 has no other rows, so this is its lesson. */
-    if (formPool.length) {
+       then ask the sequence. Dan 6 has no other rows, so this is its lesson.
+       A focused lesson supplies its own forms above and does not also import
+       the grade's forms. */
+    if (formPool.length && !hasLesson) {
       phase = "words";
       formPool.forEach((form) => {
         formWordSenses(pack, form).slice(0, 4).forEach((sense) => {
@@ -2597,8 +2753,8 @@
       phases: uniquePhases(finalItems),
       focus: hasLesson
         ? {
-            ids: lessonTechs.map((tech) => tech.id),
-            names: lessonTechs.map((tech) => tech.name),
+            ids: selectedTechs.map((tech) => tech.id),
+            names: selectedTechs.map((tech) => tech.name),
             total: opts.focusTotal == null ? requested.length : opts.focusTotal,
             title: opts.focusLabel || "",
             source: opts.focusSource || ""
@@ -2911,6 +3067,8 @@
     compactProgress: compactProgress,
     markTermKnown: markTermKnown,
     markTechniqueKnown: markTechniqueKnown,
+    captureSession: captureSession,
+    restoreSessionSnapshot: restoreSessionSnapshot,
     isDue: isDue
   };
 
@@ -2967,6 +3125,8 @@
   let lessonSheetMode = "source";
   let lessonPick = new Set();
   let lessonPickQuery = "";
+  let lessonPickGrade = "";
+  let lessonPickCategory = "";
   let lessonDraftTitle = "";
   let lessonDraftTeacher = "";
   let lessonDraftDate = "";
@@ -2982,6 +3142,144 @@
   let todayQuery = "";
   let todaySearchTimer = null;
   let todaySavedId = null;
+
+  /* ---------------- resuming an unfinished session ---------------- */
+
+  function readSavedSession() {
+    const storage = getStorage();
+    if (!storage) return null;
+    let raw = null;
+    try {
+      raw = storage.getItem(SESSION_KEY);
+    } catch (_) {
+      return null;
+    }
+    if (!raw) return null;
+    try {
+      const restored = restoreSessionSnapshot(JSON.parse(raw));
+      if (restored && !(restored.index >= restored.queue.length && !restored.open)) {
+        return restored;
+      }
+      try {
+        storage.removeItem(SESSION_KEY);
+      } catch (_e) {
+        /* private mode */
+      }
+    } catch (_) {
+      try {
+        storage.removeItem(SESSION_KEY);
+      } catch (_e) {
+        /* private mode */
+      }
+    }
+    return null;
+  }
+
+  function clearSavedSession() {
+    const storage = getStorage();
+    if (!storage) return;
+    try {
+      storage.removeItem(SESSION_KEY);
+    } catch (_) {
+      /* private mode */
+    }
+  }
+
+  function persistSession() {
+    const storage = getStorage();
+    if (!storage) return;
+    if (!session || !session.active || session.finished) {
+      if (session && session.finished) clearSavedSession();
+      return;
+    }
+    const snapshot = captureSession(session);
+    const finished =
+      !snapshot ||
+      snapshot.queue.length === 0 ||
+      (snapshot.index >= snapshot.queue.length && !snapshot.open) ||
+      (snapshot.index === 0 && snapshot.total === 0);
+    if (finished) {
+      clearSavedSession();
+      return;
+    }
+    try {
+      storage.setItem(SESSION_KEY, JSON.stringify(snapshot));
+    } catch (_) {
+      /* private mode or a full quota: the session still works in memory */
+    }
+  }
+
+  function confirmReplaceSavedSession() {
+    if (!readSavedSession()) return true;
+    return confirm(t("learn.resumeReplaced"));
+  }
+
+  function showSessionOverlay() {
+    document.body.classList.add("is-learning");
+    const overlay = $("#learn-session");
+    if (overlay) overlay.hidden = false;
+    renderPhaseBar();
+    renderMix();
+    renderCurrent();
+  }
+
+  function resumeSavedSession() {
+    const saved = readSavedSession();
+    if (!saved) {
+      renderDashboard();
+      renderToday();
+      return;
+    }
+    session = saved;
+    showSessionOverlay();
+  }
+
+  function resumableTitle(saved) {
+    if (saved.primer) return t("learn.resumePrimer");
+    if (saved.proof) return t("learn.resumeProof");
+    if (saved.exam) return t("learn.resumeExam");
+    if (saved.label) return saved.label;
+    const source = saved.focus && saved.focus.source;
+    if (source === "manual") return t("learn.sourceManual");
+    if (source === "app") return t("learn.sourceApp");
+    if (source === "start") return t("learn.sourceStart");
+    return t("learn.resumeLesson");
+  }
+
+  function renderResumeCard() {
+    const saved = readSavedSession();
+    if (!saved) return "";
+    const total = saved.queue.length;
+    const done = Math.min(saved.index, total);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return (
+      '<section class="learn-resume" aria-label="' +
+      esc(t("learn.resumeEyebrow")) +
+      '">' +
+      '<div class="learn-resume-copy">' +
+      '<p class="eyebrow">' +
+      esc(t("learn.resumeEyebrow")) +
+      "</p>" +
+      '<h3 class="learn-resume-title">' +
+      esc(resumableTitle(saved)) +
+      "</h3>" +
+      '<p class="learn-resume-meta">' +
+      esc(t("learn.resumeProgress", { n: done, total: total })) +
+      "</p>" +
+      "</div>" +
+      '<div class="learn-resume-bar" aria-hidden="true"><i style="width:' +
+      pct +
+      '%"></i></div>' +
+      '<div class="learn-resume-actions">' +
+      '<button type="button" class="primary big" data-learn-resume>' +
+      esc(t("learn.resume")) +
+      "</button>" +
+      '<button type="button" class="ghost" data-learn-resume-discard>' +
+      esc(t("learn.resumeDiscard")) +
+      "</button>" +
+      "</div></section>"
+    );
+  }
 
   function applySettings() {
     if (!store) return;
@@ -3375,6 +3673,7 @@
       '<p class="today-lede">' +
       esc(t("today.lede")) +
       "</p></header>" +
+      renderResumeCard() +
       (savedLesson ? renderTodaySaved(savedLesson) : renderTodayPicker()) +
       renderTodayHistory();
     if (!savedLesson) {
@@ -3765,6 +4064,7 @@
       "</section>";
 
     host.innerHTML =
+      renderResumeCard() +
       (context.source === "shared" ? hero + renderGuideBanner() : renderGuideBanner() + hero) +
       renderTally(stats, due) +
       renderGrading();
@@ -4020,30 +4320,42 @@
      own picks, or one or more lessons shared by the teacher. */
   function renderSourceRow(context) {
     const lessons = context.lessons || [];
+    const category =
+      context.source === "category"
+        ? (PACK.categories || []).find((entry) => entry.id === context.categoryId) || null
+        : null;
     const label =
       context.source === "start"
         ? t("learn.sourceStart")
         : context.source === "app"
           ? t("learn.sourceApp")
-          : context.source === "manual"
-            ? t("learn.sourceManual")
-            : lessons.length === 1
-              ? lessonTitleOf(lessons[0])
-              : t("learn.sourceShared", { n: lessons.length });
+          : context.source === "category"
+            ? category
+              ? category.name
+              : t("learn.sourceCategory")
+            : context.source === "manual"
+              ? t("learn.sourceManual")
+              : lessons.length === 1
+                ? lessonTitleOf(lessons[0])
+                : t("learn.sourceShared", { n: lessons.length });
     const detail =
       context.source === "start"
         ? t("learn.startHint")
         : context.source === "app"
           ? t("learn.sourceAppNote")
-          : context.source === "shared" && lessons.length === 1
-            ? [
-                lessons[0].title ? formatLessonDate(lessons[0].date) : "",
-                lessons[0].teacher,
-                t("learn.sourceCount", { n: context.total })
-              ]
+          : context.source === "category"
+            ? [category ? textOf(category.label, lang()) : "", t("learn.sourceCount", { n: context.total })]
                 .filter(Boolean)
                 .join(" · ")
-            : t("learn.sourceCount", { n: context.total });
+            : context.source === "shared" && lessons.length === 1
+              ? [
+                  lessons[0].title ? formatLessonDate(lessons[0].date) : "",
+                  lessons[0].teacher,
+                  t("learn.sourceCount", { n: context.total })
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : t("learn.sourceCount", { n: context.total });
     const note =
       context.source === "shared" && lessons.length === 1 ? lessons[0].note || "" : "";
     const shared = context.source === "shared" && context.ids.length > 0;
@@ -4247,6 +4559,8 @@
       lessonDraftNote = "";
     }
     lessonPickQuery = "";
+    lessonPickGrade = "";
+    lessonPickCategory = "";
     renderLessonSheet();
     if (app().openSheet) app().openSheet("sheet-lesson");
   }
@@ -4304,6 +4618,7 @@
       app: '<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>',
       start: '<path d="M12 21V9"></path><path d="M12 9c0-4 3-6 7-6 0 4-3 7-7 7Z"></path><path d="M12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5Z"></path>',
       manual: '<path d="M4 12.5 9 17l11-11"></path>',
+      category: '<rect x="3" y="4" width="7" height="7" rx="2"></rect><rect x="14" y="4" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="6" rx="2"></rect><rect x="14" y="14" width="7" height="6" rx="2"></rect>',
       shared: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"></path><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"></path>'
     };
     return (
@@ -4389,10 +4704,34 @@
     const empty = lessons.length
       ? ""
       : '<p class="learn-sheet-note">' + esc(t("learn.lessonEmpty")) + "</p>";
+    const activeCategory = store.settings.lessonCategory || "";
+    const categories = PACK.categories || [];
+    const categoryChips = categories
+      .map((category) => {
+        const on = source === "category" && activeCategory === category.id;
+        const count = PACK.techniques.filter((tech) => tech.categoryId === category.id).length;
+        return (
+          '<button type="button" class="learn-category-chip' +
+          (on ? " is-active" : "") +
+          '" data-learn-category="' +
+          esc(category.id) +
+          '" aria-pressed="' +
+          on +
+          '"><b>' +
+          esc(category.name) +
+          "</b><span>" +
+          esc(textOf(category.label, lang())) +
+          "</span><em>" +
+          count +
+          "</em></button>"
+        );
+      })
+      .join("");
     return (
       '<div class="learn-source-options">' +
       sourceButton("app", t("learn.sourceApp"), t("learn.sourceAppNote")) +
       sourceButton("start", t("learn.sourceStart"), t("learn.startNote")) +
+      sourceButton("category", t("learn.sourceCategory"), t("learn.sourceCategoryNote")) +
       sourceButton(
         "manual",
         t("learn.sourceManual"),
@@ -4405,6 +4744,12 @@
         t("learn.sourceShared", { n: lessons.length }),
         lessons.length ? t("learn.lessonPickHint") : t("learn.lessonNoneShort")
       ) +
+      "</div>" +
+      '<p class="learn-setting-label">' +
+      esc(t("learn.categoryPick")) +
+      "</p>" +
+      '<div class="learn-category-grid">' +
+      categoryChips +
       "</div>" +
       '<p class="learn-setting-label">' +
       esc(t("learn.lessonSharedTitle")) +
@@ -4464,6 +4809,23 @@
       const check = button.querySelector(".learn-lesson-check");
       if (check) check.textContent = on ? "✓" : "";
     });
+    const activeCategory = store.settings.lessonCategory || "";
+    $$("[data-learn-category]").forEach((button) => {
+      const on = source === "category" && button.getAttribute("data-learn-category") === activeCategory;
+      button.classList.toggle("is-active", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function selectLessonCategory(id) {
+    const category = (PACK.categories || []).find((entry) => entry.id === id);
+    if (!category) return;
+    lessonNotice = "";
+    store.settings.lessonSource = "category";
+    store.settings.lessonCategory = category.id;
+    saveStore(store);
+    renderDashboard();
+    syncLessonSourceSelection();
   }
 
   function dateFieldText(iso) {
@@ -4542,6 +4904,63 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"></path></svg>' +
       "</button>" +
       "</div>" +
+      (function () {
+        const gradeOptions = (PACK.grades || [])
+          .map((grade) => {
+            const translated = t("grade." + grade.id);
+            const label = translated === "grade." + grade.id ? grade.label : translated;
+            return (
+              '<option value="' +
+              esc(grade.id) +
+              '"' +
+              (lessonPickGrade === grade.id ? " selected" : "") +
+              ">" +
+              esc(label) +
+              "</option>"
+            );
+          })
+          .join("");
+        const categoryOptions = (PACK.categories || [])
+          .map(
+            (category) =>
+              '<option value="' +
+              esc(category.id) +
+              '"' +
+              (lessonPickCategory === category.id ? " selected" : "") +
+              ">" +
+              esc(category.name) +
+              "</option>"
+          )
+          .join("");
+        return (
+          '<div class="learn-pick-filters">' +
+          '<label class="learn-pick-filter"><span>' +
+          esc(t("learn.pickBelt")) +
+          '</span><select id="lesson-pick-grade" class="learn-select">' +
+          '<option value="">' +
+          esc(t("grade.all")) +
+          "</option>" +
+          gradeOptions +
+          "</select></label>" +
+          '<label class="learn-pick-filter"><span>' +
+          esc(t("learn.pickCategory")) +
+          '</span><select id="lesson-pick-category" class="learn-select">' +
+          '<option value="">' +
+          esc(t("learn.pickAllCategories")) +
+          "</option>" +
+          categoryOptions +
+          "</select></label>" +
+          "</div>"
+        );
+      })() +
+      '<div class="learn-pick-tools">' +
+      '<button type="button" class="learn-link learn-link-strong" data-learn-pick-all>' +
+      esc(t("learn.pickSelectAll")) +
+      "</button>" +
+      '<button type="button" class="learn-link" data-learn-pick-clear>' +
+      esc(t("learn.clear")) +
+      "</button>" +
+      "</div>" +
       '<p class="learn-pick-count" id="lesson-pick-count"></p>' +
       '<div class="learn-pick-list" id="lesson-pick-list"></div>'
     );
@@ -4582,10 +5001,23 @@
     return 0;
   }
 
+  function filteredLessonPickTechs() {
+    const query = lessonPickQuery.trim();
+    return PACK.techniques
+      .filter(
+        (tech) =>
+          (!lessonPickGrade || tech.gradeId === lessonPickGrade) &&
+          (!lessonPickCategory || tech.categoryId === lessonPickCategory)
+      )
+      .map((tech, index) => ({ tech: tech, index: index, score: lessonSearchScore(tech, query) }))
+      .filter((entry) => !query || entry.score > 0)
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map((entry) => entry.tech);
+  }
+
   function renderLessonPickList() {
     const host = $("#lesson-pick-list");
     if (!host) return;
-    const query = lessonPickQuery.trim().toLowerCase();
     const gradeName = (id) => {
       const grade = PACK.grades.find((entry) => entry.id === id);
       return grade ? grade.label : "";
@@ -4594,13 +5026,8 @@
       const category = PACK.categories.find((entry) => entry.id === id);
       return category ? category.name : "";
     };
-    const ranked = PACK.techniques
-      .map((tech, index) => ({ tech: tech, index: index, score: lessonSearchScore(tech, query) }))
-      .filter((entry) => !query || entry.score > 0)
-      .sort((a, b) => b.score - a.score || a.index - b.index);
-    const rows = ranked
-      .map((entry) => {
-        const tech = entry.tech;
+    const rows = filteredLessonPickTechs()
+      .map((tech) => {
         const on = lessonPick.has(tech.id);
         return (
           '<div class="learn-pick-row' +
@@ -4666,6 +5093,20 @@
     if (check) check.textContent = on ? "✓" : "";
     const count = $("#lesson-pick-count");
     if (count) count.textContent = t("learn.lessonPicked", { n: lessonPick.size });
+  }
+
+  function selectAllShownPicks() {
+    let capped = false;
+    filteredLessonPickTechs().forEach((tech) => {
+      if (lessonPick.has(tech.id)) return;
+      if (lessonPick.size >= MAX_CLASS_TECHS) {
+        capped = true;
+        return;
+      }
+      lessonPick.add(tech.id);
+    });
+    if (capped) alert(t("learn.lessonMax"));
+    renderLessonPickList();
   }
 
   function confirmLessonPicks() {
@@ -4744,12 +5185,19 @@
       store.settings.lessonSource = "app";
     } else if (source === "start") {
       store.settings.lessonSource = "start";
-    } else if (source === "manual") {
-      if (!store.manual.length) {
-        openLessonSheet("manual");
+    } else if (source === "category") {
+      const categories = PACK.categories || [];
+      if (!categories.length) {
+        renderLessonSheet();
         return;
       }
-      store.settings.lessonSource = "manual";
+      if (!categories.some((entry) => entry.id === store.settings.lessonCategory)) {
+        store.settings.lessonCategory = categories[0].id;
+      }
+      store.settings.lessonSource = "category";
+    } else if (source === "manual") {
+      openLessonSheet("manual");
+      return;
     } else {
       const lessons = Object.keys(store.lessons || {});
       if (!lessons.length) {
@@ -4763,7 +5211,7 @@
     }
     saveStore(store);
     renderDashboard();
-    renderLessonSheet();
+    syncLessonSourceSelection();
   }
 
   function toggleLessonSelection(id) {
@@ -5329,6 +5777,7 @@
 
   function openSession(minutes) {
     if (!PACK || !store) return;
+    if (!confirmReplaceSavedSession()) return;
     const grade = learnGrade();
     const context = currentLessonContext();
     const sourceKey = context.source + "|" + context.ids.join(",");
@@ -5350,11 +5799,20 @@
       alert(t("learn.noItems"));
       return;
     }
+    clearSavedSession();
     session = {
       active: true,
       minutes: minutes,
+      grade: grade,
       open: built.open,
       primer: false,
+      label: context.source === "shared" || context.source === "category" ? context.label || "" : "",
+      focus: {
+        source: context.source,
+        ids: context.ids.slice(),
+        label: context.label || "",
+        total: context.total
+      },
       phases: built.phases || uniquePhases(queue),
       queue: queue,
       index: 0,
@@ -5365,27 +5823,26 @@
       total: 0,
       missed: [],
       startedAt: Date.now(),
-      estimate: built.estimate
+      estimate: built.estimate,
+      finished: false
     };
     session.mix = sessionMix(store, queue);
-    document.body.classList.add("is-learning");
-    const overlay = $("#learn-session");
-    if (overlay) overlay.hidden = false;
-    renderPhaseBar();
-    renderMix();
-    renderCurrent();
+    showSessionOverlay();
   }
 
   /* A question-free walk through how names are built, openable any time. */
   function openPrimer() {
     if (!PACK || !store) return;
+    if (!confirmReplaceSavedSession()) return;
     const items = primerItems(PACK);
     if (!items.length) return;
+    clearSavedSession();
     session = {
       active: true,
       minutes: 0,
       open: false,
       primer: true,
+      label: "",
       phases: uniquePhases(items),
       queue: items,
       index: 0,
@@ -5396,32 +5853,31 @@
       total: 0,
       missed: [],
       startedAt: Date.now(),
-      estimate: 0
+      estimate: 0,
+      finished: false
     };
     session.mix = sessionMix(store, items);
-    document.body.classList.add("is-learning");
-    const overlay = $("#learn-session");
-    if (overlay) overlay.hidden = false;
-    renderPhaseBar();
-    renderMix();
-    renderCurrent();
+    showSessionOverlay();
   }
 
   /* Read names you have never drilled — the point of the whole thing. */
   function openProof() {
     if (!PACK || !store) return;
+    if (!confirmReplaceSavedSession()) return;
     const grade = learnGrade();
     const built = buildProofQueue(PACK, store, { grade: grade, lang: lang() });
     if (!built.items.length) {
       alert(t("learn.proofNone"));
       return;
     }
+    clearSavedSession();
     session = {
       active: true,
       minutes: 0,
       open: false,
       primer: false,
       proof: true,
+      label: "",
       phases: built.phases || uniquePhases(built.items),
       queue: built.items,
       index: 0,
@@ -5432,20 +5888,17 @@
       total: 0,
       missed: [],
       startedAt: Date.now(),
-      estimate: 0
+      estimate: 0,
+      finished: false
     };
     session.mix = sessionMix(store, built.items);
-    document.body.classList.add("is-learning");
-    const overlay = $("#learn-session");
-    if (overlay) overlay.hidden = false;
-    renderPhaseBar();
-    renderMix();
-    renderCurrent();
+    showSessionOverlay();
   }
 
   /* A belt checkpoint: the same content, but asked, not taught. */
   function openExam() {
     if (!PACK || !store) return;
+    if (!confirmReplaceSavedSession()) return;
     const grade =
       store.settings.lessonSource === "start"
         ? (PACK.grades[0] && PACK.grades[0].id) || "all"
@@ -5457,6 +5910,7 @@
       alert(t("learn.examNone"));
       return;
     }
+    clearSavedSession();
     session = {
       active: true,
       minutes: 0,
@@ -5465,6 +5919,7 @@
       proof: false,
       exam: true,
       passMark: built.passMark || 0.8,
+      label: "",
       phases: built.phases || uniquePhases(built.items),
       queue: built.items,
       index: 0,
@@ -5475,15 +5930,11 @@
       total: 0,
       missed: [],
       startedAt: Date.now(),
-      estimate: 0
+      estimate: 0,
+      finished: false
     };
     session.mix = sessionMix(store, built.items);
-    document.body.classList.add("is-learning");
-    const overlay = $("#learn-session");
-    if (overlay) overlay.hidden = false;
-    renderPhaseBar();
-    renderMix();
-    renderCurrent();
+    showSessionOverlay();
   }
 
   function renderCurrent() {
@@ -6681,6 +7132,7 @@
     gradeItem(item, correct ? "good" : "again");
     markChoices(item, index);
     renderFeedback(item, correct, choice);
+    persistSession();
   }
 
   function revealAnswer() {
@@ -6705,6 +7157,7 @@
       }
     }
     renderFeedback(item, false, null);
+    persistSession();
   }
 
   function addChip(index) {
@@ -6744,6 +7197,7 @@
     else recordMiss(item);
     gradeItem(item, correct ? "good" : "again");
     renderFeedback(item, correct, null);
+    persistSession();
   }
 
   function itemLabel(item) {
@@ -6768,6 +7222,7 @@
     else recordMiss(item);
     gradeItem(item, correct ? "good" : "again");
     renderFeedback(item, correct, null);
+    persistSession();
     if (store.settings.audio !== false) setTimeout(() => speak(item.answerText), 180);
   }
 
@@ -6796,17 +7251,21 @@
       if (!result.correct) input.value = item.answerText;
     }
     renderFeedback(item, result.correct, null, result);
+    persistSession();
   }
 
   function nextItem() {
     session.index += 1;
     renderCurrent();
+    persistSession();
   }
 
   function renderSummary() {
     const stage = $("#learn-stage");
     const actions = $("#learn-actions");
     if (!stage || !actions) return;
+    session.finished = true;
+    clearSavedSession();
 
     /* A checkpoint reports a score, not a list of what was learned. */
     if (session.exam) {
@@ -6936,6 +7395,7 @@
   }
 
   function closeSession() {
+    if (session.active) persistSession();
     closeTermPanel();
     session.active = false;
     document.body.classList.remove("is-learning");
@@ -6946,11 +7406,12 @@
     const actions = $("#learn-actions");
     if (actions) actions.innerHTML = "";
     renderDashboard();
+    renderToday();
   }
 
   function moreItems() {
-    const grade = learnGrade();
-    const context = currentLessonContext();
+    const grade = session.grade || learnGrade();
+    const context = session.focus || currentLessonContext();
     const sourceKey = context.source + "|" + context.ids.join(",");
     const built = buildQueue(PACK, store, {
       minutes: 0,
@@ -6964,7 +7425,9 @@
     });
     const existing = new Set(session.queue.map((item) => item.id));
     session.queue = session.queue.concat(built.items.filter((item) => !existing.has(item.id)));
+    session.finished = false;
     renderCurrent();
+    persistSession();
   }
 
   function syncSettingsUI() {
@@ -7064,6 +7527,7 @@
     next.lessons = next.lessons && typeof next.lessons === "object" ? next.lessons : {};
     next.manual = Array.isArray(next.manual) ? next.manual : [];
     store = next;
+    clearSavedSession();
     saveStore(store);
     applySettings();
     renderDashboard();
@@ -7104,6 +7568,7 @@
         next.lessons = next.lessons && typeof next.lessons === "object" ? next.lessons : {};
         next.manual = Array.isArray(next.manual) ? next.manual : [];
         store = next;
+        clearSavedSession();
         saveStore(store);
         applySettings();
         renderDashboard();
@@ -7179,6 +7644,17 @@
       if (context.source === "shared" && classIsComplete(context)) finishClass();
     });
     document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-learn-resume]")) {
+        resumeSavedSession();
+        return;
+      }
+      if (event.target.closest("[data-learn-resume-discard]")) {
+        if (!confirm(t("learn.resumeDiscardConfirm"))) return;
+        clearSavedSession();
+        renderDashboard();
+        renderToday();
+        return;
+      }
       const todaySave = event.target.closest("[data-today-save]");
       if (todaySave) {
         const shareNow = todaySave.getAttribute("data-today-save") === "share";
@@ -7224,6 +7700,20 @@
       }
       if (event.target.closest("[data-learn-open-lessons]")) {
         openLessonSheet("source");
+        return;
+      }
+      const categoryButton = event.target.closest("[data-learn-category]");
+      if (categoryButton) {
+        selectLessonCategory(categoryButton.getAttribute("data-learn-category"));
+        return;
+      }
+      if (event.target.closest("[data-learn-pick-all]")) {
+        selectAllShownPicks();
+        return;
+      }
+      if (event.target.closest("[data-learn-pick-clear]")) {
+        lessonPick.clear();
+        renderLessonPickList();
         return;
       }
       if (event.target.closest("[data-learn-teach]")) {
@@ -7584,6 +8074,16 @@
 
     document.addEventListener("change", (event) => {
       const el = event.target;
+      if (el && el.id === "lesson-pick-grade") {
+        lessonPickGrade = el.value || "";
+        renderLessonPickList();
+        return;
+      }
+      if (el && el.id === "lesson-pick-category") {
+        lessonPickCategory = el.value || "";
+        renderLessonPickList();
+        return;
+      }
       if (el && el.id === "learn-reduce-motion") {
         store.settings.reduceMotion = el.checked;
         saveStore(store);
@@ -7652,6 +8152,7 @@
       if (event.target.closest("#learn-reset")) {
         if (!confirm(t("learn.resetConfirm"))) return;
         store = resetProgress(store);
+        clearSavedSession();
         saveStore(store);
         /* The ✓ marks live in the legacy known store; if it survives, the next
            fresh session migrates them back and the reset appears undone. */

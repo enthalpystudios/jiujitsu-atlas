@@ -1085,6 +1085,132 @@ async function run() {
         return true;
       })()`);
 
+      /* Learn: resume an unfinished session, category focus and belt filters. */
+      group("Learn resume and categories");
+      const sessionKey = "jj_atlas_learn_session_v1";
+      await ws.cmd("Page.navigate", { url: base + "/learn" });
+      await page.waitFor("!!window.ATLAS_APP && !!window.ATLAS_LEARN && !!document.querySelector('#learn-dash .learn-hero')", 10000, "Learn view reloads");
+      await page.evalPage(`localStorage.removeItem(${JSON.stringify(sessionKey)}); true`);
+      await page.evalPage(`(() => {
+        document.querySelector("[data-learn-open-lessons]").click();
+        return true;
+      })()`);
+      await page.waitFor("!document.querySelector('#sheet-lesson').hidden", 3000, "lesson source sheet opens");
+      await page.evalPage("document.querySelector('[data-learn-category=\"kihon\"]').click(); true");
+      await page.waitFor("!!document.querySelector('#learn-dash .learn-source-btn b')", 3000, "category source updates the dashboard");
+      const categoryState = await page.evalPage(`(() => {
+        const store = window.ATLAS_LEARN.getStore();
+        return {
+          source: store.settings.lessonSource,
+          category: store.settings.lessonCategory,
+          label: document.querySelector('#learn-dash .learn-source-btn b')?.innerText || "",
+          found: document.querySelectorAll("[data-learn-category]").length
+        };
+      })()`);
+      ok(
+        "a category can be chosen as the lesson source",
+        categoryState.source === "category" && categoryState.category === "kihon" && /Kihon/i.test(categoryState.label) && categoryState.found === 8,
+        JSON.stringify(categoryState)
+      );
+      await page.evalPage("document.querySelector('[data-learn-source-done]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-lesson').hidden", 3000, "source sheet closes");
+      await page.evalPage("document.querySelector('[data-learn-start]').click(); true");
+      await page.waitFor("!document.querySelector('#learn-session').hidden", 3000, "category lesson starts");
+      const firstStep = await page.evalPage(`(() => {
+        const next = document.querySelector('#learn-session [data-learn-next]');
+        const choice = document.querySelector('#learn-session [data-learn-choice]');
+        return { next: Boolean(next), choice: Boolean(choice) };
+      })()`);
+      if (firstStep.next) {
+        await page.evalPage("document.querySelector('#learn-session [data-learn-next]').click(); true");
+      } else if (firstStep.choice) {
+        await page.evalPage("document.querySelector('#learn-session [data-learn-choice]').click(); true");
+      }
+      await sleep(80);
+      const midSession = await page.evalPage(`(() => {
+        const raw = localStorage.getItem(${JSON.stringify(sessionKey)});
+        const snap = raw ? JSON.parse(raw) : null;
+        return { saved: Boolean(snap), index: snap ? snap.index : -1, total: snap ? snap.queue.length : 0 };
+      })()`);
+      ok("an unfinished lesson is saved after a step", midSession.saved && midSession.index > 0, JSON.stringify(midSession));
+      await page.evalPage("document.querySelector('#learn-exit').click(); true");
+      await page.waitFor("document.querySelector('#learn-session').hidden", 3000, "lesson closes");
+      const resumeCard = await page.evalPage(`(() => ({
+        card: Boolean(document.querySelector('#learn-dash .learn-resume')),
+        title: document.querySelector('#learn-dash .learn-resume-title')?.innerText || "",
+        progress: document.querySelector('#learn-dash .learn-resume-meta')?.innerText || "",
+        button: document.querySelector('#learn-dash [data-learn-resume]')?.innerText || ""
+      }))()`);
+      ok(
+        "closing a lesson offers to resume it",
+        resumeCard.card && /Kihon/i.test(resumeCard.title) && resumeCard.progress.indexOf("/") >= 0 && /Reanudar/i.test(resumeCard.button),
+        JSON.stringify(resumeCard)
+      );
+      await ws.cmd("Page.reload");
+      await page.waitFor("!!window.ATLAS_LEARN && !!document.querySelector('#learn-dash .learn-resume')", 10000, "resume card survives a reload");
+      await page.evalPage("document.querySelector('#learn-dash [data-learn-resume]').click(); true");
+      await page.waitFor("!document.querySelector('#learn-session').hidden", 3000, "resume opens the session");
+      const resumed = await page.evalPage(`(() => ({
+        count: Number(document.querySelector('#learn-count')?.textContent || 0),
+        overlay: !document.querySelector('#learn-session').hidden
+      }))()`);
+      ok(
+        "resuming continues at the saved position",
+        resumed.overlay && resumed.count === midSession.index + 1,
+        JSON.stringify({ resumed, savedIndex: midSession.index })
+      );
+      await page.evalPage("document.querySelector('#learn-exit').click(); true");
+      await page.waitFor("document.querySelector('#learn-session').hidden", 3000, "resumed lesson closes");
+      await page.evalPage("window.confirm = function () { return true; }; true");
+      await page.evalPage("document.querySelector('#learn-dash [data-learn-resume-discard]').click(); true");
+      await page.waitFor("!document.querySelector('#learn-dash .learn-resume')", 3000, "discarded lesson clears the card");
+      const discarded = await page.evalPage(`localStorage.getItem(${JSON.stringify(sessionKey)})`);
+      ok("discarding removes the saved session", discarded === null, String(discarded));
+
+      await page.evalPage("document.querySelector('[data-learn-open-lessons]').click(); true");
+      await page.waitFor("!document.querySelector('#sheet-lesson').hidden", 3000, "lesson source sheet reopens");
+      await page.evalPage("document.querySelector('[data-learn-source=\"manual\"]').click(); true");
+      await page.waitFor("!!document.querySelector('#lesson-pick-grade')", 3000, "manual picker shows belt and category filters");
+      const filterCounts = await page.evalPage(`(() => {
+        const set = (selector, value) => {
+          const el = document.querySelector(selector);
+          el.value = value;
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        set("#lesson-pick-grade", "5th");
+        const fifth = document.querySelectorAll("#lesson-pick-list .learn-pick-row").length;
+        set("#lesson-pick-category", "kihon");
+        const kihon = document.querySelectorAll("#lesson-pick-list .learn-pick-row").length;
+        document.querySelector("[data-learn-pick-all]").click();
+        return {
+          fifth: fifth,
+          kihon: kihon,
+          picked: document.querySelectorAll("#lesson-pick-list .learn-pick-row.is-picked").length,
+          count: document.querySelector("#lesson-pick-count")?.innerText || ""
+        };
+      })()`);
+      ok(
+        "manual picks filter by belt and category",
+        filterCounts.fifth === 31 && filterCounts.kihon === 16,
+        JSON.stringify(filterCounts)
+      );
+      ok(
+        "select all shown picks the filtered techniques",
+        filterCounts.picked === 16 && /16/.test(filterCounts.count),
+        JSON.stringify(filterCounts)
+      );
+      await page.evalPage("document.querySelector('[data-learn-lesson-back]').click(); true");
+      await page.waitFor("!!document.querySelector('[data-learn-source-done]')", 3000, "back returns to the source options");
+      await page.evalPage("document.querySelector('[data-learn-source-done]').click(); true");
+      await page.waitFor("document.querySelector('#sheet-lesson').hidden", 3000, "source sheet closes again");
+      await page.evalPage(`(() => {
+        const original = ${JSON.stringify(todayOriginal)};
+        if (original === null) localStorage.removeItem(${JSON.stringify(todayLearnKey)});
+        else localStorage.setItem(${JSON.stringify(todayLearnKey)}, original);
+        localStorage.removeItem(${JSON.stringify(sessionKey)});
+        return true;
+      })()`);
+
       /* Recap page: a static technique page with ?r= draws the class band. */
       group("Recap page");
       const todayRecapUrl = todaySaved.shared ? todaySaved.shared.url : "";

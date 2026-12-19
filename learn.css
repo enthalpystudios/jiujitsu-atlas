@@ -2497,6 +2497,144 @@ button.learn-part-lg:hover { border-color: var(--accent); }
 .learn-grade-reqs { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.86rem; }
 .learn-grade-reqs b { font-weight: 700; }
 
+/* ---------- resuming an unfinished lesson ---------- */
+
+.learn-resume {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--glow-1), transparent 60%),
+    var(--panel);
+  box-shadow: var(--shadow-soft);
+}
+
+#today-dash .learn-resume { margin-bottom: 0; }
+
+.learn-resume-copy { display: grid; gap: 2px; min-width: 0; }
+
+.learn-resume .eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.learn-resume-title {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.learn-resume-meta { margin: 0; color: var(--muted); font-size: 0.82rem; }
+
+.learn-resume-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.learn-resume-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.learn-resume-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.learn-resume-actions .primary { flex: 1 1 170px; min-height: 48px; }
+.learn-resume-actions .ghost { flex: 0 0 auto; min-height: 48px; }
+
+/* ---------- category source and picker filters ---------- */
+
+.learn-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.learn-category-chip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.learn-category-chip b { font-size: 0.86rem; font-weight: 650; }
+.learn-category-chip span { grid-column: 1; color: var(--muted); font-size: 0.74rem; line-height: 1.3; }
+.learn-category-chip em { grid-column: 2; grid-row: 1 / span 2; color: var(--faint); font-size: 0.72rem; font-style: normal; }
+.learn-category-chip:hover { border-color: var(--line-strong); }
+.learn-category-chip.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.learn-category-chip.is-active em { color: var(--accent); }
+
+.learn-pick-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.learn-pick-filter {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.learn-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.learn-select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.learn-pick-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0 0 4px;
+}
+
+.learn-pick-tools .learn-link { min-height: 36px; padding: 2px 0; }
+
+@media (max-width: 420px) {
+  .learn-pick-filters { grid-template-columns: 1fr; }
+}
+
 /* The guide is the map; keep it visible above the lesson. */
 .learn-guide-banner {
   display: grid;

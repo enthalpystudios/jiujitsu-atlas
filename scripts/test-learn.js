@@ -476,6 +476,211 @@ group("Lessons and focus", () => {
   ok("a bare code passes through", Core.lessonCodeFromInput("abc_-123") === "abc_-123");
 });
 
+/* ---------------- category lessons ---------------- */
+
+group("Category lessons", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const kihonIds = Core.PACK.techniques.filter((tech) => tech.categoryId === "kihon").map((tech) => tech.id);
+  store.settings.lessonSource = "category";
+  store.settings.lessonCategory = "kihon";
+  const context = Core.selectedLessonContext(store, Core.PACK);
+  ok("a category source becomes the focus", context.source === "category", context.source);
+  ok("the category keeps all of its techniques", context.total === kihonIds.length && context.ids.length === kihonIds.length, context.ids.length + "/" + kihonIds.length);
+  ok(
+    "the category focus contains only that family",
+    context.ids.every((id) => Core.PACK.techById[id] && Core.PACK.techById[id].categoryId === "kihon")
+  );
+  ok("the category names the lesson", context.label === "Kihon", context.label);
+  const focus = Core.buildQueue(Core.PACK, store, {
+    minutes: 10,
+    grade: "all",
+    rng: seeded(5),
+    today: "2026-01-01",
+    focusTechIds: context.ids,
+    focusLabel: context.label,
+    focusSource: context.source,
+    focusTotal: context.total
+  });
+  ok("the category lesson is a focused lesson", focus.focus && focus.focus.ids.length === 1);
+  ok(
+    "the category lesson starts with its family",
+    focus.items[0].focus === true &&
+      (!focus.items[0].techId || Core.PACK.techById[focus.items[0].techId].categoryId === "kihon"),
+    focus.items[0].kind
+  );
+  ok("the category lesson reports the rest", focus.focus && focus.focus.total === kihonIds.length);
+
+  const kataStore = Core.createStore(Core.PACK.id);
+  kataStore.settings.lessonSource = "category";
+  kataStore.settings.lessonCategory = "kata";
+  const kata = Core.selectedLessonContext(kataStore, Core.PACK);
+  ok(
+    "the kata category includes forms",
+    kata.ids.some((id) => Core.PACK.techById[id].kind === "form"),
+    String(kata.ids.length)
+  );
+  const form = Core.PACK.techniques.find((tech) => tech.kind === "form");
+  const formLesson = Core.buildQueue(Core.PACK, kataStore, {
+    minutes: 10,
+    grade: "all",
+    rng: seeded(6),
+    today: "2026-01-01",
+    focusTechIds: [form.id],
+    focusLabel: "Kata",
+    focusSource: "category",
+    focusTotal: 1
+  });
+  ok(
+    "a form category lesson teaches its sequence, not a name",
+    formLesson.items.some((item) => item.kind === "step_next" && item.techId === form.id) &&
+      !formLesson.items.some((item) => (item.kind === "build_name" || item.kind === "decode_name") && item.techId === form.id)
+  );
+  ok("the form is named in the focus", formLesson.focus && formLesson.focus.ids[0] === form.id);
+});
+
+/* ---------------- shared lesson compatibility ---------------- */
+
+group("Shared lesson compatibility", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const form = Core.PACK.techniques.find((tech) => tech.kind === "form");
+  const lesson = Core.normalizeLesson(
+    {
+      title: "Sensei class",
+      date: "2026-01-01",
+      teacher: "Sensei",
+      techIds: ["nage.o-soto-gari", form.id]
+    },
+    Core.PACK
+  );
+  ok("a shared lesson may include a form", lesson && lesson.techIds.length === 2, lesson ? String(lesson.techIds.length) : "null");
+  Core.addLesson(store, lesson);
+  Core.selectLesson(store, lesson.id);
+  store.settings.lessonCategory = "kihon";
+  const context = Core.selectedLessonContext(store, Core.PACK);
+  ok(
+    "a shared lesson stays the source even when a category is saved",
+    context.source === "shared" && context.ids.length === 2 && context.label === "Sensei class",
+    JSON.stringify({ source: context.source, ids: context.ids.length, label: context.label })
+  );
+  const queue = Core.buildQueue(Core.PACK, store, {
+    minutes: 15,
+    grade: "5th",
+    rng: seeded(7),
+    today: "2026-01-01",
+    focusTechIds: context.ids,
+    focusLabel: context.label,
+    focusSource: context.source,
+    focusTotal: context.total
+  });
+  ok(
+    "a shared lesson with a form teaches both the name and the sequence",
+    queue.items.some((item) => item.kind === "build_name" && item.techId === "nage.o-soto-gari") &&
+      queue.items.some((item) => item.kind === "step_next" && item.techId === form.id)
+  );
+  const snapshot = Core.captureSession({
+    active: true,
+    minutes: 15,
+    grade: "5th",
+    open: true,
+    queue: queue.items,
+    index: 2,
+    answered: false,
+    label: "Sensei class",
+    focus: { source: "shared", ids: context.ids, label: "Sensei class", total: 2 }
+  });
+  const restored = Core.restoreSessionSnapshot(JSON.parse(JSON.stringify(snapshot)));
+  ok(
+    "resuming a shared lesson keeps its title, focus and scope",
+    restored &&
+      restored.focus &&
+      restored.focus.source === "shared" &&
+      restored.focus.label === "Sensei class" &&
+      restored.focus.ids.length === 2 &&
+      restored.grade === "5th",
+    JSON.stringify(restored && { focus: restored.focus, grade: restored.grade })
+  );
+});
+
+/* ---------------- resumable sessions ---------------- */
+
+group("Resumable sessions", () => {
+  const queue = [
+    { id: "a", kind: "teach_term", phase: "words" },
+    { id: "b", kind: "term_meaning", phase: "words" },
+    { id: "c", kind: "teach_tech", phase: "techniques" }
+  ];
+  const fresh = Core.captureSession({
+    active: true,
+    minutes: 10,
+    open: false,
+    phases: ["words", "techniques"],
+    queue: queue,
+    index: 0,
+    answered: false,
+    correct: 0,
+    total: 0,
+    missed: [],
+    startedAt: 123,
+    label: "Tuesday"
+  });
+  ok("a session snapshot keeps the queue", fresh && fresh.queue.length === 3 && fresh.v === 1);
+  ok("a snapshot keeps the label and position", fresh && fresh.label === "Tuesday" && fresh.index === 0);
+  const answered = Core.captureSession({
+    active: true,
+    minutes: 10,
+    open: false,
+    queue: queue,
+    index: 1,
+    answered: true,
+    correct: 1,
+    total: 1,
+    missed: ["x"]
+  });
+  ok("an answered item resumes at the next one", answered && answered.index === 2, answered ? String(answered.index) : "null");
+  const restored = Core.restoreSessionSnapshot(JSON.parse(JSON.stringify(answered)));
+  ok(
+    "a snapshot restores the same queue and counters",
+    restored &&
+      restored.active &&
+      restored.queue.length === 3 &&
+      restored.index === 2 &&
+      restored.correct === 1 &&
+      restored.total === 1 &&
+      restored.answered === false &&
+      restored.missed[0] === "x"
+  );
+  ok("snapshots reject an empty queue", Core.restoreSessionSnapshot({ v: 1, queue: [], index: 0 }) === null);
+  ok("snapshots reject an out-of-range position", Core.restoreSessionSnapshot({ v: 1, queue: queue, index: 9 }) === null);
+  ok("snapshots reject malformed items", Core.restoreSessionSnapshot({ v: 1, queue: [{ nope: true }], index: 0 }) === null);
+
+  ["primer", "proof", "exam"].forEach((kind) => {
+    const sessionKind = { active: true, minutes: 0, open: false, queue: queue, index: 1 };
+    sessionKind[kind] = true;
+    if (kind === "exam") sessionKind.passMark = 0.85;
+    const saved = Core.captureSession(sessionKind);
+    const back = Core.restoreSessionSnapshot(JSON.parse(JSON.stringify(saved)));
+    ok(
+      "a " + kind + " session can be resumed",
+      back && back[kind] === true && back.index === 1 && back.queue.length === 3
+    );
+    if (kind === "exam") ok("a resumed exam keeps its pass mark", back && back.passMark === 0.85, String(back && back.passMark));
+  });
+  const checkpoint = Core.captureSession({
+    active: true,
+    minutes: 0,
+    open: true,
+    queue: queue,
+    index: queue.length,
+    answered: false,
+    label: "Open lesson"
+  });
+  const checkpointBack = Core.restoreSessionSnapshot(JSON.parse(JSON.stringify(checkpoint)));
+  ok(
+    "an open-ended lesson resumes at its checkpoint",
+    checkpointBack && checkpointBack.open === true && checkpointBack.index === queue.length
+  );
+});
+
 
 
 group("Due and new counts", () => {
