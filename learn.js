@@ -601,17 +601,22 @@
         ? Object.assign({}, state, { history: (state.history || []).slice() })
         : Scheduler.newState({ today: day });
       const g = ["again", "hard", "good", "easy"].indexOf(grade) >= 0 ? grade : "good";
+      /* Difficulty moderates growth: an easy card (low D) grows faster than a
+         hard one, so difficulty is not merely recorded but actually shapes the
+         schedule. Neutral at the initial D=5; a card that keeps failing (D→10)
+         grows at ~0.67×, a card the learner finds easy (D→1) at ~1.67×. */
+      const factor = clamp(10 / ((next.difficulty || 5) + 5), 0.5, 2);
       if (g === "again") {
-        next.stability = Math.max(0.5, next.stability * 0.25);
+        next.stability = Math.max(0.5, next.stability * 0.25 * factor);
         next.difficulty = Math.min(10, next.difficulty + 0.8);
         next.lapses += 1;
       } else if (g === "hard") {
-        next.stability = Math.max(1, next.stability * 1.2);
+        next.stability = Math.max(1, next.stability * 1.2 * factor);
         next.difficulty = Math.min(10, next.difficulty + 0.3);
       } else if (g === "good") {
-        next.stability = Math.max(1, next.stability * 1.8);
+        next.stability = Math.max(1, next.stability * 1.8 * factor);
       } else if (g === "easy") {
-        next.stability = Math.max(1, next.stability * 2.5);
+        next.stability = Math.max(1, next.stability * 2.5 * factor);
         next.difficulty = Math.max(1, next.difficulty - 0.3);
       }
       next.reps += 1;
@@ -1858,6 +1863,202 @@
     );
   }
 
+  /* Is one row "solid" (mastered)? A technique needs all four strands — read,
+     say, see and apply — because the plan's definition of mastery is reading
+     the name *and* producing it *and* recognising the form *and* recalling the
+     cue. A form is a sequence, not a noun compound: it has no read/say strands,
+     so it is scored on the two strands it actually exercises — recognise the
+     form and order its sequence. Judging a form by the four-name rule is what
+     made every form (and 6th dan) look permanently fragile. */
+  function masterySolid(tech, mastery) {
+    const m = mastery || {};
+    if (tech && tech.kind === "form") {
+      return (m.see || 0) >= 2 && (m.apply || 0) >= 2;
+    }
+    return (m.read || 0) >= 2 && (m.say || 0) >= 2 && (m.see || 0) >= 2 && (m.apply || 0) >= 2;
+  }
+
+  /* Where a failed answer is re-asked: two or three places ahead, so the
+     learner meets two or three other items before the retry (errorless
+     learning, not a red X then a wall). Returns the insertion index, or -1
+     when a retry is not appropriate — an exam/proof/primer is a checkpoint,
+     not a lesson, and one item is never retried twice in the same session. */
+  function retryInsertAt(queue, index, options) {
+    const opts = options || {};
+    if (opts.exam || opts.proof || opts.primer) return -1;
+    if (!Array.isArray(queue) || index < 0 || index >= queue.length) return -1;
+    const item = queue[index];
+    if (!item || item._retried) return -1;
+    return Math.min(index + 3, queue.length);
+  }
+
+  /* -------- the map: names and words as connected nodes --------
+     A name is a node joined to its words; a word is a node joined to the
+     names that use it. Both views are derived from the same pack, so the map
+     and the cards cannot disagree about what a name is built from. */
+
+  function mapWordInfo(pack, termId) {
+    const term = pack.termById[termId] || null;
+    const words = [];
+    const senses = new Map();
+    const techIds = [];
+    (pack.techniques || []).forEach((tech) => {
+      if (tech.kind === "form" || !tech.parts.length) return;
+      tech.parts.forEach((part) => {
+        if (part.termId !== termId) return;
+        if (part.word && words.indexOf(part.word) < 0) words.push(part.word);
+        if (techIds.indexOf(tech.id) < 0) techIds.push(tech.id);
+        if (!senses.has(part.senseId)) {
+          senses.set(part.senseId, {
+            senseId: part.senseId,
+            word: part.word || termId,
+            meaning: part.meaning || { en: "", es: "" },
+            slot: part.slot || "other",
+            techIds: []
+          });
+        }
+        const sense = senses.get(part.senseId);
+        if (sense.techIds.indexOf(tech.id) < 0) sense.techIds.push(tech.id);
+      });
+    });
+    if (!senses.size) return null;
+    const firstSense = senses.values().next().value;
+    return {
+      termId: termId,
+      words: words,
+      label: words.join(" / ") || termId,
+      gloss: term ? term.term : words[0] || termId,
+      meaning: term ? term.meaning : firstSense.meaning,
+      definition: term && term.definition ? term.definition : null,
+      note: term && term.note ? term.note : null,
+      kana: term && term.kana ? term.kana : "",
+      script: term && term.script ? term.script : "",
+      senses: Array.from(senses.values()),
+      techIds: techIds
+    };
+  }
+
+  function mapNameInfo(pack, techId) {
+    const tech = pack.techById[techId];
+    if (!tech || tech.kind === "form" || !tech.parts.length) return null;
+    const parts = tech.parts.map((part) => {
+      const info = mapWordInfo(pack, part.termId);
+      const senseList = info ? info.senses.map((sense) => ({
+        senseId: sense.senseId,
+        word: sense.word,
+        meaning: sense.meaning
+      })) : [];
+      return {
+        termId: part.termId,
+        senseId: part.senseId,
+        word: part.word,
+        meaning: part.meaning,
+        slot: part.slot || "other",
+        gloss: info ? info.gloss : part.word,
+        sharedCount: info ? info.techIds.length : 1,
+        homonym: senseList.length > 1,
+        senses: senseList
+      };
+    });
+    const category = (pack.categories || []).find((entry) => entry.id === tech.categoryId) || null;
+    return {
+      id: tech.id,
+      name: tech.name,
+      translation: tech.translation,
+      cue: tech.cue,
+      keyPoints: tech.keyPoints,
+      categoryId: tech.categoryId,
+      categoryName: category ? category.name : "",
+      categoryLabel: category ? category.label : null,
+      gradeId: tech.gradeId,
+      parts: parts
+    };
+  }
+
+  function mapFold(value) {
+    return String(value == null ? "" : value)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
+
+  /* Search both node kinds from one box. Names score a little higher than
+     words on an exact hit, the same as the rest of the app. */
+  function mapSearch(pack, query, lang, grade) {
+    const q = mapFold(query);
+    if (!q) return [];
+    const language = lang || "en";
+    const scope = grade && grade !== "all" ? grade : null;
+    const scoreText = (text) => {
+      const value = mapFold(text);
+      if (!value) return 0;
+      if (value === q) return 100;
+      if (value.indexOf(" ") > 0 && value.split(/\s+/).some((word) => word.indexOf(q) === 0)) return 80;
+      if (value.indexOf(q) === 0) return 90;
+      if (value.split(/\s+/).some((word) => word.indexOf(q) === 0)) return 70;
+      if (value.indexOf(q) >= 0) return 45;
+      return 0;
+    };
+    const results = [];
+    const words = new Map();
+    (pack.techniques || []).forEach((tech) => {
+      if (tech.kind === "form" || !tech.parts.length) return;
+      if (scope && tech.gradeId !== scope) return;
+      tech.parts.forEach((part) => {
+        if (!words.has(part.termId)) {
+          const term = pack.termById[part.termId] || null;
+          words.set(part.termId, {
+            kind: "word",
+            id: part.termId,
+            aliases: [],
+            label: part.word || part.termId,
+            sub: term ? term.meaning : part.meaning || { en: "", es: "" },
+            gloss: term ? term.term : part.word || part.word
+          });
+        }
+        const entry = words.get(part.termId);
+        if (part.word && entry.aliases.indexOf(part.word) < 0) entry.aliases.push(part.word);
+      });
+      let score = scoreText(tech.name);
+      if (!score) score = Math.max(0, scoreText(textOf(tech.translation, language)) - 10);
+      if (!score) {
+        tech.parts.forEach((part) => {
+          if (!score) score = Math.max(0, scoreText(part.word) - 20);
+        });
+      }
+      if (score > 0) {
+        results.push({
+          kind: "name",
+          id: tech.id,
+          label: tech.name,
+          sub: tech.translation,
+          score: score + 5
+        });
+      }
+    });
+    words.forEach((entry) => {
+      let score = 0;
+      entry.aliases.forEach((alias) => {
+        score = Math.max(score, scoreText(alias));
+      });
+      if (!score) score = Math.max(0, scoreText(entry.gloss) - 5);
+      if (!score) score = Math.max(0, scoreText(textOf(entry.sub, language)) - 15);
+      if (!score) return;
+      entry.label = entry.aliases.length ? entry.aliases.join(" / ") : entry.label;
+      results.push({
+        kind: "word",
+        id: entry.id,
+        label: entry.label,
+        sub: entry.sub,
+        score: score
+      });
+    });
+    return results
+      .sort((a, b) => b.score - a.score || String(a.label).localeCompare(String(b.label)))
+      .slice(0, 12);
+  }
+
   /* A short session that only asks you to read names you have not drilled —
      the point of the whole thing. */
   function buildProofQueue(pack, store, options) {
@@ -2880,21 +3081,47 @@
     return out;
   }
 
+  /* The pool of named techniques a scope can schedule. Forms are excluded here
+     and everywhere a lesson is built: a form has no atoms and never gets a
+     `tech:` schedule entry, so counting it would invent work that no session
+     can clear. */
+  function scopedTechs(pack, grade) {
+    if (grade === "start") {
+      const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
+      return pack.techniques.filter((tech) => starterTechs.has(tech.id));
+    }
+    return pack.techniques.filter(
+      (tech) => tech.kind !== "form" && (grade === "all" || tech.gradeId === grade)
+    );
+  }
+
+  /* The senses a scope can schedule: named-technique atoms first, then — for a
+     selected dan grade — the words in its forms' titles. "All grades" leaves
+     forms out, exactly like the queue builder. */
+  function scopedSenses(pack, techPool, grade) {
+    const starterTerms = new Set((pack.starter && pack.starter.termIds) || []);
+    const techIds = new Set(techPool.map((tech) => tech.id));
+    const senses = pack.senses.filter(
+      (sense) =>
+        sense.techniques.some((id) => techIds.has(id)) ||
+        (grade === "start" && starterTerms.has(sense.termId))
+    );
+    if (grade !== "all" && grade !== "start") {
+      pack.techniques
+        .filter((tech) => tech.kind === "form" && tech.gradeId === grade)
+        .forEach((form) => {
+          formWordSenses(pack, form).forEach((sense) => {
+            if (senses.indexOf(sense) < 0) senses.push(sense);
+          });
+        });
+    }
+    return senses;
+  }
+
   function countDue(pack, store, grade, today) {
     const day = today || todayISO();
-    const start = grade === "start";
-    const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
-    const starterTerms = new Set((pack.starter && pack.starter.termIds) || []);
-    const techPool = start
-      ? pack.techniques.filter((tech) => starterTechs.has(tech.id))
-      : pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
-    const techIds = new Set(techPool.map((tech) => tech.id));
-    const sensePool = start
-      ? pack.senses.filter(
-          (sense) =>
-            sense.techniques.some((id) => techIds.has(id)) || starterTerms.has(sense.termId)
-        )
-      : pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
+    const techPool = scopedTechs(pack, grade);
+    const sensePool = scopedSenses(pack, techPool, grade);
     let total = 0;
     sensePool.forEach((sense) => {
       if (isDue(store.items["term:" + sense.id], day)) total += 1;
@@ -2906,19 +3133,8 @@
   }
 
   function countNew(pack, store, grade) {
-    const start = grade === "start";
-    const starterTechs = new Set((pack.starter && pack.starter.techniqueIds) || []);
-    const starterTerms = new Set((pack.starter && pack.starter.termIds) || []);
-    const techPool = start
-      ? pack.techniques.filter((tech) => starterTechs.has(tech.id))
-      : pack.techniques.filter((tech) => grade === "all" || tech.gradeId === grade);
-    const techIds = new Set(techPool.map((tech) => tech.id));
-    const sensePool = start
-      ? pack.senses.filter(
-          (sense) =>
-            sense.techniques.some((id) => techIds.has(id)) || starterTerms.has(sense.termId)
-        )
-      : pack.senses.filter((sense) => sense.techniques.some((id) => techIds.has(id)));
+    const techPool = scopedTechs(pack, grade);
+    const sensePool = scopedSenses(pack, techPool, grade);
     let total = 0;
     sensePool.forEach((sense) => {
       if (!store.items["term:" + sense.id]) total += 1;
@@ -3049,6 +3265,11 @@
     buildProofQueue: buildProofQueue,
     buildExamQueue: buildExamQueue,
     readableNames: readableNames,
+    masterySolid: masterySolid,
+    retryInsertAt: retryInsertAt,
+    mapWordInfo: mapWordInfo,
+    mapNameInfo: mapNameInfo,
+    mapSearch: mapSearch,
     makeDecodeItem: makeDecodeItem,
     rngFromSeed: rngFromSeed,
     planSize: planSize,
@@ -4057,6 +4278,9 @@
       '<button type="button" class="learn-link" data-learn-primer>' +
       esc(t("learn.howNames")) +
       "</button>" +
+      '<button type="button" class="learn-link" data-learn-map>' +
+      esc(t("learn.mapLink")) +
+      "</button>" +
       "</div>" +
       "</div>" +
       "</div>" +
@@ -4120,13 +4344,10 @@
           })
         : [];
     const countSolid = (items) =>
-      items.reduce((total, tech) => {
-        const mastery = store.mastery[tech.id] || {};
-        return (
-          total +
-          ((mastery.read || 0) >= 2 && (mastery.see || 0) >= 2 && (mastery.apply || 0) >= 2 ? 1 : 0)
-        );
-      }, 0);
+      items.reduce(
+        (total, tech) => total + (masterySolid(tech, store.mastery[tech.id]) ? 1 : 0),
+        0
+      );
     const belowSolid = countSolid(belowPool);
     const today = todayISO();
     let solid = 0;
@@ -4137,7 +4358,7 @@
       const mastery = store.mastery[tech.id] || {};
       const state = store.items["tech:" + tech.id];
       const seen = Boolean(state || mastery.read || mastery.see || mastery.apply);
-      const isSolid = (mastery.read || 0) >= 2 && (mastery.see || 0) >= 2 && (mastery.apply || 0) >= 2;
+      const isSolid = masterySolid(tech, mastery);
       if (isSolid) solid += 1;
       else if (seen) fragile += 1;
       else unseen += 1;
@@ -4155,10 +4376,7 @@
           (a.order || 0) - (b.order || 0)
         );
       })
-      .filter((tech) => {
-        const mastery = store.mastery[tech.id] || {};
-        return !((mastery.read || 0) >= 2 && (mastery.see || 0) >= 2 && (mastery.apply || 0) >= 2);
-      })
+      .filter((tech) => !masterySolid(tech, store.mastery[tech.id]))
       .slice(0, 3);
     const nextNames = ranked.map((tech) => tech.name).join(" · ");
     const lessons = Object.keys(store.lessons || {})
@@ -7128,7 +7346,7 @@
     session.total += 1;
     const correct = Boolean(choice.correct);
     if (correct) session.correct += 1;
-    else recordMiss(item);
+    else { recordMiss(item); scheduleRetry(); }
     gradeItem(item, correct ? "good" : "again");
     markChoices(item, index);
     renderFeedback(item, correct, choice);
@@ -7141,6 +7359,7 @@
     session.answered = true;
     session.total += 1;
     recordMiss(item);
+    scheduleRetry();
     gradeItem(item, "again");
     if (item.choices) {
       $$(".learn-choice", $("#learn-session")).forEach((button, index) => {
@@ -7194,7 +7413,7 @@
     session.answered = true;
     session.total += 1;
     if (correct) session.correct += 1;
-    else recordMiss(item);
+    else { recordMiss(item); scheduleRetry(); }
     gradeItem(item, correct ? "good" : "again");
     renderFeedback(item, correct, null);
     persistSession();
@@ -7212,6 +7431,21 @@
     if (session.missed.indexOf(label) < 0) session.missed.push(label);
   }
 
+  /* A wrong answer comes back two or three items later, so the learner gets an
+     immediate second try instead of only a red mark. One retry per item, and
+     never in a checkpoint (exam, proof, primer) — those are tests, not lessons. */
+  function scheduleRetry() {
+    const at = retryInsertAt(session.queue, session.index, {
+      exam: session.exam,
+      proof: session.proof,
+      primer: session.primer
+    });
+    if (at < 0) return;
+    const retry = Object.assign({}, session.queue[session.index]);
+    retry._retried = true;
+    session.queue.splice(at, 0, retry);
+  }
+
   /* Say-it-out-loud is self-assessed: the app never judges an accent. */
   function selfGrade(correct) {
     if (session.answered || !session.active) return;
@@ -7219,7 +7453,7 @@
     session.answered = true;
     session.total += 1;
     if (correct) session.correct += 1;
-    else recordMiss(item);
+    else { recordMiss(item); scheduleRetry(); }
     gradeItem(item, correct ? "good" : "again");
     renderFeedback(item, correct, null);
     persistSession();
@@ -7243,6 +7477,7 @@
     session.answered = true;
     session.total += 1;
     if (result.correct) session.correct += 1;
+    else { recordMiss(item); scheduleRetry(); }
     gradeItem(item, result.correct ? (result.close ? "hard" : "good") : "again");
     if (input) {
       input.disabled = true;
@@ -7886,6 +8121,14 @@
       }
       if (event.target.closest("[data-learn-primer]")) {
         openPrimer();
+        return;
+      }
+      if (event.target.closest("[data-learn-map]")) {
+        const focusId =
+          planned && planned.focus && planned.focus.ids && planned.focus.ids[0]
+            ? planned.focus.ids[0]
+            : null;
+        if (app().openMap) app().openMap(focusId ? { kind: "name", id: focusId } : null);
         return;
       }
       if (event.target.closest("[data-learn-proof]")) {

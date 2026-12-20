@@ -178,7 +178,9 @@
     known: readJSON(STORAGE.known, {}),
     flashMode: readRaw(STORAGE.flashMode) || "name",
     deck: readRaw(STORAGE.deck) === "glossary" ? "glossary" : "techniques",
-    glossaryMode: readRaw(STORAGE.glossaryMode) === "guide" ? "guide" : "words",
+    glossaryMode: ["guide", "map"].includes(readRaw(STORAGE.glossaryMode))
+      ? readRaw(STORAGE.glossaryMode)
+      : "words",
     flashIndex: 0,
     flashFlipped: false,
     flashOrder: TECH.map((t) => t.id),
@@ -189,6 +191,7 @@
     guideCard: null,
     glossaryGroup: "all",
     glossarySearch: "",
+    glossaryTerm: "",
     pickSearch: "",
     videoRate: 1,
     speed: {
@@ -233,6 +236,13 @@
   let glossaryReady = false;
   let glossaryGuideReady = false;
   let roundsAudioReady = false;
+
+  /* The glossary map: a walkable history of name and word nodes. */
+  let mapTrail = [];
+  let mapPos = -1;
+  let mapQuery = "";
+  let mapResults = [];
+  let mapFollowTerm = "";
 
   /* ---------------- helpers ---------------- */
 
@@ -389,6 +399,7 @@
     if (state.view === "flashcards") renderFlash();
     if (glossaryReady || state.view === "glossary") renderGlossaryCategories();
     if (glossaryGuideReady) renderKyuGuide();
+    if (state.glossaryMode === "map" && state.view === "glossary") renderMapPanel();
     if (state.view === "today") renderToday();
     if (state.view === "learn") renderLearn();
     renderSpeedDir();
@@ -1217,8 +1228,19 @@
   /* On first load, give the landing view an addressable URL: /index.html
      becomes /learn, and a bare file gets #learn. */
   function normalizeUrl(view) {
+    const hasMapHash = /^#map(?:\/|$)/.test(location.hash);
     if (PATH_ROUTING) {
-      if (!pathView()) writeRoute(view, cardIdFromHash(), "replace", location.search);
+      if (!pathView()) {
+        if (hasMapHash) {
+          try {
+            history.replaceState(null, "", BASE + view + (location.search || "") + location.hash);
+          } catch (_) {
+            writeRoute(view, cardIdFromHash(), "replace", location.search);
+          }
+        } else {
+          writeRoute(view, cardIdFromHash(), "replace", location.search);
+        }
+      }
     } else if (!location.hash || location.hash === "#today") {
       writeRoute(view, cardIdFromHash(), "replace");
     }
@@ -1231,6 +1253,7 @@
       if (state.rounds.running) stopRoundsToStart();
     }
     state.view = view;
+    document.body.classList.toggle("map-mode", view === "glossary" && state.glossaryMode === "map");
     closeSheet();
     closeModal({ writeUrl: false });
     syncHeaderForView();
@@ -1853,10 +1876,6 @@
   function syncHeaderForView() {
     const filtersButton = $("#filters-btn");
     if (filtersButton) filtersButton.hidden = state.view !== "browse";
-    // The glossary wears its switch in the header, the one strip that never
-    // scrolls away, so the reading is always one tap from the words.
-    const modeButton = $("#glossary-mode");
-    if (modeButton) modeButton.hidden = state.view !== "glossary";
     const actions = $(".flash-actions");
     if (actions) actions.hidden = state.view !== "flashcards";
   }
@@ -2025,6 +2044,11 @@
               <ul>${pickArray(tech, "mistakes").map((mistake) => `<li>${escapeHtml(mistake)}</li>`).join("")}</ul>
             </section>
             ${sourceLine}
+            ${
+              !isForm(tech)
+                ? `<button type="button" class="modal-forget modal-map-link" data-map-tech="${escapeHtml(tech.id)}">${escapeHtml(t("glossary.mapOpenFrom"))}</button>`
+                : ""
+            }
             ${
               window.ATLAS_LEARN && window.ATLAS_LEARN.hasTech
                 ? window.ATLAS_LEARN.hasTech(tech.id)
@@ -3411,17 +3435,21 @@
      is a way into the vocabulary rather than a dead end. */
   function gotoGlossary(term, options = {}) {
     const key = term.trim().toLowerCase();
+    const slug = learnSlug(term);
     state.glossaryMode = "words";
     state.glossaryGroup = "all";
     state.glossarySearch = term;
+    state.glossaryTerm = slug;
+    mapFollowTerm = slug;
     const input = $("#glossary-search");
     if (input) input.value = term;
     renderGlossaryChips();
     renderGlossaryMode();
     syncClearButtons();
     setView("glossary", options);
-    const card = Array.from(document.querySelectorAll("#glossary-grid .glossary-card"))
-      .find((el) => el.getAttribute("data-term") === key);
+    const card = document.querySelector('#glossary-grid .glossary-card[data-slug="' + slug + '"]') ||
+      Array.from(document.querySelectorAll("#glossary-grid .glossary-card"))
+        .find((el) => el.getAttribute("data-term") === key);
     if (!card) return;
     card.classList.add("is-target");
     card.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -3632,26 +3660,645 @@
     glossaryGuideReady = true;
   }
 
-  function renderGlossaryMode() {
-    const guide = state.glossaryMode === "guide";
-    if (guide) ensureGlossaryGuide();
-    const words = $("#glossary-words");
-    const guideHost = $("#glossary-guide");
-    if (words) words.hidden = guide;
-    if (guideHost) guideHost.hidden = !guide;
-    const modeButton = $("#glossary-mode");
-    if (modeButton) {
-      modeButton.setAttribute("aria-pressed", String(guide));
-      modeButton.setAttribute("title", t(guide ? "glossary.toWords" : "glossary.toGuide"));
+  /* ---------------- glossary map ----------------
+     A walkable reference: one node in the middle (a name or a word), its
+     neighbours around it, a history trail and one search box. The data comes
+     from the learning pack's grammar (parts, senses, slots), so it cannot
+     disagree with the cards or the lessons. */
+
+  function mapCore() {
+    return window.ATLAS_LEARN_CORE || null;
+  }
+
+  function mapPack() {
+    const core = mapCore();
+    return core && core.PACK ? core.PACK : null;
+  }
+
+  function mapStore() {
+    return window.ATLAS_LEARN && typeof window.ATLAS_LEARN.getStore === "function"
+      ? window.ATLAS_LEARN.getStore()
+      : null;
+  }
+
+  function mapNodeValid(node) {
+    const pack = mapPack();
+    const core = mapCore();
+    if (!node || !pack || !core) return false;
+    if (node.kind === "name") {
+      const tech = pack.techById[node.id];
+      return Boolean(tech && tech.kind !== "form" && tech.parts.length);
+    }
+    if (node.kind === "word") return Boolean(core.mapWordInfo(pack, node.id));
+    return false;
+  }
+
+  function mapDefaultNode() {
+    const pack = mapPack();
+    if (!pack) return null;
+    const pool = pack.techniques.filter((tech) => tech.kind !== "form" && tech.parts.length >= 2);
+    if (state.grade !== "all") {
+      const inBelt = pool.filter((tech) => tech.gradeId === state.grade);
+      if (!inBelt.length) return null;
+      const rich = inBelt.find((tech) => tech.parts.length >= 3) || inBelt[0];
+      return { kind: "name", id: rich.id };
+    }
+    const preferred = pack.techById["nage.o-soto-otoshi"];
+    if (preferred && preferred.kind !== "form" && preferred.parts.length) {
+      return { kind: "name", id: preferred.id };
+    }
+    return pool.length ? { kind: "name", id: pool[0].id } : null;
+  }
+
+  function mapScopeActive() {
+    return state.grade !== "all";
+  }
+
+  function mapTermCount(pack, termId, grade) {
+    let count = 0;
+    (pack.techniques || []).forEach((tech) => {
+      if (tech.kind === "form" || !tech.parts.length) return;
+      if (grade && grade !== "all" && tech.gradeId !== grade) return;
+      if (tech.parts.some((part) => part.termId === termId)) count += 1;
+    });
+    return count;
+  }
+
+  function resetMapTrail(center) {
+    const node = center && mapNodeValid(center) ? center : mapDefaultNode();
+    mapTrail = node ? [{ kind: node.kind, id: node.id }] : [];
+    mapPos = mapTrail.length - 1;
+    mapQuery = "";
+    mapResults = [];
+  }
+
+  function mapNodeLabel(node) {
+    const pack = mapPack();
+    const core = mapCore();
+    if (!pack || !core || !node) return "";
+    if (node.kind === "name") {
+      const tech = pack.techById[node.id];
+      return tech ? tech.name : node.id;
+    }
+    const info = core.mapWordInfo(pack, node.id);
+    return info ? info.label : node.id;
+  }
+
+  function mapGo(node) {
+    if (!mapNodeValid(node)) return;
+    const current = mapTrail[mapPos];
+    if (current && current.kind === node.kind && current.id === node.id) return;
+    mapTrail = mapTrail.slice(0, mapPos + 1);
+    mapTrail.push({ kind: node.kind, id: node.id });
+    mapPos = mapTrail.length - 1;
+    mapQuery = "";
+    mapResults = [];
+    mapFollowTerm = "";
+    if (node.kind === "word") state.glossaryTerm = node.id;
+    renderMapPanel();
+    const title = $(".map-center-title", $("#glossary-map"));
+    if (title) title.focus({ preventScroll: true });
+  }
+
+  function mapBack() {
+    if (mapPos <= 0) return;
+    mapPos -= 1;
+    mapQuery = "";
+    renderMapPanel();
+  }
+
+  function mapForward() {
+    if (mapPos >= mapTrail.length - 1) return;
+    mapPos += 1;
+    mapQuery = "";
+    renderMapPanel();
+  }
+
+  function mapGradeShort(gradeId) {
+    if (!gradeId) return "";
+    const key = "grade." + gradeId;
+    const label = t(key);
+    return (label !== key ? label : gradeId).split(" · ")[0];
+  }
+
+  function mapSenseDot(senseId) {
+    const store = mapStore();
+    const mastery = store && store.termMastery ? store.termMastery[senseId] : null;
+    let stateName = "unseen";
+    if (mastery && Math.max(mastery.recognize || 0, mastery.produce || 0, mastery.hear || 0) >= 2) {
+      stateName = "solid";
+    } else if (store && ((store.items && store.items["term:" + senseId]) || mastery)) {
+      stateName = "learning";
+    }
+    const label = t(
+      stateName === "solid"
+        ? "glossary.mapKnown"
+        : stateName === "learning"
+          ? "glossary.mapLearning"
+          : "glossary.mapUnseen"
+    );
+    return (
+      '<span class="map-dot is-' + stateName + '" role="img" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '"></span>'
+    );
+  }
+
+  function mapWordGroups(pack, model) {
+    const scoped = mapScopeActive();
+    const visible = [];
+    const other = [];
+    (model.senses || []).forEach((sense) => {
+      const inBelt = [];
+      const outside = [];
+      (sense.techIds || []).forEach((id) => {
+        const tech = pack.techById[id];
+        if (!tech) return;
+        if (!scoped || tech.gradeId === state.grade) inBelt.push(id);
+        else outside.push(id);
+      });
+      if (inBelt.length) visible.push({ sense: sense, techIds: inBelt });
+      if (outside.length) other.push({ sense: sense, techIds: outside });
+    });
+    const visibleSet = new Set();
+    visible.forEach((group) => group.techIds.forEach((id) => visibleSet.add(id)));
+    const otherSet = new Set();
+    other.forEach((group) => group.techIds.forEach((id) => otherSet.add(id)));
+    return {
+      visible: visible,
+      other: other,
+      count: visibleSet.size,
+      otherCount: otherSet.size
+    };
+  }
+
+  function mapCenterName(model) {
+    const translation = localized(model.translation);
+    const cue = localized(model.cue);
+    const categoryText = [model.categoryName, localized(model.categoryLabel)]
+      .filter(Boolean)
+      .join(" · ");
+    const meta = [
+      categoryText,
+      t("glossary.mapPartsCount", { n: model.parts.length }),
+      mapGradeShort(model.gradeId)
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      '<article class="map-center map-center-name">' +
+      '<p class="map-kicker">' + escapeHtml(t("glossary.mapKickerName")) + "</p>" +
+      '<h3 class="map-center-title" tabindex="-1">' + escapeHtml(model.name) + "</h3>" +
+      (translation ? '<p class="map-center-sub">' + escapeHtml(translation) + "</p>" : "") +
+      (cue ? '<p class="map-center-def">' + escapeHtml(cue) + "</p>" : "") +
+      (meta ? '<p class="map-center-meta">' + escapeHtml(meta) + "</p>" : "") +
+      '<div class="map-center-actions">' +
+      '<button type="button" class="ghost map-center-action" data-open-card="' + escapeHtml(model.id) + '">' + escapeHtml(t("glossary.mapOpenCard")) + "</button>" +
+      "</div></article>"
+    );
+  }
+
+  function mapCenterWord(model, visibleCount) {
+    const meaning = localized(model.meaning);
+    const script = model.script
+      ? '<p class="map-center-script">' + escapeHtml(model.script) + (model.kana ? " · " + escapeHtml(model.kana) : "") + "</p>"
+      : "";
+    const definition = model.definition
+      ? '<p class="map-center-def">' + escapeHtml(localized(model.definition)) + "</p>"
+      : "";
+    const noteText = localized(model.note);
+    const note =
+      noteText && noteText !== localized(model.definition)
+        ? '<p class="map-center-note">' + escapeHtml(noteText) + "</p>"
+        : "";
+    const senses =
+      model.senses.length > 1
+        ? '<ul class="map-senses">' +
+          model.senses
+            .map(
+              (sense) =>
+                "<li><b>" + escapeHtml(sense.word) + "</b> " + escapeHtml(localized(sense.meaning)) +
+                "</li>"
+            )
+            .join("") +
+          "</ul>"
+        : "";
+    const count = typeof visibleCount === "number" ? visibleCount : model.techIds.length;
+    const countLabel = mapScopeActive()
+      ? t("glossary.mapNamesInBelt", { n: count, grade: mapGradeShort(state.grade) })
+      : t("glossary.mapNamesCount", { n: count });
+    const meta = [
+      countLabel,
+      model.senses.length > 1 ? t("glossary.mapSenses", { n: model.senses.length }) : ""
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      '<article class="map-center map-center-word">' +
+      '<p class="map-kicker">' + escapeHtml(t("glossary.mapKickerWord")) + "</p>" +
+      '<h3 class="map-center-title" tabindex="-1">' + escapeHtml(model.label) + "</h3>" +
+      script +
+      (meaning ? '<p class="map-center-sub">' + escapeHtml(meaning) + "</p>" : "") +
+      senses +
+      definition +
+      note +
+      (meta ? '<p class="map-center-meta">' + escapeHtml(meta) + "</p>" : "") +
+      '<div class="map-center-actions">' +
+      '<button type="button" class="ghost map-center-action" data-gloss="' + escapeHtml(model.gloss) + '">' + escapeHtml(t("glossary.mapOpenGlossary")) + "</button>" +
+      "</div></article>"
+    );
+  }
+
+  function mapWordBranches(pack, model) {
+    const scoped = mapScopeActive();
+    const chips = model.parts
+      .map((part) => {
+        const role = t("slot." + (part.slot || "other"));
+        const total = part.sharedCount;
+        const inBelt = scoped ? mapTermCount(pack, part.termId, state.grade) : total;
+        const shown = scoped && inBelt > 0 ? inBelt : total;
+        const count =
+          shown > 1
+            ? t("glossary.mapUsedIn", { n: shown })
+            : t("glossary.mapUsedHere");
+        const otherCount = scoped && inBelt > 0 ? Math.max(0, total - inBelt) : 0;
+        return (
+          '<button type="button" class="map-node map-node-word" data-map-word="' + escapeHtml(part.termId) + '">' +
+          mapSenseDot(part.senseId) +
+          '<span class="map-node-body"><b>' + escapeHtml(part.word) + "</b>" +
+          "<i>" + escapeHtml(localized(part.meaning)) + "</i>" +
+          "<small>" + escapeHtml(role) + " · " + escapeHtml(count) + "</small>" +
+          (otherCount > 0
+            ? '<small class="map-other-hint">' + escapeHtml(t("glossary.mapAlsoOther", { n: otherCount })) + "</small>"
+            : "") +
+          (part.homonym
+            ? '<small class="map-homonym">' + escapeHtml(t("glossary.mapSenses", { n: part.senses.length })) + "</small>"
+            : "") +
+          "</span></button>"
+        );
+      })
+      .join('<span class="map-plus" aria-hidden="true">+</span>');
+    return (
+      '<section class="map-branches map-branches-words">' +
+      '<h4 class="map-branches-title">' + escapeHtml(t("glossary.mapBranchesWords")) + "</h4>" +
+      '<div class="map-branch-list">' + chips + "</div></section>"
+    );
+  }
+
+  function mapNameRow(pack, tech, sharedTermId, fromNameId) {
+    const shared = tech.parts
+      .map((part) => {
+        const isShared = part.termId === sharedTermId;
+        return (
+          '<span class="map-part' + (isShared ? " is-shared" : "") + '">' +
+          mapSenseDot(part.senseId) +
+          escapeHtml(part.word) +
+          "</span>"
+        );
+      })
+      .join('<span class="map-part-sep" aria-hidden="true">+</span>');
+    let pair = "";
+    if (fromNameId && fromNameId !== tech.id) {
+      const previous = pack.techById[fromNameId];
+      if (
+        previous &&
+        previous.kind !== "form" &&
+        previous.parts.length === tech.parts.length &&
+        previous.parts.length >= 2
+      ) {
+        let diffs = 0;
+        let diffIndex = -1;
+        for (let i = 0; i < tech.parts.length; i += 1) {
+          if (!previous.parts[i] || previous.parts[i].termId !== tech.parts[i].termId) {
+            diffs += 1;
+            diffIndex = i;
+          }
+        }
+        if (diffs === 1 && diffIndex >= 0) {
+          const a = previous.parts[diffIndex];
+          const b = tech.parts[diffIndex];
+          pair =
+            '<span class="map-pair">' +
+            escapeHtml(
+              t("glossary.mapPair", {
+                a: a.word,
+                aMeaning: localized(a.meaning),
+                b: b.word,
+                bMeaning: localized(b.meaning)
+              })
+            ) +
+            "</span>";
+        }
+      }
+    }
+    const translation = localized(tech.translation);
+    return (
+      '<button type="button" class="map-node map-node-name" data-map-name="' + escapeHtml(tech.id) + '">' +
+      '<span class="map-node-body"><b>' + escapeHtml(tech.name) + "</b>" +
+      (translation ? "<i>" + escapeHtml(translation) + "</i>" : "") +
+      '<span class="map-composition">' + shared + "</span>" + pair + "</span>" +
+      (tech.gradeId
+        ? '<span class="map-node-meta"><span class="map-grade">' + escapeHtml(mapGradeShort(tech.gradeId)) + "</span></span>"
+        : "") +
+      "</button>"
+    );
+  }
+
+  function mapNameList(pack, techIds, sharedTermId, fromNameId) {
+    const scoped = state.grade !== "all" ? state.grade : null;
+    const techs = techIds.map((id) => pack.techById[id]).filter(Boolean);
+    const ordered = techs.slice().sort((a, b) => {
+      if (scoped) {
+        const sa = a.gradeId === scoped ? 0 : 1;
+        const sb = b.gradeId === scoped ? 0 : 1;
+        if (sa !== sb) return sa - sb;
+      }
+      return 0;
+    });
+    return (
+      '<div class="map-name-list">' +
+      ordered.map((tech) => mapNameRow(pack, tech, sharedTermId, fromNameId)).join("") +
+      "</div>"
+    );
+  }
+
+  function mapWordBranchesNames(pack, model, fromNameId) {
+    const groups = mapWordGroups(pack, model);
+    const multipleSenses = model.senses.length > 1;
+    const renderGroups = (list) =>
+      list
+        .map((group) => {
+          const listHtml = mapNameList(pack, group.techIds, model.termId, fromNameId);
+          if (!multipleSenses) return listHtml;
+          return (
+            '<section class="map-sense">' +
+            '<h5 class="map-sense-title"><b>' + escapeHtml(group.sense.word) + "</b> " +
+            escapeHtml(localized(group.sense.meaning)) +
+            '<span class="map-sense-count">' +
+            escapeHtml(t("glossary.mapNamesCount", { n: group.techIds.length })) +
+            "</span></h5>" +
+            listHtml +
+            "</section>"
+          );
+        })
+        .join("");
+    let visible = groups.visible.length
+      ? renderGroups(groups.visible)
+      : mapScopeActive()
+        ? '<p class="map-empty map-empty-scope">' + escapeHtml(t("glossary.mapNoNamesInBelt")) + "</p>"
+        : "";
+    if (groups.other.length) {
+      visible +=
+        '<details class="map-more">' +
+        "<summary>" + escapeHtml(t("glossary.mapMoreBelts", { n: groups.otherCount })) + "</summary>" +
+        '<div class="map-more-body">' + renderGroups(groups.other) + "</div>" +
+        "</details>";
+    }
+    return visible;
+  }
+
+  function mapToolbarHtml() {
+    const canBack = mapPos > 0;
+    const canForward = mapPos < mapTrail.length - 1;
+    const crumbs = mapTrail
+      .slice(0, mapPos + 1)
+      .map((entry, index) => {
+        const current = index === mapPos;
+        return (
+          '<span class="map-crumb-item">' +
+          '<span class="map-crumb-sep" aria-hidden="true">›</span>' +
+          '<button type="button" class="map-crumb' + (current ? " is-current" : "") + '" data-map-crumb="' + index + '"' +
+          (current ? ' aria-current="page"' : "") + ">" +
+          escapeHtml(mapNodeLabel(entry)) +
+          "</button></span>"
+        );
+      })
+      .join("");
+    const homeCrumb =
+      '<span class="map-crumb-item"><button type="button" class="map-crumb map-crumb-home" data-map-home>' +
+      escapeHtml(t("glossary.map")) +
+      "</button></span>";
+    return (
+      '<div class="map-toolbar">' +
+      '<div class="map-toolbar-row">' +
+      '<div class="map-nav">' +
+      '<button type="button" class="map-icon-btn" data-map-back aria-label="' + escapeHtml(t("glossary.mapBack")) + '" title="' + escapeHtml(t("glossary.mapBack")) + '"' + (canBack ? "" : " disabled") + ">←</button>" +
+      '<button type="button" class="map-icon-btn" data-map-forward aria-label="' + escapeHtml(t("glossary.mapForward")) + '" title="' + escapeHtml(t("glossary.mapForward")) + '"' + (canForward ? "" : " disabled") + ">→</button></div>" +
+      '<div class="map-search"><span class="search-icon" aria-hidden="true">⌕</span>' +
+      '<input id="map-search-input" type="search" autocomplete="off" placeholder="' + escapeHtml(t("glossary.mapSearchPlaceholder")) + '" aria-label="' + escapeHtml(t("glossary.mapSearchLabel")) + '" value="' + escapeHtml(mapQuery) + '"></div>' +
+      '<button type="button" class="ghost map-print-btn" data-map-print>' + escapeHtml(t("glossary.mapPrint")) + "</button></div>" +
+      '<nav class="map-trail" aria-label="' + escapeHtml(t("glossary.mapTrailAria")) + '">' +
+      homeCrumb +
+      crumbs +
+      "</nav>" +
+      '<p class="map-hint">' + escapeHtml(t("glossary.mapTapHint")) + "</p></div>"
+    );
+  }
+
+  function renderMapResults() {
+    const host = $("#map-results");
+    if (!host) return;
+    const query = mapQuery.trim();
+    if (!query) {
+      host.hidden = true;
+      host.innerHTML = "";
+      mapResults = [];
+      return;
+    }
+    const pack = mapPack();
+    const core = mapCore();
+    mapResults = pack && core ? core.mapSearch(pack, query, state.lang, state.grade) : [];
+    host.hidden = false;
+    if (!mapResults.length) {
+      host.innerHTML = '<p class="map-empty">' + escapeHtml(t("glossary.mapNoResults")) + "</p>";
+      return;
+    }
+    host.innerHTML =
+      '<ul class="map-result-list">' +
+      mapResults
+        .map(
+          (result, index) =>
+            '<li><button type="button" class="map-result" data-map-result="' + index + '">' +
+            '<span class="map-result-kind">' +
+            escapeHtml(t(result.kind === "name" ? "glossary.mapKindName" : "glossary.mapKindWord")) +
+            "</span><b>" + escapeHtml(result.label) + "</b>" +
+            '<span class="map-result-sub">' + escapeHtml(localized(result.sub)) + "</span></button></li>"
+        )
+        .join("") +
+      "</ul>";
+  }
+
+  function mapHash() {
+    const node = mapTrail[mapPos];
+    return node ? "#map/" + node.kind + "/" + encodeURIComponent(node.id) : "#map";
+  }
+
+  function syncMapUrl() {
+    if (state.view !== "glossary" || state.glossaryMode !== "map") return;
+    const url = PATH_ROUTING
+      ? BASE + "glossary" + (location.search || "") + mapHash()
+      : location.pathname + location.search + mapHash();
+    try {
+      if (location.href !== url) history.replaceState(null, "", url);
+    } catch (_) {
+      /* file:// or restricted history: the map still works without the URL */
     }
   }
 
+  function clearMapHash() {
+    if (!/^#map(?:\/|$)/.test(location.hash)) return;
+    const url = PATH_ROUTING
+      ? BASE + "glossary" + (location.search || "")
+      : location.pathname + location.search + "#glossary";
+    try {
+      history.replaceState(null, "", url);
+    } catch (_) {
+      /* no history: leave the hash alone */
+    }
+  }
+
+  function renderMapPanel() {
+    const host = $("#glossary-map");
+    if (!host) return;
+    const pack = mapPack();
+    const core = mapCore();
+    if (!pack || !core) {
+      host.innerHTML = "";
+      return;
+    }
+    if (!mapTrail.length || mapPos < 0 || !mapNodeValid(mapTrail[mapPos])) resetMapTrail();
+    const node = mapTrail[mapPos];
+    if (!node) {
+      host.innerHTML = '<p class="map-empty map-empty-scope">' + escapeHtml(t("glossary.mapEmptyBelt")) + "</p>";
+      return;
+    }
+    let body;
+    if (node.kind === "name") {
+      const model = core.mapNameInfo(pack, node.id);
+      if (!model) {
+        resetMapTrail();
+        return renderMapPanel();
+      }
+      body =
+        '<div class="map-view">' +
+        mapCenterName(model) +
+        mapWordBranches(pack, model) +
+        "</div>";
+    } else {
+      const model = core.mapWordInfo(pack, node.id);
+      if (!model) {
+        resetMapTrail();
+        return renderMapPanel();
+      }
+      const groups = mapWordGroups(pack, model);
+      const fromNameId =
+        mapPos > 0 && mapTrail[mapPos - 1] && mapTrail[mapPos - 1].kind === "name"
+          ? mapTrail[mapPos - 1].id
+          : null;
+      body =
+        '<div class="map-view">' +
+        mapCenterWord(model, groups.count) +
+        '<section class="map-branches map-branches-names">' +
+        '<h4 class="map-branches-title">' + escapeHtml(t("glossary.mapBranchesNames")) + "</h4>" +
+        mapWordBranchesNames(pack, model, fromNameId) +
+        "</section></div>";
+    }
+    const trailText = mapTrail.slice(0, mapPos + 1).map(mapNodeLabel).join(" › ");
+    host.innerHTML =
+      '<div class="map-print-head">' +
+      '<p class="map-print-eyebrow">' + escapeHtml(t("glossary.mapTitle")) + "</p>" +
+      '<p class="map-print-trail">' + escapeHtml(trailText) + "</p></div>" +
+      mapToolbarHtml() +
+      '<div class="map-results" id="map-results" hidden></div>' +
+      body;
+    renderMapResults();
+    syncMapUrl();
+  }
+
+  /* Open the glossary on the map, optionally starting at one node. */
+  function openMap(center) {
+    if (state.modalId) closeModal({ writeUrl: false });
+    state.glossaryMode = "map";
+    writeRaw(STORAGE.glossaryMode, "map");
+    mapFollowTerm = "";
+    if (center && mapNodeValid(center)) {
+      mapTrail = [{ kind: center.kind, id: center.id }];
+      mapPos = 0;
+      mapQuery = "";
+      mapResults = [];
+      if (center.kind === "word") state.glossaryTerm = center.id;
+    }
+    if (state.view !== "glossary") setView("glossary", { push: true });
+    else renderGlossaryMode();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderGlossaryMode() {
+    const mode = state.glossaryMode;
+    if (mode === "guide") ensureGlossaryGuide();
+    const words = $("#glossary-words");
+    const guideHost = $("#glossary-guide");
+    const mapHost = $("#glossary-map");
+    if (words) words.hidden = mode !== "words";
+    if (guideHost) guideHost.hidden = mode !== "guide";
+    if (mapHost) mapHost.hidden = mode !== "map";
+    if (mode === "map") renderMapPanel();
+    $$("#glossary-modes [data-gloss-mode]").forEach((button) => {
+      const active = button.getAttribute("data-gloss-mode") === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const mapMode = mode === "map" && state.view === "glossary";
+    document.body.classList.toggle("map-mode", mapMode);
+  }
+
   function setGlossaryMode(mode) {
-    if (mode !== "words" && mode !== "guide") return;
+    if (mode !== "words" && mode !== "guide" && mode !== "map") return;
+    const previous = state.glossaryMode;
+    if (mode === "map" && previous !== "map") {
+      const pending =
+        mapFollowTerm && mapNodeValid({ kind: "word", id: mapFollowTerm })
+          ? mapFollowTerm
+          : "";
+      if (pending) {
+        resetMapTrail({ kind: "word", id: pending });
+        mapFollowTerm = "";
+      }
+    }
+    if (mode === "words" && previous === "map") {
+      const node = mapTrail[mapPos];
+      if (node && node.kind === "word") {
+        const item = GLOSSARY_BY_SLUG[node.id] || null;
+        state.glossaryTerm = node.id;
+        mapFollowTerm = node.id;
+        if (item) {
+          state.glossaryGroup = "all";
+          state.glossarySearch = item.term;
+          const input = $("#glossary-search");
+          if (input) input.value = state.glossarySearch;
+          syncClearButtons();
+        }
+        if (glossaryReady) {
+          renderGlossaryChips();
+          renderGlossary();
+        }
+      }
+    }
     state.glossaryMode = mode;
     writeRaw(STORAGE.glossaryMode, mode);
     renderGlossaryMode();
+    if (mode !== "map") clearMapHash();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (mode === "words") {
+      const selected = state.glossaryTerm;
+      if (selected) {
+        requestAnimationFrame(() => {
+          const card = document.querySelector('#glossary-grid .glossary-card[data-slug="' + selected + '"]');
+          if (!card) return;
+          card.scrollIntoView({ block: "center", behavior: "smooth" });
+          card.classList.add("is-target");
+          setTimeout(() => card.classList.remove("is-target"), 1800);
+        });
+      }
+    }
   }
 
   function glossarySearchScore(item, query) {
@@ -3666,6 +4313,18 @@
     if (meaning.startsWith(query) || meaningEs.startsWith(query)) return 60;
     if (term.includes(query)) return 50;
     return 10;
+  }
+
+  function selectGlossaryTerm(slug) {
+    if (!slug) return;
+    state.glossaryTerm = slug;
+    mapFollowTerm = slug;
+    $$("#glossary-grid .glossary-card").forEach((card) => {
+      const on = card.getAttribute("data-slug") === slug;
+      card.classList.toggle("is-selected", on);
+      if (on) card.setAttribute("aria-current", "true");
+      else card.removeAttribute("aria-current");
+    });
   }
 
   function renderGlossary() {
@@ -3692,8 +4351,10 @@
       : items;
     host.innerHTML = ordered
       .map((item) => {
+        const slug = learnSlug(item.term);
+        const selected = state.glossaryTerm === slug;
         const ids = techniquesForTerm(item.term);
-        const extra = LEARN_EXTRA[learnSlug(item.term)];
+        const extra = LEARN_EXTRA[slug];
         const definition = extra ? localized(extra.definition) : "";
         const confuse =
           extra && extra.confusedWith && extra.confusedWith.length
@@ -3720,7 +4381,7 @@
             </div>`
           : "";
         return `
-        <article class="glossary-card" data-term="${escapeHtml(item.term.trim().toLowerCase())}">
+        <article class="glossary-card${selected ? " is-selected" : ""}" data-term="${escapeHtml(item.term.trim().toLowerCase())}" data-slug="${escapeHtml(slug)}"${selected ? ' aria-current="true"' : ""}>
           <div class="glossary-term">
             <h3>${item.term} ${speakButton(item.term)}</h3>
             <span class="glossary-tools">
@@ -3733,6 +4394,7 @@
           <p class="glossary-note">${escapeHtml(pick(item, "note"))}</p>
           ${confuse}
           ${uses}
+          <button type="button" class="glossary-forget glossary-map-link" data-map-term="${escapeHtml(learnSlug(item.term))}">${escapeHtml(t("glossary.mapOpenFrom"))}</button>
           ${
             window.ATLAS_LEARN && window.ATLAS_LEARN.hasTerm
               ? window.ATLAS_LEARN.hasTerm(item.term)
@@ -4233,11 +4895,94 @@
     });
 
     // Glossary
-    $("#glossary-mode").addEventListener("click", () => {
-      setGlossaryMode(state.glossaryMode === "guide" ? "words" : "guide");
-    });
+    const glossModes = $("#glossary-modes");
+    if (glossModes) {
+      glossModes.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-gloss-mode]");
+        if (button) setGlossaryMode(button.getAttribute("data-gloss-mode"));
+      });
+    }
 
     $("#glossary-back").addEventListener("click", () => setGlossaryMode("words"));
+
+    document.addEventListener("click", (event) => {
+      const home = event.target.closest("[data-map-home]");
+      if (home) {
+        resetMapTrail();
+        renderMapPanel();
+        return;
+      }
+      const back = event.target.closest("[data-map-back]");
+      if (back) {
+        mapBack();
+        return;
+      }
+      const forward = event.target.closest("[data-map-forward]");
+      if (forward) {
+        mapForward();
+        return;
+      }
+      const crumb = event.target.closest("[data-map-crumb]");
+      if (crumb) {
+        const index = Number(crumb.getAttribute("data-map-crumb"));
+        if (Number.isFinite(index) && index >= 0 && index <= mapPos) {
+          mapPos = index;
+          mapQuery = "";
+          renderMapPanel();
+        }
+        return;
+      }
+      const word = event.target.closest("[data-map-word]");
+      if (word) {
+        mapGo({ kind: "word", id: word.getAttribute("data-map-word") });
+        return;
+      }
+      const name = event.target.closest("[data-map-name]");
+      if (name) {
+        mapGo({ kind: "name", id: name.getAttribute("data-map-name") });
+        return;
+      }
+      const result = event.target.closest("[data-map-result]");
+      if (result) {
+        const entry = mapResults[Number(result.getAttribute("data-map-result"))];
+        if (entry) mapGo({ kind: entry.kind, id: entry.id });
+        return;
+      }
+      const modalButton = event.target.closest("[data-map-tech]");
+      if (modalButton) {
+        openMap({ kind: "name", id: modalButton.getAttribute("data-map-tech") });
+        return;
+      }
+      const glossButton = event.target.closest("[data-map-term]");
+      if (glossButton) {
+        openMap({ kind: "word", id: glossButton.getAttribute("data-map-term") });
+        return;
+      }
+      if (event.target.closest("[data-map-print]")) {
+        window.print();
+      }
+    });
+
+    document.addEventListener("input", (event) => {
+      if (event.target && event.target.id === "map-search-input") {
+        mapQuery = event.target.value || "";
+        renderMapResults();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.target && event.target.id === "map-search-input" && event.key === "Enter") {
+        event.preventDefault();
+        const entry = mapResults[0];
+        if (entry) mapGo({ kind: entry.kind, id: entry.id });
+      }
+    });
+
+    $("#glossary-grid").addEventListener("click", (event) => {
+      if (event.target.closest("button, a, input, textarea, select, label")) return;
+      const card = event.target.closest(".glossary-card[data-slug]");
+      if (card) selectGlossaryTerm(card.getAttribute("data-slug"));
+    });
 
     $("#glossary-chips").addEventListener("click", (event) => {
       const chip = event.target.closest("[data-group]");
@@ -4335,6 +5080,19 @@
        filtered to that term, the way the card link does for a technique. */
     const wordId = hash.indexOf("word/") === 0 ? decodeURIComponent(hash.slice(5)) : null;
     if (!view && wordId) view = "glossary";
+    /* A map link opens the glossary map on one node: #map/word/<term> or
+       #map/name/<technique>. Bare #map opens the default node. */
+    const mapMatch = hash === "map" || hash.indexOf("map/") === 0 ? hash.split("/") : null;
+    let mapNode = null;
+    if (mapMatch) {
+      if (!view) view = "glossary";
+      if (mapMatch.length >= 3) {
+        const kind =
+          mapMatch[1] === "name" ? "name" : mapMatch[1] === "word" ? "word" : null;
+        const id = mapMatch.slice(2).join("/");
+        if (kind && id) mapNode = { kind: kind, id: id };
+      }
+    }
 
     if (view) setView(view, { updateHash: false });
 
@@ -4345,6 +5103,10 @@
     /* Only the tab that exists for one shared card should close itself. A word
        page (or a plain app visit) that later opens a card must not. */
     if (!openedSharedCard) state.fromShare = false;
+    if (mapMatch) {
+      openMap(mapNode);
+      return;
+    }
     if (wordId && GLOSSARY_BY_SLUG[wordId]) gotoGlossary(GLOSSARY_BY_SLUG[wordId].term, { updateHash: false });
   }
 
@@ -4429,6 +5191,11 @@
     syncClearButtons();
     initVoices();
     registerServiceWorker();
+    /* The map is built from the learning pack, which loads after this file.
+       If the saved mode is the map, draw it once everything is ready. */
+    window.addEventListener("load", () => {
+      if (state.view === "glossary" && state.glossaryMode === "map") renderGlossaryMode();
+    });
   }
 
   if (queryParam("debug") === "1") {
@@ -4468,6 +5235,7 @@
     getGrade: () => state.grade,
     getView: () => state.view,
     getTech: (id) => TECH_BY_ID[id] || null,
+    openMap: openMap,
   };
 
   init();

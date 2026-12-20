@@ -117,7 +117,7 @@ function startServer() {
   /* In production the service worker serves the shell at the path routes
      (/learn, /teach). The test server mirrors that so a direct navigation to
      /teach exercises the same URL the app rewrites to. */
-  const APP_ROUTES = new Set(["/today", "/learn", "/teach"]);
+  const APP_ROUTES = new Set(["/today", "/learn", "/teach", "/glossary"]);
   const server = http.createServer((req, res) => {
     let pathname;
     try {
@@ -1210,6 +1210,228 @@ async function run() {
         localStorage.removeItem(${JSON.stringify(sessionKey)});
         return true;
       })()`);
+
+      /* Glossary map: linked from Learn, walkable, searchable, history-aware. */
+      group("Glossary map");
+      await page.evalPage(`document.querySelector('#belt-list .belt-option[data-grade="all"]').click(); true`);
+      const learnMapLink = await page.evalPage(`(() => { const b = document.querySelector('[data-learn-map]'); return b ? b.textContent.trim() : ''; })()`);
+      await page.evalPage(`document.querySelector('[data-learn-map]').click(); true`);
+      await page.waitFor("!!document.querySelector('#view-glossary:not([hidden]) #glossary-map:not([hidden]) .map-center-title')", 5000, "map opens from Learn");
+      const mapOpened = await page.evalPage(`(() => ({
+        center: document.querySelector('.map-center-title')?.textContent || '',
+        mode: document.querySelector('#glossary-modes [data-gloss-mode="map"]')?.getAttribute('aria-pressed'),
+        mapMode: document.body.classList.contains('map-mode'),
+        printBtn: Boolean(document.querySelector('[data-map-print]')),
+        search: Boolean(document.querySelector('#map-search-input'))
+      }))()`);
+      ok(
+        "Learn links to the map and it opens in the Glossary",
+        Boolean(learnMapLink) && mapOpened.center.length > 0 && mapOpened.mode === "true" && mapOpened.mapMode && mapOpened.printBtn && mapOpened.search,
+        JSON.stringify({ learnMapLink, mapOpened })
+      );
+      await page.evalPage(`window.ATLAS_APP.openMap({ kind: "name", id: "nage.o-soto-otoshi" }); true`);
+      await page.waitFor("/O Soto Otoshi/.test(document.querySelector('.map-center-title')?.textContent || '')", 3000, "known name opens at centre");
+      const nameCard = await page.evalPage(`(() => ({
+        cue: (document.querySelector('.map-center-def')?.textContent || '').trim(),
+        meta: document.querySelector('.map-center-meta')?.textContent || ''
+      }))()`);
+      ok(
+        "a name node card carries its category, grade and cue",
+        nameCard.cue.length > 0 && /palabras/.test(nameCard.meta) && /kyu|dan/.test(nameCard.meta),
+        JSON.stringify(nameCard)
+      );
+      const firstNameNode = await page.evalPage(`(() => ({
+        words: document.querySelectorAll('.map-node-word').length,
+        crumbs: document.querySelectorAll('[data-map-crumb]').length,
+        hash: location.hash,
+        backDisabled: document.querySelector('[data-map-back]')?.disabled,
+        forwardDisabled: document.querySelector('[data-map-forward]')?.disabled
+      }))()`);
+      ok(
+        "a name shows its words and starts a one-step trail",
+        firstNameNode.words === 3 && firstNameNode.crumbs === 1 && firstNameNode.backDisabled && firstNameNode.forwardDisabled,
+        JSON.stringify(firstNameNode)
+      );
+      ok(
+        "the map writes the current node into the URL",
+        firstNameNode.hash === "#map/name/nage.o-soto-otoshi",
+        firstNameNode.hash
+      );
+      const firstWord = await page.evalPage(`(() => { const node = document.querySelector('.map-node-word'); return node ? node.querySelector('b')?.textContent || '' : ''; })()`);
+      await page.evalPage(`document.querySelector('.map-node-word').click(); true`);
+      await page.waitFor("document.querySelectorAll('[data-map-crumb]').length === 2", 3000, "map moves to a word");
+      const wordNode = await page.evalPage(`(() => ({
+        center: document.querySelector('.map-center-title')?.textContent || '',
+        names: document.querySelectorAll('.map-node-name').length,
+        hash: location.hash,
+        backDisabled: document.querySelector('[data-map-back]')?.disabled
+      }))()`);
+      ok(
+        "tapping a word centres it, lists its names and updates the URL",
+        wordNode.center === firstWord &&
+          wordNode.names >= 2 &&
+          wordNode.hash === "#map/word/" + encodeURIComponent(firstWord) &&
+          !wordNode.backDisabled,
+        JSON.stringify({ firstWord, wordNode })
+      );
+      await page.evalPage(`document.querySelector('[data-map-back]').click(); true`);
+      await page.waitFor("/O Soto Otoshi/.test(document.querySelector('.map-center-title')?.textContent || '')", 3000, "back returns to the name");
+      const afterBack = await page.evalPage(`({ forwardDisabled: document.querySelector('[data-map-forward]')?.disabled })`);
+      ok("forward is available after going back", !afterBack.forwardDisabled, JSON.stringify(afterBack));
+      await page.evalPage(`document.querySelector('[data-map-forward]').click(); true`);
+      await page.waitFor("document.querySelectorAll('[data-map-crumb]').length === 2", 3000, "forward returns to the word");
+      await page.evalPage(`document.querySelector('[data-map-crumb="0"]').click(); true`);
+      await page.waitFor("/O Soto Otoshi/.test(document.querySelector('.map-center-title')?.textContent || '')", 3000, "crumb returns to the first node");
+
+      await page.evalPage(`(() => {
+        const input = document.querySelector('#map-search-input');
+        input.value = "otoshi";
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      })()`);
+      await page.waitFor("document.querySelectorAll('.map-result').length > 0", 3000, "map search shows results");
+      await page.evalPage(`document.querySelector('.map-result').click(); true`);
+      await page.waitFor("!document.querySelector('#map-search-input').value", 3000, "choosing a result clears the search");
+      const afterResult = await page.evalPage(`({ center: document.querySelector('.map-center-title')?.textContent || '' })`);
+      ok("search jumps to a name or word and clears itself", afterResult.center.length > 0, JSON.stringify(afterResult));
+
+      await page.evalPage(`document.querySelector('#glossary-modes [data-gloss-mode="words"]').click(); true`);
+      await page.waitFor("document.querySelector('#glossary-map').hidden && !document.querySelector('#glossary-words').hidden", 3000, "words mode returns");
+      const selectedFromMap = await page.evalPage(`(() => ({
+        selected: document.querySelector('#glossary-grid .glossary-card.is-selected')?.getAttribute('data-slug') || '',
+        search: document.querySelector('#glossary-search')?.value || '',
+        visible: (() => {
+          const card = document.querySelector('#glossary-grid .glossary-card.is-selected');
+          if (!card) return false;
+          const rect = card.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })()
+      }))()`);
+      ok(
+        "leaving the map on a word selects it in the glossary",
+        selectedFromMap.selected === "otoshi" && /otoshi/i.test(selectedFromMap.search) && selectedFromMap.visible,
+        JSON.stringify(selectedFromMap)
+      );
+      await page.evalPage(`document.querySelector('#glossary-modes [data-gloss-mode="map"]').click(); true`);
+      await page.waitFor("!document.querySelector('#glossary-map').hidden && /otoshi/i.test(document.querySelector('.map-center-title')?.textContent || '')", 3000, "the selected term becomes the map node");
+      const backToMap = await page.evalPage(`({ center: document.querySelector('.map-center-title')?.textContent || '', crumbs: document.querySelectorAll('[data-map-crumb]').length })`);
+      ok("returning to the map centres the selected word", /otoshi/i.test(backToMap.center) && backToMap.crumbs === 1, JSON.stringify(backToMap));
+
+      await page.evalPage(`document.querySelector('#glossary-modes [data-gloss-mode="words"]').click(); true`);
+      await page.waitFor("document.querySelector('#glossary-map').hidden", 3000, "words mode again");
+      await page.evalPage(`(() => {
+        const input = document.querySelector('#glossary-search');
+        input.value = "";
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      })()`);
+      await sleep(250);
+      await page.evalPage(`(() => {
+        const card = document.querySelector('#glossary-grid .glossary-card[data-slug="gari"]');
+        const target = card ? card.querySelector('.glossary-meaning') || card : null;
+        if (target) target.click();
+        return true;
+      })()`);
+      const pickedCard = await page.evalPage(`document.querySelector('#glossary-grid .glossary-card.is-selected')?.getAttribute('data-slug') || ''`);
+      ok("clicking a glossary card selects that term", pickedCard === "gari", pickedCard);
+      await page.evalPage(`document.querySelector('#glossary-modes [data-gloss-mode="map"]').click(); true`);
+      await page.waitFor("!document.querySelector('#glossary-map').hidden && /gari/i.test(document.querySelector('.map-center-title')?.textContent || '')", 3000, "selected card becomes the map node");
+      const cardMap = await page.evalPage(`({ center: document.querySelector('.map-center-title')?.textContent || '', crumbs: document.querySelectorAll('[data-map-crumb]').length })`);
+      ok("selecting a glossary term then Map opens that word", /gari/i.test(cardMap.center) && cardMap.crumbs === 1, JSON.stringify(cardMap));
+
+      /* Belt scope: only the current belt is listed; other belts wait in a disclosure. */
+      await page.evalPage(`document.querySelector('#belt-list .belt-option[data-grade="5th"]').click(); true`);
+      await page.evalPage(`window.ATLAS_APP.openMap({ kind: "word", id: "soto" }); true`);
+      await page.waitFor("/soto/i.test(document.querySelector('.map-center-title')?.textContent || '') && /2 nombres en/.test(document.querySelector('.map-center-meta')?.textContent || '')", 3000, "soto is scoped to 5th kyu");
+      const scopeState = await page.evalPage(`(() => {
+        const all = Array.from(document.querySelectorAll('.map-node-name'));
+        const more = document.querySelector('.map-more');
+        const visible = all.filter((node) => !node.closest('.map-more'));
+        return {
+          meta: document.querySelector('.map-center-meta')?.textContent || '',
+          visible: visible.length,
+          visibleGrades: visible.map((node) => node.querySelector('.map-grade')?.textContent || ''),
+          more: Boolean(more),
+          moreNames: more ? more.querySelectorAll('.map-node-name').length : 0,
+          moreOpen: more ? more.open : null
+        };
+      })()`);
+      ok(
+        "with a belt selected only names from that belt are shown",
+        scopeState.visible === 2 &&
+          scopeState.visibleGrades.every((grade) => /5º kyu|5th kyu/.test(grade)) &&
+          scopeState.more &&
+          scopeState.moreNames === 4 &&
+          scopeState.moreOpen === false,
+        JSON.stringify(scopeState)
+      );
+      await page.evalPage(`document.querySelector('.map-more summary').click(); true`);
+      await sleep(60);
+      const moreOpened = await page.evalPage(`document.querySelector('.map-more')?.open === true`);
+      ok("names from other belts are one tap away", moreOpened, String(moreOpened));
+
+      await page.evalPage(`window.ATLAS_APP.openMap({ kind: "name", id: "nage.o-soto-otoshi" }); true`);
+      await page.waitFor("/O Soto Otoshi/.test(document.querySelector('.map-center-title')?.textContent || '')", 3000, "name opens under 5th kyu");
+      const otherHints = await page.evalPage(`document.querySelectorAll('.map-node-word .map-other-hint').length`);
+      ok("word chips hint at uses in other belts", otherHints > 0, String(otherHints));
+
+      await page.setViewport(320, 800);
+      const mapOverflow = await page.evalPage(`(() => {
+        const doc = document.documentElement;
+        const sw = Math.max(doc.scrollWidth, document.body.scrollWidth);
+        return { ok: sw <= window.innerWidth + 1, sw, iw: window.innerWidth };
+      })()`);
+      ok("the map does not overflow a 320 px phone", mapOverflow.ok, JSON.stringify(mapOverflow));
+      await page.setViewport(1440, 900);
+
+      /* Deep links: URL restores the exact node, hash navigation works, leaving clears it. */
+      await ws.cmd("Page.navigate", { url: base + "/glossary#map/word/soto" });
+      await page.waitFor(
+        "!!window.ATLAS_APP && !!document.querySelector('#glossary-map:not([hidden]) .map-center-title') && /soto/i.test(document.querySelector('.map-center-title')?.textContent || '')",
+        10000,
+        "a map deep link opens its word"
+      );
+      const deepLink = await page.evalPage(`({
+        center: document.querySelector('.map-center-title')?.textContent || '',
+        hash: location.hash,
+        crumbs: document.querySelectorAll('[data-map-crumb]').length,
+        mapVisible: !document.querySelector('#glossary-map').hidden
+      })`);
+      ok(
+        "a map deep link opens the exact word after a reload",
+        /soto/i.test(deepLink.center) &&
+          deepLink.hash === "#map/word/soto" &&
+          deepLink.crumbs === 1 &&
+          deepLink.mapVisible,
+        JSON.stringify(deepLink)
+      );
+      await page.evalPage(`(() => {
+        history.pushState(null, "", location.pathname + "#map/name/nage.o-soto-otoshi");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        return true;
+      })()`);
+      await page.waitFor(
+        "/O Soto Otoshi/.test(document.querySelector('.map-center-title')?.textContent || '')",
+        3000,
+        "hash navigation opens the name node"
+      );
+      const hashNav = await page.evalPage(`({ center: document.querySelector('.map-center-title')?.textContent || '', hash: location.hash })`);
+      ok(
+        "browser history navigation follows the map hash",
+        /O Soto Otoshi/.test(hashNav.center) && hashNav.hash === "#map/name/nage.o-soto-otoshi",
+        JSON.stringify(hashNav)
+      );
+      await page.evalPage(`document.querySelector('#glossary-modes [data-gloss-mode="words"]').click(); true`);
+      await page.waitFor("!document.querySelector('#glossary-words').hidden", 3000, "words mode opens from a deep link");
+      const clearedLink = await page.evalPage(`({
+        hash: location.hash,
+        mapHidden: document.querySelector('#glossary-map').hidden
+      })`);
+      ok(
+        "leaving the map clears the map hash",
+        clearedLink.mapHidden && !/^#map/.test(clearedLink.hash),
+        JSON.stringify(clearedLink)
+      );
 
       /* Recap page: a static technique page with ?r= draws the class band. */
       group("Recap page");

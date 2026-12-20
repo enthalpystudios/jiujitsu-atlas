@@ -1162,6 +1162,125 @@ group("Short sessions", () => {
   });
 });
 
+/* ---------------- correctness: mastery and scope ---------------- */
+
+group("Mastery model", () => {
+  const form = Core.PACK.techniques.find((t) => t.kind === "form");
+  const tech = Core.PACK.techniques.find((t) => t.kind !== "form" && t.parts.length);
+  ok("a form is solid on its two strands alone", Core.masterySolid(form, { read: 0, say: 0, see: 2, apply: 2 }));
+  ok("a form is not solid without its sequence", !Core.masterySolid(form, { see: 2, apply: 1 }));
+  ok("a technique needs all four strands", Core.masterySolid(tech, { read: 2, say: 2, see: 2, apply: 2 }));
+  ok("a technique without production is not solid", !Core.masterySolid(tech, { read: 2, say: 1, see: 2, apply: 2 }));
+});
+
+group("Difficulty moderates the schedule", () => {
+  const today = "2026-01-02";
+  const hard = Core.Scheduler.grade(Core.Scheduler.newState({ difficulty: 10, today: today }), "good", today);
+  const easy = Core.Scheduler.grade(Core.Scheduler.newState({ difficulty: 1, today: today }), "good", today);
+  ok(
+    "an easy card grows faster than a hard card",
+    Core.daysBetween(today, easy.due) > Core.daysBetween(today, hard.due),
+    easy.due + " vs " + hard.due
+  );
+  const before = Core.Scheduler.newState({ today: today });
+  const after = Core.Scheduler.grade(before, "again", today);
+  ok("again raises difficulty", after.difficulty > before.difficulty, String(after.difficulty));
+});
+
+group("Scope never counts a form", () => {
+  const store = Core.createStore(Core.PACK.id);
+  const dan6 = (Core.PACK.grades || []).find((g) => g.id === "dan6");
+  if (!dan6) return;
+  ok(
+    "6th dan holds a form and no named techniques",
+    Core.PACK.techniques.some((t) => t.gradeId === "dan6" && t.kind === "form") &&
+      Core.PACK.techniques.filter((t) => t.gradeId === "dan6").every((t) => t.kind === "form")
+  );
+  /* Study every sense, so the only thing the old counter could still see as
+     "new" is the form row itself. */
+  Core.PACK.senses.forEach((s) => {
+    store.items["term:" + s.id] = Core.Scheduler.newState({ today: "2026-01-03" });
+  });
+  ok(
+    "a form is never counted as a new technique",
+    Core.countNew(Core.PACK, store, "dan6") === 0,
+    String(Core.countNew(Core.PACK, store, "dan6"))
+  );
+});
+
+group("In-session retry", () => {
+  const queue = [
+    { kind: "term_meaning" },
+    { kind: "term_meaning" },
+    { kind: "term_meaning" },
+    { kind: "term_meaning" },
+    { kind: "term_meaning" }
+  ];
+  ok("a miss returns two or three items later", Core.retryInsertAt(queue, 0, {}) === 3, String(Core.retryInsertAt(queue, 0, {})));
+  ok("a miss near the end clamps to the tail", Core.retryInsertAt(queue, 3, {}) === 5, String(Core.retryInsertAt(queue, 3, {})));
+  ok("an exam never retries", Core.retryInsertAt(queue, 0, { exam: true }) === -1);
+  ok("a proof never retries", Core.retryInsertAt(queue, 0, { proof: true }) === -1);
+  ok("a primer never retries", Core.retryInsertAt(queue, 0, { primer: true }) === -1);
+  const already = [{ kind: "term_meaning", _retried: true }];
+  ok("an item is not retried twice", Core.retryInsertAt(already, 0, {}) === -1);
+});
+
+group("The map (names and words)", () => {
+  const pack = Core.PACK;
+  const name = Core.mapNameInfo(pack, "nage.o-soto-otoshi");
+  ok(
+    "a name maps to its parts in order",
+    Boolean(name) && name.parts.length === 3 && name.parts.map((part) => part.word).join(" ") === "o soto otoshi",
+    name ? name.parts.map((part) => part.word).join(" ") : "null"
+  );
+  ok(
+    "each part knows how many names share it",
+    Boolean(name) && name.parts.every((part) => part.sharedCount >= 1)
+  );
+  ok(
+    "a name node carries its category and cue",
+    Boolean(name) &&
+      Boolean(name.categoryName) &&
+      Boolean(name.cue && (name.cue.en || name.cue.es)),
+    name ? name.categoryName : "null"
+  );
+  const form = pack.techniques.find((tech) => tech.kind === "form");
+  ok("a form is not a map node", form ? Core.mapNameInfo(pack, form.id) === null : true);
+
+  const word = Core.mapWordInfo(pack, "otoshi");
+  ok(
+    "a word maps to the names that use it",
+    Boolean(word) &&
+      word.techIds.indexOf("nage.o-soto-otoshi") >= 0 &&
+      word.techIds.length >= 3,
+    word ? String(word.techIds.length) : "null"
+  );
+  ok(
+    "a word carries meaning and at least one sense",
+    Boolean(word) && word.senses.length >= 1 && Boolean(word.senses[0].meaning.en || word.senses[0].meaning.es)
+  );
+  const uchi = Core.mapWordInfo(pack, "uchi");
+  ok("a homonym lists its senses", Boolean(uchi) && uchi.senses.length >= 2, uchi ? String(uchi.senses.length) : "null");
+
+  const found = Core.mapSearch(pack, "otoshi", "en");
+  ok(
+    "search finds both the word and its names",
+    found.some((r) => r.kind === "word" && r.id === "otoshi") &&
+      found.some((r) => r.kind === "name" && r.id === "nage.o-soto-otoshi"),
+    JSON.stringify(found.slice(0, 3))
+  );
+  ok("empty search returns nothing", Core.mapSearch(pack, "   ", "en").length === 0);
+  const scoped = Core.mapSearch(pack, "soto", "en", "5th");
+  ok(
+    "a scoped search only returns that belt",
+    scoped.length > 0 &&
+      scoped
+        .filter((result) => result.kind === "name")
+        .every((result) => pack.techById[result.id].gradeId === "5th"),
+    JSON.stringify(scoped.map((result) => result.label))
+  );
+});
+
 /* ---------------- report ---------------- */
 
 console.log("\n" + passed + " passed, " + failed + " failed");
