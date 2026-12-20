@@ -1375,6 +1375,68 @@ async function run() {
       const otherHints = await page.evalPage(`document.querySelectorAll('.map-node-word .map-other-hint').length`);
       ok("word chips hint at uses in other belts", otherHints > 0, String(otherHints));
 
+      /* Explore: full directory for breadth search, scoped by belt, category or slot. */
+      await page.evalPage(`document.querySelector('[data-map-explore]').click(); true`);
+      await page.waitFor("!document.querySelector('#map-directory').hidden && document.querySelectorAll('#map-directory-list .map-directory-item').length > 0", 3000, "explore opens the directory");
+      const dirStart = await page.evalPage(`({
+        count: document.querySelectorAll('#map-directory-list .map-directory-item').length,
+        belt: document.querySelector('#map-dir-belt')?.value,
+        namesOnly: Array.from(document.querySelectorAll('#map-directory-list .map-directory-item')).every((b) => b.hasAttribute('data-map-name')),
+        countText: document.querySelector('.map-directory-count')?.textContent || ''
+      })`);
+      ok(
+        "Explore lists names scoped to the selected belt",
+        dirStart.count === 31 && dirStart.belt === "5th" && dirStart.namesOnly && /31/.test(dirStart.countText),
+        JSON.stringify(dirStart)
+      );
+      await page.evalPage(`(() => { const input = document.querySelector('#map-search-input'); input.value = 'otoshi'; input.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+      await sleep(80);
+      const dirQuery = await page.evalPage(`document.querySelectorAll('#map-directory-list .map-directory-item').length`);
+      ok("typing filters the Explore list live", dirQuery === 1, String(dirQuery));
+      await page.evalPage(`(() => {
+        const input = document.querySelector('#map-search-input');
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const belt = document.querySelector('#map-dir-belt');
+        belt.value = 'all';
+        belt.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      })()`);
+      await sleep(100);
+      const dirAllNames = await page.evalPage(`document.querySelectorAll('#map-directory-list .map-directory-item').length`);
+      ok("the belt filter can open up to every name", dirAllNames === 177, String(dirAllNames));
+
+      await page.evalPage(`document.querySelector('[data-map-dir-kind="word"]').click(); true`);
+      await sleep(80);
+      const dirWords = await page.evalPage(`({
+        count: document.querySelectorAll('#map-directory-list .map-directory-item').length,
+        wordsOnly: Array.from(document.querySelectorAll('#map-directory-list .map-directory-item')).every((b) => b.hasAttribute('data-map-word')),
+        hasSlot: Boolean(document.querySelector('#map-dir-slot'))
+      })`);
+      ok(
+        "the Words tab lists every word and offers the role filter",
+        dirWords.count === 148 && dirWords.wordsOnly && dirWords.hasSlot,
+        JSON.stringify(dirWords)
+      );
+      await page.evalPage(`(() => {
+        const slot = document.querySelector('#map-dir-slot');
+        slot.value = 'size';
+        slot.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      })()`);
+      await sleep(100);
+      const dirSlot = await page.evalPage(`document.querySelectorAll('#map-directory-list .map-directory-item').length`);
+      ok("the role filter narrows the word list", dirSlot > 0 && dirSlot < 148, String(dirSlot));
+      const centerBeforePick = await page.evalPage(`document.querySelector('.map-center-title')?.textContent || ''`);
+      await page.evalPage(`document.querySelector('#map-directory-list .map-directory-item').click(); true`);
+      await page.waitFor("document.querySelector('#map-directory').hidden === true", 3000, "picking a directory row closes Explore");
+      const afterPick = await page.evalPage(`({ center: document.querySelector('.map-center-title')?.textContent || '', hash: location.hash })`);
+      ok(
+        "choosing a directory row centres that node and closes Explore",
+        afterPick.center.length > 0 && /^#map\/word\//.test(afterPick.hash) && afterPick.center !== centerBeforePick,
+        JSON.stringify({ centerBeforePick, afterPick })
+      );
+
       await page.setViewport(320, 800);
       const mapOverflow = await page.evalPage(`(() => {
         const doc = document.documentElement;

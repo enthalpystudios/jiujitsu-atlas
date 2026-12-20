@@ -243,6 +243,12 @@
   let mapQuery = "";
   let mapResults = [];
   let mapFollowTerm = "";
+  let mapDirectoryOpen = false;
+  let mapDirectoryKind = "name";
+  let mapDirectoryBelt = "";
+  let mapDirectoryCategory = "all";
+  let mapDirectorySlot = "all";
+  let mapWordDirectoryCache = null;
 
   /* ---------------- helpers ---------------- */
 
@@ -3754,6 +3760,7 @@
     mapQuery = "";
     mapResults = [];
     mapFollowTerm = "";
+    mapDirectoryOpen = false;
     if (node.kind === "word") state.glossaryTerm = node.id;
     renderMapPanel();
     const title = $(".map-center-title", $("#glossary-map"));
@@ -4084,6 +4091,7 @@
       '<button type="button" class="map-icon-btn" data-map-forward aria-label="' + escapeHtml(t("glossary.mapForward")) + '" title="' + escapeHtml(t("glossary.mapForward")) + '"' + (canForward ? "" : " disabled") + ">→</button></div>" +
       '<div class="map-search"><span class="search-icon" aria-hidden="true">⌕</span>' +
       '<input id="map-search-input" type="search" autocomplete="off" placeholder="' + escapeHtml(t("glossary.mapSearchPlaceholder")) + '" aria-label="' + escapeHtml(t("glossary.mapSearchLabel")) + '" value="' + escapeHtml(mapQuery) + '"></div>' +
+      '<button type="button" class="ghost map-explore-btn' + (mapDirectoryOpen ? " is-active" : "") + '" data-map-explore aria-expanded="' + mapDirectoryOpen + '">' + escapeHtml(t("glossary.mapExplore")) + "</button>" +
       '<button type="button" class="ghost map-print-btn" data-map-print>' + escapeHtml(t("glossary.mapPrint")) + "</button></div>" +
       '<nav class="map-trail" aria-label="' + escapeHtml(t("glossary.mapTrailAria")) + '">' +
       homeCrumb +
@@ -4093,9 +4101,287 @@
     );
   }
 
+  function mapReadableFilter(tech, query) {
+    if (!query) return true;
+    const hay = [
+      tech.name,
+      localizedAll(tech.translation),
+      ...(tech.parts || []).map((part) => part.word + " " + localizedAll(part.meaning))
+    ]
+      .join(" ");
+    return foldText(hay).indexOf(query) >= 0;
+  }
+
+  function localizedAll(value) {
+    if (!value) return "";
+    if (typeof value === "string") return value;
+    return [value.en, value.es].filter(Boolean).join(" ");
+  }
+
+  function mapWordDirectory(pack) {
+    const core = mapCore();
+    if (!core) return [];
+    if (mapWordDirectoryCache) return mapWordDirectoryCache;
+    const seen = new Set();
+    const entries = [];
+    (pack.techniques || []).forEach((tech) => {
+      if (tech.kind === "form" || !tech.parts.length) return;
+      tech.parts.forEach((part) => {
+        if (seen.has(part.termId)) return;
+        seen.add(part.termId);
+        const info = core.mapWordInfo(pack, part.termId);
+        if (!info) return;
+        entries.push({
+          termId: part.termId,
+          label: info.label,
+          gloss: info.gloss,
+          meaning: info.meaning,
+          definition: info.definition,
+          slot: (pack.slots || {})[part.termId] || "other"
+        });
+      });
+    });
+    mapWordDirectoryCache = entries;
+    return entries;
+  }
+
+  function mapDirectoryItems(pack, query, belt, category, slot) {
+    const q = foldText(query || "").trim();
+    if (mapDirectoryKind === "word") {
+      return mapWordDirectory(pack)
+        .filter((entry) => slot === "all" || entry.slot === slot)
+        .filter((entry) => belt === "all" || mapTermCount(pack, entry.termId, belt) > 0)
+        .filter((entry) => {
+          if (!q) return true;
+          const hay = [
+            entry.label,
+            entry.gloss,
+            localizedAll(entry.meaning),
+            localizedAll(entry.definition),
+            entry.termId
+          ].join(" ");
+          return foldText(hay).indexOf(q) >= 0;
+        })
+        .map((entry) => ({
+          termId: entry.termId,
+          label: entry.label,
+          meaning: entry.meaning,
+          slot: entry.slot,
+          count: mapTermCount(pack, entry.termId, belt === "all" ? null : belt)
+        }))
+        .sort((a, b) => b.count - a.count || String(a.label).localeCompare(String(b.label)));
+    }
+    return (pack.techniques || [])
+      .filter((tech) => tech.kind !== "form" && tech.parts.length)
+      .filter((tech) => belt === "all" || tech.gradeId === belt)
+      .filter((tech) => category === "all" || tech.categoryId === category)
+      .filter((tech) => mapReadableFilter(tech, q))
+      .map((tech) => ({
+        id: tech.id,
+        name: tech.name,
+        translation: tech.translation,
+        gradeId: tech.gradeId,
+        categoryName: CATS[tech.categoryId] ? CATS[tech.categoryId].name : ""
+      }));
+  }
+
+  function renderMapDirectory() {
+    const host = $("#map-directory");
+    if (!host) return;
+    if (!mapDirectoryOpen) {
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+    const pack = mapPack();
+    const core = mapCore();
+    if (!pack || !core) {
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+    const belt =
+      mapDirectoryBelt || (state.grade === "all" ? "all" : state.grade);
+    const isNames = mapDirectoryKind === "name";
+    const items = mapDirectoryItems(
+      pack,
+      mapQuery,
+      belt,
+      mapDirectoryCategory,
+      mapDirectorySlot
+    );
+    const gradeOptions = GRADES.slice()
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map(
+        (grade) =>
+          '<option value="' +
+          escapeHtml(grade.id) +
+          '"' +
+          (belt === grade.id ? " selected" : "") +
+          ">" +
+          escapeHtml(t("grade." + grade.id)) +
+          "</option>"
+      )
+      .join("");
+    const filterSelect = isNames
+      ? '<select id="map-dir-category" aria-label="' +
+        escapeHtml(t("glossary.mapFilterCategoryAria")) +
+        '"><option value="all"' +
+        (mapDirectoryCategory === "all" ? " selected" : "") +
+        ">" +
+        escapeHtml(t("glossary.mapFilterCategory")) +
+        "</option>" +
+        DATA.categories
+          .map(
+            (category) =>
+              '<option value="' +
+              escapeHtml(category.id) +
+              '"' +
+              (mapDirectoryCategory === category.id ? " selected" : "") +
+              ">" +
+              escapeHtml(category.name) +
+              "</option>"
+          )
+          .join("") +
+        "</select>"
+      : '<select id="map-dir-slot" aria-label="' +
+        escapeHtml(t("glossary.mapFilterSlotAria")) +
+        '"><option value="all"' +
+        (mapDirectorySlot === "all" ? " selected" : "") +
+        ">" +
+        escapeHtml(t("glossary.mapFilterSlot")) +
+        "</option>" +
+        ["size", "direction", "body", "action", "class", "other"]
+          .map(
+            (slot) =>
+              '<option value="' +
+              escapeHtml(slot) +
+              '"' +
+              (mapDirectorySlot === slot ? " selected" : "") +
+              ">" +
+              escapeHtml(t("slot." + slot)) +
+              "</option>"
+          )
+          .join("") +
+        "</select>";
+    const rows = items.length
+      ? items
+          .map((item) => {
+            if (isNames) {
+              return (
+                '<button type="button" class="map-directory-item" data-map-name="' +
+                escapeHtml(item.id) +
+                '"><b>' +
+                escapeHtml(item.name) +
+                "</b><i>" +
+                escapeHtml(localized(item.translation)) +
+                "</i>" +
+                '<span class="map-dir-meta">' +
+                escapeHtml(
+                  [mapGradeShort(item.gradeId), item.categoryName].filter(Boolean).join(" · ")
+                ) +
+                "</span></button>"
+              );
+            }
+            const countLabel =
+              item.count > 1
+                ? t("glossary.mapUsedIn", { n: item.count })
+                : t("glossary.mapUsedHere");
+            return (
+              '<button type="button" class="map-directory-item" data-map-word="' +
+              escapeHtml(item.termId) +
+              '"><b>' +
+              escapeHtml(item.label) +
+              "</b><i>" +
+              escapeHtml(localized(item.meaning)) +
+              "</i>" +
+              '<span class="map-dir-meta">' +
+              escapeHtml(t("slot." + item.slot) + " · " + countLabel) +
+              "</span></button>"
+            );
+          })
+          .join("")
+      : '<p class="map-directory-empty">' +
+        escapeHtml(t("glossary.mapDirectoryEmpty")) +
+        "</p>";
+    const countLabel = t(
+      items.length === 1 ? "glossary.mapResultsOne" : "glossary.mapResults",
+      { n: items.length }
+    );
+    host.hidden = false;
+    host.innerHTML =
+      '<div class="map-directory-head">' +
+      '<div class="segmented map-directory-tabs" role="group" aria-label="' +
+      escapeHtml(t("glossary.mapKindsAria")) +
+      '">' +
+      '<button type="button" data-map-dir-kind="name" class="' +
+      (isNames ? "active" : "") +
+      '" aria-pressed="' +
+      isNames +
+      '">' +
+      escapeHtml(t("glossary.mapKindName")) +
+      "</button>" +
+      '<button type="button" data-map-dir-kind="word" class="' +
+      (!isNames ? "active" : "") +
+      '" aria-pressed="' +
+      !isNames +
+      '">' +
+      escapeHtml(t("glossary.mapKindWord")) +
+      "</button></div>" +
+      '<div class="map-directory-filters">' +
+      '<select id="map-dir-belt" aria-label="' +
+      escapeHtml(t("glossary.mapFilterBeltAria")) +
+      '"><option value="all"' +
+      (belt === "all" ? " selected" : "") +
+      ">" +
+      escapeHtml(t("grade.all")) +
+      "</option>" +
+      gradeOptions +
+      "</select>" +
+      filterSelect +
+      "</div>" +
+      '<span class="map-directory-count">' +
+      escapeHtml(countLabel) +
+      "</span></div>" +
+      '<div class="map-directory-list" id="map-directory-list">' +
+      rows +
+      "</div>";
+  }
+
+  function toggleMapDirectory(force) {
+    mapDirectoryOpen = typeof force === "boolean" ? force : !mapDirectoryOpen;
+    const btn = $("[data-map-explore]");
+    if (btn) {
+      btn.classList.toggle("is-active", mapDirectoryOpen);
+      btn.setAttribute("aria-expanded", String(mapDirectoryOpen));
+    }
+    const dir = $("#map-directory");
+    const results = $("#map-results");
+    if (mapDirectoryOpen) {
+      if (results) {
+        results.hidden = true;
+        results.innerHTML = "";
+      }
+      if (dir) dir.hidden = false;
+      renderMapDirectory();
+    } else {
+      if (dir) {
+        dir.hidden = true;
+        dir.innerHTML = "";
+      }
+      renderMapResults();
+    }
+  }
+
   function renderMapResults() {
     const host = $("#map-results");
     if (!host) return;
+    if (mapDirectoryOpen) {
+      host.hidden = true;
+      host.innerHTML = "";
+      mapResults = [];
+      return;
+    }
     const query = mapQuery.trim();
     if (!query) {
       host.hidden = true;
@@ -4208,8 +4494,10 @@
       '<p class="map-print-trail">' + escapeHtml(trailText) + "</p></div>" +
       mapToolbarHtml() +
       '<div class="map-results" id="map-results" hidden></div>' +
+      '<div class="map-directory" id="map-directory" hidden></div>' +
       body;
     renderMapResults();
+    renderMapDirectory();
     syncMapUrl();
   }
 
@@ -4219,6 +4507,7 @@
     state.glossaryMode = "map";
     writeRaw(STORAGE.glossaryMode, "map");
     mapFollowTerm = "";
+    mapDirectoryOpen = false;
     if (center && mapNodeValid(center)) {
       mapTrail = [{ kind: center.kind, id: center.id }];
       mapPos = 0;
@@ -4254,6 +4543,7 @@
     if (mode !== "words" && mode !== "guide" && mode !== "map") return;
     const previous = state.glossaryMode;
     if (mode === "map" && previous !== "map") {
+      mapDirectoryOpen = false;
       const pending =
         mapFollowTerm && mapNodeValid({ kind: "word", id: mapFollowTerm })
           ? mapFollowTerm
@@ -4906,6 +5196,17 @@
     $("#glossary-back").addEventListener("click", () => setGlossaryMode("words"));
 
     document.addEventListener("click", (event) => {
+      const explore = event.target.closest("[data-map-explore]");
+      if (explore) {
+        toggleMapDirectory();
+        return;
+      }
+      const dirKind = event.target.closest("[data-map-dir-kind]");
+      if (dirKind) {
+        mapDirectoryKind = dirKind.getAttribute("data-map-dir-kind") === "word" ? "word" : "name";
+        renderMapDirectory();
+        return;
+      }
       const home = event.target.closest("[data-map-home]");
       if (home) {
         resetMapTrail();
@@ -4966,13 +5267,34 @@
     document.addEventListener("input", (event) => {
       if (event.target && event.target.id === "map-search-input") {
         mapQuery = event.target.value || "";
-        renderMapResults();
+        if (mapDirectoryOpen) renderMapDirectory();
+        else renderMapResults();
+      }
+    });
+
+    document.addEventListener("change", (event) => {
+      const el = event.target;
+      if (!el) return;
+      if (el.id === "map-dir-belt") {
+        mapDirectoryBelt = el.value || "";
+        renderMapDirectory();
+      } else if (el.id === "map-dir-category") {
+        mapDirectoryCategory = el.value || "all";
+        renderMapDirectory();
+      } else if (el.id === "map-dir-slot") {
+        mapDirectorySlot = el.value || "all";
+        renderMapDirectory();
       }
     });
 
     document.addEventListener("keydown", (event) => {
       if (event.target && event.target.id === "map-search-input" && event.key === "Enter") {
         event.preventDefault();
+        if (mapDirectoryOpen) {
+          const first = document.querySelector("#map-directory-list [data-map-word], #map-directory-list [data-map-name]");
+          if (first) first.click();
+          return;
+        }
         const entry = mapResults[0];
         if (entry) mapGo({ kind: entry.kind, id: entry.id });
       }
